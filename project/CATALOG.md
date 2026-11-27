@@ -29,7 +29,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [bugs.md](bugs/bugs.md) | 1 | 0 | One entry: `## YYYY-MM-DD · area · symptom` + what is known. Fixed → move it to `bugs_fixed.md` with root caus |
-| [bugs_fixed.md](bugs/bugs_fixed.md) | 99 | 28 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
+| [bugs_fixed.md](bugs/bugs_fixed.md) | 99 | 29 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
 
 ### business/
 | File | KB | Sections | About |
@@ -56,7 +56,7 @@
 |---|---|---|---|
 | [abc-year-end.md](jobs/doing/abc-year-end.md) | 3 | 2 | Notes live in AGD: `01-AGD/10-abcthebaby/_notes/` (log.md · next.md · 3-marketing/social-plan.md · 4-knowledge |
 | [cron-monitor.md](jobs/doing/cron-monitor.md) | 3 | 2 | Read first: lib/cron/schedule.ts · lib/cron/runner.ts · aoocommerce lib/cron/groups.ts, app/api/cron/[group]/r |
-| [expenses.md](jobs/doing/expenses.md) | 4 | 2 | - [x] Built + pushed 7c50694 bf6d206 (migrations 20261103120000 / 140000 / 160000 run by owner). Rules: .claud |
+| [expenses.md](jobs/doing/expenses.md) | 6 | 2 | - [x] Built + pushed 7c50694 bf6d206 (migrations 20261103120000 / 140000 / 160000 run by owner). Rules: .claud |
 | [hermes-bots.md](jobs/doing/hermes-bots.md) | 2 | 3 | - [ ] SEO/AEO accuracy: owner says amgo ranks don't match the adayfresh website project — ask what to compare  |
 | [jadore-launch.md](jobs/doing/jadore-launch.md) | 7 | 2 | AGD notes: `01-AGD/02-hape/_notes/jadore.md` (media, clip language check) · `02-hape/_notes/3-marketing/social |
 | [marketing-plan.md](jobs/doing/marketing-plan.md) | 8 | 3 | Design: [project/jobs/plans/marketing-plan.md](../plans/marketing-plan.md) |

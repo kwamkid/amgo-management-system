@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (28)
+**Contents** (29)
+- 2026-11-27 — Typing a space in the task description turned into "&nbsp;" garbage · fixed `16c727b`
 - 2026-11-22 — /marketing/[brand] reloads data forever; phone shows 0 tasks · fixed (uncommitted)
 - 2026-11-19 — Approve button pushed off screen (/leaves/management) + weak sidebar contrast · fixed `f2c833b`
 - 2026-11-18 — Person strip count badge digits cut off (/tasks) · fixed `936d08f`
@@ -35,6 +36,11 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-11-27 — Typing a space in the task description turned into "&nbsp;" garbage · fixed `16c727b`
+- Symptom: /tasks → เพิ่มงาน → description box (RichTextEditor): after a space the box showed `&nbsp;` and got worse with each keystroke.
+- Root cause: Chrome returns a trailing space as `&nbsp;` in innerHTML; with no tags `sanitizeRichText` treated it as plain text and escaped `&` again → `&amp;nbsp;`, and the editor wrote that back into the DOM.
+- Fix: decode entities before escaping in the plain-text branch (idempotent) — lib/utils/richText.ts; test in scripts/test-rich-text.mjs. UAT-0358.
 
 ---
 

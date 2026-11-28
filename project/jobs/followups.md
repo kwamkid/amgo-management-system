@@ -18,3 +18,5 @@
 - [ ] 2026-11-24 · marketing-plan · J'adore sales KPI still '—' → check aoo has J'adore sales since 22 Nov (sales_summary brand J'adore); none = launch not selling yet, fine
 - [ ] 2026-11-30 · cron-monitor · no cron-job.org failure mails all week → tell owner to delete the Inactive old jobs (AMGO + AooSocial folders; all 11 AooSocial ones are in its tick schedule)
 - [ ] 2026-11-27 · abc-year-end · sponsor replies due (prize tiers taken per supplier) → fill prize list on sponsor page; gaps → tell owner which tiers still need a sponsor
+- [ ] 2026-11-30 · web-scan · after the 02:00 TH scan: Discord System Alerts has no "ต่อ SSH ไม่ได้" for yuttana/amgovenger/ampstark (ssh.* A records added in CF 29 Nov) → any left: check web_jobs raw_log
+- [ ] 2026-12-01 · aoosite-ci · GitHub Actions quota resets (owner) → `gh run list -R kwamkid/aoosite -L 10`: seo-sync + analytics-rollup green again; still "payments have failed" → tell owner

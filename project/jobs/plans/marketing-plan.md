@@ -1,7 +1,7 @@
 # Marketing plan & action plan per brand (amgo) — design draft 2026-11-21
 
 > Owner asks: simple marketing plan + action plan for our business, per brand, KPI tracker, synced with amgo tasks, aoosocial and aoocommerce. Decisions (owner 2026-11-21): lives in **amgo** · KPI numbers **pulled automatically** (no manual entry where a source exists) · content calendar **per post** · access = **admin + brand manager of that brand** (others see only tasks assigned to them).
-> First real plan to load: J'adore launch (AGD `02-hape/_notes/3-marketing/social-plan.md` → "[J'adore] Launch plan").
+> First real plan to load: J'adore launch (AGD `02-hape/.ai/3-marketing/social-plan.md` → "[J'adore] Launch plan").
 
 <!-- toc -->
 **Contents** (5)

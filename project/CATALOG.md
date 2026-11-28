@@ -54,11 +54,13 @@
 ### jobs/doing/
 | File | KB | Sections | About |
 |---|---|---|---|
-| [abc-year-end.md](jobs/doing/abc-year-end.md) | 3 | 2 | Notes live in AGD: `01-AGD/10-abcthebaby/_notes/` (log.md · next.md · 3-marketing/social-plan.md · 4-knowledge |
+| [abc-year-end.md](jobs/doing/abc-year-end.md) | 3 | 2 | Notes live in AGD: `01-AGD/10-abcthebaby/.ai/` (log.md · next.md · 3-marketing/social-plan.md · 4-knowledge/le |
 | [cron-monitor.md](jobs/doing/cron-monitor.md) | 3 | 2 | Read first: lib/cron/schedule.ts · lib/cron/runner.ts · aoocommerce lib/cron/groups.ts, app/api/cron/[group]/r |
+| [dropbox-company-layout.md](jobs/doing/dropbox-company-layout.md) | 2 | 1 | Template `Dropbox/99.1-CoWork-Project/99-Templates/company/` (function folders → work folders; brands as subfo |
+| [edith-second-brain.md](jobs/doing/edith-second-brain.md) | 3 | 1 | Plan: [../plans/edith-second-brain-2026-11-28.md](../plans/edith-second-brain-2026-11-28.md) · rules: Dropbox  |
 | [expenses.md](jobs/doing/expenses.md) | 6 | 2 | - [x] Built + pushed 7c50694 bf6d206 (migrations 20261103120000 / 140000 / 160000 run by owner). Rules: .claud |
 | [hermes-bots.md](jobs/doing/hermes-bots.md) | 2 | 3 | - [ ] SEO/AEO accuracy: owner says amgo ranks don't match the adayfresh website project — ask what to compare  |
-| [jadore-launch.md](jobs/doing/jadore-launch.md) | 7 | 2 | AGD notes: `01-AGD/02-hape/_notes/jadore.md` (media, clip language check) · `02-hape/_notes/3-marketing/social |
+| [jadore-launch.md](jobs/doing/jadore-launch.md) | 7 | 2 | AGD notes: `01-AGD/02-hape/.ai/jadore.md` (media, clip language check) · `02-hape/.ai/3-marketing/social-plan. |
 | [marketing-plan.md](jobs/doing/marketing-plan.md) | 8 | 3 | Design: [project/jobs/plans/marketing-plan.md](../plans/marketing-plan.md) |
 | [stokke-order.md](jobs/doing/stokke-order.md) | 6 | 2 | - [x] STK #5 draft round built from legacy dump + aoo live and pushed to amgo /import as `STK5-stokke` (16 lin |
 | [tasks-edith.md](jobs/doing/tasks-edith.md) | 5 | 1 | Plan: [tasks-edith.md](../plans/tasks-edith.md). This file = open items only. |
@@ -72,6 +74,7 @@
 ### jobs/plans/
 | File | KB | Sections | About |
 |---|---|---|---|
+| [edith-second-brain-2026-11-28.md](jobs/plans/edith-second-brain-2026-11-28.md) | 5 | 4 | **Status 28 Nov 20:35 TH:** A ✅ (no amgo code change — Edith uses GET /people + /tasks?assignee=) · B ✅ live ( |
 | [marketing-plan.md](jobs/plans/marketing-plan.md) | 4 | 5 | Owner asks: simple marketing plan + action plan for our business, per brand, KPI tracker, synced with amgo tas |
 | [tasks-edith.md](jobs/plans/tasks-edith.md) | 6 | 7 | Owner wants the task system (/tasks) easy enough that staff actually use it, working together with the Edith D |
 | [voice-tasks.md](jobs/plans/voice-tasks.md) | 14 | 14 | Drafted 2026-11-17 from an owner chat (design first, build later in Claude Code). |

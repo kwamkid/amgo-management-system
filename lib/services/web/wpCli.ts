@@ -95,7 +95,10 @@ export function sshRun(
       })
       .on('error', (e) => {
         clearTimeout(timer)
-        reject(new Error(`ต่อ SSH ไม่ได้: ${e.message}`))
+        // ssh2 can fail with an empty message (e.g. handshake reset behind a Cloudflare-proxied
+        // hostname) — fall back to the error code and always name the host so the alert is actionable
+        const why = e.message || (e as NodeJS.ErrnoException).code || 'เชื่อมต่อไม่สำเร็จ'
+        reject(new Error(`ต่อ SSH ไม่ได้ (${target.host}:${target.port || 22}): ${why}`))
       })
       .connect({
         host: target.host,

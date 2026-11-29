@@ -21,3 +21,4 @@
 - [ ] 2026-11-30 · web-scan · after the 02:00 TH scan: Discord System Alerts has no "ต่อ SSH ไม่ได้" for yuttana/amgovenger/ampstark (ssh.* A records added in CF 29 Nov) → any left: check web_jobs raw_log
 - [ ] 2026-12-01 · aoosite-ci · GitHub Actions quota resets (owner) → `gh run list -R kwamkid/aoosite -L 10`: seo-sync + analytics-rollup green again; still "payments have failed" → tell owner
 - [ ] 2026-12-04 · edith-second-brain · Fri 16:00 TH: did the owner get the weekly "unanswered questions + newly blocked files" DM from Jarvis (`/root/hermes_questions.py`)? → if not, check `crontab -l` and run it with `--dry` on the VPS
+- [ ] 2026-12-01 · agdragon-mail · `dig +short NS agdragon.co.th @8.8.8.8` = bryce/daisy.ns.cloudflare.com and MX = smtp.google.com → tell owner to press "ตั้งค่าการเปลี่ยนเส้นทาง"/re-check in Google Admin domains (status should turn green); still SiteGround NS → owner checks the .co.th registrar saved the change

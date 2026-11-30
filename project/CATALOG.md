@@ -29,7 +29,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [bugs.md](bugs/bugs.md) | 1 | 0 | One entry: `## YYYY-MM-DD · area · symptom` + what is known. Fixed → move it to `bugs_fixed.md` with root caus |
-| [bugs_fixed.md](bugs/bugs_fixed.md) | 99 | 29 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
+| [bugs_fixed.md](bugs/bugs_fixed.md) | 100 | 30 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
 
 ### business/
 | File | KB | Sections | About |
@@ -46,7 +46,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [devplan.md](jobs/devplan.md) | 131 | 52 | คิวงาน + สิ่งที่ทำเสร็จแล้ว · Append-only via `/memo` |
-| [followups.md](jobs/followups.md) | 3 | 0 | Never block closing a topic. `/todo` lists the ones due. Format: `- [ ] YYYY-MM-DD · <topic> · <check> → <acti |
+| [followups.md](jobs/followups.md) | 4 | 0 | Never block closing a topic. `/todo` lists the ones due. Format: `- [ ] YYYY-MM-DD · <topic> · <check> → <acti |
 | [ideas.md](jobs/ideas.md) | 5 | 5 | Quick thoughts that don't fit devplan / learning / rules / component. |
 | [owner-checks.md](jobs/owner-checks.md) | 3 | 1 | Checks only the owner can do (real shop · real money · real device). Never block closing a topic. |
 | [todo.md](jobs/todo.md) | 1 | 1 | Starting a topic = move its section to `doing/<topic>.md`. Every report ends with one line: ✅ ปิดจ๊อบได้ · ⏳ ป |

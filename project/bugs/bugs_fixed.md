@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (29)
+**Contents** (30)
+- 2026-11-30 — Jarvis/Friday/Edith all answer "HTTP 401: invalid x-api-key" · fixed (VPS only)
 - 2026-11-27 — Typing a space in the task description turned into "&nbsp;" garbage · fixed `16c727b`
 - 2026-11-22 — /marketing/[brand] reloads data forever; phone shows 0 tasks · fixed (uncommitted)
 - 2026-11-19 — Approve button pushed off screen (/leaves/management) + weak sidebar contrast · fixed `f2c833b`
@@ -36,6 +37,10 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-11-30 — Jarvis/Friday/Edith all answer "HTTP 401: invalid x-api-key" · fixed (VPS only)
+- **Cause:** the shared bot Anthropic key (`/root/.anthropic_key` = every profile `.env`) was revoked; config was fine.
+- **Fix:** test each key without printing it (`curl /v1/models` → 200/401) · owner made a new bot key → `pbpaste | ssh` into `/root/.anthropic_key` + `profiles/{jarvis,friday,edith}/.env` (backups `*.bak-20261130*`) → `hermes gateway restart` → `hermes -p jarvis chat -q` answered · clipboard cleared. Rule note in `01-AGD/.claude/rules/domains/hermes-bots.md`.
 
 ## 2026-11-27 — Typing a space in the task description turned into "&nbsp;" garbage · fixed `16c727b`
 - Symptom: /tasks → เพิ่มงาน → description box (RichTextEditor): after a space the box showed `&nbsp;` and got worse with each keystroke.

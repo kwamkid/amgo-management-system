@@ -38,6 +38,13 @@ check('พิมพ์ช่องว่างในตัวแก้ไข (in
   assert.equal(sanitizeRichText(sanitizeRichText('R&D')), 'R&amp;D')
 })
 
+check('ผลนิ่ง: sanitize ซ้ำได้ค่าเดิม — ไม่งั้นตัวแก้ไขเขียน DOM ทับทุกครั้งที่กดเว้นวรรค (บั๊ก 30 พ.ย.)', () => {
+  for (const html of ['ส่งรูป&nbsp;', '&nbsp;', 'a &nbsp;b', 'R&amp;D&nbsp;', '<b>a</b>&nbsp;', ' x ']) {
+    const once = sanitizeRichText(html)
+    assert.equal(sanitizeRichText(once), once, html)
+  }
+})
+
 check('แปลงเป็นตัวหนังสือล้วน (บอท/ค้นหา)', () => {
   assert.equal(richTextToPlain('<b>โทร</b>หาพี่ตุ้ม<ul><li>ขอราคา</li><li>ขอแคตตาล็อก</li></ul>'), 'โทรหาพี่ตุ้ม\n• ขอราคา\n• ขอแคตตาล็อก')
   assert.equal(richTextToPlain('ข้อความธรรมดา'), 'ข้อความธรรมดา')

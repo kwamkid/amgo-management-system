@@ -29,7 +29,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [bugs.md](bugs/bugs.md) | 1 | 0 | One entry: `## YYYY-MM-DD · area · symptom` + what is known. Fixed → move it to `bugs_fixed.md` with root caus |
-| [bugs_fixed.md](bugs/bugs_fixed.md) | 100 | 30 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
+| [bugs_fixed.md](bugs/bugs_fixed.md) | 101 | 31 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
 
 ### business/
 | File | KB | Sections | About |

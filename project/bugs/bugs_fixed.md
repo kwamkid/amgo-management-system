@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (30)
+**Contents** (31)
+- 2026-12-01 — Space in the task description wiped the space and threw the caret to the start · fixed `d71f597`
 - 2026-11-30 — Jarvis/Friday/Edith all answer "HTTP 401: invalid x-api-key" · fixed (VPS only)
 - 2026-11-27 — Typing a space in the task description turned into "&nbsp;" garbage · fixed `16c727b`
 - 2026-11-22 — /marketing/[brand] reloads data forever; phone shows 0 tasks · fixed (uncommitted)
@@ -37,6 +38,11 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-12-01 — Space in the task description wiped the space and threw the caret to the start · fixed `d71f597`
+- Symptom: /tasks → เพิ่มงาน → รายละเอียดงาน (RichTextEditor): each space bar press lost the space and moved the caret to the start of the box (staff report to the owner, 30 Nov). Regression from the 27 Nov `&nbsp;` fix below.
+- Root cause: `sanitizeRichText` was not stable for plain text ending in a space: `&nbsp;` decoded to U+00A0, which the next pass's `trim()` removed. The editor's sync effect saw value ≠ DOM and rewrote `innerHTML` on every space.
+- Fix: trim after decoding (lib/utils/richText.ts) + the editor skips the DOM sync when the value is the one it just emitted (components/aoo/rich-text.tsx). Stability test added in scripts/test-rich-text.mjs. Not pressed in a browser by Claude. UAT-0437.
 
 ## 2026-11-30 — Jarvis/Friday/Edith all answer "HTTP 401: invalid x-api-key" · fixed (VPS only)
 - **Cause:** the shared bot Anthropic key (`/root/.anthropic_key` = every profile `.env`) was revoked; config was fine.

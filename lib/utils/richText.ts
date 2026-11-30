@@ -35,7 +35,10 @@ const decodeEntities = (s: string) =>
 export function sanitizeRichText(input: string | null | undefined): string {
   const s = (input ?? '').trim()
   if (!s) return ''
-  if (!looksLikeHtml(s)) return escapeHtml(decodeEntities(s)).replace(/\r?\n/g, '<br>')
+  // trim again after decoding: a trailing space arrives as &nbsp;, decodes to U+00A0, and the next pass
+  // would trim it — output must be stable (sanitize(sanitize(x)) === sanitize(x)) or the editor resets
+  // its DOM on every space typed (bug 30 Nov 69)
+  if (!looksLikeHtml(s)) return escapeHtml(decodeEntities(s).trim()).replace(/\r?\n/g, '<br>')
   return s
     .replace(/<(script|style|iframe|object|embed)\b[\s\S]*?<\/\1\s*>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')

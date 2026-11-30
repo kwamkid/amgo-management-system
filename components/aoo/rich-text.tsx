@@ -48,9 +48,11 @@ export function RichTextEditor({
   const [active, setActive] = useState<Set<Cmd>>(new Set())
 
   // ใส่ค่าเข้า DOM เฉพาะตอนต่างจากที่พิมพ์อยู่ — ไม่งั้นเคอร์เซอร์เด้งไปต้นช่องทุกตัวอักษร
+  // ค่าที่ช่องนี้ส่งออกไปเองล่าสุด — ค่าเดิมวนกลับมาไม่ต้องแตะ DOM (กันเคอร์เซอร์เด้ง/ตัวอักษรหายตอนพิมพ์)
+  const emitted = useRef<string | null>(null)
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || value === emitted.current) return
     const next = sanitizeRichText(value)
     if (sanitizeRichText(el.innerHTML) !== next) el.innerHTML = next
   }, [value])
@@ -70,7 +72,11 @@ export function RichTextEditor({
     return () => document.removeEventListener('selectionchange', onSel)
   }, [])
 
-  const emit = () => onChange(sanitizeRichText(ref.current?.innerHTML ?? ''))
+  const emit = () => {
+    const html = sanitizeRichText(ref.current?.innerHTML ?? '')
+    emitted.current = html
+    onChange(html)
+  }
 
   const run = (cmd: Cmd) => {
     ref.current?.focus()

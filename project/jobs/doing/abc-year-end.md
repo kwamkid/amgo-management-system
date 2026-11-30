@@ -15,7 +15,7 @@ Notes live in AGD: `01-AGD/10-abcthebaby/.ai/` (log.md · next.md · 3-marketing
 - [ ] รอคุณแอม: contact section on the sponsor page is still placeholders (name · phone · LINE · email of the coordinator)
 - [ ] Stale copies show old dates (4 Jan / 9 Jan, ฿2,000 threshold, old prizes): Claude Doc https://claude.ai/artifact/YKFN5xwBxA5VYAdri5sm5j · PDF `01-AGD/10-abcthebaby/.ai/3-marketing/sponsor-lucky-draw-2570.pdf` · `3-marketing/year-end-2026.html` → update or drop (ask owner)
 - [ ] รอคุณแอม: who files the ชิงโชค permit before 1 Dec (Mega = Bang Phli district office) + rules text stating who pays the 5% withholding tax on prizes > ฿1,000 — 2026-11-29: WHT decided = ABC pays the 5% for winners (write into rules); permit filer still undecided
-- [ ] Build the QR → LINE OA ticket system — owner decided 2026-11-29: build in aoo (read aoo-techstack first). Not started; needed by 1 Dec
+- [ ] Ticket system → moved to aoocommerce topic `marketing-activities` (project/jobs/doing/marketing-activities.md): per-bill floor(net/1000), feature under new Marketing tools group. Tick here when it ships
 - [x] aoo points: owner decided 2026-11-29 — nothing extra, customers only get lottery tickets
 - [ ] รอคุณแอม: open questions from the plan — are "คลังหลัก RAMA2" POS sales ABC's? · why GB year-end fell · budget · next fair date
 

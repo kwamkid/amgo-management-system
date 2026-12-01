@@ -32,7 +32,21 @@ const nextConfig: NextConfig = {
   //
   // preview deployment ใช้โฮสต์คนละชื่อ (amgo-management-git-...) จึงไม่โดน
   async redirects() {
+    // Public brand pages live at /<brand>/<who>/<page> (owner 2026-12-01).
+    // Old links already sent to customers/staff keep working through these.
+    const PAGE_MOVES: [string, string][] = [
+      ['/pricelist/b2s-toys.html', '/hape/b2s/pricelist-toys.html'],
+      ['/pricelist/b2s-toys.xlsx', '/hape/b2s/pricelist-toys.xlsx'],
+      ['/pricelist/b2s-stationery.html', '/hape/b2s/pricelist-stationery.html'],
+      ['/pricelist/b2s-stationery.xlsx', '/hape/b2s/pricelist-stationery.xlsx'],
+      ['/pricelist/toys-hape-jadore-flower-monaco.html', '/hape/all/pricelist.html'],
+      ['/pricelist/toys-hape-jadore-flower-monaco.xlsx', '/hape/all/pricelist.xlsx'],
+      ['/pricelist/mall-central-toys.html', '/hape/all/pricelist.html'],
+      ['/hape/new-items-c5/:file*', '/hape/team/new-items-c5/:file*'],
+      ['/jadore/pricelist-c1/:file*', '/hape/team/new-items-c5'],
+    ]
     return [
+      ...PAGE_MOVES.map(([source, destination]) => ({ source, destination, permanent: false })),
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'amgo-management.vercel.app' }],

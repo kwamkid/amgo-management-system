@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecast Revenue — J'adore + Hape Pocket Money · Central 20 สาขา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from amgo app/globals.css (type scale · spacing · radius · warm palette) */
+:root{
+  --warm-0:#FFFFFF;--warm-50:#FBF8F5;--warm-100:#F4EFEA;--warm-150:#ECE6DF;--warm-200:#DDD5CB;
+  --warm-500:#7A6E60;--warm-700:#3E3530;--warm-900:#1A1411;
+  --bg-app:var(--warm-50);--bg-surface:var(--warm-0);--bg-sunken:var(--warm-100);
+  --fg-1:var(--warm-900);--fg-2:var(--warm-700);--fg-3:var(--warm-500);
+  --border-1:var(--warm-150);--border-2:var(--warm-200);
+  --font-sans:"IBM Plex Sans Thai","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-stat:26px;--fs-h2:32px;--fs-h1:44px;
+  --lh-tight:1.15;--lh-snug:1.3;--lh-normal:1.5;
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-7:32px;--s-8:40px;--s-9:56px;
+  --r-md:8px;--r-lg:12px;--r-xl:16px;
+  /* page accents: brand colours */
+  --jadore:#8969D3;--jadore-soft:#F3F0FA;--hape:#E2231A;
+  --tier-a:#8969D3;--tier-b:#B49BE6;--tier-c:#D9CDF3;--on-brand:#FFFFFF;
+  --logo:48px;--wrap:1120px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans);color:var(--fg-1);background:var(--bg-app);font-size:var(--fs-body);line-height:var(--lh-normal)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
+header{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin-bottom:var(--s-7)}
+.logos{display:flex;align-items:center;gap:var(--s-7);flex-wrap:wrap}
+.logos img{height:var(--logo);width:auto;display:block}
+.logos .x{color:var(--fg-3);font-size:var(--fs-h3)}
+.tag{font-size:var(--fs-caption);color:var(--fg-3)}
+h1{font-size:var(--fs-h2);margin:0 0 var(--s-2);line-height:var(--lh-snug)}
+h2{font-size:var(--fs-h3);margin:var(--s-9) 0 var(--s-4);line-height:var(--lh-snug)}
+.sub{color:var(--fg-2);margin:0;font-size:var(--fs-h4)}
+.banner{margin:var(--s-7) 0 var(--s-6);padding:var(--s-5) var(--s-6);border-radius:var(--r-xl);background:var(--jadore);color:var(--on-brand);font-size:var(--fs-h3);font-weight:600;line-height:var(--lh-snug)}
+.banner b{font-size:var(--fs-h2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4)}
+.kpi{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5)}
+.kpi .l{font-size:var(--fs-caption);color:var(--fg-3)}
+.kpi .v{font-size:var(--fs-h2);font-weight:700;margin-top:var(--s-1);line-height:var(--lh-tight)}
+.kpi .n{font-size:var(--fs-caption);color:var(--fg-3);margin-top:var(--s-1)}
+.kpi.hi{background:var(--jadore-soft);border-color:var(--jadore)}
+.scroll{overflow-x:auto;background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg)}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+th,td{padding:var(--s-3) var(--s-4);text-align:right;border-bottom:1px solid var(--border-1);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{background:var(--bg-sunken);font-weight:600;font-size:var(--fs-caption);color:var(--fg-2)}
+tr:last-child td{border-bottom:0}
+tr.total td{font-weight:700;background:var(--jadore-soft)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:var(--s-2);vertical-align:middle}
+.dA{background:var(--tier-a)}.dB{background:var(--tier-b)}.dC{background:var(--tier-c)}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
+.tier{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-6)}
+.tier h3{margin:0 0 var(--s-2);font-size:var(--fs-h4)}
+.tier .stores{font-size:var(--fs-h1);font-weight:700;line-height:var(--lh-tight)}
+.tier .stores small{font-size:var(--fs-body);font-weight:500;color:var(--fg-3)}
+.tier ul{margin:var(--s-4) 0 0;padding-left:var(--s-5);font-size:var(--fs-body)}
+.tier li{margin:var(--s-1) 0}
+.tier.A{border-top:6px solid var(--tier-a)}.tier.B{border-top:6px solid var(--tier-b)}.tier.C{border-top:6px solid var(--tier-c)}
+.bars{margin-top:var(--s-4);background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
+.bar{display:grid;grid-template-columns:160px 1fr 130px;align-items:center;gap:var(--s-4);margin:var(--s-3) 0;font-size:var(--fs-body)}
+.bar b{text-align:right}
+.track{height:28px;background:var(--bg-sunken);border-radius:var(--r-md);overflow:hidden}
+.fill{height:100%}
+.fA{background:var(--tier-a)}.fB{background:var(--tier-b)}.fC{background:var(--tier-c)}
+.w339{width:100%}.w234{width:69%}.w61{width:18%}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
+.pbox{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-6)}
+.pbox.j{border-top:6px solid var(--jadore)}.pbox.h{border-top:6px solid var(--hape)}
+.pbox h3{margin:0 0 var(--s-1);font-size:var(--fs-h4)}
+.pbox .price{font-size:var(--fs-body);color:var(--fg-2);margin-bottom:var(--s-4)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-3)}
+.grid figure{margin:0;text-align:center;font-size:var(--fs-caption);color:var(--fg-2)}
+.grid img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-md)}
+.notes{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6);font-size:var(--fs-body)}
+.notes li{margin:var(--s-2) 0}
+footer{margin-top:var(--s-9);font-size:var(--fs-caption);color:var(--fg-3);text-align:center}
+@media (max-width:820px){
+  :root{--logo:36px}
+  .wrap{padding:var(--s-6) var(--s-4) var(--s-8)}
+  h1{font-size:var(--fs-h3)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi .v{font-size:var(--fs-stat)}
+  .tiers,.products{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .bar{grid-template-columns:110px 1fr 100px}
+  .banner{font-size:var(--fs-h4)}.banner b{font-size:var(--fs-h3)}
+}
+@media print{body{background:var(--bg-surface)}.wrap{padding:var(--s-4)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logos"><img src="img/jadore.png" alt="J'adore"><img src="img/hape.png" alt="Hape"><span class="x">×</span><img src="img/central.svg" alt="Central"></div>
+  <div class="tag">AG Dragon Co., Ltd. · ธันวาคม 2569</div>
+</header>
+
+<h1>Forecast Revenue — J'adore + Hape Pocket Money ที่ Central</h1>
+<p class="sub">ประมาณการยอดขายเมื่อวางสินค้าที่ Central Department Store แบ่งสาขาเป็น 3 tier ตามทำเลและ traffic ของห้าง</p>
+
+<div class="banner">คิดจากการวางขายพร้อมกัน <b>20 สาขา</b> · ประมาณการยอดขาย <b>≈ ฿634,000 / เดือน</b></div>
+
+<div class="kpis">
+  <div class="kpi"><div class="l">จำนวนสาขา</div><div class="v">20</div><div class="n">A 5 · B 8 · C 7</div></div>
+  <div class="kpi"><div class="l">ยอดขายต่อวัน (20 สาขา)</div><div class="v">฿21,100</div><div class="n">108 ชิ้น / วัน</div></div>
+  <div class="kpi"><div class="l">ธันวาคม (15–31 ธ.ค. · 17 วัน)</div><div class="v">฿359,000</div><div class="n">1,836 ชิ้น</div></div>
+  <div class="kpi hi"><div class="l">เดือนเต็ม (30 วัน)</div><div class="v">฿634,000</div><div class="n">3,240 ชิ้น</div></div>
+</div>
+
+<h2>แบ่งสาขาเป็น 3 tier</h2>
+<div class="tiers">
+  <div class="tier A">
+    <h3>Tier A — กลางเมือง</h3>
+    <div class="stores">5 <small>สาขา</small></div>
+    <ul>
+      <li>ห้าง traffic สูง กลางเมือง</li>
+      <li>J'adore <b>10</b> ชิ้น/วัน/สาขา</li>
+      <li>Pocket Money <b>1.5</b> ชิ้น/วัน/สาขา</li>
+      <li>≈ <b>฿2,260</b>/วัน/สาขา</li>
+    </ul>
+  </div>
+  <div class="tier B">
+    <h3>Tier B — รอบนอก</h3>
+    <div class="stores">8 <small>สาขา</small></div>
+    <ul>
+      <li>ห้างในกรุงเทพฯ รอบนอก / ปริมณฑล</li>
+      <li>J'adore <b>4</b> ชิ้น/วัน/สาขา</li>
+      <li>Pocket Money <b>1</b> ชิ้น/วัน/สาขา</li>
+      <li>≈ <b>฿976</b>/วัน/สาขา</li>
+    </ul>
+  </div>
+  <div class="tier C">
+    <h3>Tier C — ต่างจังหวัด</h3>
+    <div class="stores">7 <small>สาขา</small></div>
+    <ul>
+      <li>ห้างในต่างจังหวัด</li>
+      <li>J'adore <b>1</b> ชิ้น/วัน/สาขา</li>
+      <li>Pocket Money <b>0.5</b> ชิ้น/วัน/สาขา</li>
+      <li>≈ <b>฿289</b>/วัน/สาขา</li>
+    </ul>
+  </div>
+</div>
+
+<h2>ยอดขายต่อสาขา</h2>
+<div class="scroll">
+<table>
+  <tr><th>Tier</th><th>J'adore ชิ้น/วัน</th><th>Pocket Money ชิ้น/วัน</th><th>฿ / วัน</th><th>฿ / สัปดาห์</th><th>฿ / เดือน (30 วัน)</th></tr>
+  <tr><td><span class="dot dA"></span>A — กลางเมือง</td><td>10</td><td>1.5</td><td>2,260</td><td>15,820</td><td>67,800</td></tr>
+  <tr><td><span class="dot dB"></span>B — รอบนอก</td><td>4</td><td>1</td><td>976</td><td>6,832</td><td>29,280</td></tr>
+  <tr><td><span class="dot dC"></span>C — ต่างจังหวัด</td><td>1</td><td>0.5</td><td>289</td><td>2,023</td><td>8,670</td></tr>
+</table>
+</div>
+
+<h2>ยอดขายรวม 20 สาขา แยกตาม tier</h2>
+<div class="scroll">
+<table>
+  <tr><th>Tier</th><th>สาขา</th><th>ชิ้น / วัน</th><th>฿ / วัน</th><th>฿ / สัปดาห์</th><th>ธ.ค. 17 วัน</th><th>เดือนเต็ม 30 วัน</th></tr>
+  <tr><td><span class="dot dA"></span>A — กลางเมือง</td><td>5</td><td>57.5</td><td>11,300</td><td>79,100</td><td>192,100</td><td>339,000</td></tr>
+  <tr><td><span class="dot dB"></span>B — รอบนอก</td><td>8</td><td>40</td><td>7,808</td><td>54,656</td><td>132,736</td><td>234,240</td></tr>
+  <tr><td><span class="dot dC"></span>C — ต่างจังหวัด</td><td>7</td><td>10.5</td><td>2,023</td><td>14,161</td><td>34,391</td><td>60,690</td></tr>
+  <tr class="total"><td>รวม 20 สาขา</td><td>20</td><td>108</td><td>21,131</td><td>147,917</td><td>359,227</td><td>633,930</td></tr>
+</table>
+</div>
+
+<div class="bars">
+  <div class="bar"><span><span class="dot dA"></span>Tier A</span><div class="track"><div class="fill fA w339"></div></div><b>฿339,000</b></div>
+  <div class="bar"><span><span class="dot dB"></span>Tier B</span><div class="track"><div class="fill fB w234"></div></div><b>฿234,240</b></div>
+  <div class="bar"><span><span class="dot dC"></span>Tier C</span><div class="track"><div class="fill fC w61"></div></div><b>฿60,690</b></div>
+</div>
+
+<h2>ยอดขายรวม 20 สาขา แยกตามสินค้า</h2>
+<div class="scroll">
+<table>
+  <tr><th>สินค้า</th><th>ราคาขาย</th><th>ชิ้น / วัน</th><th>฿ / วัน</th><th>ธ.ค. 17 วัน</th><th>เดือนเต็ม 30 วัน</th></tr>
+  <tr><td>J'adore Squish</td><td>฿199</td><td>89</td><td>17,711</td><td>1,513 ชิ้น · ฿301,087</td><td>2,670 ชิ้น · ฿531,330</td></tr>
+  <tr><td>Hape Pocket Money</td><td>เฉลี่ย ~฿180</td><td>19</td><td>3,420</td><td>323 ชิ้น · ฿58,140</td><td>570 ชิ้น · ฿102,600</td></tr>
+  <tr class="total"><td>รวม</td><td></td><td>108</td><td>21,131</td><td>1,836 ชิ้น · ฿359,227</td><td>3,240 ชิ้น · ฿633,930</td></tr>
+</table>
+</div>
+
+<h2>สินค้าที่วางขาย</h2>
+<div class="products">
+  <div class="pbox j">
+    <h3>J'adore Squish — 7 รุ่น 33 สี + แพ็ก 3 ชิ้น</h3>
+    <div class="price">ราคาขาย ฿199 · แพ็ก 3 ชิ้น ฿499</div>
+    <div class="grid">
+      <figure><img src="img/852428.jpg" alt=""><figcaption>Magic Orb</figcaption></figure>
+      <figure><img src="img/852423.jpg" alt=""><figcaption>Fun Cube</figcaption></figure>
+      <figure><img src="img/852442.jpg" alt=""><figcaption>Gum Droppable</figcaption></figure>
+      <figure><img src="img/852436.jpg" alt=""><figcaption>Spiky Orb</figcaption></figure>
+      <figure><img src="img/852459.jpg" alt=""><figcaption>Cloud Dino &amp; Unicorn</figcaption></figure>
+      <figure><img src="img/854517.jpg" alt=""><figcaption>Glitter Cloud</figcaption></figure>
+      <figure><img src="img/854523.jpg" alt=""><figcaption>Glow Squish</figcaption></figure>
+      <figure><img src="img/854970.jpg" alt=""><figcaption>Squish 3PK</figcaption></figure>
+    </div>
+  </div>
+  <div class="pbox h">
+    <h3>Hape Pocket Money — 10 รุ่น</h3>
+    <div class="price">ราคาขาย ฿129 – ฿189</div>
+    <div class="grid">
+      <figure><img src="img/E6600.jpg" alt=""><figcaption>Mini Maze</figcaption></figure>
+      <figure><img src="img/E6607.jpg" alt=""><figcaption>Block Puzzlers</figcaption></figure>
+      <figure><img src="img/E6608.jpg" alt=""><figcaption>Matchstix</figcaption></figure>
+      <figure><img src="img/E6609.jpg" alt=""><figcaption>Tiny Tangram</figcaption></figure>
+      <figure><img src="img/E6611.jpg" alt=""><figcaption>Avocado Fidget</figcaption></figure>
+      <figure><img src="img/E1025.jpg" alt=""><figcaption>Rainbow Pan Pipe</figcaption></figure>
+      <figure><img src="img/E6612.jpg" alt=""><figcaption>Spinning UFO</figcaption></figure>
+      <figure><img src="img/E6613.jpg" alt=""><figcaption>Travel Puzzle</figcaption></figure>
+      <figure><img src="img/E6622.jpg" alt=""><figcaption>Sliding Puzzle</figcaption></figure>
+      <figure><img src="img/E6606.jpg" alt=""><figcaption>Bouncy Ball</figcaption></figure>
+    </div>
+  </div>
+</div>
+
+<h2>สมมติฐานที่ใช้ประเมิน</h2>
+<div class="notes">
+  <ul>
+    <li><b>วางขายพร้อมกัน 20 สาขา</b> แบ่งเป็น Tier A กลางเมือง 5 สาขา · Tier B รอบนอก 8 สาขา · Tier C ต่างจังหวัด 7 สาขา</li>
+    <li>ยอดขายต่อวันต่อสาขาประเมินตามทำเลและ traffic ของห้าง: กลางเมือง › รอบนอก › ต่างจังหวัด</li>
+    <li>ราคาขายตามราคาปลีก: J'adore ฿199 · Pocket Money ฿129–฿189 (ใช้ราคาเฉลี่ย ~฿180)</li>
+    <li>เดือนธันวาคมคิดจากวางขายวันที่ 15 ธ.ค. (17 วัน) · ถ้าวางได้เร็วกว่านี้ยอดจะเพิ่มตามจำนวนวัน</li>
+    <li>เป็นตัวเลขประมาณการ ยังไม่รวมผลจากโปรโมชันหรือการจัดวางพิเศษ (end cap · ชั้นหน้าแคชเชียร์) ซึ่งช่วยเพิ่มยอดได้</li>
+  </ul>
+</div>
+
+<footer>AG Dragon Co., Ltd. · ผู้นำเข้าและจัดจำหน่าย Hape และ J'adore ในประเทศไทย · ข้อมูลประมาณการ ธันวาคม 2569</footer>
+</div>
+</body>
+</html>

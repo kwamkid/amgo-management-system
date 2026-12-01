@@ -1,7 +1,8 @@
 <!-- toc -->
-**Contents** (3)
+**Contents** (4)
 - 🤖 Hermes bots (Jarvis · Friday · Edith) — 2026-10-31
 - 2026-11-04 — brief page + bots can update tasks
+- 2026-12-02 — morning brief: counter sales + tasks by person
 - Resume note
 <!-- /toc -->
 
@@ -11,12 +12,17 @@
 - [ ] AGD backlog in /Users/ampstark/Dropbox/99.1-CoWork-Project/01-AGD/memo/todo.md "Hermes bots": brand kits Stokke/GB/Tommee Tippee · Friday aoo brand API (cost-stripped) · Higgsfield key · aoo-side `sales_summary compare`, `stock max_qty/cost_value` · abcthebaby.com tracked SEO keywords.
 
 ## 2026-11-04 — brief page + bots can update tasks
-- [ ] Push amgo (/brief page, POST /api/bot/brief, table daily_briefs already applied) — until deployed the 04:00 DM says "หน้าสรุปยังไม่พร้อม".
+- [ ] รอคุณแอม: OK to commit+push the uncommitted /brief code (app/(admin)/brief/, app/api/bot/brief/, lib/services/briefService.ts, components/shared/BarList.tsx, migration 20261104090000_daily_briefs.sql already applied) — typecheck first. Push amgo (/brief page, POST /api/bot/brief, table daily_briefs already applied) — until deployed the 04:00 DM says "หน้าสรุปยังไม่พร้อม".
 - [ ] Check the first real 04:00 brief on /brief (charts, mobile) after deploy.
 - [ ] Owner said "สั่งซื้อ done 29/10" — ask which task: "ไฟล์ใบสั่งซื้อ C1 (Excel) 2 ใบ" and/or "ส่งใบสั่งซื้อตู้ที่ 1 — Hape".
 
+## 2026-12-02 — morning brief: counter sales + tasks by person
+- [x] Brief total/% exclude AGD pc_counter batches; counter on own line (VPS script, not git; notes 678b2e9).
+- [x] Urgent tasks (≤30 days late) grouped by assignee; >30 days = stale count per person; long DMs split.
+- [ ] รอคุณแอม: 18 overdue tasks have no assignee (show as "ไม่มีคนรับ" in the brief) — assign them in amgo tasks.
+
 ## Resume note
-Resume at: SEO/AEO accuracy — ask the owner what to compare amgo ranks against (adayfresh website project), then compare.
+Resume at: ask the owner whether to commit+push the /brief page code (2026-11-04 section); then SEO/AEO accuracy question.
 
 ### State
 - All bots on Anthropic direct (Haiku, Sonnet via delegate_task). Morning brief cron 04:00 TH, Edith task DMs + Friday leave-count DM 08:30 TH. Leave approvals = web page link, no buttons (Amgo Approvals app deleted, `amgo-approvals` service disabled).

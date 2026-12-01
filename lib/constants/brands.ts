@@ -17,7 +17,10 @@ export const BRANDS: Brand[] = [
   { slug: 'tommeetippee', label: 'Tommee Tippee' },
 ]
 
-const BY_SLUG = new Map(BRANDS.map((b) => [b.slug, b]))
+/** Lines we sell that are not company brands (no task/marketing card) — logo + name only, e.g. on /pricelists */
+export const OTHER_BRANDS: Brand[] = [{ slug: 'flower-monaco', label: 'Flower Monaco' }]
+
+const BY_SLUG = new Map([...BRANDS, ...OTHER_BRANDS].map((b) => [b.slug, b]))
 
 export const brandLabel = (slug: string) => BY_SLUG.get(slug)?.label ?? slug
 export const brandLogo = (slug: string) => (BY_SLUG.has(slug) ? `/brands/${slug}.webp` : null)

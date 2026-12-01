@@ -10,7 +10,7 @@ import { Copy, FileSpreadsheet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button } from '@/components/aoo'
-import { BrandLogo, ListRow, ListRows, PageHeader, SectionCard } from '@/components/shared'
+import { BrandBadge, ListRow, ListRows, PageHeader, SectionCard } from '@/components/shared'
 import { PRICE_LISTS, type PriceListLink } from '@/lib/constants/priceLists'
 
 const SITE = 'https://app.amgovenger.com'
@@ -26,9 +26,13 @@ function Rows({ items }: { items: PriceListLink[] }) {
       {items.map((p) => (
         <ListRow
           key={p.href}
-          leading={<BrandLogo brand={p.brand} />}
           title={p.title}
-          meta={p.audience}
+          meta={
+            <span className="flex flex-wrap items-center gap-1.5">
+              {p.brands.map((b) => <BrandBadge key={b} brand={b} />)}
+              <span>{p.audience}</span>
+            </span>
+          }
           onClick={() => window.open(p.href, '_blank', 'noopener')}
           aside={
             <div className="flex shrink-0 items-center gap-1">

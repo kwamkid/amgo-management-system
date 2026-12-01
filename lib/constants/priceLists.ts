@@ -3,8 +3,8 @@
 // only this index page is limited to admin + brand managers. New file in public/ → add one row here.
 
 export interface PriceListLink {
-  /** brand slug from lib/constants/brands.ts (logo) */
-  brand: string
+  /** brands inside the file — slugs from lib/constants/brands.ts (logo + name badge) */
+  brands: string[]
   title: string
   /** who it is for, e.g. "B2S · แผนกของเล่น" */
   audience: string
@@ -17,7 +17,7 @@ export interface PriceListLink {
 
 export const PRICE_LISTS: PriceListLink[] = [
   {
-    brand: 'hape',
+    brands: ['jadore', 'hape', 'flower-monaco'],
     title: "J'adore · Hape · Flower Monaco — ทั้งหมด",
     audience: 'ทุกร้าน',
     href: '/hape/all/pricelist.html',
@@ -25,7 +25,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     kind: 'pricelist',
   },
   {
-    brand: 'hape',
+    brands: ['jadore', 'hape'],
     title: "J'adore และ Hape Pocket Money",
     audience: 'B2S · แผนกของเล่น',
     href: '/hape/b2s/pricelist-toys.html',
@@ -33,7 +33,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     kind: 'pricelist',
   },
   {
-    brand: 'hape',
+    brands: ['flower-monaco'],
     title: 'Flower Monaco',
     audience: 'B2S · แผนกเครื่องเขียน',
     href: '/hape/b2s/pricelist-stationery.html',
@@ -41,7 +41,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     kind: 'pricelist',
   },
   {
-    brand: 'hape',
+    brands: ['hape', 'jadore'],
     title: 'สินค้าใหม่ ตู้ Hape #5 — ราคา + ข้อมูลที่ขาด',
     audience: 'ทีมงาน',
     href: '/hape/team/new-items-c5/',
@@ -49,7 +49,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     kind: 'pricelist',
   },
   {
-    brand: 'hape',
+    brands: ['jadore', 'hape'],
     title: "Forecast ยอดขาย J'adore + Pocket Money",
     audience: 'Central · 20 สาขา',
     href: '/hape/central/forecast-2026-12.html',

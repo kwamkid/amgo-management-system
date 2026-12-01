@@ -9,9 +9,10 @@ import { useRouter } from 'next/navigation'
 import { AlertTriangle, CalendarClock, Coffee, ShoppingBag, Store, Sun, UserX, Clock } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { createClient } from '@/lib/supabase/client'
-import { EmptyState, SectionLabel } from '@/components/aoo'
+import { EmptyState, Pill, SectionLabel } from '@/components/aoo'
 import {
   BarList,
+  DataTable,
   DateStepper,
   ListRow,
   ListRows,
@@ -22,7 +23,7 @@ import {
   TechLoader,
   TrendChart,
 } from '@/components/shared'
-import { briefTotal, loadBrief, pctChange, nickname, STALE_DAYS, tasksByPerson, type Brief, type BriefPeriod, type BriefTask } from '@/lib/services/briefService'
+import { briefTotal, loadBrief, loadTaskStats, pctChange, nickname, STALE_DAYS, tasksByPerson, type Brief, type BriefPeriod, type BriefTask, type PersonTaskStats } from '@/lib/services/briefService'
 
 const baht = (n: number) => `${Math.round(n).toLocaleString('th-TH')} ฿`
 const kbaht = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('th-TH', { maximumFractionDigits: 0 })}k ฿` : baht(n))
@@ -74,6 +75,68 @@ function TasksByPerson({ tasks }: { tasks: BriefTask[] }) {
         </div>
       ))}
     </>
+  )
+}
+
+/** Per-person task stats, live (owner 2 Dec 2569): who closes work, on time, who has gone quiet. */
+function TaskStatsCard() {
+  const [rows, setRows] = useState<PersonTaskStats[] | null>(null)
+  useEffect(() => {
+    loadTaskStats(createClient()).then(setRows).catch(() => setRows([]))
+  }, [])
+  const short = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  return (
+    <SectionCard
+      title="ใครทำงานในระบบงานแค่ไหน"
+      description="ข้อมูลตอนนี้ · นับจากงานที่ตัวเองเป็นคนรับ · เงียบ = มีงานค้างแต่ 14 วันไม่ปิดงานและไม่เขียนอัปเดตเลย"
+      className="mb-6"
+    >
+      <DataTable
+        loading={rows === null}
+        rows={rows ?? []}
+        rowKey={(r) => r.name}
+        emptyTitle="ยังไม่มีข้อมูลงาน"
+        columns={[
+          {
+            key: 'name',
+            header: 'คน',
+            mobilePrimary: true,
+            sortValue: (r) => r.name,
+            cell: (r) => (
+              <span className="flex items-center gap-2">
+                {r.name}
+                {r.quiet && <Pill tone="danger">เงียบ</Pill>}
+              </span>
+            ),
+          },
+          { key: 'done7', header: 'ปิด 7 วัน', align: 'right', sortValue: (r) => r.done7, cell: (r) => r.done7 },
+          { key: 'done30', header: 'ปิด 30 วัน', align: 'right', sortValue: (r) => r.done30, cell: (r) => r.done30 },
+          {
+            key: 'ontime',
+            header: 'ทันกำหนด',
+            align: 'right',
+            sortValue: (r) => r.onTimePct,
+            cell: (r) => (r.onTimePct == null ? '—' : `${r.onTimePct}%`),
+          },
+          { key: 'open', header: 'ค้างอยู่', align: 'right', sortValue: (r) => r.open, cell: (r) => r.open },
+          {
+            key: 'overdue',
+            header: 'เลยกำหนด',
+            align: 'right',
+            sortValue: (r) => r.overdue,
+            cell: (r) => (r.overdue ? <span className="font-semibold text-red-600">{r.overdue}</span> : 0),
+          },
+          {
+            key: 'last',
+            header: 'ปิดล่าสุด',
+            align: 'right',
+            hideOnMobile: true,
+            sortValue: (r) => r.lastDone,
+            cell: (r) => (r.lastDone ? short(r.lastDone) : 'เกิน 60 วัน'),
+          },
+        ]}
+      />
+    </SectionCard>
   )
 }
 
@@ -231,6 +294,7 @@ export default function BriefPage() {
       </StatGrid>
 
       {/* 4 งาน */}
+      <TaskStatsCard />
       <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SectionCard
           title={`งานด่วน ${urgent.length} · ครบกำหนดวันนี้ ${d.tasks.dueToday}`}

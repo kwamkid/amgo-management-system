@@ -55,6 +55,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [abc-year-end.md](jobs/doing/abc-year-end.md) | 3 | 2 | Notes live in AGD: `01-AGD/10-abcthebaby/.ai/` (log.md · next.md · 3-marketing/social-plan.md · 4-knowledge/le |
+| [agd-email.md](jobs/doing/agd-email.md) | 1 | 1 | agdragon.co.th addresses as Google Groups → personal Gmail; send-as guide for staff. Knowledge: knowledge/lear |
 | [cron-monitor.md](jobs/doing/cron-monitor.md) | 3 | 2 | Read first: lib/cron/schedule.ts · lib/cron/runner.ts · aoocommerce lib/cron/groups.ts, app/api/cron/[group]/r |
 | [dropbox-company-layout.md](jobs/doing/dropbox-company-layout.md) | 2 | 1 | Template `Dropbox/99.1-CoWork-Project/99-Templates/company/` (function folders → work folders; brands as subfo |
 | [edith-second-brain.md](jobs/doing/edith-second-brain.md) | 3 | 1 | Plan: [../plans/edith-second-brain-2026-11-28.md](../plans/edith-second-brain-2026-11-28.md) · rules: Dropbox  |
@@ -92,6 +93,7 @@
 |---|---|---|---|
 | [chrome-testing.md](knowledge/learning/chrome-testing.md) | 1 | 1 | Traps when Claude presses the app in the owner's Chrome. |
 | [cross-repo.md](knowledge/learning/cross-repo.md) | 1 | 2 | Traps when an amgo chat touches another repo or its database. |
+| [email-domains.md](knowledge/learning/email-domains.md) | 2 | 1 | How company mail domains are wired and the traps when moving them. |
 | [general.md](knowledge/learning/general.md) | 65 | 36 | สิ่งที่เพิ่งรู้ / pattern ที่น่าจำ · Newest at the bottom · Append-only via `/memo` |
 | [local-html-pages.md](knowledge/learning/local-html-pages.md) | 1 | 1 | Traps when building standalone .html reports that the owner opens with `open file.html` (not via a server). |
 | [marketplace-research.md](knowledge/learning/marketplace-research.md) | 1 | 1 | How to pull competitor sales / prices from Thai marketplaces with the Chrome tools. |

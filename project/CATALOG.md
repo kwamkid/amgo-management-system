@@ -55,7 +55,6 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [abc-year-end.md](jobs/doing/abc-year-end.md) | 3 | 2 | Notes live in AGD: `01-AGD/10-abcthebaby/.ai/` (log.md · next.md · 3-marketing/social-plan.md · 4-knowledge/le |
-| [agd-email.md](jobs/doing/agd-email.md) | 1 | 1 | agdragon.co.th addresses as Google Groups → personal Gmail; send-as guide for staff. Knowledge: knowledge/lear |
 | [cron-monitor.md](jobs/doing/cron-monitor.md) | 3 | 2 | Read first: lib/cron/schedule.ts · lib/cron/runner.ts · aoocommerce lib/cron/groups.ts, app/api/cron/[group]/r |
 | [dropbox-company-layout.md](jobs/doing/dropbox-company-layout.md) | 2 | 1 | Template `Dropbox/99.1-CoWork-Project/99-Templates/company/` (function folders → work folders; brands as subfo |
 | [edith-second-brain.md](jobs/doing/edith-second-brain.md) | 3 | 1 | Plan: [../plans/edith-second-brain-2026-11-28.md](../plans/edith-second-brain-2026-11-28.md) · rules: Dropbox  |
@@ -71,6 +70,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [2026-11.md](jobs/done/2026-11.md) | 10 | 7 | Finished topics, newest first. History only. |
+| [2026-12.md](jobs/done/2026-12.md) | 1 | 1 | Finished topics, newest first. History only. |
 
 ### jobs/plans/
 | File | KB | Sections | About |

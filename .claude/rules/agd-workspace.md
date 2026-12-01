@@ -10,3 +10,4 @@ The owner works on AGD (AG Dragon: Hape · GB · Stokke · Taf Toys · Tommee Ti
 - Links inside those files are relative to `01-AGD/`. Tools resolve their own root, so run them by absolute path, e.g. `python3 /Users/ampstark/Dropbox/99.1-CoWork-Project/01-AGD/.ai/system/tools/reindex.py`.
 - AGD notes are English; AGD's `memo/` (project/jobs/todo.md, tbc history) stays in `01-AGD/memo/`. New tbc notes for AGD/Hermes topics go in this repo's `project/jobs/doing/`.
 - AGD is not git — no commits there. Never commit AGD content into this repo.
+- Price list / customer page published into `public/<brand>/…` → add one row to `lib/constants/priceLists.ts` so it shows on /pricelists (admin + brand managers; the files stay public). Owner 2 Dec 2569.

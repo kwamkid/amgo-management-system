@@ -1,0 +1,266 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตั้ง Gmail ให้ส่งเมลในนามอีเมลบริษัท @agdragon.co.th</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../../guide/assets/guide.css"></head><body><main class="wrap">
+
+<p class="company">AG Dragon Co., Ltd. · คู่มือพนักงาน</p>
+<h1>ตั้ง Gmail ให้ส่งเมลออกในนามอีเมลบริษัท (@agdragon.co.th)</h1>
+<p class="sub">ใช้เวลาประมาณ 5 นาที · ทำครั้งเดียว</p>
+
+<div class="box">
+  <b class="t">ตอนนี้เป็นยังไง</b>
+  เมลที่ลูกค้าหรือแบรนด์ส่งมาหาอีเมลบริษัทของเรา (เช่น <code>yui.n@agdragon.co.th</code>) จะเด้งเข้า <b>Gmail ส่วนตัว</b> ของเราอยู่แล้ว
+  คู่มือนี้ทำเพื่อให้เวลา <b>ตอบกลับหรือส่งเมลออก</b> ผู้รับเห็นเป็นอีเมลบริษัท ไม่ใช่ @gmail.com
+</div>
+
+<div class="box warn">
+  <b class="t">⚠️ ก่อนเริ่ม</b>
+  <ul>
+    <li>ทำใน <b>คอมพิวเตอร์</b> ด้วย Chrome (ในแอป Gmail บนมือถือตั้งไม่ได้)</li>
+    <li>ล็อกอิน <b>Gmail ส่วนตัวตัวที่รับเมลบริษัทอยู่</b> ระหว่างทำให้ดูรูปโปรไฟล์มุมขวาบนว่าเป็นบัญชีนี้ทุกครั้ง ถ้าเป็นบัญชีอื่นให้กดรูปโปรไฟล์แล้วสลับบัญชีก่อน</li>
+    <li>ในคู่มือใช้ตัวอย่างเป็น <code>yui.n@agdragon.co.th</code> และ <code>yourname@gmail.com</code> ให้เปลี่ยนเป็นของตัวเอง</li>
+  </ul>
+</div>
+
+<ul class="toc">
+  <li><a href="#s1">1 · เปิดยืนยัน 2 ขั้น</a></li>
+  <li><a href="#s2">2 · สร้างรหัสผ่านแอป</a></li>
+  <li><a href="#s3">3 · เพิ่มอีเมลบริษัท</a></li>
+  <li><a href="#s4">4 · ตั้งค่าตอบกลับ</a></li>
+  <li><a href="#s5">5 · ทดสอบ</a></li>
+  <li><a href="#help">ติดปัญหา</a></li>
+</ul>
+
+<!-- ───────── STEP 1 ───────── -->
+<section class="step" id="s1">
+  <div class="step-head"><span class="num">1</span><h2>เปิดการยืนยันแบบ 2 ขั้นตอน</h2></div>
+  <p>ต้องเปิดอันนี้ก่อน ไม่งั้นขั้นที่ 2 จะสร้างรหัสไม่ได้</p>
+  <a class="go" href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">เปิดหน้ายืนยัน 2 ขั้นตอน<small>myaccount.google.com/signinoptions/twosv</small></a>
+  <ol class="do">
+    <li>ถ้าเห็นปุ่ม <b>Turn off 2-Step Verification</b> (ปิดการยืนยัน 2 ขั้นตอน) อยู่ล่างสุด แปลว่า <b>เปิดอยู่แล้ว</b> ข้ามไปขั้นที่ 2 ได้เลย</li>
+    <li>ถ้าเห็นปุ่ม <b>Turn on 2-Step Verification</b> ให้กด แล้วทำตามขั้นตอนบนจอ (ใส่เบอร์มือถือ รับรหัส SMS)</li>
+  </ol>
+  <figure class="shot">
+    <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">myaccount.google.com/signinoptions/twosv</span></div>
+    <div class="shot-body">
+      <p class="g-title">← 2-Step Verification</p>
+      <div class="g-card">
+        <div class="g-row"><span>Passkeys and security keys</span><span class="g-ok">✓</span></div>
+        <div class="g-row"><span>Google prompt</span><span class="g-ok">✓ 1 device</span></div>
+        <div class="g-row"><span>Phone number</span><span class="g-ok">✓ 08x xxx xxxx</span></div>
+      </div>
+      <span class="g-pill hit" data-n="✓">Turn off 2-Step Verification</span>
+    </div>
+    <figcaption>เห็นปุ่ม "Turn off" แบบนี้ = เปิดอยู่แล้ว ✅ ไปขั้นที่ 2 ได้เลย</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── STEP 2 ───────── -->
+<section class="step" id="s2">
+  <div class="step-head"><span class="num">2</span><h2>สร้างรหัสผ่านแอป (App Password)</h2></div>
+  <p>รหัสนี้คือรหัสพิเศษ 16 ตัว ให้ Gmail ใช้ส่งเมลแทนเรา (ไม่ใช่รหัสล็อกอินปกติ)</p>
+  <a class="go" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">เปิดหน้ารหัสผ่านแอป<small>myaccount.google.com/apppasswords</small></a>
+  <ol class="do">
+    <li>ช่อง <b>App name</b> พิมพ์ว่า <code>agdragon</code></li>
+    <li>กดปุ่ม <b>Create</b></li>
+    <li>จะมีหน้าต่างเด้งขึ้นมา พร้อมรหัส 16 ตัวในกรอบสีเหลือง → <b>คัดลอกเก็บไว้ทันที</b> ปิดหน้านี้แล้วจะดูอีกไม่ได้ (ถ้าลืม สร้างใหม่ได้)</li>
+  </ol>
+  <figure class="shot">
+    <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">myaccount.google.com/apppasswords</span></div>
+    <div class="shot-body">
+      <p class="g-title">← App passwords</p>
+      <p class="g-text">To create a new app specific password, type a name for it below…</p>
+      <div class="g-inline">
+        <div><span class="g-label">App name</span><span class="g-input hit" data-n="1">agdragon</span></div>
+        <span class="g-pill solid hit" data-n="2">Create</span>
+      </div>
+    </div>
+    <figcaption>① พิมพ์ agdragon → ② กด Create</figcaption>
+  </figure>
+  <figure class="shot">
+    <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">myaccount.google.com/apppasswords</span></div>
+    <div class="shot-body">
+      <p class="g-title">Generated app password</p>
+      <p class="g-text">Your app password for your device</p>
+      <div class="g-key hit" data-n="3">abcd efgh ijkl mnop</div>
+      <p class="g-text">เวลาเอาไปกรอก ให้พิมพ์ติดกันเป็น <code>abcdefghijklmnop</code> (ไม่มีเว้นวรรค)</p>
+    </div>
+    <figcaption>③ คัดลอกรหัส 16 ตัวในกรอบเหลืองเก็บไว้ (ตัวอย่างนี้ไม่ใช่รหัสจริง)</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── STEP 3 ───────── -->
+<section class="step" id="s3">
+  <div class="step-head"><span class="num">3</span><h2>เพิ่มอีเมลบริษัทเข้า Gmail</h2></div>
+  <a class="go" href="https://mail.google.com/mail/u/0/#settings/accounts" target="_blank" rel="noopener">เปิดการตั้งค่า Gmail › บัญชีและการนำเข้า<small>mail.google.com/mail/u/0/#settings/accounts</small></a>
+
+  <h3>3.1 กด "เพิ่มที่อยู่อีเมลอื่น"</h3>
+  <p>ลิงก์ด้านบนจะพาไปที่แท็บ <b>บัญชีและการนำเข้า</b> ให้หาแถว <b>ส่งจดหมายในฐานะ</b> แล้วกด <b>เพิ่มที่อยู่อีเมลอื่น</b></p>
+  <figure class="shot">
+    <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">mail.google.com/mail/u/0/#settings/accounts</span></div>
+    <div class="shot-body">
+      <p class="g-title">การตั้งค่า</p>
+      <div class="gm-tabs"><span>ทั่วไป</span><span>ป้ายกำกับ</span><span>กล่องจดหมาย</span><b class="hit" data-n="1">บัญชีและการนำเข้า</b><span>ตัวกรอง</span><span>การส่งต่อและ POP/IMAP</span></div>
+      <div class="gm-set"><span class="k">เปลี่ยนการตั้งค่าบัญชี:</span><span class="gm-link">เปลี่ยนรหัสผ่าน</span></div>
+      <div class="gm-set"><span class="k">ส่งจดหมายในฐานะ:</span>
+        <span>yourname@gmail.com<br><span class="gm-link hit" data-n="2">เพิ่มที่อยู่อีเมลอื่น</span></span></div>
+    </div>
+    <figcaption>① แท็บ "บัญชีและการนำเข้า" (ลิงก์พามาให้แล้ว) → ② กด "เพิ่มที่อยู่อีเมลอื่น" — จะมีหน้าต่างสีเหลืองเด้งขึ้นมา</figcaption>
+  </figure>
+
+  <h3>3.2 กรอกชื่อและอีเมลบริษัท</h3>
+  <table class="fill">
+    <tr><th>ชื่อ</th><td>ชื่อที่อยากให้ลูกค้าเห็น เช่น <code>Yui - AG Dragon</code></td></tr>
+    <tr><th>ที่อยู่อีเมล</th><td>อีเมลบริษัทของตัวเอง เช่น <code>yui.n@agdragon.co.th</code></td></tr>
+    <tr><th>ถือเป็นชื่อแทน</th><td>ติ๊ก ✅ ไว้</td></tr>
+  </table>
+  <figure class="shot">
+    <div class="shot-body">
+      <div class="pop">
+        <div class="pop-head">เพิ่มที่อยู่อีเมลอื่นที่คุณเป็นเจ้าของ</div>
+        <div class="pop-sub">ป้อนข้อมูลเกี่ยวกับที่อยู่อีเมลอื่นของคุณ</div>
+        <div class="pop-body">
+          <div class="pop-grid">
+            <span class="k">ชื่อ:</span><span class="pop-field hit" data-n="1">Yui - AG Dragon</span>
+            <span class="k">ที่อยู่อีเมล:</span><span class="pop-field hit" data-n="2">yui.n@agdragon.co.th</span>
+            <span></span><span class="gm-radio gm-check"><i class="on hit" data-n="3"></i>ถือเป็นชื่อแทน</span>
+          </div>
+          <div class="pop-btns"><span class="pop-btn">ยกเลิก</span><span class="pop-btn main hit" data-n="4">ขั้นตอนถัดไป »</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>① ชื่อ → ② อีเมลบริษัท → ③ ติ๊กถือเป็นชื่อแทน → ④ กด "ขั้นตอนถัดไป"</figcaption>
+  </figure>
+
+  <h3>3.3 กรอกเซิร์ฟเวอร์ส่งเมล (SMTP)</h3>
+  <p>ช่องไหนมีค่าเดิมอยู่ ให้ลบทิ้งแล้วพิมพ์ใหม่ตามนี้</p>
+  <table class="fill">
+    <tr><th>เซิร์ฟเวอร์ SMTP</th><td><code>smtp.gmail.com</code><br>❗ ต้องเป็น <b>gmail</b> ไม่ใช่ google · ไม่ใช่ mail.agdragon.co.th</td></tr>
+    <tr><th>พอร์ต</th><td><code>587</code></td></tr>
+    <tr><th>ชื่อผู้ใช้</th><td><b>Gmail ส่วนตัวของตัวเอง</b> เช่น <code>yourname@gmail.com</code><br>(ไม่ใช่อีเมลบริษัท)</td></tr>
+    <tr><th>รหัสผ่าน</th><td>รหัส 16 ตัวจากขั้นที่ 2 · พิมพ์ติดกัน ไม่มีเว้นวรรค</td></tr>
+    <tr><th>การเชื่อมต่อ</th><td>เลือก <b>TLS</b></td></tr>
+  </table>
+  <figure class="shot">
+    <div class="shot-body">
+      <div class="pop">
+        <div class="pop-head">เพิ่มที่อยู่อีเมลอื่นที่คุณเป็นเจ้าของ</div>
+        <div class="pop-sub">ส่งจดหมายผ่านเซิร์ฟเวอร์ SMTP ของคุณ</div>
+        <div class="pop-body">
+          <div class="pop-grid">
+            <span class="k">เซิร์ฟเวอร์ SMTP:</span><span class="pop-field hit" data-n="1">smtp.gmail.com</span>
+            <span class="k">พอร์ต:</span><span class="pop-field hit" data-n="2">587</span>
+            <span class="k">ชื่อผู้ใช้:</span><span class="pop-field hit" data-n="3">yourname@gmail.com</span>
+            <span class="k">รหัสผ่าน:</span><span class="pop-field hit" data-n="4">••••••••••••••••</span>
+            <span></span><span><span class="gm-radio"><i class="on hit" data-n="5"></i>การเชื่อมต่อที่รักษาความปลอดภัยด้วย TLS (แนะนำ)</span><span class="gm-radio"><i></i>การเชื่อมต่อที่รักษาความปลอดภัยด้วย SSL</span></span>
+          </div>
+          <div class="pop-btns"><span class="pop-btn">ยกเลิก</span><span class="pop-btn">« กลับ</span><span class="pop-btn main hit" data-n="6">เพิ่มบัญชี »</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>①–⑤ กรอกตามตาราง → ⑥ กด "เพิ่มบัญชี"</figcaption>
+  </figure>
+
+  <h3>3.4 ยืนยันรหัส</h3>
+  <ol class="do">
+    <li>Google จะส่งเมลยืนยันไปที่อีเมลบริษัท ซึ่งจะ <b>เด้งเข้า Gmail ตัวเดิมนี้แหละ</b> (ภายใน 1–2 นาที)</li>
+    <li>เปิดเมลจาก <b>Gmail Team</b> หัวข้อ "Gmail Confirmation" แล้ว <b>กดลิงก์ในเมล</b> หรือคัดลอกตัวเลขมากรอกในหน้าต่างสีเหลือง แล้วกด <b>ยืนยัน</b></li>
+  </ol>
+  <figure class="shot">
+    <div class="shot-body">
+      <div class="pop">
+        <div class="pop-head">เพิ่มที่อยู่อีเมลอื่นที่คุณเป็นเจ้าของ</div>
+        <div class="pop-sub">ยืนยันการตรวจสอบสิทธิ์และเพิ่มที่อยู่อีเมลของคุณ</div>
+        <div class="pop-body">
+          <p>ส่งอีเมลพร้อมรหัสยืนยันไปที่ yui.n@agdragon.co.th แล้ว</p>
+          <div class="pop-grid">
+            <span class="k">ป้อนและยืนยันรหัสยืนยัน</span><span class="pop-field hit" data-n="1">123456789</span>
+          </div>
+          <div class="pop-btns"><span class="pop-btn main hit" data-n="2">ยืนยัน</span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>① วางตัวเลขจากเมล Gmail Confirmation → ② กด "ยืนยัน" (หรือกดลิงก์ในเมลแทนก็ได้)</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── STEP 4 ───────── -->
+<section class="step" id="s4">
+  <div class="step-head"><span class="num">4</span><h2>ตั้งให้ตอบกลับเป็นอีเมลบริษัทอัตโนมัติ</h2></div>
+  <a class="go" href="https://mail.google.com/mail/u/0/#settings/accounts" target="_blank" rel="noopener">กลับไปหน้าบัญชีและการนำเข้า<small>mail.google.com/mail/u/0/#settings/accounts</small></a>
+  <p>ในแถว <b>ส่งจดหมายในฐานะ</b> จะเห็นอีเมลบริษัทเพิ่มขึ้นมาแล้ว ให้เลือก <b>"ตอบกลับจากที่อยู่เดียวกับที่ส่งข้อความมา"</b>
+  — ลูกค้าส่งมาที่อีเมลบริษัท เรากดตอบกลับก็จะออกเป็นอีเมลบริษัทเอง</p>
+  <figure class="shot">
+    <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">mail.google.com/mail/u/0/#settings/accounts</span></div>
+    <div class="shot-body">
+      <div class="gm-set"><span class="k">ส่งจดหมายในฐานะ:</span>
+        <span>yourname@gmail.com<br>Yui - AG Dragon &lt;yui.n@agdragon.co.th&gt; ✓<br><span class="gm-link">เพิ่มที่อยู่อีเมลอื่น</span><br><br>
+        เมื่อตอบกลับข้อความ:
+        <span class="gm-radio"><i class="on hit" data-n="1"></i>ตอบกลับจากที่อยู่เดียวกับที่ส่งข้อความมา</span>
+        <span class="gm-radio"><i></i>ใช้ที่อยู่เริ่มต้นเสมอ</span></span></div>
+    </div>
+    <figcaption>① เลือก "ตอบกลับจากที่อยู่เดียวกับที่ส่งข้อความมา" (Gmail บันทึกให้เอง)</figcaption>
+  </figure>
+</section>
+
+<!-- ───────── STEP 5 ───────── -->
+<section class="step" id="s5">
+  <div class="step-head"><span class="num">5</span><h2>ทดสอบส่งเมล</h2></div>
+  <ol class="do">
+    <li>ใน Gmail กดปุ่ม <b>เขียน</b></li>
+    <li>กดที่ช่อง <b>จาก</b> แล้วเลือกอีเมลบริษัท (@agdragon.co.th)</li>
+    <li>ส่งไปหาเพื่อนในทีมสัก 1 คน ให้เขาดูว่าผู้ส่งขึ้นเป็นอีเมลบริษัท</li>
+  </ol>
+  <figure class="shot">
+    <div class="shot-body">
+      <div class="cmp">
+        <div class="cmp-head">ข้อความใหม่</div>
+        <div class="cmp-row">จาก <b class="hit" data-n="1">yui.n@agdragon.co.th ▾</b></div>
+        <div class="cmp-menu"><div>yourname@gmail.com</div><div class="sel">Yui - AG Dragon &lt;yui.n@agdragon.co.th&gt;</div></div>
+        <div class="cmp-row">ถึง <b>เพื่อนในทีม</b></div>
+        <div class="cmp-row">เรื่อง <b>ทดสอบส่งเมลจากอีเมลบริษัท</b></div>
+      </div>
+    </div>
+    <figcaption>① ช่อง "จาก" เลือกอีเมลบริษัทก่อนกดส่ง</figcaption>
+  </figure>
+  <div class="box good"><b class="t">✅ เสร็จแล้ว</b>ผู้รับเห็นผู้ส่งเป็นอีเมลบริษัท = ใช้งานได้ ไม่ต้องทำอะไรเพิ่ม</div>
+</section>
+
+<!-- ───────── HELP ───────── -->
+<section class="step" id="help">
+  <div class="step-head"><span class="num">?</span><h2>ติดปัญหา</h2></div>
+
+  <h3>ขึ้นว่า "เชื่อมต่อกับเซิร์ฟเวอร์ไม่ได้ ตรวจสอบเซิร์ฟเวอร์และหมายเลขพอร์ต"</h3>
+  <figure class="shot">
+    <div class="shot-body">
+      <div class="pop"><div class="pop-body">
+        <div class="pop-grid">
+          <span class="k">เซิร์ฟเวอร์ SMTP:</span><span class="pop-field"><span class="bad">smtp.google.com</span></span>
+        </div>
+        <p class="pop-err">เชื่อมต่อกับเซิร์ฟเวอร์ไม่ได้ ตรวจสอบเซิร์ฟเวอร์และหมายเลขพอร์ต</p>
+      </div></div>
+    </div>
+    <figcaption>ผิดบ่อยที่สุด: พิมพ์ google แทน gmail</figcaption>
+  </figure>
+  <ul>
+    <li>เซิร์ฟเวอร์ต้องเป็น <code>smtp.gmail.com</code> (ไม่ใช่ smtp.google.com · ไม่ใช่ mail.agdragon.co.th)</li>
+    <li>พอร์ต <code>587</code> คู่กับ <b>TLS</b></li>
+    <li>รหัสผ่านต้องเป็นรหัส 16 ตัวจากขั้นที่ 2 <b>ของ Gmail ตัวเอง</b> พิมพ์ติดกัน ไม่มีเว้นวรรค — ใช้รหัสของคนอื่นไม่ได้</li>
+    <li>ชื่อผู้ใช้ต้องเป็น Gmail ส่วนตัว ไม่ใช่อีเมลบริษัท</li>
+  </ul>
+
+  <h3>เปิดลิงก์ขั้นที่ 2 แล้วขึ้น "The setting you are looking for is not available"</h3>
+  <p>ยังไม่ได้เปิดยืนยัน 2 ขั้นตอน → กลับไปทำ <a href="#s1">ขั้นที่ 1</a> ก่อน</p>
+
+  <h3>ไม่เห็นเมลรหัสยืนยัน (ขั้น 3.4)</h3>
+  <p>รอ 2–3 นาที แล้วค้นในช่องค้นหา Gmail ว่า <code>Gmail Confirmation</code> (ลองดูในโฟลเดอร์สแปมด้วย)</p>
+
+  <h3>ลิงก์พาไปบัญชี Gmail ผิดตัว</h3>
+  <p>กดรูปโปรไฟล์มุมขวาบน → เลือกบัญชีที่รับเมลบริษัท แล้วเปิดลิงก์อีกครั้ง</p>
+
+  <div class="box">ยังไม่ได้ แคปหน้าจอส่งมาในกลุ่มได้เลย</div>
+</section>
+
+<p class="foot">ภาพในคู่มือนี้เป็นภาพจำลองหน้าจอ Google / Gmail เพื่อชี้จุดที่ต้องกด หน้าจอจริงอาจต่างเล็กน้อยตามภาษาและเวอร์ชัน · อัปเดต 1 ธ.ค. 2569</p>
+</main></body></html>

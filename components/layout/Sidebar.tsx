@@ -45,9 +45,11 @@ import {
   Bug,
   Rocket,
   Receipt,
+  Sun,
   KeyRound,
   AudioLines,
   Megaphone,
+  FileSpreadsheet,
 } from 'lucide-react'
 import { UserData } from '@/hooks/useAuth'
 import type { StatTone } from '@/components/shared'
@@ -81,6 +83,8 @@ const navSections: NavSection[] = [
   {
     items: [
       { label: 'Dashboard', href: '/dashboard', icon: icon(LayoutDashboard), tone: 'accent' },
+      // สรุปเช้าของ Jarvis (4 พ.ย. 69) — ยอดขาย/คน/งานค้าง รายวัน ลิงก์มาจาก Discord ทุกเช้า
+      { label: 'สรุปเช้า', href: '/brief', icon: icon(Sun), tone: 'warning', roles: ['admin'] },
       // บอร์ดงาน (27 ต.ค. 69) — ทุกคนเห็นงานของทุกคน กรองตามคน/แบรนด์ได้ในหน้า
       { label: 'งานของทีม', href: '/tasks', icon: icon(ListChecks), tone: 'accent' },
       // เสียงประชุม → งาน (17 พ.ย. 69) — หน้าเฉพาะแอดมิน (ปุ่ม "จากเสียงประชุม" บน /tasks ยังอยู่)
@@ -179,6 +183,14 @@ const navSections: NavSection[] = [
         tone: 'pink',
         roles: ['admin', 'srp'],
         href: '/marketing',
+      },
+      {
+        // ลิงก์ใบราคาทุกฉบับรวมที่เดียว (2 ธ.ค. 69) — หน้ารวมเห็นเฉพาะแอดมิน + brand manager · ตัวใบราคาเปิดได้ทุกคน
+        label: 'ใบราคา',
+        icon: icon(FileSpreadsheet),
+        tone: 'plum',
+        roles: ['admin', 'srp'],
+        href: '/pricelists',
       },
       {
         // แผนสั่งของนำเข้าตามตู้ — ต้องมีชื่อใน import_access (เจ้าของคนเดียวก่อน · 29 ต.ค. 69)

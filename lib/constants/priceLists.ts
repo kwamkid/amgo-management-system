@@ -1,0 +1,58 @@
+// Price lists and other brand pages sent to customers (owner 2 Dec 2569) — ONE list, shown at /pricelists.
+// The files are static pages under public/ (built from the AGD workspace) and open to anyone with the link;
+// only this index page is limited to admin + brand managers. New file in public/ → add one row here.
+
+export interface PriceListLink {
+  /** brand slug from lib/constants/brands.ts (logo) */
+  brand: string
+  title: string
+  /** who it is for, e.g. "B2S · แผนกของเล่น" */
+  audience: string
+  /** page path under public/ */
+  href: string
+  /** Excel copy, if any */
+  xlsx?: string
+  kind: 'pricelist' | 'other'
+}
+
+export const PRICE_LISTS: PriceListLink[] = [
+  {
+    brand: 'hape',
+    title: "J'adore · Hape · Flower Monaco — ทั้งหมด",
+    audience: 'ทุกร้าน',
+    href: '/hape/all/pricelist.html',
+    xlsx: '/hape/all/pricelist.xlsx',
+    kind: 'pricelist',
+  },
+  {
+    brand: 'hape',
+    title: "J'adore และ Hape Pocket Money",
+    audience: 'B2S · แผนกของเล่น',
+    href: '/hape/b2s/pricelist-toys.html',
+    xlsx: '/hape/b2s/pricelist-toys.xlsx',
+    kind: 'pricelist',
+  },
+  {
+    brand: 'hape',
+    title: 'Flower Monaco',
+    audience: 'B2S · แผนกเครื่องเขียน',
+    href: '/hape/b2s/pricelist-stationery.html',
+    xlsx: '/hape/b2s/pricelist-stationery.xlsx',
+    kind: 'pricelist',
+  },
+  {
+    brand: 'hape',
+    title: 'สินค้าใหม่ ตู้ Hape #5 — ราคา + ข้อมูลที่ขาด',
+    audience: 'ทีมงาน',
+    href: '/hape/team/new-items-c5/',
+    xlsx: '/hape/team/new-items-c5/jadore-pricelist-c1.xlsx',
+    kind: 'pricelist',
+  },
+  {
+    brand: 'hape',
+    title: "Forecast ยอดขาย J'adore + Pocket Money",
+    audience: 'Central · 20 สาขา',
+    href: '/hape/central/forecast-2026-12.html',
+    kind: 'other',
+  },
+]

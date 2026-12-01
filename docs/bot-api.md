@@ -400,6 +400,15 @@ curl -s -X PATCH -H "Authorization: Bearer $AMGO_JARVIS_KEY" -H "Content-Type: a
             "otHours","otPay","commission","extra","reimbursement","deduction","total","note"} ] }
 ```
 
+### 7.3 `POST /brief` · `GET /brief?date=` — สรุปเช้า (เพิ่ม 4 พ.ย. 69)
+`/root/morning_brief.py` บน VPS (04:00) ส่ง snapshot ทั้งก้อนมาเก็บที่ตาราง `daily_briefs` (1 แถว/วัน ส่งซ้ำ = ทับ) แล้ว DM เจ้าของแค่ 3–4 บรรทัด + ลิงก์ — หน้าเว็บ `/brief` (role admin) วาดจาก snapshot นี้
+```
+POST { "date": "2026-11-04", "data": BriefData }   → { "ok": true, "url": "https://app.amgovenger.com/brief?date=2026-11-04" }
+GET  ?date=YYYY-MM-DD (ไม่ใส่ = ล่าสุด)              → { "brief_date", "data", "updated_at", "url" }
+```
+`BriefData` (type อยู่ที่ `lib/services/briefService.ts`): `date` (วันยอดขาย = เมื่อวาน) · `days[14]` · `companies[{name,revenue,orders,prev,lastWeek,series[14],counter?,counterSeries?}]` (ยอดขาย/series ไม่รวมยอดเคาน์เตอร์ห้าง pc_counter ตั้งแต่ 2 ธ.ค. 69 — ลงเป็นรอบ แยกไว้ที่ `counter`) · `customers` · `agd{brands,flows,branches,online,products,lowStock}` · `people{late,absent,onLeave,leavePending}` · `tasks{overdueCount,dueToday,overdue[{id,title,assignees,daysLate,due}]}` · `next` · `weekly?` / `monthly?`
+⚠️ ห้ามใส่ต้นทุน/เงินเดือน — แอดมินคนอื่นเปิดหน้านี้ได้
+
 ## 8. Dev tracker — UAT (เพิ่ม 3 พ.ย. 69)
 
 Claude ในแชทของแต่ละโปรเจกต์เขียนเคส UAT (`/memo`) และอ่านผล (`/uat`) ผ่าน `scripts/dev.mjs` ซึ่งเรียก endpoint กลุ่มนี้

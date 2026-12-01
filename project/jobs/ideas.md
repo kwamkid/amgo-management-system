@@ -44,3 +44,7 @@
 
 ## 2026-11-23 — aoo brand logos in amgo pickers
 aoo brands.logo_url exists but MCP company_overview returns names only. Add logo_url to company_overview (aoocommerce app/api/mcp/route.ts) → /marketing/settings aoo-brand picker shows every brand logo. Owner asked about it; not committed to.
+aoo brands.logo_url exists but MCP company_overview returns names only. Add logo_url to company_overview (aoocommerce app/api/mcp/route.ts) → /marketing/settings aoo-brand picker shows every brand logo. Owner asked about it; not committed to.
+
+## 2026-12-01 — agdragon mail: DMARC-aligned sending via Workspace relay
+Keep admin@agdragon.co.th (1 licence) as a shared sender; staff send-as through smtp-relay.gmail.com → DKIM d=agdragon.co.th, no "via gmail.com". Parked: owner accepts current setup. Detail: knowledge/learning/email-domains.md

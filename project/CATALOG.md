@@ -47,7 +47,7 @@
 |---|---|---|---|
 | [devplan.md](jobs/devplan.md) | 131 | 52 | คิวงาน + สิ่งที่ทำเสร็จแล้ว · Append-only via `/memo` |
 | [followups.md](jobs/followups.md) | 4 | 0 | Never block closing a topic. `/todo` lists the ones due. Format: `- [ ] YYYY-MM-DD · <topic> · <check> → <acti |
-| [ideas.md](jobs/ideas.md) | 5 | 5 | Quick thoughts that don't fit devplan / learning / rules / component. |
+| [ideas.md](jobs/ideas.md) | 5 | 6 | Quick thoughts that don't fit devplan / learning / rules / component. |
 | [owner-checks.md](jobs/owner-checks.md) | 3 | 1 | Checks only the owner can do (real shop · real money · real device). Never block closing a topic. |
 | [todo.md](jobs/todo.md) | 1 | 1 | Starting a topic = move its section to `doing/<topic>.md`. Every report ends with one line: ✅ ปิดจ๊อบได้ · ⏳ ป |
 
@@ -93,7 +93,7 @@
 |---|---|---|---|
 | [chrome-testing.md](knowledge/learning/chrome-testing.md) | 1 | 1 | Traps when Claude presses the app in the owner's Chrome. |
 | [cross-repo.md](knowledge/learning/cross-repo.md) | 1 | 2 | Traps when an amgo chat touches another repo or its database. |
-| [email-domains.md](knowledge/learning/email-domains.md) | 2 | 1 | How company mail domains are wired and the traps when moving them. |
+| [email-domains.md](knowledge/learning/email-domains.md) | 3 | 1 | How company mail domains are wired and the traps when moving them. |
 | [general.md](knowledge/learning/general.md) | 65 | 36 | สิ่งที่เพิ่งรู้ / pattern ที่น่าจำ · Newest at the bottom · Append-only via `/memo` |
 | [local-html-pages.md](knowledge/learning/local-html-pages.md) | 1 | 1 | Traps when building standalone .html reports that the owner opens with `open file.html` (not via a server). |
 | [marketplace-research.md](knowledge/learning/marketplace-research.md) | 1 | 1 | How to pull competitor sales / prices from Thai marketplaces with the Chrome tools. |

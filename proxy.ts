@@ -9,6 +9,7 @@
 
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { internalPageRule } from '@/lib/auth/internalPages'
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request })
@@ -39,6 +40,12 @@ export async function proxy(request: NextRequest) {
   const user = data?.claims?.sub ?? null
 
   const path = request.nextUrl.pathname
+
+  // หน้า static ส่วนตัวใน public/internal/** — เปิดได้เฉพาะคนในรายชื่อ (lib/auth/internalPages.ts)
+  const internal = internalPageRule(path)
+  if (internal && !(user && internal.userIds.includes(user))) {
+    return NextResponse.redirect(new URL(user ? '/unauthorized' : '/login', request.url))
+  }
 
   // หน้าแรก → ยังไม่ล็อกอินไป login · ล็อกอินแล้วไป dashboard
   if (path === '/') {

@@ -64,6 +64,10 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 .assume{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3) var(--s-6);margin-top:var(--s-4)}
 .assume label{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);font-size:var(--fs-body)}
 .acc{margin-top:var(--s-6)}.acc .scroll{margin-top:var(--s-4)}.gap{margin-top:var(--s-4)}
+.tab{display:inline-flex;align-items:center;gap:var(--s-2)}
+.tl{height:20px;width:auto;display:block}.tab.on .tl{background:var(--on-brand);border-radius:var(--r-md);padding:2px 4px;height:24px}
+.lg{height:22px;width:auto;vertical-align:middle;margin-right:var(--s-3)}.nm{display:inline-flex;align-items:center}
+.hl{height:44px;width:auto;display:block}.acc-head{display:flex;align-items:center;gap:var(--s-4);margin-bottom:var(--s-3)}
 .src{font-size:var(--fs-caption);color:var(--fg-3);margin-top:var(--s-3)}
 .reset{border:0;background:none;color:var(--fg-3);font:inherit;font-size:var(--fs-caption);text-decoration:underline;cursor:pointer;padding:0}
 .notes{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
@@ -99,6 +103,8 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 <script>
 (function(){
   var KEY='agd-forecast-jadore-pm-v1';
+  var LOGO={central:'central.svg',b2s:'b2s.png',mall:'themall-group.svg',paragon:'paragon.svg',emporium:'emporium.webp',betrend:'betrend.png'};
+  var logo=function(id,cls){return LOGO[id]?'<img class="'+(cls||'lg')+'" src="logos/'+LOGO[id]+'" alt="">':''};
   var PJ=199,PP=180,CJ=69.1,CP=50.8;
   var MONTHS=[['ธ.ค. 69',31,1],['ม.ค. 70',31,1],['ก.พ. 70',28,1],['มี.ค. 70',31,0.8],['เม.ย. 70',30,0.8],['พ.ค. 70',31,0.8],['มิ.ย. 70',30,0.65]];
   var SCN=[[0.4,'ต่ำมาก','Central ≈ 400k'],[0.634,'ต่ำ','Central ≈ 634k'],[1,'ตัวเลขเรา','Central ≈ 1M'],[1.431,'สูง','Central ≈ 1.43M']];
@@ -219,7 +225,7 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
     var cashOut=MONTHS.map(function(_,i){return (i+1<ord.length?ord[i+1].cost:0)+(i===0?ord[0].cost:0)});
 
     $('tabs').innerHTML='<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-t="all">ภาพรวมทุกห้าง</button>'+
-      models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'">'+x.a.name+' <small>'+f0(x.stores)+' สาขา</small></button>'}).join('');
+      models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'">'+logo(x.a.id,'tl')+x.a.name+' <small>'+f0(x.stores)+' สาขา</small></button>'}).join('');
 
     if(tab==='all'){
       var S=sections(tot,ord,cashOut);
@@ -233,17 +239,17 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
       h+='<h2>สรุปรายห้าง</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th><th>เริ่ม</th><th>ค่าที่ห้างเก็บ</th><th>ยอดขายเดือนปกติ</th><th>ยอดขาย ธ.ค.–มิ.ย.</th><th>กำไร ธ.ค.–มิ.ย.</th><th>กำไร %</th><th>เงินที่ห้างสูงสุด</th><th>J\'adore ใช้ (ชิ้น)</th></tr>'+
         models.map(function(x){var ts=T(x.M.map(function(m){return m.sales})),tp=T(x.M.map(function(m){return m.profit}));
           var norm=x.M[2].sales/28*30;
-          return '<tr><td>'+x.a.name+'</td><td>'+f0(x.stores)+'</td><td>'+START.filter(function(s){return s[0]===x.a.start})[0][1]+'</td><td>'+x.a.charge+'%</td><td>'+b(norm)+'</td><td>'+b(ts)+'</td><td>'+b(tp)+'</td><td>'+pct(tp/ts)+'</td><td>'+b(Math.max.apply(null,x.M.map(function(m){return m.atStore})))+'</td><td>'+f0(T(x.M.map(function(m){return m.useJ})))+'</td></tr>'}).join('')+
+          return '<tr><td><span class="nm">'+logo(x.a.id)+x.a.name+'</span></td><td>'+f0(x.stores)+'</td><td>'+START.filter(function(s){return s[0]===x.a.start})[0][1]+'</td><td>'+x.a.charge+'%</td><td>'+b(norm)+'</td><td>'+b(ts)+'</td><td>'+b(tp)+'</td><td>'+pct(tp/ts)+'</td><td>'+b(Math.max.apply(null,x.M.map(function(m){return m.atStore})))+'</td><td>'+f0(T(x.M.map(function(m){return m.useJ})))+'</td></tr>'}).join('')+
         '<tr class="total"><td>รวม</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td></td><td></td><td>'+b(tot[2].sales/28*30)+'</td><td>'+b(TS)+'</td><td>'+b(TP)+'</td><td>'+pct(TP/TS)+'</td><td>'+b(peak)+'</td><td>'+f0(T(tot.map(function(m){return m.useJ})))+'</td></tr></table></div>';
       var stockHtml='<h2>2. Stock ที่สาขา แยกห้าง (เดือนปกติ)</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th><th>บนชั้น J\'adore · PM</th><th>ที่สาขาทั้งหมด J\'adore · PM</th><th>มูลค่าทุน</th><th>มูลค่าราคาขาย</th></tr>'+
-        models.map(function(x){var m=x.M[2];var shelf=shelfOf(x.a);return '<tr><td>'+x.a.name+'</td><td>'+f0(x.stores)+'</td><td>'+f0(shelf.j)+' · '+f0(shelf.p)+'</td><td>'+f0(m.lj)+' · '+f0(m.lp)+'</td><td>'+b(m.stockCost)+'</td><td>'+b(m.lj*PJ+m.lp*PP)+'</td></tr>'}).join('')+
+        models.map(function(x){var m=x.M[2];var shelf=shelfOf(x.a);return '<tr><td><span class="nm">'+logo(x.a.id)+x.a.name+'</span></td><td>'+f0(x.stores)+'</td><td>'+f0(shelf.j)+' · '+f0(shelf.p)+'</td><td>'+f0(m.lj)+' · '+f0(m.lp)+'</td><td>'+b(m.stockCost)+'</td><td>'+b(m.lj*PJ+m.lp*PP)+'</td></tr>'}).join('')+
         '<tr class="total"><td>รวม</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td>'+f0(T(models.map(function(x){return shelfOf(x.a).j})))+' · '+f0(T(models.map(function(x){return shelfOf(x.a).p})))+'</td><td>'+f0(tot[2].lj)+' · '+f0(tot[2].lp)+'</td><td>'+b(tot[2].stockCost)+'</td><td>'+b(tot[2].lj*PJ+tot[2].lp*PP)+'</td></tr></table></div>';
       $('view').innerHTML=h.replace('<!--STOCK-->','')+S.sales+stockHtml+S.rest;
     } else {
       var x=models.filter(function(m){return m.a.id===tab})[0],a=x.a;
       var TS2=T(x.M.map(function(m){return m.sales})),TP2=T(x.M.map(function(m){return m.profit}));
       var h2='<div class="card acc">'+
-        '<b>สมมติฐานของ '+a.name+'</b><span class="known">ข้อมูลจริง</span> '+a.known+'<div class="src"><span class="guess">ประมาณ</span> '+a.guess+'</div>'+
+        '<div class="acc-head">'+logo(a.id,'hl')+'<b>สมมติฐานของ '+a.name+'</b></div><span class="known">ข้อมูลจริง</span> '+a.known+'<div class="src"><span class="guess">ประมาณ</span> '+a.guess+'</div>'+
         '<div class="ctl gap">'+'<span class="lbl">เริ่มขาย</span>'+START.map(function(s){return '<button type="button" class="seg'+(a.start===s[0]?' on':'')+'" data-start="'+s[0]+'">'+s[1]+'</button>'}).join(' ')+'</div>'+
         '<div class="assume">'+
           inp('ค่าที่ห้างเก็บ (% ราคาขาย)','charge',a.charge,0.1)+inp('เครดิต (วันหลังปิดเดือน)','credit',a.credit,30)+inp('ค่าวางสินค้า (บาท/สาขา)','fee',a.fee,1000)+

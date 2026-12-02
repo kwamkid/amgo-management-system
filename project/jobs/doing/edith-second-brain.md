@@ -14,10 +14,10 @@
 - [x] AGD Dropbox: notes → hidden `.ai/`, `_inbox` → `00-ไฟล์ใหม่`, decks split `04-brand-materials` (brand sent) / `06-our-decks` (ours); sync, SOULs, block list, rules updated
 - [ ] รอคุณแอม: Discord tests (plan step D) — ask Edith about another person's tasks · a knowledge question (answer + file name) · cost/salary (refuses) · drop a test file with "FOB" in a synced folder (blocked, appears in Fri DM) · "ใครลาวันนี้" (refuses)
 - [ ] รอคุณแอม: 6 files still blocked whole for Edith (decks/html with cost) — `02-hape/2026/06-our-decks/hape-2026-10-23.html` · `02-hape/.ai/3-marketing/jadore-marketing.html` · TT `06-our-decks/2026-commercial-meeting/` ×3 · `10-abcthebaby/.ai/3-marketing/year-end-2026.html` → make staff versions without FOB/margin only if the owner wants Edith to see them
-- [ ] Owner-brain interview: continue at the resume point in Dropbox `00-Hermes/owner-brain/am.md` (finish aDay Fresh → other companies → ABC lesson (?) → round 1 Q2–10 → rounds 2–6); then add `/00-Hermes/owner-brain/**` to jarvis/friday/edith in `00-Hermes/hermes-sync.sh` + `/root/hermes-sync.sh`
+- [ ] Owner-brain interview: continue at the resume point in Dropbox `00-Hermes/owner-brain/amp.md` (renamed from am.md 29 Nov: owner name = Amp). 2 Dec: aDay Fresh, Alpha Fresh, Joolz done; 57 questions open (18–51, 73–95), list in the file + resume point; then add `/00-Hermes/owner-brain/**` to jarvis/friday/edith in `00-Hermes/hermes-sync.sh` + `/root/hermes-sync.sh`
 
 ## Resume note
-Resume at: the owner-brain interview (`00-Hermes/owner-brain/am.md`, section "Interview resume point") — Thai questions, many, owner answers in his own words; never invent quotes.
+Resume at: the owner-brain interview (`00-Hermes/owner-brain/amp.md`, section "Interview resume point") — Thai questions, many, one question per line, long numbered lists, owner's own words; never invent quotes.
 ### State
 VPS backups `*.bak-20261128/29` (hermes-brain.py, hermes-sync.sh, SOULs, configs, crontab, block list). Plugin patched copy `00-Hermes/plugins/session-reset-policy__init__.py`; `/root/hermes_idle_notice.py` kept but its cron is off.
 ### Gotchas

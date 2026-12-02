@@ -20,6 +20,7 @@
 - [x] Brief total/% exclude AGD pc_counter batches; counter on own line (VPS script, not git; notes 678b2e9).
 - [x] Urgent tasks (≤30 days late) grouped by assignee; >30 days = stale count per person; long DMs split.
 - [x] /pricelists index page (admin + srp), list in lib/constants/priceLists.ts — 4778f74, checked live.
+- [x] /pricelists brand badges (Flower Monaco logo, OTHER_BRANDS) fbba3d2 · /brief per-person task stats card 3683de0 — both checked live.
 - [ ] รอคุณแอม: 18 overdue tasks have no assignee (show as "ไม่มีคนรับ" in the brief) — assign them in amgo tasks.
 
 ## Resume note

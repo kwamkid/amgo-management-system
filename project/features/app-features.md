@@ -3,7 +3,9 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (10)
+**Contents** (12)
+- Morning brief page (สรุปเช้า) — since 2026-12-02
+- Price list index (ใบราคา) — since 2026-12-02
 - Bug reports + releases (Bug report · Releases) — since 2026-11-23
 - Marketing plans per brand (แผนการตลาด) — since 2026-11-22
 - Background job status board (สถานะงานระบบ) — since 2026-11-23
@@ -17,6 +19,18 @@
 <!-- /toc -->
 
 ---
+
+## Morning brief page (สรุปเช้า) — since 2026-12-02
+- **What it does:** /brief shows the daily 04:00 snapshot Jarvis builds: sales yesterday per company (dept-store counter sales shown apart, not in the total), 14-day trend, AGD brands/channels/branches/top products/low stock, late/absent/leave, overdue tasks grouped by assignee (>30 days listed separately), NEXT.md, weekly/monthly comparisons. A live table "who works in the task system" shows per person: closed 7/30 days, % on time, open, overdue, last close, and a "quiet" tag (open work, nothing closed or written in 14 days). Browse past days with arrows.
+- **Uses:** Hermes VPS script /root/morning_brief.py → POST /api/bot/brief (table daily_briefs) · aoo MCP sales · amgo tasks.
+- **Limits:** admin only (owner + กอล์ฟ); no cost or salary on the page. Task stats are always "now", not the brief's date.
+- **Package:** internal, not sold.
+
+## Price list index (ใบราคา) — since 2026-12-02
+- **What it does:** /pricelists lists every price list page in one place with the brands inside each (logo badges), who it is for, open, Excel download and copy-link to send to a customer.
+- **Uses:** static pages under public/ (built from the AGD workspace); the list is lib/constants/priceLists.ts.
+- **Limits:** index visible to admin + brand managers (SRP access); the price list files themselves are public to anyone with the link. A new price list needs one row added to the list.
+- **Package:** internal, not sold.
 
 ## Bug reports + releases (Bug report · Releases) — since 2026-11-23
 - Anyone in a dev project reports a bug with steps, expected/actual, device and up to 8 pictures, or in one tap from a failed UAT result (steps, note and pictures carried over). Bugs get numbers per project (BUG-0001) and move on a board: new · accepted · fixing · testing · closed (or won't fix, with a reason).

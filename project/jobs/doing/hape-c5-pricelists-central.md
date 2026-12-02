@@ -29,7 +29,10 @@
 - [ ] 106 Hape items in hape/all/pricelist have no picture — source from Hape Brandfolder and rebuild
 - [ ] รอคุณแอม: J'adore SKU structure in aoo · B2S themes (roll paper / doodle book / foldable) · TISI check (T13) · drop "B2S" name from B2S pages too?
 - [ ] Stock: Pocket Money ~1,128 pcs vs Central (~19/day) + B2S + The Mall — plan reorder; J'adore ~8,640 pcs lasts ~3 months at Central forecast alone; Flower Monaco group C (25 SKUs) order for Feb 2570
-- [ ] รอคุณแอม: did the email to คุณแชมป์ (The Mall) go out, phone number in signature?
+- [x] Email to คุณแชมป์ (The Mall) sent by owner (2026-12-02)
+
+- [ ] Stock vs new forecast: J'adore at Central x2.5 (222 pcs/day ≈ 6,675/month) — container-5 J'adore ~8,640 pcs covers Central ~5 weeks only, B2S/The Mall not counted; owner says next container leaves in ~1 week → decide J'adore reorder qty for it
+- [ ] รอคุณแอม: /push forecast x2.5 commit, then send link to P' Chat
 
 ## Resume note
 Resume at: Central plan — wait for the owner to say the terms are complete; ask only unclear points (VAT-inclusive tag price? how MG shortfall is charged, on-shelf date, store list per tier), then compute.

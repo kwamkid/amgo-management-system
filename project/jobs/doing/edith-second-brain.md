@@ -19,7 +19,7 @@
 - [x] Handed to aoosite sessions 2 Dec: NerdMarTech Services hub page (aoosite-7a) · abcthebaby.com phone 064-265-2555 + hours + Rama 2 address (aoosite-ca) · Google Business Profiles of ABC updated by this session 2 Dec (phones pending Google review)
 
 ## Resume note
-Resume at: the owner-brain interview (`00-Hermes/owner-brain/amp.md`, section "Interview resume point") — Thai questions, many, one question per line, long numbered lists, owner's own words; never invent quotes.
+Resume at: KM `00-Hermes/km/` (`_meta/interview.md` = open items) — Thai questions, many, one question per line, long numbered lists, owner's own words; never invent quotes.
 ### State
 VPS backups `*.bak-20261128/29` (hermes-brain.py, hermes-sync.sh, SOULs, configs, crontab, block list). Plugin patched copy `00-Hermes/plugins/session-reset-policy__init__.py`; `/root/hermes_idle_notice.py` kept but its cron is off.
 ### Gotchas

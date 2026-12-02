@@ -8,7 +8,7 @@
 
 ## 🤖 Hermes bots (Jarvis · Friday · Edith) — 2026-10-31
 - [ ] SEO/AEO accuracy: owner says amgo ranks don't match the adayfresh website project — ask what to compare against, then compare; SEO stays out of the morning brief until trusted.
-- [ ] First real leave decision via web (https://app.amgovenger.com/leaves/management) by หน่อย/กอล์ฟ — verify the row in `leave_requests` after it happens (ฟรองค์ e6bcc8ed was pending on 31 Oct).
+- [x] Leave decisions via web work — leave_requests rows approved with approved_by/approved_at (latest 1 Dec 2569); checked 2 Dec.
 - [ ] AGD backlog in /Users/ampstark/Dropbox/99.1-CoWork-Project/01-AGD/memo/todo.md "Hermes bots": brand kits Stokke/GB/Tommee Tippee · Friday aoo brand API (cost-stripped) · Higgsfield key · aoo-side `sales_summary compare`, `stock max_qty/cost_value` · abcthebaby.com tracked SEO keywords.
 
 ## 2026-11-04 — brief page + bots can update tasks

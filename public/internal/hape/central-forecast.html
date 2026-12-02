@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ภายใน — Forecast J'adore + Pocket Money ที่ Central (ต้นทุน · stock · กำไร)</title>
+<title>ภายใน — Forecast J'adore + Pocket Money ทุกห้าง (ต้นทุน · stock · กำไร)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -18,26 +18,32 @@
   --lh-snug:1.3;--lh-normal:1.5;
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-7:32px;--s-8:40px;--s-9:56px;
   --r-md:8px;--r-lg:12px;--r-pill:999px;
-  --jadore:#8969D3;--jadore-soft:#F3F0FA;--hape:#E2231A;--hape-soft:#FDECEA;--on-brand:#FFFFFF;
+  --jadore:#8969D3;--jadore-soft:#F3F0FA;--on-brand:#FFFFFF;
   --good:#1f8a4c;--good-soft:#e5f5ec;--bad:#b42318;--bad-soft:#fdecea;--warn:#8a6100;--warn-soft:#fff5d6;
-  --wrap:1200px;
+  --wrap:1240px;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font-sans);color:var(--fg-1);background:var(--bg-app);font-size:var(--fs-body);line-height:var(--lh-normal)}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
 .lock{display:inline-block;background:var(--bad-soft);color:var(--bad);font-size:var(--fs-caption);font-weight:600;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill)}
 h1{font-size:var(--fs-h2);margin:var(--s-3) 0 var(--s-2);line-height:var(--lh-snug)}
-h2{font-size:var(--fs-h3);margin:var(--s-9) 0 var(--s-2)}
+h2{font-size:var(--fs-h3);margin:var(--s-8) 0 var(--s-2)}
 .sub,.hint{color:var(--fg-2);margin:0}
 .hint{font-size:var(--fs-caption);color:var(--fg-3);margin-bottom:var(--s-4)}
-.controls{display:grid;gap:var(--s-4);margin-top:var(--s-6);background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
+.card{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
+.controls{display:grid;gap:var(--s-4);margin-top:var(--s-6)}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}
-.ctl .lbl{min-width:190px;font-weight:600}
+.ctl .lbl{min-width:200px;font-weight:600}
 .seg{border:1px solid var(--border-1);background:var(--bg-surface);color:var(--fg-1);font:inherit;font-size:var(--fs-body);padding:var(--s-2) var(--s-4);border-radius:var(--r-pill);cursor:pointer}
 .seg small{color:var(--fg-3);font-size:var(--fs-caption)}
 .seg.on{background:var(--jadore);border-color:var(--jadore);color:var(--on-brand)}
 .seg.on small{color:var(--on-brand)}
-.num{font:inherit;font-size:var(--fs-body);width:120px;padding:var(--s-2) var(--s-3);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-surface)}
+.num{font:inherit;font-size:var(--fs-body);width:96px;padding:var(--s-1) var(--s-2);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-surface);text-align:right}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-7);position:sticky;top:0;background:var(--bg-app);padding:var(--s-3) 0;z-index:2;border-bottom:1px solid var(--border-1)}
+.tab{border:1px solid var(--border-1);background:var(--bg-surface);font:inherit;font-size:var(--fs-body);font-weight:600;padding:var(--s-2) var(--s-5);border-radius:var(--r-pill);cursor:pointer;color:var(--fg-1)}
+.tab.on{background:var(--fg-1);color:var(--on-brand);border-color:var(--fg-1)}
+.tab small{font-weight:400;color:var(--fg-3);font-size:var(--fs-caption)}
+.tab.on small{color:var(--on-brand)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4);margin-top:var(--s-6)}
 .kpi{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5)}
 .kpi .l{font-size:var(--fs-caption);color:var(--fg-3)}
@@ -51,166 +57,224 @@ th:first-child,td:first-child{text-align:left}
 th{background:var(--bg-sunken);font-weight:600;font-size:var(--fs-caption);color:var(--fg-2)}
 tr:last-child td{border-bottom:0}
 tr.total td{font-weight:700;background:var(--jadore-soft)}
-tr.sec td{background:var(--bg-sunken);font-weight:600;font-size:var(--fs-caption);color:var(--fg-2)}
-td.neg{color:var(--bad)}td.pos{color:var(--good)}
 .tag{display:inline-block;font-size:var(--fs-caption);font-weight:600;padding:0 var(--s-2);border-radius:var(--r-pill)}
 .tag.bad{background:var(--bad-soft);color:var(--bad)}.tag.ok{background:var(--good-soft);color:var(--good)}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.guess{background:var(--warn-soft);color:var(--warn);font-size:var(--fs-caption);font-weight:600;padding:0 var(--s-2);border-radius:var(--r-pill);margin-left:var(--s-2)}
+.known{background:var(--good-soft);color:var(--good);font-size:var(--fs-caption);font-weight:600;padding:0 var(--s-2);border-radius:var(--r-pill);margin-left:var(--s-2)}
+.assume{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3) var(--s-6);margin-top:var(--s-4)}
+.assume label{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);font-size:var(--fs-body)}
+.acc{margin-top:var(--s-6)}.acc .scroll{margin-top:var(--s-4)}.gap{margin-top:var(--s-4)}
+.src{font-size:var(--fs-caption);color:var(--fg-3);margin-top:var(--s-3)}
+.reset{border:0;background:none;color:var(--fg-3);font:inherit;font-size:var(--fs-caption);text-decoration:underline;cursor:pointer;padding:0}
 .notes{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
 .notes li{margin:var(--s-2) 0}
-@media (max-width:820px){.kpis{grid-template-columns:1fr 1fr}.ctl .lbl{min-width:100%}.wrap{padding:var(--s-6) var(--s-4) var(--s-8)}h1{font-size:var(--fs-h3)}}
+@media (max-width:820px){.kpis{grid-template-columns:1fr 1fr}.assume{grid-template-columns:1fr}.ctl .lbl{min-width:100%}.wrap{padding:var(--s-6) var(--s-4) var(--s-8)}h1{font-size:var(--fs-h3)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <span class="lock">ภายใน · เปิดได้เฉพาะแอมกับกอล์ฟ · มีต้นทุนและกำไร ห้ามส่งต่อ</span>
-<h1>Forecast J'adore + Hape Pocket Money ที่ Central — ยอดขาย · stock · เงินค้าง · กำไร</h1>
-<p class="sub">20 สาขา (A กลางเมือง 5 · B รอบนอก 8 · C ต่างจังหวัด 7) · เริ่มวางขาย 15 ธ.ค. 2569 · กดเลือกกรณีด้านล่าง ตัวเลขทั้งหน้าจะเปลี่ยนตาม</p>
+<h1>Forecast J'adore + Hape Pocket Money ทุกห้าง — ยอดขาย · stock · เงินค้าง · กำไร</h1>
+<p class="sub">ธ.ค. 2569 – มิ.ย. 2570 · กดเลือกระดับยอดขายด้านล่าง ตัวเลขทุกแท็บเปลี่ยนตาม · ตัวเลขที่แก้ในแต่ละแท็บ หน้าจะจำไว้ในเครื่องนี้</p>
 
-<div class="controls">
-  <div class="ctl"><span class="lbl">ยอดขายเดือนปกติ (20 สาขา)</span><span id="c-target"></span></div>
-  <div class="ctl"><span class="lbl">Central จ่ายเงินหลังปิดเดือน</span><span id="c-credit"></span></div>
-  <div class="ctl"><span class="lbl">ค่าที่ Central เก็บจากราคาขาย</span><span id="c-charge"></span></div>
-  <div class="ctl"><span class="lbl">stock ที่กันไว้ให้ Central</span>J'adore <input class="num" id="in-sj" type="number" min="0" step="10" value="8640"> ชิ้น · Pocket Money <input class="num" id="in-sp" type="number" min="0" step="10" value="1128"> ชิ้น</div>
+<div class="card controls">
+  <div class="ctl"><span class="lbl">ระดับยอดขาย (ทุกห้าง)</span><span id="c-scn"></span></div>
+  <div class="ctl"><span class="lbl">stock ที่มีให้ทุกห้าง (ตู้ 5)</span>J'adore <input class="num" id="in-sj" type="number" min="0" step="10"> ชิ้น · Pocket Money <input class="num" id="in-sp" type="number" min="0" step="10"> ชิ้น · <button type="button" class="reset" id="reset">คืนค่าเริ่มต้นทั้งหมด</button></div>
 </div>
 
-<div class="kpis" id="kpis"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="view"></div>
 
-<h2>1. ยอดขายและกำไรรายเดือน</h2>
-<p class="hint">ธ.ค.–ก.พ. ขายเต็ม · มี.ค.–พ.ค. ลดลง 20% · มิ.ย. ลดลง 35% (คนไม่อยู่ กทม.) · ธ.ค. ขาย 17 วัน (15–31 ธ.ค.) · กำไร = เงินที่ Central จ่ายเรา (ไม่รวม VAT) − ต้นทุนถึงโกดัง ยังไม่หักค่าคลัง/ค่าส่ง DC/ของเสีย</p>
-<div class="scroll"><table id="t-month"></table></div>
-
-<h2>2. Stock แต่ละสาขา</h2>
-<p class="hint">ที่สาขา = ขายได้ 3 สัปดาห์ (ของผ่าน DC กว่าจะถึงสาขา) · บนชั้น = ขาย 1 สัปดาห์ · ขั้นต่ำทุกสาขาให้โชว์ครบสี: J'adore 33 สี × 2 = 66 ชิ้น · Pocket Money 10 รุ่น × 2 = 20 ชิ้น · ตัวเลขเดือนปกติ (ธ.ค.–ก.พ.)</p>
-<div class="scroll"><table id="t-store"></table></div>
-
-<h2>3. เงินของเราที่อยู่ที่ห้าง (ปลายแต่ละเดือน)</h2>
-<p class="hint">เงินค้างรับ = ยอดที่ขายแล้วแต่ Central ยังไม่จ่าย (หลังหัก GP รวม VAT) · stock ที่ห้าง = ของที่วางอยู่ทุกสาขา คิดที่ราคาทุน</p>
-<div class="scroll"><table id="t-ar"></table></div>
-
-<h2>4. ต้องสั่งของเท่าไหร่</h2>
-<p class="hint">Hape จ่ายแบบ T/T ก่อนของออก และของใช้เวลาเดินทาง ~1 เดือน จึงต้องสั่งและโอนเงินก่อนเดือนที่ต้องใช้ 1 เดือน · ใช้ stock ที่กันไว้ให้ Central ก่อน แล้วค่อยสั่งเพิ่ม</p>
-<div class="scroll"><table id="t-order"></table></div>
-
-<h2>5. เงินหมุน — เงินออกไป Hape กับเงินเข้าจาก Central</h2>
-<p class="hint">ไม่นับ stock ตู้ 5 ที่จ่ายไปแล้ว · เงินเข้าคิดไม่รวม VAT</p>
-<div class="scroll"><table id="t-cash"></table></div>
-
-<h2>สมมติฐาน</h2>
+<h2>สมมติฐานที่ใช้ทุกห้าง</h2>
 <div class="notes"><ul>
-  <li>ราคาขาย J'adore ฿199 · Pocket Money เฉลี่ย ~฿180 (รวม VAT)</li>
-  <li>ต้นทุนถึงโกดัง = FOB × 35 บาท × 1.13 (ค่าขนส่ง + ภาษีนำเข้า): J'adore ≈ ฿69/ชิ้น (รุ่น $1.70 = ฿67 · $1.90 = ฿75) · Pocket Money ≈ ฿51/ชิ้น</li>
-  <li>เงินที่ได้จาก Central = ราคาขาย × (1 − ค่าที่เก็บ) ÷ 1.07 · Central เสนอ GP 37% + DC 2% และจะขอยกเว้นค่า PC 7% (รออนุมัติ)</li>
-  <li>สัดส่วนยอดต่อสาขาเท่ากับ forecast ที่ส่ง Central (A : B : C ต่อสาขา = 25 : 10 : 2.5 ชิ้น J'adore/วัน ที่ยอด 1.43 ล้าน) แล้วย่อขยายตามกรณีที่เลือก</li>
-  <li>stock ที่กันไว้ให้ Central แก้ได้ในช่องด้านบน (ค่าเริ่มต้น = J'adore ทั้งตู้ 5 และ Pocket Money 10 รุ่นใน aoo ยังไม่ได้แบ่งให้ B2S / The Mall)</li>
+  <li>ราคาขาย J'adore ฿199 · Pocket Money เฉลี่ย ~฿180 (รวม VAT) · ต้นทุนถึงโกดัง = FOB × 35 × 1.13: J'adore ≈ ฿69 · Pocket Money ≈ ฿51</li>
+  <li>เงินที่ได้จากห้าง = ราคาขาย × (1 − ค่าที่ห้างเก็บ) ÷ 1.07 · กำไร = เงินที่ได้ − ต้นทุน − ค่าวางสินค้า · ยังไม่หักค่าคลัง ค่าส่ง DC ของเสีย</li>
+  <li>ฤดูกาล: ธ.ค.–ก.พ. 100% · มี.ค.–พ.ค. 80% · มิ.ย. 65% · Central เริ่ม 15 ธ.ค. (17 วัน) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บ</li>
+  <li>stock ที่สาขา = ขายได้ตามจำนวนวันที่ตั้ง (ค่าเริ่มต้น 21 วัน) แต่ไม่ต่ำกว่าขั้นต่ำโชว์ครบสี · บนชั้น = ขาย 7 วัน</li>
+  <li>Hape จ่าย T/T ก่อนของออก ของเดินทาง ~1 เดือน → สั่งและโอนเงินก่อนเดือนที่ต้องใช้ 1 เดือน · เงินค้างรับนับรวม VAT · เงินหมุนนับไม่รวม VAT และไม่นับ stock ตู้ 5 ที่จ่ายไปแล้ว</li>
+  <li><span class="known">ข้อมูลจริง</span> = มาจากห้างหรือสัญญา · <span class="guess">ประมาณ</span> = ผมตั้งเอง รอข้อมูลจริง</li>
 </ul></div>
 </div>
 
 <script>
 (function(){
-  var TARGETS=[[400000,'400k'],[634000,'634k','forecast แรก'],[1000000,'1M','ตัวเลขเรา'],[1431000,'1.43M','ที่ส่ง Central']];
-  var CREDITS=[[30,'30 วัน'],[60,'60 วัน'],[90,'90 วัน']];
-  var CHARGES=[[0.39,'39%','GP 37 + DC 2'],[0.44,'44%','+ บัตร/CRM 5'],[0.46,'46%','+ PC 7']];
-  var BASE=1430925, PJ=199, PP=180, CJ=69.1, CP=50.8, MINJ=66, MINP=20;
-  var TIERS=[{k:'A',name:'A — กลางเมือง',n:5,j:25,p:1.5},{k:'B',name:'B — รอบนอก',n:8,j:10,p:1},{k:'C',name:'C — ต่างจังหวัด',n:7,j:2.5,p:0.5}];
-  var MONTHS=[['ธ.ค. 69',17,1],['ม.ค. 70',31,1],['ก.พ. 70',28,1],['มี.ค. 70',31,0.8],['เม.ย. 70',30,0.8],['พ.ค. 70',31,0.8],['มิ.ย. 70',30,0.65]];
-  var st={target:1000000,credit:60,charge:0.39};
+  var KEY='agd-forecast-jadore-pm-v1';
+  var PJ=199,PP=180,CJ=69.1,CP=50.8;
+  var MONTHS=[['ธ.ค. 69',31,1],['ม.ค. 70',31,1],['ก.พ. 70',28,1],['มี.ค. 70',31,0.8],['เม.ย. 70',30,0.8],['พ.ค. 70',31,0.8],['มิ.ย. 70',30,0.65]];
+  var SCN=[[0.4,'ต่ำมาก','Central ≈ 400k'],[0.634,'ต่ำ','Central ≈ 634k'],[1,'ตัวเลขเรา','Central ≈ 1M'],[1.431,'สูง','Central ≈ 1.43M']];
+  var START=[[0,'15 ธ.ค.'],[1,'ม.ค.'],[2,'ก.พ.'],[3,'มี.ค.']];
+  // default per-store pcs/day at "ตัวเลขเรา" (Central ≈ 1M/month)
+  var DEF={
+    scn:1, haveJ:8640, haveP:1128,
+    acc:[
+      {id:'central',name:'Central',start:0,charge:39,credit:60,fee:0,cover:21,minJ:66,minP:20,
+       tiers:[['A — กลางเมือง',5,17.5,1.05],['B — รอบนอก',8,7,0.7],['C — ต่างจังหวัด',7,1.75,0.35]],
+       known:'20 สาขา · GP 37% + DC 2% จากราคาขาย (พี่ชัชเสนอ 2 ธ.ค.) · ขอยกเว้นค่า PC 7% · ราคา 199 OK', guess:'เครดิตเทอม · ยอดต่อสาขา'},
+      {id:'b2s',name:'B2S',start:1,charge:38.6,credit:60,fee:0,cover:21,minJ:33,minP:10,
+       tiers:[['A — สาขาใหญ่',10,1.4,0.5],['B — สาขาปกติ',20,0.7,0.3],['C — สาขาเล็ก',20,0.5,0.2]],
+       known:'เครดิต 60 วัน · GP 35% + DC 4% + EDI/The 1 ≈ 38.6% (TTA 2027) · แผนเดิม: เข้า 30–50% ของ ~125 สาขา ~5 ชิ้น/สัปดาห์/สาขา', guess:'จำนวนสาขา 50 · ยอดต่อสาขา · เดือนเริ่ม · ค่าสินค้าใหม่ ฿1,000/SKU ยังไม่ใส่'},
+      {id:'mall',name:'The Mall',start:1,charge:39,credit:60,fee:10000,cover:21,minJ:66,minP:20,
+       tiers:[['A — สาขาใหญ่',2,10,0.7],['B — สาขาปกติ',4,5,0.5]],
+       known:'ค่าวางสินค้า ฿10,000/สาขา (Be Trend บอกว่าเท่า The Mall Group)', guess:'จำนวนสาขา 6 · GP · เครดิต · ยอดต่อสาขา · เดือนเริ่ม'},
+      {id:'paragon',name:'Siam Paragon',start:1,charge:39,credit:60,fee:0,cover:21,minJ:66,minP:20,
+       tiers:[['Paragon',1,15,1.5]],
+       known:'1 สาขา · มีเคาน์เตอร์ Hape อยู่แล้ว', guess:'GP · เครดิต · ยอดต่อวัน · เดือนเริ่ม'},
+      {id:'emporium',name:'Emporium',start:1,charge:39,credit:60,fee:10000,cover:21,minJ:66,minP:20,
+       tiers:[['Emporium · EmQuartier',2,8,0.8]],
+       known:'อยู่ในเครือ The Mall', guess:'จำนวนสาขา 2 · GP · ค่าวางสินค้า · เครดิต · ยอดต่อวัน'},
+      {id:'betrend',name:'Be Trend',start:1,charge:35,credit:60,fee:10000,cover:21,minJ:33,minP:10,
+       tiers:[['A — สาขาใหญ่',2,2,0.5],['B — สาขาปกติ',5,1,0.3]],
+       known:'7 สาขา · GP 35% · ค่าวางสินค้า ฿10,000/สาขา (MOU sheet 2 ธ.ค.)', guess:'DC/ค่าอื่น · เครดิต · ยอดต่อสาขา · เดือนเริ่ม'}
+    ]};
+  var st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!st||!st.acc||st.acc.length!==DEF.acc.length)st=JSON.parse(JSON.stringify(DEF));
+  var tab='all';
+  var save=function(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
   var $=function(id){return document.getElementById(id)};
   var f0=function(x){return Math.round(x).toLocaleString('en-US')};
-  var b=function(x){return (x<0?'−฿':'฿')+f0(Math.abs(x))};
-  function seg(el,list,key){
-    el.innerHTML=list.map(function(o){return '<button type="button" class="seg" data-v="'+o[0]+'">'+o[1]+(o[2]?' <small>'+o[2]+'</small>':'')+'</button>'}).join(' ');
-    el.addEventListener('click',function(e){var t=e.target.closest('.seg');if(!t)return;st[key]=+t.dataset.v;render()});
-  }
-  seg($('c-target'),TARGETS,'target');seg($('c-credit'),CREDITS,'credit');seg($('c-charge'),CHARGES,'charge');
-  $('in-sj').addEventListener('input',render);$('in-sp').addEventListener('input',render);
+  var b=function(x){return (x<-0.5?'−฿':'฿')+f0(Math.abs(x))};
+  var pct=function(x){return isFinite(x)?(x*100).toFixed(1)+'%':'—'};
 
-  function storeStock(t,k,f){var j=t.j*k*f,p=t.p*k*f;
-    return {j:j,p:p,shelfJ:Math.max(j*7,MINJ),shelfP:Math.max(p*7,MINP),totJ:Math.max(j*21,MINJ),totP:Math.max(p*21,MINP)}}
+  function model(a){
+    var s=st.scn,c=a.charge/100,lag=Math.max(0,Math.round(a.credit/30));
+    var prJ=PJ*(1-c)/1.07-CJ,prP=PP*(1-c)/1.07-CP;
+    var stores=a.tiers.reduce(function(t,r){return t+(+r[1]||0)},0);
+    var M=MONTHS.map(function(m,i){
+      var on=i>=a.start, days=!on?0:(i===0?17:m[1]), f=m[2]*s;
+      var uj=0,up=0,lj=0,lp=0;
+      if(on)a.tiers.forEach(function(r){var n=+r[1]||0,j=(+r[2]||0)*f,p=(+r[3]||0)*f;
+        uj+=n*j*days;up+=n*p*days;lj+=n*Math.max(j*a.cover,a.minJ);lp+=n*Math.max(p*a.cover,a.minP)});
+      var sales=uj*PJ+up*PP, fee=(on&&i===a.start)?stores*a.fee:0;
+      return {uj:uj,up:up,lj:lj,lp:lp,sales:sales,payInc:sales*(1-c),payEx:sales*(1-c)/1.07,fee:fee,
+              profit:uj*prJ+up*prP-fee,stockCost:lj*CJ+lp*CP,f:on?f/s:0};
+    });
+    var pl=0,pp2=0;
+    M.forEach(function(m,i){
+      m.useJ=m.uj+(m.lj-pl);m.useP=m.up+(m.lp-pp2);pl=m.lj;pp2=m.lp;
+      var ar=0;for(var q=0;q<lag;q++){if(i-q>=0)ar+=M[i-q].payInc}m.ar=ar;m.atStore=ar+m.stockCost;
+      m.cashIn=(i-lag>=0)?M[i-lag].payEx:0;
+    });
+    return {a:a,M:M,stores:stores,prJ:prJ,prP:prP};
+  }
+  function sum(models,key){return MONTHS.map(function(_,i){return models.reduce(function(t,x){return t+x.M[i][key]},0)})}
+  function orders(useJ,useP){
+    var hj=+st.haveJ||0,hp=+st.haveP||0,cj=0,cp=0,oj=0,op=0;
+    return MONTHS.map(function(_,i){cj+=useJ[i];cp+=useP[i];
+      var nj=Math.max(0,Math.ceil(cj-hj-oj)),np=Math.max(0,Math.ceil(cp-hp-op));oj+=nj;op+=np;
+      return {nj:nj,np:np,cost:nj*CJ+np*CP,leftJ:Math.max(0,hj-cj),leftP:Math.max(0,hp-cp)}});
+  }
+  var head='<tr><th></th>'+MONTHS.map(function(m){return '<th>'+m[0]+'</th>'}).join('')+'<th>รวม</th></tr>';
+  function row(label,vals,fmt,total,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+label+'</td>'+vals.map(function(v,i){return '<td>'+fmt(v,i)+'</td>'}).join('')+'<td>'+(total===undefined?'':total)+'</td></tr>'}
+  var T=function(a){return a.reduce(function(x,y){return x+y},0)};
+  var dash=function(fmt){return function(v,i){return Math.abs(v)<0.5?'—':fmt(v,i)}};
+
+  function sections(M,ord,cashOut){
+    var col=function(k){return M.map(function(m){return m[k]})};
+    var sales=col('sales'),profit=col('profit'),payEx=col('payEx');
+    var h='<h2>1. ยอดขายและกำไรรายเดือน</h2><div class="scroll"><table>'+head+
+      row('ยอดขาย',sales,dash(b),b(T(sales)))+
+      row('J\'adore ขายได้ (ชิ้น)',col('uj'),dash(f0),f0(T(col('uj'))))+
+      row('Pocket Money ขายได้ (ชิ้น)',col('up'),dash(f0),f0(T(col('up'))))+
+      row('เงินที่ห้างจ่ายเรา (ไม่รวม VAT)',payEx,dash(b),b(T(payEx)))+
+      row('ต้นทุนของที่ขายไป',M.map(function(m){return m.uj*CJ+m.up*CP}),dash(b),b(T(M.map(function(m){return m.uj*CJ+m.up*CP}))))+
+      row('ค่าวางสินค้า',col('fee'),dash(function(v){return b(-v)}),b(-T(col('fee'))))+
+      row('กำไร',profit,dash(b),b(T(profit)),'total')+
+      row('กำไร % ของยอดขาย',M.map(function(m){return m.sales?m.profit/m.sales:0}),function(v){return v?pct(v):'—'},pct(T(profit)/T(sales)))+
+      '</table></div>';
+    var salesHtml=h;h='';
+    h+='<h2>3. เงินของเราที่อยู่ที่ห้าง (ปลายแต่ละเดือน)</h2><p class="hint">เงินค้างรับ = ขายแล้วแต่ห้างยังไม่จ่าย (หลังหักค่าที่ห้างเก็บ รวม VAT) · stock ที่สาขาคิดที่ราคาทุน</p><div class="scroll"><table>'+head+
+      row('เงินค้างรับจากห้าง',col('ar'),dash(b))+
+      row('stock ที่สาขา J\'adore · PM (ชิ้น)',M.map(function(m,i){return i}),function(i){return M[i].lj?f0(M[i].lj)+' · '+f0(M[i].lp):'—'})+
+      row('stock ที่สาขา (มูลค่าทุน)',col('stockCost'),dash(b))+
+      row('รวมเงินเราที่อยู่ที่ห้าง',col('atStore'),dash(b),'','total')+'</table></div>';
+    if(ord){
+      h+='<h2>4. ต้องสั่งของเท่าไหร่ (รวมทุกห้าง ใช้ stock ตู้ 5 ก่อน)</h2><div class="scroll"><table>'+head+
+        row('ต้องใช้ J\'adore (ขาย + เติมสาขา)',col('useJ'),dash(f0),f0(T(col('useJ'))))+
+        row('stock J\'adore เหลือ',ord.map(function(o){return o.leftJ}),function(v){return v>0?f0(v):'<span class="tag bad">หมด</span>'})+
+        row('ต้องสั่ง J\'adore เพิ่ม (ชิ้น)',ord.map(function(o){return o.nj}),function(v){return v?'<b>'+f0(v)+'</b>':'—'},f0(T(ord.map(function(o){return o.nj}))))+
+        row('ต้องใช้ Pocket Money',col('useP'),dash(f0),f0(T(col('useP'))))+
+        row('stock Pocket Money เหลือ',ord.map(function(o){return o.leftP}),function(v){return v>0?f0(v):'<span class="tag bad">หมด</span>'})+
+        row('ต้องสั่ง Pocket Money เพิ่ม (ชิ้น)',ord.map(function(o){return o.np}),function(v){return v?'<b>'+f0(v)+'</b>':'—'},f0(T(ord.map(function(o){return o.np}))))+
+        row('มูลค่าที่ต้องสั่ง (ทุน)',ord.map(function(o){return o.cost}),dash(b),b(T(ord.map(function(o){return o.cost}))),'total')+
+        row('ต้องสั่งและโอนเงินภายใน',ord.map(function(o){return o.cost}),function(v,i){return v?(i?'<span class="tag warn">'+MONTHS[i-1][0]+'</span>':'<span class="tag bad">ทันที</span>'):'—'})+
+        '</table></div>';
+      var cin=col('cashIn'),fee=col('fee'),cum=0,cumv=MONTHS.map(function(_,i){cum+=cin[i]-cashOut[i]-fee[i];return cum});
+      h+='<h2>5. เงินหมุน — เงินออก (Hape + ค่าวางสินค้า) กับเงินเข้าจากห้าง</h2><p class="hint">ไม่นับ stock ตู้ 5 ที่จ่ายไปแล้ว · เงินเข้าไม่รวม VAT</p><div class="scroll"><table>'+head+
+        row('จ่าย Hape (ของล็อตใหม่)',cashOut,dash(function(v){return b(-v)}),b(-T(cashOut)))+
+        row('จ่ายค่าวางสินค้า',fee,dash(function(v){return b(-v)}),b(-T(fee)))+
+        row('รับจากห้าง',cin,dash(b),b(T(cin)))+
+        row('เงินสะสม',cumv,function(v){return '<span class="tag '+(v<-0.5?'bad':'ok')+'">'+b(v)+'</span>'},'','total')+'</table></div>';
+      return {sales:salesHtml,rest:h,low:Math.min.apply(null,cumv.concat([0]))};
+    }
+    return {sales:salesHtml,rest:h};
+  }
 
   function render(){
-    document.querySelectorAll('.seg').forEach(function(s){
-      var key=s.parentNode.id==='c-target'?'target':s.parentNode.id==='c-credit'?'credit':'charge';
-      s.classList.toggle('on',+s.dataset.v===st[key])});
-    var k=st.target/BASE, c=st.charge, lag=st.credit/30;
-    var netJ=PJ*(1-c)/1.07, netP=PP*(1-c)/1.07, prJ=netJ-CJ, prP=netP-CP;
-    var haveJ=+$('in-sj').value||0, haveP=+$('in-sp').value||0;
+    document.querySelectorAll('#c-scn .seg').forEach(function(s){s.classList.toggle('on',+s.dataset.v===st.scn)});
+    $('in-sj').value=st.haveJ;$('in-sp').value=st.haveP;
+    var models=st.acc.map(model);
+    var keys=['uj','up','lj','lp','sales','payInc','payEx','fee','profit','stockCost','useJ','useP','ar','atStore','cashIn'];
+    var tot=MONTHS.map(function(_,i){var o={};keys.forEach(function(k){o[k]=models.reduce(function(t,x){return t+x.M[i][k]},0)});return o});
+    var ord=orders(tot.map(function(m){return m.useJ}),tot.map(function(m){return m.useP}));
+    var cashOut=MONTHS.map(function(_,i){return (i+1<ord.length?ord[i+1].cost:0)+(i===0?ord[0].cost:0)});
 
-    // per month model
-    var M=MONTHS.map(function(m){
-      var uj=0,up=0,lj=0,lp=0;
-      TIERS.forEach(function(t){var s=storeStock(t,k,m[2]);uj+=t.n*s.j*m[1];up+=t.n*s.p*m[1];lj+=t.n*s.totJ;lp+=t.n*s.totP});
-      var sales=uj*PJ+up*PP;
-      return {name:m[0],f:m[2],uj:uj,up:up,sales:sales,payInc:sales*(1-c),payEx:sales*(1-c)/1.07,profit:uj*prJ+up*prP,lj:lj,lp:lp,stockCost:lj*CJ+lp*CP};
-    });
-    // orders: cumulative need vs stock set aside
-    var cumJ=0,cumP=0,ordJ=0,ordP=0,prevLJ=0,prevLP=0;
-    M.forEach(function(m){
-      cumJ+=m.uj+(m.lj-prevLJ);cumP+=m.up+(m.lp-prevLP);prevLJ=m.lj;prevLP=m.lp;
-      m.needJ=Math.max(0,Math.ceil(cumJ-haveJ-ordJ));m.needP=Math.max(0,Math.ceil(cumP-haveP-ordP));
-      ordJ+=m.needJ;ordP+=m.needP;m.cost=m.needJ*CJ+m.needP*CP;
-      m.leftJ=Math.max(0,haveJ-cumJ);m.leftP=Math.max(0,haveP-cumP);
-    });
-    // receivable at month end + cash
-    var cum=0;
-    M.forEach(function(m,i){
-      var ar=0;for(var q=0;q<lag;q++){if(i-q>=0)ar+=M[i-q].payInc}
-      m.ar=ar;m.atStore=ar+m.stockCost;
-      m.cashIn=(i-lag>=0)?M[i-lag].payEx:0;
-      m.cashOut=(i+1<M.length)?M[i+1].cost:0; // pay Hape one month before the stock is needed
-      if(i===0)m.cashOut+=M[0].cost; // anything needed in Dec must be paid now
-      cum+=m.cashIn-m.cashOut;m.cum=cum;
-    });
+    $('tabs').innerHTML='<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-t="all">ภาพรวมทุกห้าง</button>'+
+      models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'">'+x.a.name+' <small>'+f0(x.stores)+' สาขา</small></button>'}).join('');
 
-    var tot=M.reduce(function(a,m){a.sales+=m.sales;a.profit+=m.profit;a.uj+=m.uj;a.up+=m.up;a.cost+=m.cost;a.needJ+=m.needJ;a.needP+=m.needP;return a},{sales:0,profit:0,uj:0,up:0,cost:0,needJ:0,needP:0});
-    var low=Math.min.apply(null,M.map(function(m){return m.cum}));
-    var peak=Math.max.apply(null,M.map(function(m){return m.atStore}));
-    var runOut=M.find(function(m){return m.needJ>0});
-    $('kpis').innerHTML=
-      '<div class="kpi hi"><div class="l">กำไร ธ.ค.–มิ.ย. (7 เดือน)</div><div class="v">'+b(tot.profit)+'</div><div class="n">ยอดขาย '+b(tot.sales)+' · กำไร '+(tot.profit/tot.sales*100).toFixed(0)+'% ของยอดขาย</div></div>'+
-      '<div class="kpi"><div class="l">เงินเราที่อยู่ที่ห้างสูงสุด</div><div class="v">'+b(peak)+'</div><div class="n">เงินค้างรับ + stock ที่สาขา</div></div>'+
-      '<div class="kpi"><div class="l">ต้องสั่งเพิ่มจาก Hape (ถึง มิ.ย.)</div><div class="v">'+b(tot.cost)+'</div><div class="n">J\'adore '+f0(tot.needJ)+' · PM '+f0(tot.needP)+' ชิ้น · '+(runOut?'เริ่มขาดใน '+runOut.name:'stock ที่กันไว้พอ')+'</div></div>'+
-      '<div class="kpi"><div class="l">เงินทุนต้องสำรองสูงสุด</div><div class="v">'+b(Math.max(0,-low))+'</div><div class="n">'+(low<0?'ช่วงที่โอน Hape ก่อนเงิน Central เข้า':'เงิน Central เข้าทันซื้อของ')+'</div></div>';
-
-    var head='<tr><th></th>'+M.map(function(m){return '<th>'+m.name+'</th>'}).join('')+'<th>รวม</th></tr>';
-    function row(label,fn,sum,cls){var v=M.map(fn);return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+label+'</td>'+v.map(function(x){return '<td>'+x+'</td>'}).join('')+'<td>'+(sum===undefined?'':sum)+'</td></tr>'}
-    $('t-month').innerHTML=head+
-      row('ระดับยอด',function(m){return Math.round(m.f*100)+'%'})+
-      row('ยอดขาย',function(m){return b(m.sales)},b(tot.sales))+
-      row('J\'adore ขายได้ (ชิ้น)',function(m){return f0(m.uj)},f0(tot.uj))+
-      row('Pocket Money ขายได้ (ชิ้น)',function(m){return f0(m.up)},f0(tot.up))+
-      row('เงินที่ Central จ่ายเรา (ไม่รวม VAT)',function(m){return b(m.payEx)},b(M.reduce(function(a,m){return a+m.payEx},0)))+
-      row('ต้นทุนของที่ขายไป',function(m){return b(m.uj*CJ+m.up*CP)},b(tot.uj*CJ+tot.up*CP))+
-      row('กำไร',function(m){return b(m.profit)},b(tot.profit),'total')+
-      row('กำไร % ของยอดขาย',function(m){return (m.profit/m.sales*100).toFixed(1)+'%'},(tot.profit/tot.sales*100).toFixed(1)+'%');
-
-    var sh='<tr><th>Tier</th><th>สาขา</th><th>ขาย/วัน/สาขา J\'adore · PM</th><th>บนชั้น J\'adore · PM</th><th>ที่สาขาทั้งหมด J\'adore · PM</th><th>มูลค่าทุน/สาขา</th><th>มูลค่าราคาขาย/สาขา</th><th>มูลค่าทุนทั้ง tier</th></tr>';
-    var tj=0,tp=0,tc=0,tr=0,tsj=0,tsp=0;
-    TIERS.forEach(function(t){var s=storeStock(t,k,1),cost=s.totJ*CJ+s.totP*CP,ret=s.totJ*PJ+s.totP*PP;
-      tj+=t.n*s.totJ;tp+=t.n*s.totP;tc+=t.n*cost;tr+=t.n*ret;tsj+=t.n*s.shelfJ;tsp+=t.n*s.shelfP;
-      sh+='<tr><td>'+t.name+'</td><td>'+t.n+'</td><td>'+s.j.toFixed(1)+' · '+s.p.toFixed(1)+'</td><td>'+f0(s.shelfJ)+' · '+f0(s.shelfP)+'</td><td>'+f0(s.totJ)+' · '+f0(s.totP)+'</td><td>'+b(cost)+'</td><td>'+b(ret)+'</td><td>'+b(t.n*cost)+'</td></tr>'});
-    sh+='<tr class="total"><td>รวม 20 สาขา</td><td>20</td><td></td><td>'+f0(tsj)+' · '+f0(tsp)+'</td><td>'+f0(tj)+' · '+f0(tp)+'</td><td></td><td>'+b(tr)+'</td><td>'+b(tc)+'</td></tr>';
-    $('t-store').innerHTML=sh;
-
-    $('t-ar').innerHTML=head+
-      row('เงินค้างรับจาก Central (รวม VAT)',function(m){return b(m.ar)})+
-      row('stock ที่สาขา (ชิ้น J\'adore · PM)',function(m){return f0(m.lj)+' · '+f0(m.lp)})+
-      row('stock ที่สาขา (มูลค่าทุน)',function(m){return b(m.stockCost)})+
-      row('รวมเงินเราที่อยู่ที่ห้าง',function(m){return b(m.atStore)},'','total');
-
-    $('t-order').innerHTML=head+
-      row('ต้องใช้ J\'adore (ขาย + เติมชั้น)',function(m,i){return f0(m.uj+(m.lj-(i?M[i-1].lj:0)))})+
-      row('stock ที่กันไว้ J\'adore เหลือ',function(m){return m.leftJ>0?f0(m.leftJ):'<span class="tag bad">หมด</span>'})+
-      row('ต้องสั่ง J\'adore เพิ่ม (ชิ้น)',function(m){return m.needJ?'<b>'+f0(m.needJ)+'</b>':'—'},f0(tot.needJ))+
-      row('stock ที่กันไว้ PM เหลือ',function(m){return m.leftP>0?f0(m.leftP):'<span class="tag bad">หมด</span>'})+
-      row('ต้องสั่ง Pocket Money เพิ่ม (ชิ้น)',function(m){return m.needP?'<b>'+f0(m.needP)+'</b>':'—'},f0(tot.needP))+
-      row('มูลค่าที่ต้องสั่ง (ทุน)',function(m){return m.cost?b(m.cost):'—'},b(tot.cost),'total')+
-      row('ต้องสั่งและโอนเงินภายใน',function(m,i){return m.cost?(i?'<span class="tag warn">'+M[i-1].name+'</span>':'<span class="tag bad">ทันที</span>'):'—'});
-
-    $('t-cash').innerHTML=head+
-      row('จ่าย Hape (ของล็อตใหม่)',function(m){return m.cashOut?b(-m.cashOut):'—'},b(-M.reduce(function(a,m){return a+m.cashOut},0)))+
-      row('รับจาก Central',function(m){return m.cashIn?b(m.cashIn):'—'},b(M.reduce(function(a,m){return a+m.cashIn},0)))+
-      row('เงินสะสม',function(m){return '<span class="tag '+(m.cum<0?'bad':'ok')+'">'+b(m.cum)+'</span>'},'','total');
+    if(tab==='all'){
+      var S=sections(tot,ord,cashOut);
+      var TS=T(tot.map(function(m){return m.sales})),TP=T(tot.map(function(m){return m.profit})),peak=Math.max.apply(null,tot.map(function(m){return m.atStore}));
+      var oc=T(ord.map(function(o){return o.cost})),first=ord.findIndex(function(o){return o.nj>0});
+      var h='<div class="kpis">'+
+        '<div class="kpi hi"><div class="l">กำไร ธ.ค.–มิ.ย. ทุกห้าง</div><div class="v">'+b(TP)+'</div><div class="n">ยอดขาย '+b(TS)+' · '+pct(TP/TS)+' ของยอดขาย</div></div>'+
+        '<div class="kpi"><div class="l">เงินเราที่อยู่ที่ห้างสูงสุด</div><div class="v">'+b(peak)+'</div><div class="n">เงินค้างรับ + stock ทุกสาขา</div></div>'+
+        '<div class="kpi"><div class="l">ต้องสั่งเพิ่มจาก Hape (ถึง มิ.ย.)</div><div class="v">'+b(oc)+'</div><div class="n">'+(first>=0?'J\'adore เริ่มขาด '+MONTHS[first][0]+' · ต้องโอนภายใน '+(first?MONTHS[first-1][0]:'ทันที'):'stock ตู้ 5 พอ')+'</div></div>'+
+        '<div class="kpi"><div class="l">เงินทุนต้องสำรองสูงสุด</div><div class="v">'+b(-S.low)+'</div><div class="n">ช่วงที่โอน Hape ก่อนเงินห้างเข้า</div></div></div>';
+      h+='<h2>สรุปรายห้าง</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th><th>เริ่ม</th><th>ค่าที่ห้างเก็บ</th><th>ยอดขายเดือนปกติ</th><th>ยอดขาย ธ.ค.–มิ.ย.</th><th>กำไร ธ.ค.–มิ.ย.</th><th>กำไร %</th><th>เงินที่ห้างสูงสุด</th><th>J\'adore ใช้ (ชิ้น)</th></tr>'+
+        models.map(function(x){var ts=T(x.M.map(function(m){return m.sales})),tp=T(x.M.map(function(m){return m.profit}));
+          var norm=x.M[2].sales/28*30;
+          return '<tr><td>'+x.a.name+'</td><td>'+f0(x.stores)+'</td><td>'+START.filter(function(s){return s[0]===x.a.start})[0][1]+'</td><td>'+x.a.charge+'%</td><td>'+b(norm)+'</td><td>'+b(ts)+'</td><td>'+b(tp)+'</td><td>'+pct(tp/ts)+'</td><td>'+b(Math.max.apply(null,x.M.map(function(m){return m.atStore})))+'</td><td>'+f0(T(x.M.map(function(m){return m.useJ})))+'</td></tr>'}).join('')+
+        '<tr class="total"><td>รวม</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td></td><td></td><td>'+b(tot[2].sales/28*30)+'</td><td>'+b(TS)+'</td><td>'+b(TP)+'</td><td>'+pct(TP/TS)+'</td><td>'+b(peak)+'</td><td>'+f0(T(tot.map(function(m){return m.useJ})))+'</td></tr></table></div>';
+      var stockHtml='<h2>2. Stock ที่สาขา แยกห้าง (เดือนปกติ)</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th><th>บนชั้น J\'adore · PM</th><th>ที่สาขาทั้งหมด J\'adore · PM</th><th>มูลค่าทุน</th><th>มูลค่าราคาขาย</th></tr>'+
+        models.map(function(x){var m=x.M[2];var shelf=shelfOf(x.a);return '<tr><td>'+x.a.name+'</td><td>'+f0(x.stores)+'</td><td>'+f0(shelf.j)+' · '+f0(shelf.p)+'</td><td>'+f0(m.lj)+' · '+f0(m.lp)+'</td><td>'+b(m.stockCost)+'</td><td>'+b(m.lj*PJ+m.lp*PP)+'</td></tr>'}).join('')+
+        '<tr class="total"><td>รวม</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td>'+f0(T(models.map(function(x){return shelfOf(x.a).j})))+' · '+f0(T(models.map(function(x){return shelfOf(x.a).p})))+'</td><td>'+f0(tot[2].lj)+' · '+f0(tot[2].lp)+'</td><td>'+b(tot[2].stockCost)+'</td><td>'+b(tot[2].lj*PJ+tot[2].lp*PP)+'</td></tr></table></div>';
+      $('view').innerHTML=h.replace('<!--STOCK-->','')+S.sales+stockHtml+S.rest;
+    } else {
+      var x=models.filter(function(m){return m.a.id===tab})[0],a=x.a;
+      var TS2=T(x.M.map(function(m){return m.sales})),TP2=T(x.M.map(function(m){return m.profit}));
+      var h2='<div class="card acc">'+
+        '<b>สมมติฐานของ '+a.name+'</b><span class="known">ข้อมูลจริง</span> '+a.known+'<div class="src"><span class="guess">ประมาณ</span> '+a.guess+'</div>'+
+        '<div class="ctl gap">'+'<span class="lbl">เริ่มขาย</span>'+START.map(function(s){return '<button type="button" class="seg'+(a.start===s[0]?' on':'')+'" data-start="'+s[0]+'">'+s[1]+'</button>'}).join(' ')+'</div>'+
+        '<div class="assume">'+
+          inp('ค่าที่ห้างเก็บ (% ราคาขาย)','charge',a.charge,0.1)+inp('เครดิต (วันหลังปิดเดือน)','credit',a.credit,30)+inp('ค่าวางสินค้า (บาท/สาขา)','fee',a.fee,1000)+
+          inp('stock ที่สาขา (วันขาย)','cover',a.cover,7)+inp('ขั้นต่ำ J\'adore/สาขา','minJ',a.minJ,1)+inp('ขั้นต่ำ PM/สาขา','minP',a.minP,1)+
+        '</div>'+
+        '<div class="scroll"><table><tr><th>กลุ่มสาขา</th><th>จำนวนสาขา</th><th>J\'adore ชิ้น/วัน/สาขา</th><th>PM ชิ้น/วัน/สาขา</th><th>บนชั้น J\'adore · PM</th><th>ที่สาขา J\'adore · PM</th><th>มูลค่าทุน/สาขา</th><th>ยอดขาย/เดือน/สาขา</th></tr>'+
+        a.tiers.map(function(r,ti){var s=st.scn,j=r[2]*s,p=r[3]*s,sj=Math.max(j*7,a.minJ),sp=Math.max(p*7,a.minP),tj=Math.max(j*a.cover,a.minJ),tp=Math.max(p*a.cover,a.minP);
+          return '<tr><td>'+r[0]+'</td><td>'+tin(ti,1,r[1],1)+'</td><td>'+tin(ti,2,r[2],0.5)+(s!==1?' <small>×'+s+' = '+j.toFixed(1)+'</small>':'')+'</td><td>'+tin(ti,3,r[3],0.1)+'</td><td>'+f0(sj)+' · '+f0(sp)+'</td><td>'+f0(tj)+' · '+f0(tp)+'</td><td>'+b(tj*CJ+tp*CP)+'</td><td>'+b((j*PJ+p*PP)*30)+'</td></tr>'}).join('')+
+        '</table></div></div>';
+      h2+='<div class="kpis">'+
+        '<div class="kpi hi"><div class="l">กำไร ธ.ค.–มิ.ย.</div><div class="v">'+b(TP2)+'</div><div class="n">ยอดขาย '+b(TS2)+' · '+pct(TP2/TS2)+'</div></div>'+
+        '<div class="kpi"><div class="l">กำไรต่อชิ้น</div><div class="v">'+b(x.prJ)+'</div><div class="n">J\'adore · Pocket Money '+b(x.prP)+'</div></div>'+
+        '<div class="kpi"><div class="l">เงินเราที่อยู่ที่ห้างสูงสุด</div><div class="v">'+b(Math.max.apply(null,x.M.map(function(m){return m.atStore})))+'</div><div class="n">เงินค้างรับ + stock</div></div>'+
+        '<div class="kpi"><div class="l">ยอดขายเดือนปกติ</div><div class="v">'+b(x.M[2].sales/28*30)+'</div><div class="n">'+f0(x.stores)+' สาขา</div></div></div>';
+      $('view').innerHTML=h2+(function(S){return S.sales+S.rest.replace('<h2>3.','<h2>2.')})(sections(x.M,null))+'<p class="hint">การสั่งของและเงินหมุนดูรวมทุกห้างในแท็บ "ภาพรวมทุกห้าง" เพราะใช้ stock ก้อนเดียวกัน</p>';
+    }
   }
+  function shelfOf(a){var s=st.scn,j=0,p=0;a.tiers.forEach(function(r){j+=r[1]*Math.max(r[2]*s*7,a.minJ);p+=r[1]*Math.max(r[3]*s*7,a.minP)});return {j:j,p:p}}
+  function inp(label,key,v,step){return '<label>'+label+' <input class="num" type="number" step="'+step+'" min="0" data-k="'+key+'" value="'+v+'"></label>'}
+  function tin(ti,ci,v,step){return '<input class="num" type="number" step="'+step+'" min="0" data-ti="'+ti+'" data-ci="'+ci+'" value="'+v+'">'}
+
+  $('c-scn').innerHTML=SCN.map(function(o){return '<button type="button" class="seg" data-v="'+o[0]+'">'+o[1]+' <small>'+o[2]+'</small></button>'}).join(' ');
+  $('c-scn').addEventListener('click',function(e){var t=e.target.closest('.seg');if(!t)return;st.scn=+t.dataset.v;save();render()});
+  $('in-sj').addEventListener('change',function(){st.haveJ=+this.value||0;save();render()});
+  $('in-sp').addEventListener('change',function(){st.haveP=+this.value||0;save();render()});
+  $('reset').addEventListener('click',function(){st=JSON.parse(JSON.stringify(DEF));save();render()});
+  $('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;render()});
+  $('view').addEventListener('click',function(e){var t=e.target.closest('[data-start]');if(!t)return;cur().start=+t.dataset.start;save();render()});
+  $('view').addEventListener('change',function(e){var t=e.target,a=cur();if(!a)return;var v=+t.value||0;
+    if(t.dataset.k)a[t.dataset.k]=v; else if(t.dataset.ti!==undefined)a.tiers[+t.dataset.ti][+t.dataset.ci]=v; save();render()});
+  function cur(){return st.acc.filter(function(a){return a.id===tab})[0]}
   render();
 })();
 </script>

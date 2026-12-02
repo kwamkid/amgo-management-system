@@ -1,5 +1,7 @@
 # AGD brand work + Hermes bots — run from this repo (owner 2026-10-30)
 
+**Scope (owner 2 Dec 2569):** all of `/Users/ampstark/Dropbox/99.1-CoWork-Project/` (every company folder, `99-Templates/`, `00-Hermes/`) plus the Hermes VPS is worked from amgo sessions; aoosite sessions do websites only. Company layout: `99-Templates/company/`; 01-AGD keeps `<brand>/<year>/01…06` (see `01-AGD/.ai/system/SYSTEM.md`).
+
 The owner works on AGD (AG Dragon: Hape · GB · Stokke · Taf Toys · Tommee Tippee · moodytiger · ABC the Baby) and the Hermes Discord bots from amgo sessions. Files stay where they are — never copy or move them into this repo.
 
 - AGD workspace: `/Users/ampstark/Dropbox/99.1-CoWork-Project/01-AGD/` · Hermes hub: `/Users/ampstark/Dropbox/99.1-CoWork-Project/00-Hermes/`
@@ -8,6 +10,6 @@ The owner works on AGD (AG Dragon: Hape · GB · Stokke · Taf Toys · Tommee Ti
   - `01-AGD/.claude/rules/brand-system.md` — routing owner updates/emails, owe lists, INDEX, ordering (plan page)
   - `01-AGD/.claude/rules/aoo-data.md` — live sales/stock · `01-AGD/.claude/rules/domains/hermes-bots.md` — VPS, bots, keys
 - Links inside those files are relative to `01-AGD/`. Tools resolve their own root, so run them by absolute path, e.g. `python3 /Users/ampstark/Dropbox/99.1-CoWork-Project/01-AGD/.ai/system/tools/reindex.py`.
-- AGD notes are English; AGD's `memo/` (project/jobs/todo.md, tbc history) stays in `01-AGD/memo/`. New tbc notes for AGD/Hermes topics go in this repo's `project/jobs/doing/`.
+- AGD notes are English; AGD's memo (project/jobs/todo.md, tbc history) stays in `01-AGD/.ai/memo/`. New tbc notes for AGD/Hermes topics go in this repo's `project/jobs/doing/`.
 - AGD is not git — no commits there. Never commit AGD content into this repo.
 - Price list / customer page published into `public/<brand>/…` → add one row to `lib/constants/priceLists.ts` so it shows on /pricelists (admin + brand managers; the files stay public). Owner 2 Dec 2569.

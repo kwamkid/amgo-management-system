@@ -15,14 +15,23 @@
 - [ ] รอคุณแอม: Discord tests (plan step D) — ask Edith about another person's tasks · a knowledge question (answer + file name) · cost/salary (refuses) · drop a test file with "FOB" in a synced folder (blocked, appears in Fri DM) · "ใครลาวันนี้" (refuses)
 - [ ] รอคุณแอม: 6 files still blocked whole for Edith (decks/html with cost) — `02-hape/2026/06-our-decks/hape-2026-10-23.html` · `02-hape/.ai/3-marketing/jadore-marketing.html` · TT `06-our-decks/2026-commercial-meeting/` ×3 · `10-abcthebaby/.ai/3-marketing/year-end-2026.html` → make staff versions without FOB/margin only if the owner wants Edith to see them
 - [x] Owner-brain interview round 1 done 2 Dec (amp.md sections 1–12: 6 companies + bill details, ABC 4 locations, values, staff rules, talk style, goals, team map, aDay admin rules, Joolz/ชูใจ/ZUMMO). Next (owner arranges): brand-manager product briefs, CodeLab curriculum per course. Synced to all 3 bots 2 Dec (hermes-sync.sh, VPS backup `.bak-20261202`)
-- [ ] Side jobs from the interview (not started): aDay "กระเช้าปีใหม่" to Google page 1 (DataForSEO 2 Dec: 5,400/mo, we rank 25–30) · Joolz site Grab/LINE MAN reseller links · Hape education website + name · CodeLab: 5 SERP keywords failed, re-run
-- [x] Handed to aoosite sessions 2 Dec: NerdMarTech Services hub page (aoosite-7a) · abcthebaby.com phone 064-265-2555 + hours + Rama 2 address (aoosite-ca) · Google Business Profiles of ABC updated by this session 2 Dec (phones pending Google review)
+- [x] KM restructure 2 Dec: owner brain split into Dropbox `00-Hermes/km/` (README quick facts · people/ · rules/decisions.md · companies.md · business/ ×8 · products/ ×12 + _template · replies/ · lessons/ + _template, inbox from bots' `outbox/_lessons`); original kept in `km/_meta/`; sync + SOULs on all 3 bots (no source line, English job titles, lessons drafting); Friday never gets products/hape|flower-monaco|jadore
+- [x] Friday SOUL 2 Dec: full amgo task view like Edith (people, assignee, brand, overdue, #number, brief) + "ถอดบทเรียน #57" (backup SOUL.md.bak-20261202c)
+- [x] Handed to aoosite sessions 2 Dec: NerdMarTech Services hub page (aoosite-7a) · abcthebaby.com phone 064-265-2555 + hours + Rama 2 address (aoosite-ca) · Google Business Profiles of ABC updated by this session 2 Dec (phones pending Google review → followups 3 Dec)
+- [ ] รอคุณแอม: each Brand Manager fills `00-Hermes/km/products/<brand>.md` from `_template.md` (GB เฟื่อง · Stokke แป้งหมี่ · Tommee Tippee ยุ้ย · Taf Toys ออย); Hape/Flower Monaco/J'adore = คุณแอม
+- [ ] รอคุณแอม: CodeLab curriculum course by course → `km/products/codelab-courses.md`
+- [ ] รอคุณแอม: replies/ scripts for ABC, Joolz, ZUMMO, CodeLab (only aDay exists) · export lesson rule (`km/lessons/export-buyers-went-to-orchards.md` has (?) cause + rule)
+- [ ] Side job, not started: aDay "กระเช้าปีใหม่" to Google page 1 (DataForSEO 2 Dec: ~5,400/mo, adayfresh.com ranks 25–30) — run via `/aoo-seo adayfresh.com` in a new chat
+- [ ] Side job, not started: Joolz website — collect Grab / LINE MAN links of every shop selling Joolz and list them (site in aoosite)
+- [ ] Side job, not started: Hape education website + name (Hape trademark → ask Hape before using "Hape" in the name)
+- [ ] CodeLab SERP re-run: "เรียน vex", "vex robotics", "เรียนหุ่นยนต์", "เรียน coding เด็ก", "vex robotics ประเทศไทย" failed 2 Dec (DataForSEO connection drops) — one call at a time
+- [ ] Review bot lesson drafts as they arrive in `00-Hermes/km/lessons/_inbox/<bot>/` → file into `km/lessons/` (none yet)
 
 ## Resume note
-Resume at: KM `00-Hermes/km/` (`_meta/interview.md` = open items) — Thai questions, many, one question per line, long numbered lists, owner's own words; never invent quotes.
+Resume at: owner tests (owner-checks: /new then ask each bot) → then whichever side job the owner picks; KM open items in Dropbox `00-Hermes/km/_meta/interview.md`.
 ### State
-VPS backups `*.bak-20261128/29` (hermes-brain.py, hermes-sync.sh, SOULs, configs, crontab, block list). Plugin patched copy `00-Hermes/plugins/session-reset-policy__init__.py`; `/root/hermes_idle_notice.py` kept but its cron is off.
+VPS backups: hermes-sync.sh `.bak-20261202` + `.bak-20261202b`; SOULs `.bak-20261202` (owner-brain rule) · `.bak-20261202b` (KM block) · friday `.bak-20261202c` (tasks). Local SOUL copies in `00-Hermes/souls/` match the VPS. Old `owner-brain/` removed from bots; `km/_meta` and `km/lessons/_inbox` excluded from all bots.
 ### Gotchas
-Remote `while ps|grep hermes-sync` waits match their own command line — wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"` instead. Hermes plugins are per profile (`hermes -p <bot> plugins enable`); code changes need `hermes gateway restart`. rclone keeps excluded dest files — delete stale bot copies by literal path after renames.
+Wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"`, not ps|grep. SOUL edits need `hermes gateway restart` (warn owner: live chats drop). rclone keeps excluded dest files — delete stale bot copies by literal path; `rm -rf $D/$p/...` is blocked by the safety check — use `"${p:?}"`. Friday must never get Hape/J'adore/Flower Monaco notes. km/ is English body + Thai quick facts on top (staff search in Thai).
 ### Read first
-the plan file above · `01-AGD/.claude/rules/domains/hermes-bots.md`
+`00-Hermes/km/README.md` · `01-AGD/.claude/rules/domains/hermes-bots.md`

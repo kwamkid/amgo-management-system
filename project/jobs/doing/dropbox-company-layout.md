@@ -15,15 +15,11 @@
 - [x] serve.mjs (order-plan) · import-sources.py · reindex.py (.ai/data summarised) · aoo-images.mjs + hape-web-images.sh · SYSTEM.md · brand-system.md · CLAUDE/AGENTS · hermes-bots.md · _brand-template · IMPORTED.md · gb/hape/tommeetippee hubs
 - [x] amgo `.claude/rules/agd-workspace.md`: scope line (whole 99.1-CoWork-Project worked from amgo) + AGD memo path → `01-AGD/.ai/memo/` (2 Dec)
 - [x] First full sync verified 2 Dec: Edith has 0 files in 01-order-forms / 02-invoices / 01-pricelist / .ai/data / 2-order; Friday has Stokke + TT years, no Hape; Jarvis has all
-- [ ] Delete stale old-name copies in the bots' knowledge folders on the VPS — **waiting for the owner's "ใช่"** (rclone keeps files that became excluded; no secrets, only duplicates). Base `/docker/hermes-agent-eziz/data/profiles/<bot>/workspace/knowledge/01-AGD/`:
-  - edith: `06-tommeetippee/2026/06-our-decks` · `02-hape/2026/{06-our-decks,07-research,05-test-reports,04-brand-materials}`
-  - friday: `06-tommeetippee/2026/{06-our-decks,03-price-lists}`
-  - jarvis: `06-tommeetippee/2026/{06-our-decks,03-price-lists}` · `02-hape/2025/03-price-lists` · `02-hape/2026/{06-our-decks,07-research,03-price-lists,05-test-reports,04-brand-materials}`
-  - then run `/root/hermes-sync.sh` (or wait for the 15-min cron) and re-list to confirm only new names remain
+- [x] Stale old-name copies deleted on the VPS (2 Dec, owner "ใช่"): 15 folders across edith/friday/jarvis; sync re-run, only new names remain; Edith has 0 files under 01-order-forms / 02-invoices / 01-pricelist / .ai/data. Note: 2 Hape email notes in `.ai/5-partners/hape-hq/emails/*price-list*.md` reach Edith (link to price-list files + a few $ retail figures) — owner to decide
 - [ ] `hermes-bots.md` doing file line 11 still points at `01-AGD/memo/todo.md` (now `01-AGD/.ai/memo/todo.md`) — fix when that topic is next open
 
 ## Resume note
-Resume at: ask the owner "ใช่" for the stale-folder delete above, delete on the VPS (`ssh -i ~/.ssh/hermes_vps root@72.60.237.40`), re-verify, tick.
+Resume at: only the hermes-bots.md path fix is left (do it when that topic is open).
 ### Gotchas
 - reorg.py rewrites only .md/.html/.css/.js/.py/.json/... inside the root it is given — not .mjs/.sh, not 00-Hermes, not the VPS.
 - Short paths in brand notes (`2026/04-brand-materials/…`) are not caught by reorg.py; regex them separately.

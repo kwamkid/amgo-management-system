@@ -40,7 +40,7 @@ h2{font-size:var(--fs-h3);margin:var(--s-8) 0 var(--s-2)}
 .seg.on small{color:var(--on-brand)}
 .num{font:inherit;font-size:var(--fs-body);width:96px;padding:var(--s-1) var(--s-2);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-sunken);color:var(--fg-1);color-scheme:dark;text-align:right}
 .tabs{display:flex;flex-wrap:wrap;gap:0 var(--s-2);margin-top:var(--s-7);position:sticky;top:0;background:var(--bg-app);padding:var(--s-2) 0 0;z-index:2;border-bottom:2px solid var(--border-1)}
-.tab{border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:var(--fs-body);font-weight:600;padding:var(--s-3) var(--s-4);border-radius:0;cursor:pointer;color:var(--fg-2)}
+.tab{border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:var(--fs-body);font-weight:600;padding:var(--s-2) var(--s-3);border-radius:0;cursor:pointer;color:var(--fg-2)}
 .tab:hover{color:var(--fg-1)}
 .tab.on{color:var(--jadore-lime);border-bottom-color:var(--jadore-lime)}
 .tab small{font-weight:400;color:var(--fg-3);font-size:var(--fs-caption)}
@@ -69,7 +69,7 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 .assume label{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);font-size:var(--fs-body)}
 .acc{margin-top:var(--s-6)}.acc .scroll{margin-top:var(--s-4)}.gap{margin-top:var(--s-4)}
 .tab{display:inline-flex;align-items:center;gap:var(--s-2)}
-.tl{height:24px;width:auto;display:block;background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}
+.tl{height:22px;width:auto;display:block;background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}
 .lg{height:26px;width:auto;vertical-align:middle;margin-right:var(--s-3);background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}.nm{display:inline-flex;align-items:center}
 tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h{display:flex;align-items:center;gap:var(--s-3)}.grp-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s-3)}.pre{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}.pre small{font-weight:400;font-size:var(--fs-caption);color:var(--fg-3)}.seg.sm{padding:var(--s-1) var(--s-3);font-size:var(--fs-caption);font-weight:600}.grp-h small{font-weight:400;font-size:var(--fs-caption);color:var(--fg-3)}
 .brandbar{display:flex;width:fit-content;align-items:center;gap:var(--s-6);margin-bottom:var(--s-4);background:var(--logo-chip);padding:var(--s-3) var(--s-5);border-radius:var(--r-lg)}.brandbar img{height:40px;width:auto;display:block}.brandbar .bx{height:32px}
@@ -383,7 +383,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
     $('tabs').innerHTML='<button type="button" class="tab'+(tab==='phase1'?' on':'')+'" data-t="phase1">Phase 1 — ของตู้ 5</button>'+
       '<button type="button" class="tab'+(tab==='year'?' on':'')+'" data-t="year">Forecast รายปี</button>'+
       '<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-t="all">ภาพรวมทุกห้าง</button>'+
-      models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'">'+logo(x.a.id,'tl')+x.a.name+' <small>'+f0(x.stores)+' สาขา</small></button>'}).join('');
+      models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'" title="'+x.a.name+' · '+f0(x.stores)+' สาขา" aria-label="'+x.a.name+'">'+logo(x.a.id,'tl')+'</button>'}).join('');
     tabsH();
 
     if(tab==='year'){

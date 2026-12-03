@@ -115,7 +115,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
 <div class="notes"><ul>
   <li>ราคาขาย J'adore ฿199 · Pocket Money เฉลี่ย ~฿180 (รวม VAT) · ต้นทุนถึงโกดัง = FOB × 35 × 1.13: J'adore ≈ ฿69 · Pocket Money ≈ ฿51</li>
   <li>เงินที่ได้จากห้าง = ราคาขาย × (1 − ค่าที่ห้างเก็บ) ÷ 1.07 · กำไร = เงินที่ได้ − ต้นทุน − ค่าวางสินค้า · ยังไม่หักค่าคลัง ค่าส่ง DC ของเสีย</li>
-  <li>ฤดูกาล: ธ.ค.–ก.พ. 100% · มี.ค.–พ.ค. 80% · มิ.ย. 65% · Central เริ่ม 15 ธ.ค. (17 วัน) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บ</li>
+  <li>ฤดูกาล: ธ.ค.–ก.พ. 100% แล้วค่อย ๆ ตก มี.ค. 95% · เม.ย. 90% · พ.ค. 85% · มิ.ย. 80% · ส.ค. 70% (แอม) · Central เริ่ม 15 ธ.ค. (17 วัน) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บ</li>
   <li>stock ที่สาขา = ขายได้ตามจำนวนวันที่ตั้ง (ค่าเริ่มต้น 21 วัน) แต่ไม่ต่ำกว่าขั้นต่ำโชว์ครบสี · บนชั้น = ขาย 7 วัน</li>
   <li>Hape จ่าย T/T ก่อนของออก ของเดินทาง ~1 เดือน → สั่งและโอนเงินก่อนเดือนที่ต้องใช้ 1 เดือน · เงินค้างรับนับรวม VAT · เงินหมุนนับไม่รวม VAT และไม่นับ stock ตู้ 5 ที่จ่ายไปแล้ว</li>
   <li><span class="known">ข้อมูลจริง</span> = มาจากห้างหรือสัญญา · <span class="guess">ประมาณ</span> = ผมตั้งเอง รอข้อมูลจริง</li>
@@ -128,7 +128,10 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   var LOGO={central:'central.svg',b2s:'b2s.png',mall:'themall-group.svg',paragon:'paragon.svg',emporium:'emporium.webp',betrend:'betrend.png'};
   var logo=function(id,cls){return LOGO[id]?'<img class="'+(cls||'lg')+'" src="logos/'+LOGO[id]+'" alt="">':''};
   var PJ=199,PP=180,CJ=69.1,CP=50.8;
-  var MONTHS=[['ธ.ค. 69',31,1],['ม.ค. 70',31,1],['ก.พ. 70',28,1],['มี.ค. 70',31,0.8],['เม.ย. 70',30,0.8],['พ.ค. 70',31,0.8],['มิ.ย. 70',30,0.65]];
+  // Seasonality (owner 2026-12-04): after Feb most stores fall, about −30% by Aug; Sep–Nov recovery = Claude's guess
+  var YEAR=[['ธ.ค. 69',31,1],['ม.ค. 70',31,1],['ก.พ. 70',28,1],['มี.ค. 70',31,0.95],['เม.ย. 70',30,0.9],['พ.ค. 70',31,0.85],['มิ.ย. 70',30,0.8],
+            ['ก.ค. 70',31,0.75],['ส.ค. 70',31,0.7],['ก.ย. 70',30,0.75],['ต.ค. 70',31,0.85],['พ.ย. 70',30,0.95]];
+  var MONTHS=YEAR.slice(0,7); // other tabs plan Dec–Jun
   var SCN=[[0.4,'ต่ำมาก','Central ≈ 400k'],[0.634,'ต่ำ','Central ≈ 634k'],[1,'ตัวเลขเรา','Central ≈ 1M'],[1.431,'สูง','Central ≈ 1.43M']];
   var START=[[0,'15 ธ.ค.'],[1,'ม.ค.'],[2,'ก.พ.'],[3,'มี.ค.']];
   // default per-store pcs/day at "ตัวเลขเรา" (Central ≈ 1M/month)
@@ -157,7 +160,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   // Load saved choices and lay them over the defaults, so a page update never wipes them
   // (falls back to older saved versions too). Owner 2026-12-04: the page must remember.
   function merge(s){var o=JSON.parse(JSON.stringify(DEF));if(!s){o.acc.forEach(norm);return o}
-    ['scn','haveJ','haveP','tab'].forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});
+    ['scn','haveJ','haveP','tab','per'].forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});
     (s.acc||[]).forEach(function(sa){var a=o.acc.filter(function(x){return x.id===sa.id})[0];if(!a)return;
       Object.keys(sa).forEach(function(k){if(k!=='tiers'&&k!=='known'&&k!=='guess'&&k!=='name'&&a[k]!==undefined)a[k]=sa[k]});
       if(sa.tiers&&sa.tiers.length===a.tiers.length)sa.tiers.forEach(function(r,i){a.tiers[i][1]=r[1]})});
@@ -262,43 +265,57 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   var P1=[0,1,2];
   var PRE_J=[2,5,8,10,15,20],PRE_P=[0.5,1,1.5,2,3];
   function phase1(models){
-    var s=st.scn,dd=function(x,i){return i<x.a.start?0:(i===0?17:MONTHS[i][1])};
-    // pcs sold in month i by tier r of account x (same maths as model())
-    var pcs=function(x,r,i,c){return (+r[1]||0)*(+r[c]||0)*MONTHS[i][2]*s*dd(x,i)};
-    // money of a block of pieces (owner 2026-12-04): sales incl. VAT · store charge + VAT · our cost · profit
-    var Z=function(){return {v:P1.map(function(){return 0}),sales:0,ded:0,cost:0,fee:0}};
+    var s=st.scn,per=st.per||'3m';
+    var dd=function(x,i){return i<x.a.start?0:(i===0?17:YEAR[i][1])};
+    var mdays=function(i){return i===0?17:YEAR[i][1]};
+    // pcs sold in month i by tier r of account x (same maths as model(), seasonality from YEAR)
+    var pcs=function(x,r,i,c){return (+r[1]||0)*(+r[c]||0)*YEAR[i][2]*s*dd(x,i)};
+    // column sets per view (owner 2026-12-04: ต่อเดือน / 3 เดือน / 1 ปี)
+    var COLS={
+      m:{name:'ต่อเดือน',title:'1 เดือนเต็ม (ทุกห้างเปิดแล้ว · ฤดูกาลปกติ 100%)',cols:[{l:'ชิ้น/เดือน',norm:true}],tot:'',days:30,fee:false},
+      '3m':{name:'3 เดือน',title:'ธ.ค. ม.ค. ก.พ.',cols:P1.map(function(i){return {l:YEAR[i][0],m:[i]}}),tot:'รวม 3 เดือน (ชิ้น)',fee:true},
+      y:{name:'1 ปี',title:'ธ.ค. 69 – พ.ย. 70 (ยอดตกหลัง ก.พ. จนถึง ส.ค. แล้วค่อยกลับ)',cols:[{l:'ธ.ค.–ก.พ.',m:[0,1,2]},{l:'มี.ค.–พ.ค.',m:[3,4,5]},{l:'มิ.ย.–ส.ค.',m:[6,7,8]},{l:'ก.ย.–พ.ย.',m:[9,10,11]}],tot:'รวม 1 ปี (ชิ้น)',fee:true}
+    };
+    var V=COLS[per]||COLS['3m'],NCOL=V.cols.length;
+    var colPcs=function(x,r,c,col){return col.norm?(+r[1]||0)*(+r[c]||0)*s*30:col.m.reduce(function(t,i){return t+pcs(x,r,i,c)},0)};
+    var Z=function(){return {v:V.cols.map(function(){return 0}),sales:0,ded:0,cost:0,fee:0}};
     var add=function(o,p){p.v.forEach(function(n,k){o.v[k]+=n});o.sales+=p.sales;o.ded+=p.ded;o.cost+=p.cost;o.fee+=p.fee};
-    var NC=P1.length+10;
+    var NC=NCOL+(V.tot?10:9);
     var cells=function(o,showFee){var n=T(o.v),pr=o.sales-o.ded-o.cost-(showFee?o.fee:0);
-      if(n<0.5)return '<td>—</td>'+'<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>';
-      return '<td>'+f0(n)+'</td><td>'+b(o.sales)+'</td><td>'+b(o.sales/n)+'</td><td>'+pct(o.ded/o.sales)+'</td><td>'+pct(o.cost/o.sales)+'</td><td>'+b(pr)+(showFee&&o.fee>0.5?' <small>หักค่าวาง '+b(o.fee)+'</small>':'')+'</td><td>'+pct(pr/o.sales)+'</td>'};
+      var tot=V.tot?'<td>'+(n>0.5?f0(n):'—')+'</td>':'';
+      if(n<0.5)return tot+'<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>';
+      return tot+'<td>'+b(o.sales)+'</td><td>'+b(o.sales/n)+'</td><td>'+pct(o.ded/o.sales)+'</td><td>'+pct(o.cost/o.sales)+'</td><td>'+b(pr)+(showFee&&o.fee>0.5?' <small>หักค่าวาง '+b(o.fee)+'</small>':'')+'</td><td>'+pct(pr/o.sales)+'</td>'};
     var mon=function(o){return o.v.map(function(n){return '<td>'+(n>0.5?f0(n):'—')+'</td>'}).join('')};
+    var lastM=V.cols.reduce(function(t,c){return c.m?Math.max(t,Math.max.apply(null,c.m)):t},-1);
     var tbl=function(title,c){
-      var price=c===2?PJ:PP,unit=c===2?CJ:CP,withFee=c===2; // placement fee counted once, in the J'adore table
+      var price=c===2?PJ:PP,unit=c===2?CJ:CP,withFee=c===2&&V.fee; // placement fee once, J'adore table only
       var tierTot=[Z(),Z(),Z()],grand=Z();
       var body=models.map(function(x){
         var acc=Z(),ch=x.a.charge/100;
-        var rows=x.a.tiers.map(function(r,ti){var v=P1.map(function(i){return pcs(x,r,i,c)}),n=T(v),sl=n*price;
+        var rows=x.a.tiers.map(function(r,ti){var v=V.cols.map(function(col){return colPcs(x,r,c,col)}),n=T(v),sl=n*price;
           var o={v:v,sales:sl,ded:sl-sl*(1-ch)/1.07,cost:n*unit,fee:0};add(acc,o);add(tierTot[ti],o);
           if(!(+r[1]))return ''; // tier with no stores: hidden here, still editable in the store's tab
           return '<tr><td>'+r[0]+'</td><td>'+f0(r[1])+'</td><td>'+(r[c]*s).toFixed(1)+'</td>'+mon(o)+cells(o,false)+'</tr>'}).join('');
-        if(withFee&&x.a.start<=P1[P1.length-1])acc.fee=x.stores*x.a.fee;
+        if(withFee&&x.a.start<=lastM)acc.fee=x.stores*x.a.fee;
         grand.fee+=acc.fee;
         var key=c===2?'topJ':'topP',ps=(c===2?PRE_J:PRE_P).slice();if(ps.indexOf(x.a[key])<0){ps.push(x.a[key]);ps.sort(function(m,n){return m-n})}
         return '<tr class="grp"><td colspan="'+NC+'"><div class="grp-row"><span class="grp-h">'+logo(x.a.id)+x.a.name+'<small>เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+' · ห้างหัก '+x.a.charge+'% · B = '+x.a.stepB+'% · C = '+x.a.stepC+'% ของ A</small></span>'+
           '<span class="pre"><small>Tier A ขายวันละ</small>'+ps.map(function(v){return '<button type="button" class="seg sm'+(Math.abs(x.a[key]-v)<1e-9?' on':'')+'" data-acc="'+x.a.id+'" data-key="'+key+'" data-v="'+v+'">'+v+'</button>'}).join('')+'<small>ชิ้น/สาขา</small></span></div></td></tr>'+rows+
           '<tr class="total"><td>รวม '+x.a.name+'</td><td>'+f0(x.stores)+'</td><td></td>'+mon(acc)+cells(acc,withFee)+'</tr>'}).join('');
       tierTot.forEach(function(o){var f=grand.fee;add(grand,o);grand.fee=f});
+      var daysOf=function(col){return col.norm?30:col.m.reduce(function(t,i){return t+mdays(i)},0)};
       var sum='<tr class="grp"><td colspan="'+NC+'">สรุปทุกห้าง แยก tier</td></tr>'+['A','B','C'].map(function(n,ti){return '<tr><td>Tier '+n+'</td><td>'+f0(models.reduce(function(t,x){return t+(+x.a.tiers[ti][1]||0)},0))+'</td><td></td>'+mon(tierTot[ti])+cells(tierTot[ti],false)+'</tr>'}).join('')+
         '<tr class="total"><td>รวมทุกห้าง</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td></td>'+mon(grand)+cells(grand,withFee)+'</tr>'+
-        '<tr><td>เฉลี่ยวันละ (ทุกห้าง)</td><td></td><td></td>'+P1.map(function(i,k){return '<td>'+f0(grand.v[k]/(i===0?17:MONTHS[i][1]))+'</td>'}).join('')+'<td colspan="7"></td></tr>';
-      return '<h2>'+title+'</h2><div class="scroll stick"><table class="wide"><tr><th>Tier</th><th>สาขา</th><th>ชิ้น/วัน/สาขา</th>'+P1.map(function(i){return '<th>'+MONTHS[i][0]+'</th>'}).join('')+
-        '<th>รวม 3 เดือน (ชิ้น)</th><th>ยอดขาย</th><th>เฉลี่ย/ชิ้น</th><th>ห้างหัก + VAT</th><th>ต้นทุนสินค้า</th><th>กำไร</th><th>กำไร %</th></tr>'+body+sum+'</table></div>';
+        '<tr><td>เฉลี่ยวันละ (ทุกห้าง)</td><td></td><td></td>'+V.cols.map(function(col,k){return '<td>'+f0(grand.v[k]/daysOf(col))+'</td>'}).join('')+'<td colspan="'+(V.tot?7:6)+'"></td></tr>';
+      return '<h2>'+title+' — '+V.name+'</h2><div class="scroll stick"><table class="wide"><tr><th>Tier</th><th>สาขา</th><th>ชิ้น/วัน/สาขา</th>'+V.cols.map(function(col){return '<th>'+col.l+'</th>'}).join('')+
+        (V.tot?'<th>'+V.tot+'</th>':'')+'<th>ยอดขาย</th><th>เฉลี่ย/ชิ้น</th><th>ห้างหัก + VAT</th><th>ต้นทุนสินค้า</th><th>กำไร</th><th>กำไร %</th></tr>'+body+sum+'</table></div>';
     };
-    return '<div class="card acc"><div class="acc-head"><b>Phase 1 — ธ.ค. ม.ค. ก.พ. ขายได้กี่ชิ้น แยก tier A · B · C ทุกห้าง</b></div>'+
-      'ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง · แก้จำนวนสาขา / ชิ้นต่อวันของแต่ละ tier ได้ในแท็บของห้าง · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม'+
-      '<div class="src">ยอดขาย = ราคาขายรวม VAT (J\'adore ฿'+PJ+' · Pocket Money เฉลี่ย ฿'+PP+') · ห้างหัก + VAT = ค่าที่ห้างเก็บ (GP/DC) และ VAT ที่ต้องส่ง · ต้นทุนสินค้า = ทุนถึงโกดัง (J\'adore ≈ ฿'+CJ+' · PM ≈ ฿'+CP+') · ค่าวางสินค้าหักครั้งเดียวในแถวรวมของตาราง J\'adore · ยังไม่หักค่าคลัง ค่าส่ง DC ของเสีย</div></div>'+
-      tbl('J\'adore — ขายได้ ยอดขาย กำไร',2)+tbl('Pocket Money — ขายได้ ยอดขาย กำไร',3);
+    var seg='<div class="ctl gap"><span class="lbl">ดูยอด</span>'+['m','3m','y'].map(function(k){return '<button type="button" class="seg'+(per===k?' on':'')+'" data-per="'+k+'">'+COLS[k].name+'</button>'}).join(' ')+'</div>';
+    return '<div class="card acc"><div class="acc-head"><b>Phase 1 — ขายได้กี่ชิ้น ยอดขาย กำไร แยก tier A · B · C ทุกห้าง</b></div>'+
+      'กำลังดู: '+V.title+' · ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม'+seg+
+      '<div class="src">ฤดูกาล (แอม 4 ธ.ค.: หลัง ก.พ. ยอดตกถึง ส.ค. ราว 30%): '+YEAR.slice(2).map(function(m){return m[0].split(' ')[0]+' '+Math.round(m[2]*100)+'%'}).join(' · ')+' · ก.ย.–พ.ย. ค่อยกลับ = ผมประมาณ<br>'+
+      'ยอดขาย = ราคาขายรวม VAT (J\'adore ฿'+PJ+' · Pocket Money เฉลี่ย ฿'+PP+') · ห้างหัก + VAT = ค่าที่ห้างเก็บ (GP/DC) และ VAT ที่ต้องส่ง · ต้นทุนสินค้า = ทุนถึงโกดัง (J\'adore ≈ ฿'+CJ+' · PM ≈ ฿'+CP+') · ค่าวางสินค้าหักครั้งเดียวในแถวรวมของตาราง J\'adore (ไม่หักในมุมมองต่อเดือน) · ยังไม่หักค่าคลัง ค่าส่ง DC ของเสีย</div></div>'+
+      tbl('J\'adore',2)+tbl('Pocket Money',3);
   }
 
   // sticky table heads sit just under the sticky tab bar
@@ -418,7 +435,8 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   $('in-sp').addEventListener('change',function(){st.haveP=+this.value||0;save();render()});
   $('reset').addEventListener('click',function(){st=JSON.parse(JSON.stringify(DEF));st.acc.forEach(norm);save();render()});
   $('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;st.tab=tab;save();render()});
-  $('view').addEventListener('click',function(e){var q=e.target.closest('[data-acc]');if(q){var qa=st.acc.filter(function(a){return a.id===q.dataset.acc})[0];qa[q.dataset.key]=+q.dataset.v;norm(qa);save();render();return}
+  $('view').addEventListener('click',function(e){var pp=e.target.closest('[data-per]');if(pp){st.per=pp.dataset.per;save();render();return}
+    var q=e.target.closest('[data-acc]');if(q){var qa=st.acc.filter(function(a){return a.id===q.dataset.acc})[0];qa[q.dataset.key]=+q.dataset.v;norm(qa);save();render();return}
     var t=e.target.closest('[data-start]');if(!t)return;cur().start=+t.dataset.start;save();render()});
   $('view').addEventListener('change',function(e){var t=e.target;
     var a=cur();if(!a)return;var v=+t.value||0;

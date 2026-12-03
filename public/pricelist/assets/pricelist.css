@@ -20,6 +20,15 @@ h2{font-size:var(--fs-h3);margin:0;color:var(--brand)}
 .bar a{display:inline-flex;align-items:center;gap:var(--s-2);text-decoration:none;font-weight:600;font-size:var(--fs-body);padding:var(--s-2) var(--s-4);border-radius:var(--radius);background:var(--brand-soft);color:var(--brand)}
 .bar a.download{background:var(--brand);color:var(--card)}
 .bar a:not(.download){background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.bar.tabs{margin-top:var(--s-5);gap:0;border-bottom:2px solid var(--line)}
+.bar.tabs a.tab{border:0;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-2px;background:none;color:var(--muted)}
+.bar.tabs a.tab[aria-selected=true]{border-bottom-color:var(--brand);color:var(--brand)}
+.tabbed section.off{display:none}
+.intro{margin:var(--s-4) 0 0;padding:var(--s-3) var(--s-4);background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+.intro p{margin:0 0 var(--s-2)}
+.intro ol{margin:0;padding-left:var(--s-5)}
+.intro li{margin:var(--s-1) 0}
+.tabbed section{margin-top:var(--s-5)}
 .chip-logo{height:var(--chip-logo);width:auto;display:block}
 .table{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto;margin-top:var(--s-3)}
 table{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
@@ -39,7 +48,7 @@ thead th{color:var(--brand)}
 .lightbox img{display:block;max-width:100%;max-height:92vh;border-radius:var(--radius);background:var(--card);cursor:zoom-out}
 .foot{margin-top:var(--s-6);color:var(--muted);font-size:var(--fs-caption)}
 @media (max-width:600px){:root{--logo:34px;--media:140px}h1{font-size:var(--fs-h3)}.wrap{padding:var(--s-4) var(--s-3) var(--s-5)}}
-@media print{.bar,.lightbox,.gallery video{display:none}body{background:var(--card)}}
+@media print{.bar,.lightbox,.gallery video{display:none}body{background:var(--card)}.tabbed section.off{display:block}}
 .brand-hape{--brand:#E2231A;--brand-soft:#FDECEA}
 .brand-jadore{--brand:#8969D3;--brand-soft:#F3F0FA}
 .brand-flower-monaco{--brand:#1F3F9B;--brand-soft:#EAF0FB}

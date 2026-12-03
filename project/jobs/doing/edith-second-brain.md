@@ -27,7 +27,7 @@
 - [ ] Side job, not started: aDay "กระเช้าปีใหม่" to Google page 1 (DataForSEO 2 Dec: ~5,400/mo, adayfresh.com ranks 25–30) — run via `/aoo-seo adayfresh.com` in a new chat
 - [ ] Side job, not started: Joolz website — collect Grab / LINE MAN links of every shop selling Joolz and list them (site in aoosite)
 - [ ] Side job, not started: Hape education website + name (Hape trademark → ask Hape before using "Hape" in the name)
-- [ ] CodeLab SERP re-run: "เรียน vex", "vex robotics", "เรียนหุ่นยนต์", "เรียน coding เด็ก", "vex robotics ประเทศไทย" failed 2 Dec (DataForSEO connection drops) — one call at a time
+- [x] 3 Dec: CodeLab SERP re-run done, all 5 → aoo-seo sites/codelabthailand.com/competitors.md. Was: "เรียน vex", "vex robotics", "เรียนหุ่นยนต์", "เรียน coding เด็ก", "vex robotics ประเทศไทย" failed 2 Dec (DataForSEO connection drops) — one call at a time
 - [x] Contact wording 2 Dec: bots tell staff "ทักคุณแอมทาง Discord หรือ LINE ก่อน ถ้ายังไม่ตอบใน 5–10 นาที โทรได้เลย 089-153-0539" (km README · rules/decisions · people/amp-talk · replies/README · replies/aday-fresh, which also says "เรามี manager"); synced, verified on Edith; no restart
 - [x] 3 Dec: Joolz agent prices + "1 set = 1 ลัง = 1 foam box, minimum 1 set of any kind" in `km/products/joolz.md`, synced (d6f1de5)
 - [ ] รอคุณแอม: fix 3 Hape products priced ฿0 / ฿0.10 in aoocommerce (found while drafting `km/products/hape.md`; names in its Open list)

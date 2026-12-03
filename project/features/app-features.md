@@ -3,7 +3,8 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (12)
+**Contents** (13)
+- OCPB labels: price line, brand filter, extra staff — 2026-12-03
 - Morning brief page (สรุปเช้า) — since 2026-12-02
 - Price list index (ใบราคา) — since 2026-12-02
 - Bug reports + releases (Bug report · Releases) — since 2026-11-23
@@ -19,6 +20,12 @@
 <!-- /toc -->
 
 ---
+
+## OCPB labels: price line, brand filter, extra staff — 2026-12-03
+- **What it does:** every OCPB (สคบ.) label now prints "ตรวจสอบราคา ณ จุดขาย" instead of a price (price is no longer required). Merged rounds (Hape + J'adore) get a brand switch above the grid so one brand can be ticked and printed alone. Named staff outside admin/manager (Guide) can open the labels page.
+- **Uses:** label_access table (one row per extra person) · /import/labels.
+- **Limits:** label_access gives labels only, never the order plan or cost.
+- **Package:** internal, not sold.
 
 ## Morning brief page (สรุปเช้า) — since 2026-12-02
 - **What it does:** /brief shows the daily 04:00 snapshot Jarvis builds: sales yesterday per company (dept-store counter sales shown apart, not in the total), 14-day trend, AGD brands/channels/branches/top products/low stock, late/absent/leave, overdue tasks grouped by assignee (>30 days listed separately), NEXT.md, weekly/monthly comparisons. A live table "who works in the task system" shows per person: closed 7/30 days, % on time, open, overdue, last close, and a "quiet" tag (open work, nothing closed or written in 14 days). Browse past days with arrows.

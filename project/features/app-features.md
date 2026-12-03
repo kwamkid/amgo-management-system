@@ -3,7 +3,7 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (13)
+**Contents** (14)
 - OCPB labels: price line, brand filter, extra staff — 2026-12-03
 - Morning brief page (สรุปเช้า) — since 2026-12-02
 - Price list index (ใบราคา) — since 2026-12-02
@@ -17,6 +17,7 @@
 - Expenses (เบิกค่าใช้จ่าย) — since 2026-11-03
 - Home screen quick actions — since 2026-11-05
 - Password vault (รหัสบัญชี) — since 2026-11-05
+- Internal forecast pages share saved settings — since 2026-12-04
 <!-- /toc -->
 
 ---
@@ -93,3 +94,8 @@
 - **Limits:** logins are encrypted, so losing the key loses them. Someone with view access can still copy a password; change it when they leave. All admins have full access.
 - **Package:** internal, not sold.
 
+
+## Internal forecast pages share saved settings — since 2026-12-04
+- Private pages under `/internal/` (cost/margin, only the people listed in `lib/auth/internalPages.ts`) save what the user picks (sales level, pcs/day per tier, stores, view) to the database, so every device and every allowed person sees the same numbers; shows who saved last and when.
+- First page: J'adore + Pocket Money forecast `/internal/hape/jadore-pocketmoney-forecast.html` — Phase 1 (pcs, sales, store charge + VAT, cost, profit per tier per chain; month / 3 months / 1 year) and a yearly forecast with store roll-out.
+- Uses: `/api/internal/state` + table `internal_page_state`. Limit: one shared copy per page (last save wins).

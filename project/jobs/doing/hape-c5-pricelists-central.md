@@ -40,11 +40,21 @@
 - [ ] รอคุณแอม: real numbers for the other accounts on the internal page (B2S stores taking J'adore · The Mall stores + GP · Paragon/Emporium GP · Be Trend DC · credit terms · start months) → put them in `DEF` of `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html`, copy to amgo `public/internal/hape/jadore-pocketmoney-forecast.html`
 - [x] Internal forecast page: tabs Central · B2S · The Mall · Siam Paragon · Emporium · Be Trend + combined dashboard, 4 scenarios, stock/store, money held at store, orders, cash, charts, logos; only แอม + กอล์ฟ (`lib/auth/internalPages.ts` + proxy.ts) — e7d346e b0b2577 5a6afcd 8f270a6
 
+- [x] 2026-12-04 Internal forecast page renamed `/internal/hape/central-forecast.html` → `/internal/hape/jadore-pocketmoney-forecast.html` (old URL redirects, next.config.ts) — 1142c6a
+- [x] 2026-12-04 Forecast page v2 (pushed 1159e36, live): tab "Phase 1 — ของตู้ 5" = pcs/sales/charge+VAT (tooltip)/cost/profit/profit per store per tier A/B/C per chain + summary, view month/3 months/1 year · tab "Forecast รายปี" Dec 69–Nov 70 with store roll-out (start month → all stores by Mar; Central full from 15 Dec) · Tier A pcs/day per chain + B/C = % of A (40/10) + preset buttons · B2S 20 stores, Tier A in-mall 10/day (owner) · Emporium 1 store (EmQuartier dropped) · seasonality Mar 95 → Aug 70% (owner) · J'adore dark theme, logos, underline tabs · shared state in DB — 9cc9911…1159e36
+- [x] 2026-12-04 Shared saved choices: table `internal_page_state` (migration 20261204100000, owner ran it) + `app/api/internal/state/route.ts` (users from lib/auth/internalPages.ts); verified saving as แอม on localhost
+- [ ] Forecast page next step (owner 4 Dec: "แล้วค่อยต่อๆไป"): on the Phase 1 / yearly tabs add stock used (sold + filled at stores) vs container 5 (J'adore 8,640 · PM 1,128) and how much to order + order-by date — an earlier version was removed as too much at once (9cc9911), redo step by step
+- [ ] รอคุณแอม: B2S tier split 5/8/7 (which of the 20 stores are in malls?) and B/C step 40%/10% per chain — Claude's guesses on the forecast page
+- [ ] รอคุณแอม: seasonality Sep 75 · Oct 85 · Nov 95% recovery is Claude's guess (owner gave only "falls ~30% by Aug")
+- [ ] รอคุณแอม: does cost FOB×35×1.13 include import VAT? If yes, input VAT offsets the ~4% output VAT → profit on the page is understated; fix CJ/CP or the VAT column
+- [ ] Regenerate `types/database.ts` for `internal_page_state`, then drop the untyped `db()` cast in `app/api/internal/state/route.ts` (types file currently has another session's uncommitted edits — wait until it is committed)
+- [ ] Optional (offered, owner not answered): rename AGD master `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html` to match the new name
+
 ## Resume note
-Resume at: wait for P' Chat's answers and the owner's real numbers for the other accounts; meanwhile item "106 Hape items have no picture" can be done without the owner.
+Resume at: forecast page next step — stock used vs container 5 + order size/date, shown simply (owner wants one thing at a time); or the owner's open answers above.
 ### State
-All code pushed (4d96a01, 2026-12-03). Forecast master files in `01-AGD/02-hape/2026/07-partner-plans/central/` (public page `…-revenue.html`, internal `…-internal-cost.html` + `logos/`); amgo copies are hand copies (public copy needs the robots meta re-added).
+All code pushed (1159e36, 2026-12-04), Vercel success. Page = amgo `public/internal/hape/jadore-pocketmoney-forecast.html`; AGD master copy kept identical by `cp` after each edit (same folder as before). Shared state row key `jadore-pm-forecast` in `internal_page_state`.
 ### Gotchas
-Owner: don't compute money before he gives all terms. Never put GP/cost on Central/brand pages — cost pages only under amgo `public/internal/`. No pill shapes on any page (8px corners). Internal page saves edits in each browser's localStorage (key agd-forecast-jadore-pm-v1) — changing `DEF` needs "คืนค่าเริ่มต้น" or a new key. Our working number = ฿1M/month at Central; ฿1.43M is only the figure shown to Central.
+Owner: keep it simple, one step at a time. Saved state is merged over `DEF` (never reset) — new defaults for existing fields don't reach saved data unless bumped via `rev` corrections in `merge()`. Tier B/C rates are derived by `norm()`; call it after any merge. `model(a,MO)` — never pass it to `.map` directly. Tab choice stays per device. No pills, no blue, underline tabs.
 ### Read first
-`02-hape/.ai/5-partners/central/central-cost.md` · `01-AGD/.claude/rules/brand-system.md` §10
+`public/internal/hape/jadore-pocketmoney-forecast.html` (phase1(), yearTab(), model(), merge()) · `02-hape/.ai/5-partners/central/central-cost.md`

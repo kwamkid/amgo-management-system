@@ -37,7 +37,7 @@
 - [x] /push 3c607d4 e7d346e b0b2577 5a6afcd 8f270a6 — live; logged-out /internal/hape/central-forecast.html → 307 /login (checked 2026-12-03)
 - [ ] รอคุณแอม: send the forecast link to P' Chat
 - [ ] รอพี่ชัช: card/CRM 5% or not · PC waiver + cashier placement approval in writing · credit term (days) · return of unsold stock
-- [ ] รอคุณแอม: real numbers for the other accounts on the internal page (B2S stores taking J'adore · The Mall stores + GP · Paragon/Emporium GP · Be Trend DC · credit terms · start months) → put them in `DEF` of `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html`, copy to amgo `public/internal/hape/central-forecast.html`
+- [ ] รอคุณแอม: real numbers for the other accounts on the internal page (B2S stores taking J'adore · The Mall stores + GP · Paragon/Emporium GP · Be Trend DC · credit terms · start months) → put them in `DEF` of `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html`, copy to amgo `public/internal/hape/jadore-pocketmoney-forecast.html`
 - [x] Internal forecast page: tabs Central · B2S · The Mall · Siam Paragon · Emporium · Be Trend + combined dashboard, 4 scenarios, stock/store, money held at store, orders, cash, charts, logos; only แอม + กอล์ฟ (`lib/auth/internalPages.ts` + proxy.ts) — e7d346e b0b2577 5a6afcd 8f270a6
 
 ## Resume note

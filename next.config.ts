@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
       ['/pricelist/mall-central-toys.html', '/hape/all/pricelist.html'],
       ['/hape/new-items-c5/:file*', '/hape/team/new-items-c5/:file*'],
       ['/jadore/pricelist-c1/:file*', '/hape/team/new-items-c5'],
+      ['/internal/hape/central-forecast.html', '/internal/hape/jadore-pocketmoney-forecast.html'],
     ]
     return [
       ...PAGE_MOVES.map(([source, destination]) => ({ source, destination, permanent: false })),

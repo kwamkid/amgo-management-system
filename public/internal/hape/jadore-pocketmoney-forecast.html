@@ -88,6 +88,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
 .tip{position:fixed;pointer-events:none;background:var(--jadore);color:var(--on-brand);font-size:var(--fs-caption);padding:var(--s-2) var(--s-3);border-radius:var(--r-md);z-index:10;display:none;white-space:nowrap}
 @media (max-width:820px){.chart-grid{grid-template-columns:1fr}}
 .src{font-size:var(--fs-caption);color:var(--fg-3);margin-top:var(--s-3)}
+.sync{font-size:var(--fs-caption);color:var(--fg-3);margin-left:var(--s-3)}
 .reset{border:0;background:none;color:var(--fg-3);font:inherit;font-size:var(--fs-caption);text-decoration:underline;cursor:pointer;padding:0}
 .notes{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
 .notes li{margin:var(--s-2) 0}
@@ -103,7 +104,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
 
 <div class="card controls">
   <div class="ctl"><span class="lbl">ระดับยอดขาย (ทุกห้าง)</span><span id="c-scn"></span></div>
-  <div class="ctl"><span class="lbl">stock ที่มีให้ทุกห้าง (ตู้ 5)</span>J'adore <input class="num" id="in-sj" type="number" min="0" step="10"> ชิ้น · Pocket Money <input class="num" id="in-sp" type="number" min="0" step="10"> ชิ้น · <button type="button" class="reset" id="reset">คืนค่าเริ่มต้นทั้งหมด</button></div>
+  <div class="ctl"><span class="lbl">stock ที่มีให้ทุกห้าง (ตู้ 5)</span>J'adore <input class="num" id="in-sj" type="number" min="0" step="10"> ชิ้น · Pocket Money <input class="num" id="in-sp" type="number" min="0" step="10"> ชิ้น · <button type="button" class="reset" id="reset">คืนค่าเริ่มต้นทั้งหมด</button> <span class="sync" id="sync"></span></div>
 </div>
 
 <nav class="tabs" id="tabs"></nav>
@@ -147,27 +148,37 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
        tiers:[['A — Siam Paragon',1,15,1.5],['B',0,0,0],['C',0,0,0]],
        known:'1 สาขา · มีเคาน์เตอร์ Hape อยู่แล้ว', guess:'GP · เครดิต · ยอดต่อวัน · เดือนเริ่ม'},
       {id:'emporium',topJ:8,topP:0.8,stepB:40,stepC:10,name:'Emporium',start:1,charge:39,credit:60,fee:10000,cover:21,minJ:66,minP:20,
-       tiers:[['A — Emporium · EmQuartier',2,8,0.8],['B',0,0,0],['C',0,0,0]],
-       known:'อยู่ในเครือ The Mall', guess:'จำนวนสาขา 2 · GP · ค่าวางสินค้า · เครดิต · ยอดต่อวัน'},
+       tiers:[['A — Emporium',1,8,0.8],['B',0,0,0],['C',0,0,0]],
+       known:'อยู่ในเครือ The Mall · 1 สาขา (EmQuartier ไม่มีโซนห้าง — แอม 4 ธ.ค.)', guess:'GP · ค่าวางสินค้า · เครดิต · ยอดต่อวัน'},
       {id:'betrend',topJ:2,topP:0.5,stepB:40,stepC:10,name:'Be Trend',start:1,charge:35,credit:60,fee:10000,cover:21,minJ:33,minP:10,
        tiers:[['A — สาขาใหญ่',2,2,0.5],['B — สาขากลาง',3,1,0.3],['C — สาขาเล็ก',2,0.5,0.2]],
        known:'7 สาขา · GP 35% · ค่าวางสินค้า ฿10,000/สาขา (MOU sheet 2 ธ.ค.)', guess:'DC/ค่าอื่น · เครดิต · ยอดต่อสาขา · เดือนเริ่ม'}
     ]};
   // Load saved choices and lay them over the defaults, so a page update never wipes them
   // (falls back to older saved versions too). Owner 2026-12-04: the page must remember.
-  function load(){var s=null;[KEY,'agd-forecast-jadore-pm-v2','agd-forecast-jadore-pm-v1'].some(function(k){try{s=JSON.parse(localStorage.getItem(k))}catch(e){s=null}return !!s});
-    var o=JSON.parse(JSON.stringify(DEF));if(!s)return o;
+  function merge(s){var o=JSON.parse(JSON.stringify(DEF));if(!s)return o;
     ['scn','haveJ','haveP','tab'].forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});
     (s.acc||[]).forEach(function(sa){var a=o.acc.filter(function(x){return x.id===sa.id})[0];if(!a)return;
       Object.keys(sa).forEach(function(k){if(k!=='tiers'&&k!=='known'&&k!=='guess'&&k!=='name'&&a[k]!==undefined)a[k]=sa[k]});
       if(sa.tiers&&sa.tiers.length===a.tiers.length)sa.tiers.forEach(function(r,i){a.tiers[i][1]=r[1]})});
+    // one-time corrections of saved data (rev): 1 = Emporium 1 store, EmQuartier dropped (owner 2026-12-04)
+    if((s.rev||0)<1)o.acc.forEach(function(a){if(a.id==='emporium')a.tiers[0][1]=1});
     return o}
-  var st=load();
+  function readLocal(){var s=null;[KEY,'agd-forecast-jadore-pm-v2','agd-forecast-jadore-pm-v1'].some(function(k){try{s=JSON.parse(localStorage.getItem(k))}catch(e){s=null}return !!s});return s}
+  var st=merge(readLocal());st.rev=1;
   // Tier A pcs/day is set per account; B and C follow as % of A (owner 2026-12-04)
   function norm(a){var k=[1,a.stepB/100,a.stepC/100];a.tiers.forEach(function(r,i){r[2]=+(a.topJ*k[i]).toFixed(2);r[3]=+(a.topP*k[i]).toFixed(3)})}
   st.acc.forEach(norm);
   var tab=st.tab||'phase1';
-  var save=function(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  // Shared state (owner 2026-12-04): everyone allowed in sees the same numbers on every device.
+  // localStorage stays as an offline copy; the server copy wins on load.
+  var SKEY='jadore-pm-forecast',timer=null;
+  var syncMsg=function(m){var el=document.getElementById('sync');if(el)el.textContent=m};
+  var hhmm=function(iso){var d=new Date(iso);return d.toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+  function push(){fetch('/api/internal/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:SKEY,state:st})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);syncMsg('บันทึกแล้ว · '+hhmm(j.updatedAt))})})
+    .catch(function(e){syncMsg('บันทึกขึ้นระบบไม่ได้ ('+e.message+') · เก็บไว้ในเครื่องนี้ก่อน')})}
+  var save=function(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}clearTimeout(timer);syncMsg('กำลังบันทึก…');timer=setTimeout(push,800)};
   var $=function(id){return document.getElementById(id)};
   var f0=function(x){return Math.round(x).toLocaleString('en-US')};
   var b=function(x){return (x<-0.5?'−฿':'฿')+f0(Math.abs(x))};
@@ -414,6 +425,10 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
     norm(a);save();render()});
   function cur(){return st.acc.filter(function(a){return a.id===tab})[0]}
   render();
+  fetch('/api/internal/state?key='+SKEY).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j})})
+    .then(function(j){if(j.state){st=merge(j.state);st.rev=1;st.tab=tab;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}render();
+      syncMsg('ค่าชุดเดียวกันทุกเครื่อง · แก้ล่าสุด '+hhmm(j.updatedAt)+(j.updatedBy?' โดย '+j.updatedBy:''))} else push()})
+    .catch(function(e){syncMsg('โหลดค่าจากระบบไม่ได้ ('+e.message+') · ใช้ค่าในเครื่องนี้')});
 })();
 </script>
 </body>

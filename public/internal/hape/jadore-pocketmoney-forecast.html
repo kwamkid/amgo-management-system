@@ -150,7 +150,7 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
     ]};
   var st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!st||!st.acc||st.acc.length!==DEF.acc.length)st=JSON.parse(JSON.stringify(DEF));
-  var tab='all';
+  var tab='phase1';
   var save=function(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
   var $=function(id){return document.getElementById(id)};
   var f0=function(x){return Math.round(x).toLocaleString('en-US')};
@@ -231,6 +231,48 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
     return {sales:salesHtml,rest:h};
   }
 
+  // Phase 1 = from launch until container-5 stock runs out (owner 2026-12-04)
+  function runout(use,have){var cum=0;
+    for(var i=0;i<MONTHS.length;i++){if(use[i]>0&&cum+use[i]>=have){var fr=Math.max(0,(have-cum)/use[i]),s0=i===0?15:1,dd=i===0?17:MONTHS[i][1];
+      return {i:i,fr:fr,day:s0+Math.min(dd-1,Math.floor(fr*dd)),label:(s0+Math.min(dd-1,Math.floor(fr*dd)))+' '+MONTHS[i][0]}}cum+=use[i]}
+    return null}
+  function upto(vals,r){var i=r?r.i:MONTHS.length-1,fr=r?r.fr:1,t=0;for(var k=0;k<i;k++)t+=vals[k];return t+fr*vals[i]}
+  function after(vals,r,n){if(!r)return 0;var t=(1-r.fr)*vals[r.i];for(var k=r.i+1;k<r.i+n&&k<vals.length;k++)t+=vals[k];if(r.i+n<vals.length)t+=r.fr*vals[r.i+n];return t}
+  function phase1(models,tot){
+    var useJ=tot.map(function(m){return m.useJ}),useP=tot.map(function(m){return m.useP});
+    var rJ=runout(useJ,+st.haveJ||0),rP=runout(useP,+st.haveP||0),cover=+st.nextCover||2;
+    var endI=rJ?rJ.i:MONTHS.length-1,endLbl=rJ?rJ.label:'30 มิ.ย. 70 (ยังไม่หมด)';
+    var days=rJ?(rJ.i===0?rJ.day-15+1:17+MONTHS.slice(1,rJ.i).reduce(function(t,m){return t+m[1]},0)+rJ.day):17+MONTHS.slice(1).reduce(function(t,m){return t+m[1]},0);
+    var rows=models.map(function(x){var g=function(k){return upto(x.M.map(function(m){return m[k]}),rJ)};
+      // store stock at the runout point, filled in step with use, so sold + at stores = container 5
+      var fr=rJ?rJ.fr:1,pv=function(k){return endI>0?x.M[endI-1][k]:0},at=function(k){return pv(k)+fr*(x.M[endI][k]-pv(k))};
+      return {x:x,uj:g('uj'),up:g('up'),sales:g('sales'),profit:g('profit'),lj:at('lj'),lp:at('lp')}});
+    var S=function(k){return rows.reduce(function(t,r){return t+r[k]},0)};
+    var soldJ=S('uj'),soldP=S('up'),shelfJ=S('lj'),shelfP=S('lp'),sales=S('sales');
+    // need = all use up to (J'adore runout + cover months) minus what container 5 brought
+    var horizon=rJ?(rJ.i+cover<MONTHS.length?{i:rJ.i+cover,fr:rJ.fr}:null):null;
+    var needJ=rJ?after(useJ,rJ,cover):0,needP=rJ?Math.max(0,upto(useP,horizon)-(+st.haveP||0)):0;
+    var byI=rJ?rJ.i-1:-1,byLbl=!rJ?'—':(byI<0?'ทันที':rJ.day+' '+MONTHS[byI][0]);
+    var h='<div class="card acc"><div class="acc-head"><b>Phase 1 = เริ่มขาย 15 ธ.ค. จนของตู้ 5 หมด</b></div>'+
+      'ใช้ระดับยอดขายและสมมติฐานรายห้างเดียวกับแท็บอื่น · เปลี่ยนระดับยอดขาย / stock ตู้ 5 ที่ด้านบน แล้วตัวเลขข้างล่างเปลี่ยนตาม'+
+      '<div class="ctl gap"><span class="lbl">สั่งรอบหน้าให้พอขาย</span> <input class="num" id="in-cover" type="number" min="1" max="6" step="1" value="'+cover+'"> เดือน หลังของตู้ 5 หมด</div></div>';
+    h+='<div class="kpis">'+
+      '<div class="kpi hi"><div class="l">1. ต้องขายได้ (Phase 1 ทุกห้าง)</div><div class="v">'+b(sales)+'</div><div class="n">J\'adore '+f0(soldJ)+' ชิ้น · Pocket Money '+f0(soldP)+' ชิ้น · '+f0(days)+' วัน ≈ J\'adore '+f0(soldJ/days)+' ชิ้น/วัน</div></div>'+
+      '<div class="kpi"><div class="l">2. ใช้ stock ตู้ 5</div><div class="v">'+f0(soldJ+shelfJ)+' ชิ้น</div><div class="n">J\'adore: ขาย '+f0(soldJ)+' + ค้างที่สาขา '+f0(shelfJ)+' · PM ขาย '+f0(soldP)+' + ที่สาขา '+f0(shelfP)+'</div></div>'+
+      '<div class="kpi"><div class="l">J\'adore ตู้ 5 หมด</div><div class="v">'+endLbl+'</div><div class="n">Pocket Money หมด '+(rP?rP.label:'หลัง มิ.ย. 70')+'</div></div>'+
+      '<div class="kpi"><div class="l">3. ต้องสั่งรอบหน้า (พอ '+cover+' เดือน)</div><div class="v">'+f0(Math.ceil(needJ))+' ชิ้น</div><div class="n">J\'adore · PM '+f0(Math.ceil(needP))+' ชิ้น · ทุน '+b(needJ*CJ+needP*CP)+' · สั่งและโอนภายใน '+byLbl+'</div></div></div>';
+    h+='<h2>Phase 1 แยกห้าง</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th><th>เริ่ม</th><th>J\'adore ขาย (ชิ้น)</th><th>PM ขาย (ชิ้น)</th><th>ยอดขาย</th><th>กำไร</th><th>stock ค้างที่สาขาตอนจบ J\'adore · PM</th></tr>'+
+      rows.map(function(r){var a=r.x.a;return '<tr><td><span class="nm">'+logo(a.id)+a.name+'</span></td><td>'+f0(r.x.stores)+'</td><td>'+START.filter(function(s){return s[0]===a.start})[0][1]+'</td><td>'+(r.uj>0.5?f0(r.uj):'—')+'</td><td>'+(r.up>0.5?f0(r.up):'—')+'</td><td>'+(r.sales>0.5?b(r.sales):'—')+'</td><td>'+(r.sales>0.5?b(r.profit):'—')+'</td><td>'+(r.lj>0.5?f0(r.lj)+' · '+f0(r.lp):'—')+'</td></tr>'}).join('')+
+      '<tr class="total"><td>รวม</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td></td><td>'+f0(soldJ)+'</td><td>'+f0(soldP)+'</td><td>'+b(sales)+'</td><td>'+b(S('profit'))+'</td><td>'+f0(shelfJ)+' · '+f0(shelfP)+'</td></tr></table></div>';
+    h+='<h2>stock ตู้ 5 ไปไหน</h2><div class="scroll"><table><tr><th></th><th>J\'adore</th><th>Pocket Money</th></tr>'+
+      '<tr><td>มีจากตู้ 5</td><td>'+f0(+st.haveJ||0)+'</td><td>'+f0(+st.haveP||0)+'</td></tr>'+
+      '<tr><td>ขายออกใน Phase 1</td><td>'+f0(soldJ)+'</td><td>'+f0(soldP)+'</td></tr>'+
+      '<tr><td>วางค้างที่สาขาตอนจบ Phase 1</td><td>'+f0(shelfJ)+'</td><td>'+f0(shelfP)+'</td></tr>'+
+      '<tr class="total"><td>เหลือที่โกดังตอนจบ Phase 1</td><td>'+f0(Math.max(0,(+st.haveJ||0)-soldJ-shelfJ))+'</td><td>'+f0(Math.max(0,(+st.haveP||0)-soldP-shelfP))+'</td></tr></table></div>'+
+      '<p class="hint">วันหมดเป็นค่าประมาณ (ใช้เฉลี่ยในเดือน ของที่เติมสาขารอบแรกออกไปตั้งแต่ต้นเดือนจริง ๆ อาจหมดเร็วกว่านี้เล็กน้อย) · สั่งก่อนของหมด ~1 เดือน เพราะ Hape ต้องได้เงินก่อนของออก และของเดินทาง ~1 เดือน · ยอดสั่งรายเดือนต่อจากนี้ดูในแท็บ "ภาพรวมทุกห้าง" หัวข้อ 4</p>';
+    return h;
+  }
+
   function render(){
     document.querySelectorAll('#c-scn .seg').forEach(function(s){s.classList.toggle('on',+s.dataset.v===st.scn)});
     $('in-sj').value=st.haveJ;$('in-sp').value=st.haveP;
@@ -240,10 +282,13 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
     var ord=orders(tot.map(function(m){return m.useJ}),tot.map(function(m){return m.useP}));
     var cashOut=MONTHS.map(function(_,i){return (i+1<ord.length?ord[i+1].cost:0)+(i===0?ord[0].cost:0)});
 
-    $('tabs').innerHTML='<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-t="all">ภาพรวมทุกห้าง</button>'+
+    $('tabs').innerHTML='<button type="button" class="tab'+(tab==='phase1'?' on':'')+'" data-t="phase1">Phase 1 — ของตู้ 5</button>'+
+      '<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-t="all">ภาพรวมทุกห้าง</button>'+
       models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'">'+logo(x.a.id,'tl')+x.a.name+' <small>'+f0(x.stores)+' สาขา</small></button>'}).join('');
 
-    if(tab==='all'){
+    if(tab==='phase1'){
+      $('view').innerHTML=phase1(models,tot);
+    } else if(tab==='all'){
       var S=sections(tot,ord,cashOut);
       var TS=T(tot.map(function(m){return m.sales})),TP=T(tot.map(function(m){return m.profit})),peak=Math.max.apply(null,tot.map(function(m){return m.atStore}));
       var oc=T(ord.map(function(o){return o.cost})),first=ord.findIndex(function(o){return o.nj>0});
@@ -342,7 +387,9 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
   $('reset').addEventListener('click',function(){st=JSON.parse(JSON.stringify(DEF));save();render()});
   $('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;render()});
   $('view').addEventListener('click',function(e){var t=e.target.closest('[data-start]');if(!t)return;cur().start=+t.dataset.start;save();render()});
-  $('view').addEventListener('change',function(e){var t=e.target,a=cur();if(!a)return;var v=+t.value||0;
+  $('view').addEventListener('change',function(e){var t=e.target;
+    if(t.id==='in-cover'){st.nextCover=Math.max(1,+t.value||2);save();render();return}
+    var a=cur();if(!a)return;var v=+t.value||0;
     if(t.dataset.k)a[t.dataset.k]=v; else if(t.dataset.ti!==undefined)a.tiers[+t.dataset.ti][+t.dataset.ci]=v; save();render()});
   function cur(){return st.acc.filter(function(a){return a.id===tab})[0]}
   render();

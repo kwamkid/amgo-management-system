@@ -272,7 +272,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
     var pcs=function(x,r,i,c){return (+r[1]||0)*(+r[c]||0)*YEAR[i][2]*s*dd(x,i)};
     // column sets per view (owner 2026-12-04: ต่อเดือน / 3 เดือน / 1 ปี)
     var COLS={
-      m:{name:'ต่อเดือน',title:'1 เดือนเต็ม (ทุกห้างเปิดแล้ว · ฤดูกาลปกติ 100%)',cols:[{l:'ชิ้น/เดือน',norm:true}],tot:'',days:30,fee:false},
+      m:{name:'ต่อเดือน',title:'1 เดือนเต็ม 30 วัน (ทุกห้างเปิดครบ · ฤดูกาลปกติ 100%)',cols:[{l:'ชิ้น/เดือน',norm:true}],tot:'',days:30,fee:false},
       '3m':{name:'3 เดือน',title:'ธ.ค. ม.ค. ก.พ.',cols:P1.map(function(i){return {l:YEAR[i][0],m:[i]}}),tot:'รวม 3 เดือน (ชิ้น)',fee:true},
       y:{name:'1 ปี',title:'ธ.ค. 69 – พ.ย. 70 (ยอดตกหลัง ก.พ. จนถึง ส.ค. แล้วค่อยกลับ)',cols:[{l:'ธ.ค.–ก.พ.',m:[0,1,2]},{l:'มี.ค.–พ.ค.',m:[3,4,5]},{l:'มิ.ย.–ส.ค.',m:[6,7,8]},{l:'ก.ย.–พ.ย.',m:[9,10,11]}],tot:'รวม 1 ปี (ชิ้น)',fee:true}
     };
@@ -299,7 +299,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
         if(withFee&&x.a.start<=lastM)acc.fee=x.stores*x.a.fee;
         grand.fee+=acc.fee;
         var key=c===2?'topJ':'topP',ps=(c===2?PRE_J:PRE_P).slice();if(ps.indexOf(x.a[key])<0){ps.push(x.a[key]);ps.sort(function(m,n){return m-n})}
-        return '<tr class="grp"><td colspan="'+NC+'"><div class="grp-row"><span class="grp-h">'+logo(x.a.id)+x.a.name+'<small>เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+' · ห้างหัก '+x.a.charge+'% · B = '+x.a.stepB+'% · C = '+x.a.stepC+'% ของ A</small></span>'+
+        return '<tr class="grp"><td colspan="'+NC+'"><div class="grp-row"><span class="grp-h">'+logo(x.a.id)+x.a.name+'<small>'+(V.cols[0].norm?'':'เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+' · ')+'ห้างหัก '+x.a.charge+'% · B = '+x.a.stepB+'% · C = '+x.a.stepC+'% ของ A</small></span>'+
           '<span class="pre"><small>Tier A ขายวันละ</small>'+ps.map(function(v){return '<button type="button" class="seg sm'+(Math.abs(x.a[key]-v)<1e-9?' on':'')+'" data-acc="'+x.a.id+'" data-key="'+key+'" data-v="'+v+'">'+v+'</button>'}).join('')+'<small>ชิ้น/สาขา</small></span></div></td></tr>'+rows+
           '<tr class="total"><td>รวม '+x.a.name+'</td><td>'+f0(x.stores)+'</td><td></td>'+mon(acc)+cells(acc,withFee)+'</tr>'}).join('');
       tierTot.forEach(function(o){var f=grand.fee;add(grand,o);grand.fee=f});
@@ -312,7 +312,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
     };
     var seg='<div class="ctl gap"><span class="lbl">ดูยอด</span>'+['m','3m','y'].map(function(k){return '<button type="button" class="seg'+(per===k?' on':'')+'" data-per="'+k+'">'+COLS[k].name+'</button>'}).join(' ')+'</div>';
     return '<div class="card acc"><div class="acc-head"><b>Phase 1 — ขายได้กี่ชิ้น ยอดขาย กำไร แยก tier A · B · C ทุกห้าง</b></div>'+
-      'กำลังดู: '+V.title+' · ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม'+seg+
+      'กำลังดู: '+V.title+(per==='m'?' · ชิ้น/เดือน = สาขา × ชิ้น/วัน × 30 วัน ไม่ขึ้นกับวันเริ่มขาย':' · ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง')+' · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม'+seg+
       '<div class="src">ฤดูกาล (แอม 4 ธ.ค.: หลัง ก.พ. ยอดตกถึง ส.ค. ราว 30%): '+YEAR.slice(2).map(function(m){return m[0].split(' ')[0]+' '+Math.round(m[2]*100)+'%'}).join(' · ')+' · ก.ย.–พ.ย. ค่อยกลับ = ผมประมาณ<br>'+
       'ยอดขาย = ราคาขายรวม VAT (J\'adore ฿'+PJ+' · Pocket Money เฉลี่ย ฿'+PP+') · ห้างหัก + VAT = ค่าที่ห้างเก็บ (GP/DC) และ VAT ที่ต้องส่ง · ต้นทุนสินค้า = ทุนถึงโกดัง (J\'adore ≈ ฿'+CJ+' · PM ≈ ฿'+CP+') · ค่าวางสินค้าหักครั้งเดียวในแถวรวมของตาราง J\'adore (ไม่หักในมุมมองต่อเดือน) · ยังไม่หักค่าคลัง ค่าส่ง DC ของเสีย</div></div>'+
       tbl('J\'adore',2)+tbl('Pocket Money',3);

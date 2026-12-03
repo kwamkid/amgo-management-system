@@ -59,7 +59,7 @@
 | [dropbox-company-layout.md](jobs/doing/dropbox-company-layout.md) | 4 | 1 | Template `Dropbox/99.1-CoWork-Project/99-Templates/company/` (function folders → work folders; `07-finance` 🔒 |
 | [edith-second-brain.md](jobs/doing/edith-second-brain.md) | 7 | 1 | Plan: [../plans/edith-second-brain-2026-11-28.md](../plans/edith-second-brain-2026-11-28.md) · rules: Dropbox  |
 | [expenses.md](jobs/doing/expenses.md) | 6 | 2 | - [x] Built + pushed 7c50694 bf6d206 (migrations 20261103120000 / 140000 / 160000 run by owner). Rules: .claud |
-| [hape-c5-pricelists-central.md](jobs/doing/hape-c5-pricelists-central.md) | 5 | 3 | AGD work run from amgo. Notes/rules: `01-AGD/.claude/rules/brand-system.md` §10 (price-list template, URL layo |
+| [hape-c5-pricelists-central.md](jobs/doing/hape-c5-pricelists-central.md) | 6 | 3 | AGD work run from amgo. Notes/rules: `01-AGD/.claude/rules/brand-system.md` §10 (price-list template, URL layo |
 | [hermes-bots.md](jobs/doing/hermes-bots.md) | 4 | 4 | - [ ] SEO/AEO accuracy: owner says amgo ranks don't match the adayfresh website project — ask what to compare  |
 | [jadore-launch.md](jobs/doing/jadore-launch.md) | 7 | 2 | AGD notes: `01-AGD/02-hape/.ai/jadore.md` (media, clip language check) · `02-hape/.ai/3-marketing/social-plan. |
 | [marketing-plan.md](jobs/doing/marketing-plan.md) | 8 | 3 | Design: [project/jobs/plans/marketing-plan.md](../plans/marketing-plan.md) |

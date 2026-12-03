@@ -20,7 +20,7 @@
 - [x] J'adore logo_purple_bg.jpg redone as full purple square (overwritten; original in session scratchpad only)
 
 ## Open
-- [ ] รอคุณแอม: Central terms complete → then compute Target + Min guarantee (base = selling price; GP 32% asked + 7% no-PC + DC 2% + ~5% card/CRM; promotions extra) and draft LINE reply to P' Chat. Rewrite `02-hape/.ai/5-partners/central/central-cost.md` — its current figures were premature (wrong base)
+- [x] Central terms (P' Chat 2026-12-02): GP 37% + DC 2% on selling price, no-PC 7% waived (pending approval), ฿199 OK → profit at FOB×35: J'adore ฿44/pc · PM ฿52/pc, in `02-hape/.ai/5-partners/central/central-cost.md`
 - [ ] รอคุณแอม: confirm Pocket Money pcs/day on the forecast page (A 1.5 · B 1 · C 0.5 — Claude's guess) and which second clip he meant (now Spiky Orb; Cloud Dino & Unicorn clips exist in `02-hape/media/jadore/852458…/clips/`)
 - [ ] รอคุณแอม: Pocket Money has no lifestyle photos anywhere locally — ask Hape (Brandfolder) or generate; then swap into forecast page + price lists
 - [ ] รอคุณแอม: confirm Claude-proposed prices — Hape new items 33 · Flower Monaco 20 · Pocket Money marketplace 169/199/249/399 · no price yet E7590, 849472
@@ -28,17 +28,20 @@
 - [ ] รอ Alina: barcodes for E6622, E3874, E3434, E3607, E0706, E0150 · tell her 854535 UPC has 11 digits
 - [ ] 106 Hape items in hape/all/pricelist have no picture — source from Hape Brandfolder and rebuild
 - [ ] รอคุณแอม: J'adore SKU structure in aoo · B2S themes (roll paper / doodle book / foldable) · TISI check (T13) · drop "B2S" name from B2S pages too?
-- [ ] Stock: Pocket Money ~1,128 pcs vs Central (~19/day) + B2S + The Mall — plan reorder; J'adore ~8,640 pcs lasts ~3 months at Central forecast alone; Flower Monaco group C (25 SKUs) order for Feb 2570
+- [ ] Flower Monaco group C (25 SKUs B2S picked, not in stock) — order so it lands Feb 2570
 - [x] Email to คุณแชมป์ (The Mall) sent by owner (2026-12-02)
 
-- [ ] Stock vs new forecast: J'adore at Central x2.5 (222 pcs/day ≈ 6,675/month) — container-5 J'adore ~8,640 pcs covers Central ~5 weeks only, B2S/The Mall not counted; owner says next container leaves in ~1 week → decide J'adore reorder qty for it
-- [ ] รอคุณแอม: /push forecast x2.5 commit, then send link to P' Chat
+- [ ] รอคุณแอม: J'adore reorder for the next container (leaves ~9 Dec): internal page at 1M scenario says container-5 J'adore runs out Jan, ~9,400 pcs needed (T/T in Dec), ~฿3.1M of orders to Jun across all accounts
+- [ ] รอคุณแอม: /push 3c607d4 (forecast ×2.5) + e7d346e b0b2577 5a6afcd 8f270a6 (internal page, /internal gate, logos, charts) → then verify live: logged-out curl of https://app.amgovenger.com/internal/hape/central-forecast.html must redirect to /login; owner sends forecast link to P' Chat
+- [ ] รอพี่ชัช: card/CRM 5% or not · PC waiver + cashier placement approval in writing · credit term (days) · return of unsold stock
+- [ ] รอคุณแอม: real numbers for the other accounts on the internal page (B2S stores taking J'adore · The Mall stores + GP · Paragon/Emporium GP · Be Trend DC · credit terms · start months) → put them in `DEF` of `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html`, copy to amgo `public/internal/hape/central-forecast.html`
+- [x] Internal forecast page: tabs Central · B2S · The Mall · Siam Paragon · Emporium · Be Trend + combined dashboard, 4 scenarios, stock/store, money held at store, orders, cash, charts, logos; only แอม + กอล์ฟ (`lib/auth/internalPages.ts` + proxy.ts) — e7d346e b0b2577 5a6afcd 8f270a6
 
 ## Resume note
-Resume at: Central plan — wait for the owner to say the terms are complete; ask only unclear points (VAT-inclusive tag price? how MG shortfall is charged, on-shelf date, store list per tier), then compute.
+Resume at: after the owner's /push, verify the /internal gate live (logged out → /login), then wait for P' Chat's answers and the owner's real numbers for the other accounts.
 ### State
-All amgo commits pushed. Forecast master copy `01-AGD/02-hape/2026/07-partner-plans/central/2026-12-central-forecast-revenue.html` (+img/); amgo copy `public/hape/central/forecast-2026-12.html` is a hand copy (add robots meta when re-copying).
+Code committed, not pushed (hashes in Open). Forecast master files in `01-AGD/02-hape/2026/07-partner-plans/central/` (public page `…-revenue.html`, internal `…-internal-cost.html` + `logos/`); amgo copies are hand copies (public copy needs the robots meta re-added).
 ### Gotchas
-Owner said "อย่าเพิ่งคิด" — don't calculate Central money before he finishes the terms. Never put GP/cost on brand- or Central-facing pages. Price lists: edit JSON in `05-our-pricelist/customer/` then run build.py, never hand-edit HTML.
+Owner: don't compute money before he gives all terms. Never put GP/cost on Central/brand pages — cost pages only under amgo `public/internal/`. No pill shapes on any page (8px corners). Internal page saves edits in each browser's localStorage (key agd-forecast-jadore-pm-v1) — changing `DEF` needs "คืนค่าเริ่มต้น" or a new key. Our working number = ฿1M/month at Central; ฿1.43M is only the figure shown to Central.
 ### Read first
-`01-AGD/.claude/rules/brand-system.md` §10 · `02-hape/.ai/5-partners/central/central-cost.md`
+`02-hape/.ai/5-partners/central/central-cost.md` · `01-AGD/.claude/rules/brand-system.md` §10

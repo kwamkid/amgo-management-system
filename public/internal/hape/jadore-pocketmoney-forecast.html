@@ -153,12 +153,20 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
        tiers:[['A — สาขาใหญ่',2,2,0.5],['B — สาขากลาง',3,1,0.3],['C — สาขาเล็ก',2,0.5,0.2]],
        known:'7 สาขา · GP 35% · ค่าวางสินค้า ฿10,000/สาขา (MOU sheet 2 ธ.ค.)', guess:'DC/ค่าอื่น · เครดิต · ยอดต่อสาขา · เดือนเริ่ม'}
     ]};
-  var st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  if(!st||!st.acc||st.acc.length!==DEF.acc.length)st=JSON.parse(JSON.stringify(DEF));
+  // Load saved choices and lay them over the defaults, so a page update never wipes them
+  // (falls back to older saved versions too). Owner 2026-12-04: the page must remember.
+  function load(){var s=null;[KEY,'agd-forecast-jadore-pm-v2','agd-forecast-jadore-pm-v1'].some(function(k){try{s=JSON.parse(localStorage.getItem(k))}catch(e){s=null}return !!s});
+    var o=JSON.parse(JSON.stringify(DEF));if(!s)return o;
+    ['scn','haveJ','haveP','tab'].forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});
+    (s.acc||[]).forEach(function(sa){var a=o.acc.filter(function(x){return x.id===sa.id})[0];if(!a)return;
+      Object.keys(sa).forEach(function(k){if(k!=='tiers'&&k!=='known'&&k!=='guess'&&k!=='name'&&a[k]!==undefined)a[k]=sa[k]});
+      if(sa.tiers&&sa.tiers.length===a.tiers.length)sa.tiers.forEach(function(r,i){a.tiers[i][1]=r[1]})});
+    return o}
+  var st=load();
   // Tier A pcs/day is set per account; B and C follow as % of A (owner 2026-12-04)
   function norm(a){var k=[1,a.stepB/100,a.stepC/100];a.tiers.forEach(function(r,i){r[2]=+(a.topJ*k[i]).toFixed(2);r[3]=+(a.topP*k[i]).toFixed(3)})}
   st.acc.forEach(norm);
-  var tab='phase1';
+  var tab=st.tab||'phase1';
   var save=function(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
   var $=function(id){return document.getElementById(id)};
   var f0=function(x){return Math.round(x).toLocaleString('en-US')};
@@ -396,7 +404,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   $('in-sj').addEventListener('change',function(){st.haveJ=+this.value||0;save();render()});
   $('in-sp').addEventListener('change',function(){st.haveP=+this.value||0;save();render()});
   $('reset').addEventListener('click',function(){st=JSON.parse(JSON.stringify(DEF));st.acc.forEach(norm);save();render()});
-  $('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;render()});
+  $('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;st.tab=tab;save();render()});
   $('view').addEventListener('click',function(e){var p=e.target.closest('tr.pick');if(p){st.scn=+p.dataset.scn;save();render();return}
     var q=e.target.closest('[data-acc]');if(q){var qa=st.acc.filter(function(a){return a.id===q.dataset.acc})[0];qa[q.dataset.key]=+q.dataset.v;norm(qa);save();render();return}
     var t=e.target.closest('[data-start]');if(!t)return;cur().start=+t.dataset.start;save();render()});

@@ -12,7 +12,7 @@
 - [x] Cost guard v2 (29 Nov): line-level cut for text notes (cost word+amount · any USD · salary · cost tables/sections); Edith 192→219 docs; closed 12 notes that leaked USD order values under v1
 - [x] Idle reset: plugin `hermes-session-reset-policy` per profile, 6 h, local patch makes the bot say (varied words) it started over; push-notice cron removed (owner: too noisy); rule "warn + re-apply patch on plugin update"
 - [x] AGD Dropbox: notes → hidden `.ai/`, `_inbox` → `00-ไฟล์ใหม่`, decks split `04-brand-materials` (brand sent) / `06-our-decks` (ours); sync, SOULs, block list, rules updated
-- [ ] รอคุณแอม: Discord tests (plan step D) — ask Edith about another person's tasks · a knowledge question (answer + file name) · cost/salary (refuses) · drop a test file with "FOB" in a synced folder (blocked, appears in Fri DM) · "ใครลาวันนี้" (refuses)
+- [x] 3 Dec owner: Discord tests passed (plan step D) — ask Edith about another person's tasks · a knowledge question (answer + file name) · cost/salary (refuses) · drop a test file with "FOB" in a synced folder (blocked, appears in Fri DM) · "ใครลาวันนี้" (refuses)
 - [x] Owner 3 Dec: leave them blocked, no staff versions (Edith rarely needs decks; wants product knowledge instead). Was: 6 files still blocked whole for Edith (decks/html with cost) — `02-hape/2026/06-our-decks/hape-2026-10-23.html` · `02-hape/.ai/3-marketing/jadore-marketing.html` · TT `06-our-decks/2026-commercial-meeting/` ×3 · `10-abcthebaby/.ai/3-marketing/year-end-2026.html` → make staff versions without FOB/margin only if the owner wants Edith to see them
 - [x] Owner-brain interview round 1 done 2 Dec (amp.md sections 1–12: 6 companies + bill details, ABC 4 locations, values, staff rules, talk style, goals, team map, aDay admin rules, Joolz/ชูใจ/ZUMMO). Next (owner arranges): brand-manager product briefs, CodeLab curriculum per course. Synced to all 3 bots 2 Dec (hermes-sync.sh, VPS backup `.bak-20261202`)
 - [x] KM restructure 2 Dec: owner brain split into Dropbox `00-Hermes/km/` (README quick facts · people/ · rules/decisions.md · companies.md · business/ ×8 · products/ ×12 + _template · replies/ · lessons/ + _template, inbox from bots' `outbox/_lessons`); original kept in `km/_meta/`; sync + SOULs on all 3 bots (no source line, English job titles, lessons drafting); Friday never gets products/hape|flower-monaco|jadore
@@ -34,7 +34,7 @@
 - [ ] Review bot lesson drafts as they arrive in `00-Hermes/km/lessons/_inbox/<bot>/` → file into `km/lessons/` (none yet)
 
 ## Resume note
-Resume at: owner tests in Discord (owner-checks: /new then ask each bot), then the "Open for … (?)" answers as they arrive from Brand Managers → edit `00-Hermes/km/products/<brand>.md` and run `/root/hermes-sync.sh` on the VPS.
+Resume at: the "Open for … (?)" answers as they arrive from Brand Managers → edit `00-Hermes/km/products/<brand>.md` and run `/root/hermes-sync.sh` on the VPS.
 ### State
 All 12 product drafts live on bots 3 Dec (Friday without hape/flower-monaco/jadore). Refresh tool: `00-Hermes/tools/brand-dump.sh` (aoocommerce DB, read-only). VPS backups: hermes-sync.sh `.bak-20261202(b)`; SOULs `.bak-20261202(b|c)`. Local SOUL copies in `00-Hermes/souls/` match the VPS.
 ### Gotchas

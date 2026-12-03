@@ -54,7 +54,8 @@ h2{font-size:var(--fs-h3);margin:var(--s-8) 0 var(--s-2)}
 table{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
 th,td{padding:var(--s-3) var(--s-4);text-align:right;border-bottom:1px solid var(--border-1);white-space:nowrap;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
-th{background:var(--bg-sunken);font-weight:600;font-size:var(--fs-caption);color:var(--fg-2)}
+th{background:var(--jadore);font-weight:600;font-size:var(--fs-caption);color:var(--on-brand)}
+.scroll.stick{overflow:visible}.stick th{position:sticky;top:var(--tabs-h,0px);z-index:1}
 tr:last-child td{border-bottom:0}
 tr.total td{font-weight:700;background:var(--jadore-soft)}
 .tag{display:inline-block;font-size:var(--fs-caption);font-weight:600;padding:0 var(--s-2);border-radius:var(--r-md)}
@@ -67,7 +68,7 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 .tab{display:inline-flex;align-items:center;gap:var(--s-2)}
 .tl{height:24px;width:auto;display:block;background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}
 .lg{height:26px;width:auto;vertical-align:middle;margin-right:var(--s-3);background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}.nm{display:inline-flex;align-items:center}
-tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}
+tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h{display:flex;align-items:center;gap:var(--s-3)}.grp-h small{font-weight:400;font-size:var(--fs-caption);color:var(--fg-3)}
 .brandbar{display:flex;width:fit-content;align-items:center;gap:var(--s-6);margin-bottom:var(--s-4);background:var(--logo-chip);padding:var(--s-3) var(--s-5);border-radius:var(--r-lg)}.brandbar img{height:40px;width:auto;display:block}.brandbar .bx{height:32px}
 .hl{height:48px;width:auto;display:block;background:var(--logo-chip);border-radius:var(--r-md);padding:var(--s-1) var(--s-2)}.acc-head{display:flex;align-items:center;gap:var(--s-4);margin-bottom:var(--s-3)}
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
@@ -248,19 +249,22 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}
           v.forEach(function(n,k){acc[k]+=n;if(tierTot[ti])tierTot[ti][k]+=n});
           if(!(+r[1]))return '<tr><td>'+r[0]+'</td><td>—</td><td>—</td>'+P1.map(function(){return '<td>—</td>'}).join('')+'<td>—</td></tr>';
           return '<tr><td>'+r[0]+'</td><td>'+f0(r[1])+'</td><td>'+(r[c]*s).toFixed(1)+'</td>'+v.map(function(n){return '<td>'+(n>0.5?f0(n):'—')+'</td>'}).join('')+'<td>'+f0(T(v))+'</td></tr>'}).join('');
-        return '<tr class="grp"><td colspan="'+(P1.length+4)+'"><span class="nm">'+logo(x.a.id)+x.a.name+'</span> <small>เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+'</small></td></tr>'+rows+
-          '<tr class="total"><td>รวม '+x.a.name+'</td><td>'+f0(x.stores)+'</td><td></td>'+acc.map(function(n){return '<td>'+f0(n)+'</td>'}).join('')+'<td>'+f0(T(acc))+'</td></tr>'}).join('');
+        return '<tr class="grp"><td colspan="'+(P1.length+4)+'"><span class="grp-h">'+logo(x.a.id)+x.a.name+'<small>เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+'</small></span></td></tr>'+rows+
+          '<tr class="total"><td>รวม '+x.a.name+'</td><td>'+f0(x.stores)+'</td><td></td>'+acc.map(function(n){return '<td>'+(n>0.5?f0(n):'—')+'</td>'}).join('')+'<td>'+f0(T(acc))+'</td></tr>'}).join('');
       var all=P1.map(function(k){return tierTot.reduce(function(t,v){return t+v[k]},0)});
-      var sum='<tr class="grp"><td colspan="'+(P1.length+4)+'">ทุกห้าง แยก tier</td></tr>'+['A','B','C'].map(function(n,ti){return '<tr><td>Tier '+n+'</td><td>'+f0(models.reduce(function(t,x){return t+(+x.a.tiers[ti][1]||0)},0))+'</td><td></td>'+tierTot[ti].map(function(v){return '<td>'+f0(v)+'</td>'}).join('')+'<td>'+f0(T(tierTot[ti]))+'</td></tr>'}).join('')+
+      var sum='<tr class="grp"><td colspan="'+(P1.length+4)+'">สรุปทุกห้าง แยก tier</td></tr>'+['A','B','C'].map(function(n,ti){return '<tr><td>Tier '+n+'</td><td>'+f0(models.reduce(function(t,x){return t+(+x.a.tiers[ti][1]||0)},0))+'</td><td></td>'+tierTot[ti].map(function(v){return '<td>'+f0(v)+'</td>'}).join('')+'<td>'+f0(T(tierTot[ti]))+'</td></tr>'}).join('')+
         '<tr class="total"><td>รวมทุกห้าง</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td></td>'+all.map(function(v){return '<td>'+f0(v)+'</td>'}).join('')+'<td>'+f0(T(all))+'</td></tr>'+
         '<tr><td>เฉลี่ยวันละ (ทุกห้าง)</td><td></td><td></td>'+P1.map(function(i,k){return '<td>'+f0(all[k]/(i===0?17:MONTHS[i][1]))+'</td>'}).join('')+'<td></td></tr>';
-      return '<h2>'+title+'</h2><div class="scroll"><table><tr><th>Tier</th><th>สาขา</th><th>ชิ้น/วัน/สาขา</th>'+P1.map(function(i){return '<th>'+MONTHS[i][0]+'</th>'}).join('')+'<th>รวม 3 เดือน</th></tr>'+sum+body+'</table></div>';
+      return '<h2>'+title+'</h2><div class="scroll stick"><table><tr><th>Tier</th><th>สาขา</th><th>ชิ้น/วัน/สาขา</th>'+P1.map(function(i){return '<th>'+MONTHS[i][0]+'</th>'}).join('')+'<th>รวม 3 เดือน</th></tr>'+body+sum+'</table></div>';
     };
     return '<div class="card acc"><div class="acc-head"><b>Phase 1 — ธ.ค. ม.ค. ก.พ. ขายได้กี่ชิ้น แยก tier A · B · C ทุกห้าง</b></div>'+
       'ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง · แก้จำนวนสาขา / ชิ้นต่อวันของแต่ละ tier ได้ในแท็บของห้าง · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม</div>'+
       tbl('J\'adore — ขายได้ (ชิ้น)',2)+tbl('Pocket Money — ขายได้ (ชิ้น)',3);
   }
 
+  // sticky table heads sit just under the sticky tab bar
+  var tabsH=function(){document.documentElement.style.setProperty('--tabs-h',$('tabs').offsetHeight+'px')};
+  window.addEventListener('resize',tabsH);
   function render(){
     document.querySelectorAll('#c-scn .seg').forEach(function(s){s.classList.toggle('on',+s.dataset.v===st.scn)});
     $('in-sj').value=st.haveJ;$('in-sp').value=st.haveP;
@@ -273,6 +277,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}
     $('tabs').innerHTML='<button type="button" class="tab'+(tab==='phase1'?' on':'')+'" data-t="phase1">Phase 1 — ของตู้ 5</button>'+
       '<button type="button" class="tab'+(tab==='all'?' on':'')+'" data-t="all">ภาพรวมทุกห้าง</button>'+
       models.map(function(x){return '<button type="button" class="tab'+(tab===x.a.id?' on':'')+'" data-t="'+x.a.id+'">'+logo(x.a.id,'tl')+x.a.name+' <small>'+f0(x.stores)+' สาขา</small></button>'}).join('');
+    tabsH();
 
     if(tab==='phase1'){
       $('view').innerHTML=phase1(models);

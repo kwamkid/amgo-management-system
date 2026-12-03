@@ -27,7 +27,8 @@ export type SpecField = (typeof SPEC_FIELDS)[number]
 export type Layer = 'all' | 'brand' | 'part' | 'group' | 'product' | 'srp' | 'agreed' | 'aoo' | 'round' | ''
 
 /** must be on the label (สคบ. + TIS) — a line missing any of these is flagged */
-export const REQUIRED: SpecField[] = ['warning', 'age', 'manufacturer', 'country', 'importer', 'address', 'price']
+// price no longer required: labels print "ตรวจสอบราคา ณ จุดขาย" (owner 3 Dec 2026)
+export const REQUIRED: SpecField[] = ['warning', 'age', 'manufacturer', 'country', 'importer', 'address']
 
 export interface LabelLine {
   code: string

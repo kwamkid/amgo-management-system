@@ -58,7 +58,7 @@ const sizeOptions = (cur?: string): SelectOption[] => [
 const LONG: Field[] = ['warning', 'age', 'usage', 'address']
 
 /** fields editable per level */
-const PRODUCT_FIELDS: Field[] = ['header', 'type_th', 'warning', 'age', 'usage', 'icon_03', 'tis_type', 'size', 'price', 'skip']
+const PRODUCT_FIELDS: Field[] = ['header', 'type_th', 'warning', 'age', 'usage', 'icon_03', 'tis_type', 'size', 'skip']
 const BRAND_FIELDS: Field[] = ['header', 'manufacturer', 'country', 'warning', 'age', 'usage', 'size']
 const ALL_FIELDS: Field[] = ['importer', 'address', 'contact', 'tis_text', 'tis_license', 'show_license', 'qr_url', 'size']
 
@@ -267,7 +267,6 @@ const GRID: { f: Field; label: string; w: number }[] = [
   { f: 'usage', label: 'วิธีการใช้', w: 210 },
   { f: 'icon_03', label: 'ไอคอน 0-3', w: 90 },
   { f: 'size', label: 'ขนาดสติ๊กเกอร์', w: 170 },
-  { f: 'price', label: 'ราคา', w: 80 },
   { f: 'skip', label: 'ไม่ทำฉลาก', w: 90 },
 ]
 const BOOL: Field[] = ['icon_03', 'skip']

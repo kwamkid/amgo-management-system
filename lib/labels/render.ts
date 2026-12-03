@@ -208,7 +208,8 @@ const paragraphs = (l: LabelData): Para[] => {
   return p
 }
 
-const priceText = (l: LabelData) => (l.price != null && l.price > 0 ? `ราคา : ${l.price.toLocaleString('en-US')} บาท` : 'ราคา : ……… บาท')
+// owner 3 Dec 2026: no price on OCPB labels any more — always this line (l.price is ignored)
+const PRICE_TEXT = 'ตรวจสอบราคา ณ จุดขาย'
 
 /** glyph g of font f (0 Thai · 1 Latin · 2 Thai bold · 3 Latin bold), font units scaled by k, origin (x, y) */
 export interface Glyph { f: number; g: number; x: number; y: number; k: number }
@@ -267,7 +268,7 @@ export async function renderLabel(l: LabelData): Promise<LabelDrawing> {
   const qrModule = qrS / qr.modules.size
 
   const paras = paragraphs(l)
-  const price = priceText(l)
+  const price = PRICE_TEXT
   const iconS = l.icon03 ? Math.min(Math.max(10 * k, 5), h * 0.28) : 0
   const iconX = w - m - iconS
 

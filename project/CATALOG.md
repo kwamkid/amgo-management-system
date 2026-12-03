@@ -46,7 +46,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [devplan.md](jobs/devplan.md) | 131 | 52 | คิวงาน + สิ่งที่ทำเสร็จแล้ว · Append-only via `/memo` |
-| [followups.md](jobs/followups.md) | 4 | 0 | Never block closing a topic. `/todo` lists the ones due. Format: `- [ ] YYYY-MM-DD · <topic> · <check> → <acti |
+| [followups.md](jobs/followups.md) | 5 | 0 | Never block closing a topic. `/todo` lists the ones due. Format: `- [ ] YYYY-MM-DD · <topic> · <check> → <acti |
 | [ideas.md](jobs/ideas.md) | 5 | 6 | Quick thoughts that don't fit devplan / learning / rules / component. |
 | [owner-checks.md](jobs/owner-checks.md) | 4 | 1 | Checks only the owner can do (real shop · real money · real device). Never block closing a topic. |
 | [todo.md](jobs/todo.md) | 1 | 1 | Starting a topic = move its section to `doing/<topic>.md`. Every report ends with one line: ✅ ปิดจ๊อบได้ · ⏳ ป |
@@ -57,7 +57,7 @@
 | [abc-year-end.md](jobs/doing/abc-year-end.md) | 3 | 2 | Notes live in AGD: `01-AGD/10-abcthebaby/.ai/` (log.md · next.md · 3-marketing/social-plan.md · 4-knowledge/le |
 | [cron-monitor.md](jobs/doing/cron-monitor.md) | 3 | 2 | Read first: lib/cron/schedule.ts · lib/cron/runner.ts · aoocommerce lib/cron/groups.ts, app/api/cron/[group]/r |
 | [dropbox-company-layout.md](jobs/doing/dropbox-company-layout.md) | 4 | 1 | Template `Dropbox/99.1-CoWork-Project/99-Templates/company/` (function folders → work folders; `07-finance` 🔒 |
-| [edith-second-brain.md](jobs/doing/edith-second-brain.md) | 6 | 1 | Plan: [../plans/edith-second-brain-2026-11-28.md](../plans/edith-second-brain-2026-11-28.md) · rules: Dropbox  |
+| [edith-second-brain.md](jobs/doing/edith-second-brain.md) | 7 | 1 | Plan: [../plans/edith-second-brain-2026-11-28.md](../plans/edith-second-brain-2026-11-28.md) · rules: Dropbox  |
 | [expenses.md](jobs/doing/expenses.md) | 6 | 2 | - [x] Built + pushed 7c50694 bf6d206 (migrations 20261103120000 / 140000 / 160000 run by owner). Rules: .claud |
 | [hape-c5-pricelists-central.md](jobs/doing/hape-c5-pricelists-central.md) | 5 | 3 | AGD work run from amgo. Notes/rules: `01-AGD/.claude/rules/brand-system.md` §10 (price-list template, URL layo |
 | [hermes-bots.md](jobs/doing/hermes-bots.md) | 4 | 4 | - [ ] SEO/AEO accuracy: owner says amgo ranks don't match the adayfresh website project — ask what to compare  |
@@ -65,6 +65,7 @@
 | [marketing-plan.md](jobs/doing/marketing-plan.md) | 8 | 3 | Design: [project/jobs/plans/marketing-plan.md](../plans/marketing-plan.md) |
 | [stokke-order.md](jobs/doing/stokke-order.md) | 6 | 2 | - [x] STK #5 draft round built from legacy dump + aoo live and pushed to amgo /import as `STK5-stokke` (16 lin |
 | [tasks-edith.md](jobs/doing/tasks-edith.md) | 5 | 1 | Plan: [tasks-edith.md](../plans/tasks-edith.md). This file = open items only. |
+| [tommee-tippee-ads.md](jobs/doing/tommee-tippee-ads.md) | 1 | 2 | - [x] Like & Share contest post "Daddy Feeding Moment" advertised: campaign "Tommee Tippee – กิจกรรม Like & Sh |
 | [voice-tasks.md](jobs/doing/voice-tasks.md) | 7 | 1 | Plan: [voice-tasks.md](../plans/voice-tasks.md) (decisions, Plaud API, STT bake-off). This file = open items o |
 
 ### jobs/done/
@@ -98,3 +99,4 @@
 | [general.md](knowledge/learning/general.md) | 65 | 36 | สิ่งที่เพิ่งรู้ / pattern ที่น่าจำ · Newest at the bottom · Append-only via `/memo` |
 | [local-html-pages.md](knowledge/learning/local-html-pages.md) | 1 | 1 | Traps when building standalone .html reports that the owner opens with `open file.html` (not via a server). |
 | [marketplace-research.md](knowledge/learning/marketplace-research.md) | 1 | 1 | How to pull competitor sales / prices from Thai marketplaces with the Chrome tools. |
+| [meta-ads.md](knowledge/learning/meta-ads.md) | 1 | 1 | Lessons from running Meta ads through the meta-ads MCP + Ads Manager · newest at the bottom · append-only via  |

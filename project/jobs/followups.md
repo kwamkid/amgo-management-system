@@ -25,3 +25,4 @@
 - [ ] 2026-12-03 · hape-c5-pricelists-central · aoo: Pocket Money shop prices now 129/189/289 (E8397 149) and the 78 new J'adore + Hape products created? (aoo MCP `stock`) → if not, remind owner / re-message aoocommerce-a9
 - [ ] 2026-12-03 · hermes-bots · 04:00 Jarvis brief: total excludes counter sales, urgent tasks grouped by person, no truncation → if wrong, fix /root/morning_brief.py (backups .bak-20261202, .bak-20261202b)
 - [ ] 2026-12-03 · edith-second-brain · ABC Google Business phones (Mega Bangna, Vibhavadi, Rama 2 → 064-265-2555; distribution point → 096-629-7109) passed Google review? business.google.com group "ABC the Baby" → if rejected, re-submit or tell owner
+- [ ] 2026-12-07 · tommee-tippee-ads · contest campaign 120256549063120054 ended 6 Dec: spend, post engagements, shares (meta-ads MCP, AGD 539887226664886) → report to owner before winners are announced

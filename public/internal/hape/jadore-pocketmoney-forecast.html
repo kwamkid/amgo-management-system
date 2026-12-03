@@ -263,7 +263,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
         var acc=P1.map(function(){return 0});
         var rows=x.a.tiers.map(function(r,ti){var v=P1.map(function(i){return pcs(x,r,i,c)});
           v.forEach(function(n,k){acc[k]+=n;if(tierTot[ti])tierTot[ti][k]+=n});
-          if(!(+r[1]))return '<tr><td>'+r[0]+'</td><td>—</td><td>—</td>'+P1.map(function(){return '<td>—</td>'}).join('')+'<td>—</td></tr>';
+          if(!(+r[1]))return ''; // tier with no stores: hidden here, still editable in the store's tab
           return '<tr><td>'+r[0]+'</td><td>'+f0(r[1])+'</td><td>'+(r[c]*s).toFixed(1)+'</td>'+v.map(function(n){return '<td>'+(n>0.5?f0(n):'—')+'</td>'}).join('')+'<td>'+f0(T(v))+'</td></tr>'}).join('');
         var key=c===2?'topJ':'topP',ps=(c===2?PRE_J:PRE_P).slice();if(ps.indexOf(x.a[key])<0){ps.push(x.a[key]);ps.sort(function(m,n){return m-n})}
         return '<tr class="grp"><td colspan="'+(P1.length+4)+'"><div class="grp-row"><span class="grp-h">'+logo(x.a.id)+x.a.name+'<small>เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+' · B = '+x.a.stepB+'% · C = '+x.a.stepC+'% ของ A</small></span>'+

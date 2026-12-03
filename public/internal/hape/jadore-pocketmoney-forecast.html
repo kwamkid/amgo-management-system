@@ -163,7 +163,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   // Load saved choices and lay them over the defaults, so a page update never wipes them
   // (falls back to older saved versions too). Owner 2026-12-04: the page must remember.
   function merge(s){var o=JSON.parse(JSON.stringify(DEF));if(!s){o.acc.forEach(norm);return o}
-    ['scn','haveJ','haveP','tab','per'].forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});
+    ['scn','haveJ','haveP','tab','per','hz'].forEach(function(k){if(s[k]!==undefined)o[k]=s[k]});
     (s.acc||[]).forEach(function(sa){var a=o.acc.filter(function(x){return x.id===sa.id})[0];if(!a)return;
       Object.keys(sa).forEach(function(k){if(k!=='tiers'&&k!=='known'&&k!=='guess'&&k!=='name'&&a[k]!==undefined)a[k]=sa[k]});
       if(sa.tiers&&sa.tiers.length===a.tiers.length)sa.tiers.forEach(function(r,i){a.tiers[i][1]=r[1]})});
@@ -269,6 +269,47 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   // Phase 1 = Dec–Feb pieces sold, every account split into tiers A/B/C (owner 2026-12-04)
   var P1=[0,1,2];
   var PRE_J=[2,5,8,10,15,20],PRE_P=[0.5,1,1.5,2,3];
+  // ---------- Stock ตู้ 5 + next order (owner 2026-12-04: keep it simple) ----------
+  // Uses the yearly model (roll-out + seasonality). Use per month = sold + stock added to store shelves.
+  var SHOW=7; // months shown: Dec – Jun
+  var HZ=[[2,'ก.พ.'],[3,'มี.ค.'],[4,'เม.ย.'],[5,'พ.ค.'],[6,'มิ.ย.']];
+  var TODAY=new Date(2026,11,4); // page dates: Dec 69 = Dec 2026
+  var dateOf=function(i,d){return new Date(2026,11+i,d)};
+  var thd=function(dt){return dt.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})};
+  function runoutAt(use,have){var cum=0;
+    for(var i=0;i<use.length;i++){if(use[i]>0&&cum+use[i]>=have){var s0=i===0?15:1,dd=i===0?17:YEAR[i][1];
+      return {i:i,date:dateOf(i,s0+Math.min(dd-1,Math.floor((have-cum)/use[i]*dd)))}}cum+=use[i]}
+    return null}
+  function stockBlock(){
+    var ms=st.acc.map(function(a){return model(a,YEAR)}).map(function(x){return x.M.slice(0,SHOW)});
+    var sum=function(k){return ms[0].map(function(_,i){return ms.reduce(function(t,M){return t+M[i][k]},0)})};
+    var hz=st.hz==null?4:st.hz;
+    var item=function(name,unit,have,sold,shelf){
+      var add=shelf.map(function(v,i){return v-(i?shelf[i-1]:0)}),use=sold.map(function(v,i){return v+add[i]});
+      var left=[],need=[],cum=0,ord=0;use.forEach(function(u){cum+=u;left.push(Math.max(0,have-cum));var n=Math.max(0,Math.ceil(cum-have-ord));need.push(n);ord+=n});
+      var r=runoutAt(use,have),qty=T(need.slice(0,hz+1));
+      var by=r?new Date(r.date.getTime()-30*864e5):null,late=by&&by<TODAY;
+      return {name:name,unit:unit,have:have,sold:sold,add:add,left:left,need:need,r:r,qty:qty,by:by,late:late};
+    };
+    var J=item('J\'adore',CJ,+st.haveJ||0,sum('uj'),sum('lj')),P=item('Pocket Money',CP,+st.haveP||0,sum('up'),sum('lp'));
+    var card=function(x){return '<div class="kpi'+(x.late?' hi':'')+'"><div class="l">'+x.name+' — ต้องสั่งตู้ถัดไป (พอถึงสิ้น '+HZ.filter(function(q){return q[0]===hz})[0][1]+')</div><div class="v">'+f0(x.qty)+' ชิ้น</div><div class="n">ทุน ≈ '+b(x.qty*x.unit)+' · '+
+      (!x.r?'ตู้ 5 พอถึง มิ.ย. ยังไม่ต้องสั่ง':(x.late?'<span class="tag bad">ต้องโอน Hape ทันที</span> (ควรโอนก่อน '+thd(x.by)+')':'โอน Hape ภายใน '+thd(x.by)))+'</div></div>'};
+    var head='<tr><th></th>'+YEAR.slice(0,SHOW).map(function(m){return '<th>'+m[0]+'</th>'}).join('')+'<th>รวม</th></tr>';
+    var dash3=function(v){return Math.abs(v)<0.5?'—':f0(v)};
+    var rows=function(x){return '<tr class="grp"><td colspan="'+(SHOW+2)+'">'+x.name+' · ตู้ 5 มี '+f0(x.have)+' ชิ้น</td></tr>'+
+      row('ขายออก',x.sold,dash3,f0(T(x.sold)))+
+      row('วางเพิ่มที่สาขา (ของโชว์ + สำรองที่สาขา)',x.add,function(v){return Math.abs(v)<0.5?'—':(v<0?'−'+f0(-v):f0(v))},f0(T(x.add)))+
+      row('เหลือในโกดัง (ปลายเดือน)',x.left,function(v){return v>0.5?f0(v):'<span class="tag bad">หมด</span>'})+
+      row('ต้องสั่งเพิ่ม',x.need,function(v){return v?'<b>'+f0(v)+'</b>':'—'},f0(T(x.need)),'total')};
+    return '<h2>Stock ตู้ 5 · ต้องสั่งเท่าไหร่</h2><p class="hint">ใช้ของ = ขายออก + ของที่ต้องวางเพิ่มที่สาขาที่เปิดใหม่ · Hape ต้องได้เงินก่อนของออก และของเดินทาง ~1 เดือน จึงต้องโอนก่อนของหมด ~30 วัน · แก้จำนวน stock ตู้ 5 ได้ที่ด้านบนของหน้า</p>'+
+      '<div class="kpis">'+
+        '<div class="kpi"><div class="l">stock ตู้ 5 พอถึง</div><div class="v">'+(J.r?thd(J.r.date):'หลัง มิ.ย.')+'</div><div class="n">J\'adore '+f0(J.have)+' ชิ้น · Pocket Money '+f0(P.have)+' ชิ้น หมด '+(P.r?thd(P.r.date):'หลัง มิ.ย.')+'</div></div>'+
+        card(J)+card(P)+
+        '<div class="kpi"><div class="l">ตู้ถัดไปควรพอขายถึง</div><div class="pre">'+HZ.map(function(q){return '<button type="button" class="seg sm'+(hz===q[0]?' on':'')+'" data-hz="'+q[0]+'">'+q[1]+'</button>'}).join('')+'</div><div class="n">ยอดสั่งในการ์ดคิดถึงสิ้นเดือนที่เลือก</div></div>'+
+      '</div>'+
+      '<div class="scroll stick gap"><table class="wide">'+head+rows(J)+rows(P)+'</table></div>';
+  }
+
   function phase1(models){
     var s=st.scn,per=st.per||'3m';
     var dd=function(x,i){return i<x.a.start?0:(i===0?17:YEAR[i][1])};
@@ -320,7 +361,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
       'กำลังดู: '+V.title+(per==='m'?' · ชิ้น/เดือน = สาขา × ชิ้น/วัน × 30 วัน ไม่ขึ้นกับวันเริ่มขาย':' · ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง')+' · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม'+seg+
       '<div class="src">ฤดูกาล (แอม 4 ธ.ค.: หลัง ก.พ. ยอดตกถึง ส.ค. ราว 30%): '+YEAR.slice(2).map(function(m){return m[0].split(' ')[0]+' '+Math.round(m[2]*100)+'%'}).join(' · ')+' · ก.ย.–พ.ย. ค่อยกลับ = ผมประมาณ<br>'+
       'ยอดขาย = ราคาขายรวม VAT (J\'adore ฿'+PJ+' · Pocket Money เฉลี่ย ฿'+PP+') · ห้างหัก + VAT = GP/DC ที่ห้างเก็บ + VAT 7% ของเงินที่ห้างจ่ายเรา (≈ 4% ของราคาขาย) · ชี้ที่ตัวเลขเพื่อดูแยก · ต้นทุนสินค้า = ทุนถึงโกดัง (J\'adore ≈ ฿'+CJ+' · PM ≈ ฿'+CP+') · ค่าวางสินค้าหักครั้งเดียวในแถวรวมของตาราง J\'adore (ไม่หักในมุมมองต่อเดือน) · ยังไม่หักค่าคลัง ค่าส่ง DC ของเสีย</div></div>'+
-      tbl('J\'adore',2)+tbl('Pocket Money',3);
+      stockBlock()+tbl('J\'adore',2)+tbl('Pocket Money',3);
   }
 
   // ---------- Forecast รายปี (owner 2026-12-04): Dec 69 – Nov 70, stores roll in until every chain is full (~Mar) ----------
@@ -489,6 +530,7 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
   $('reset').addEventListener('click',function(){st=JSON.parse(JSON.stringify(DEF));st.acc.forEach(norm);save();render()});
   $('tabs').addEventListener('click',function(e){var t=e.target.closest('.tab');if(!t)return;tab=t.dataset.t;st.tab=tab;save();render()});
   $('view').addEventListener('click',function(e){var ya=e.target.closest('[data-yacc]');if(ya&&!ya.disabled){var yac=st.acc.filter(function(a){return a.id===ya.dataset.yacc})[0];if(ya.dataset.ys!==undefined){yac.start=+ya.dataset.ys;if((yac.fullBy||0)<yac.start)yac.fullBy=yac.start}else yac.fullBy=+ya.dataset.full;save();render();return}
+    var hz=e.target.closest('[data-hz]');if(hz){st.hz=+hz.dataset.hz;save();render();return}
     var pp=e.target.closest('[data-per]');if(pp){st.per=pp.dataset.per;save();render();return}
     var q=e.target.closest('[data-acc]');if(q){var qa=st.acc.filter(function(a){return a.id===q.dataset.acc})[0];qa[q.dataset.key]=+q.dataset.v;norm(qa);save();render();return}
     var t=e.target.closest('[data-start]');if(!t)return;cur().start=+t.dataset.start;save();render()});

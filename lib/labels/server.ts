@@ -30,11 +30,13 @@ export async function labelGuard(edit = false): Promise<LabelCtx | NextResponse>
   const user = await verifiedUser(await createServerSupabase())
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const admin = createAdminClient()
-  const [{ data: acc }, { data: me }] = await Promise.all([
+  const [{ data: acc }, { data: me }, { data: la }] = await Promise.all([
     admin.from('import_access').select('can_edit').eq('user_id', user.id).maybeSingle(),
     admin.from('users').select('role, is_active').eq('id', user.id).maybeSingle(),
+    // label_access = named people outside admin/manager (e.g. Guide, owner 3 Dec 2026) — labels only, no order plan
+    admin.from('label_access' as never).select('user_id').eq('user_id', user.id).maybeSingle(),
   ])
-  const byRole = !!me?.is_active && LABEL_ROLES.includes(me.role ?? '')
+  const byRole = !!me?.is_active && (LABEL_ROLES.includes(me.role ?? '') || !!la)
   if (!acc && !byRole) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   const canEdit = byRole || !!acc?.can_edit
   if (edit && !canEdit) return NextResponse.json({ error: 'แก้ไม่ได้ — สิทธิ์ดูอย่างเดียว' }, { status: 403 })

@@ -206,7 +206,7 @@ const navSections: NavSection[] = [
         label: 'ฉลาก สคบ.',
         icon: icon(Sticker),
         tone: 'warning',
-        roles: ['import', 'admin', 'manager'],
+        roles: ['import', 'labels', 'admin', 'manager'],
         href: '/import/labels',
       },
       {
@@ -348,6 +348,7 @@ export default function Sidebar({ userData, onNavigate, collapsible = false }: S
     ...(userData?.hasSrpAccess ? ['srp'] : []),
     ...(userData?.hasWebAccess ? ['website'] : []),
     ...(userData?.importAccess ? ['import'] : []),
+    ...(userData?.hasLabelAccess ? ['labels'] : []),
     ...(userData?.hasDevAccess ? ['dev'] : []),
     ...(userData?.hasVaultAccess ? ['vault'] : []),
   ]

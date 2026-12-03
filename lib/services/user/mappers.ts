@@ -61,6 +61,8 @@ export interface UserData {
   hasVaultAccess?: boolean
   /** อยู่ในรายชื่อ import_access — เมนูนำเข้า (เจ้าของคนเดียวก่อน · 29 ต.ค. 69) · canEdit แก้จำนวน · seeCost เห็นทุน/FOB */
   importAccess?: { canEdit: boolean; seeCost: boolean } | null
+  /** อยู่ในรายชื่อ label_access — เข้าหน้าฉลาก สคบ. ได้ (ดู/แก้/พิมพ์) โดยไม่เห็นแพลนสั่งของ (3 ธ.ค. 69) */
+  hasLabelAccess?: boolean
   inviteLinkId?: string
   inviteLinkCode?: string
   isActive: boolean

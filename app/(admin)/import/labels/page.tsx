@@ -88,7 +88,7 @@ export default function LabelsPage() {
   const router = useRouter()
   const { userData } = useAuth()
   // import_access หรือ role admin/manager (เจ้าของ 30 ต.ค. 69 — ผู้จัดการทุกคนดู/แก้/เพิ่มได้ · server เช็คซ้ำใน labelGuard)
-  const canSee = !!userData?.importAccess || ['admin', 'manager'].includes(userData?.role ?? '')
+  const canSee = !!userData?.importAccess || !!userData?.hasLabelAccess || ['admin', 'manager'].includes(userData?.role ?? '')
   const [slug, setSlug] = useState<string | null | undefined>(undefined)
 
   useEffect(() => {
@@ -148,6 +148,8 @@ function RoundLabels({ slug, onBack }: { slug: string; onBack: () => void }) {
   const [data, setData] = useState<Data | null>(null)
   const [err, setErr] = useState('')
   const [filter, setFilter] = useState<Filter>('all')
+  // brand of a merged round (Hape + J'adore) — owner 3 Dec 2026: print one brand only
+  const [part, setPart] = useState<string>('*')
   const [editLine, setEditLine] = useState<Line | null>(null)
   const [brandOpen, setBrandOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
@@ -179,8 +181,9 @@ function RoundLabels({ slug, onBack }: { slug: string; onBack: () => void }) {
 
   const rows = useMemo(() => {
     if (!data) return []
-    return data.lines.filter((l) => filter === 'all' || (filter === 'bad') === problems(l).length > 0)
-  }, [data, filter])
+    return data.lines.filter((l) =>
+      (part === '*' || l.part === part) && (filter === 'all' || (filter === 'bad') === problems(l).length > 0))
+  }, [data, filter, part])
 
   if (err) return <Alert tone="error" title="โหลดไม่สำเร็จ">{err}</Alert>
   if (!data) return <TechLoader />
@@ -227,6 +230,12 @@ function RoundLabels({ slug, onBack }: { slug: string; onBack: () => void }) {
         <Segmented value={filter} onChange={(v) => setFilter(v as Filter)} options={[
           { value: 'all', label: `ทั้งหมด ${data.lines.length}` }, { value: 'bad', label: `ต้องแก้ ${bad}` }, { value: 'ok', label: `พร้อม ${data.lines.length - bad}` },
         ]} />
+        {data.parts.length > 1 && (
+          <Segmented value={part} onChange={setPart} options={[
+            { value: '*', label: 'ทุกแบรนด์' },
+            ...data.parts.map((p) => ({ value: p.key, label: `${p.name} ${data.lines.filter((l) => l.part === p.key).length}` })),
+          ]} />
+        )}
       </div>
 
       <LabelGrid slug={slug} lines={rows} specs={data.specs} ro={ro} onOpen={setEditLine} onSave={saveSpecs} />

@@ -46,7 +46,7 @@
 - [ ] Forecast page next step (owner 4 Dec: "แล้วค่อยต่อๆไป"): on the Phase 1 / yearly tabs add stock used (sold + filled at stores) vs container 5 (J'adore 8,640 · PM 1,128) and how much to order + order-by date — an earlier version was removed as too much at once (9cc9911), redo step by step
 - [ ] รอคุณแอม: B2S tier split 5/8/7 (which of the 20 stores are in malls?) and B/C step 40%/10% per chain — Claude's guesses on the forecast page
 - [ ] รอคุณแอม: seasonality Sep 75 · Oct 85 · Nov 95% recovery is Claude's guess (owner gave only "falls ~30% by Aug")
-- [ ] รอคุณแอม: does cost FOB×35×1.13 include import VAT? If yes, input VAT offsets the ~4% output VAT → profit on the page is understated; fix CJ/CP or the VAT column
+- [x] 2026-12-04 Cost FOB×35×1.13 excludes import VAT (1.13 = logistics 6–8% + duty 5.2%, `02-hape/.ai/2-order/shipping-costs.md`); import VAT is reclaimable input VAT → page profit is right, no change
 - [ ] Regenerate `types/database.ts` for `internal_page_state`, then drop the untyped `db()` cast in `app/api/internal/state/route.ts` (types file currently has another session's uncommitted edits — wait until it is committed)
 - [ ] Optional (offered, owner not answered): rename AGD master `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html` to match the new name
 

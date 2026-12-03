@@ -25,7 +25,8 @@
 - [ ] รอคุณแอม: confirm Pocket Money pcs/day on the forecast page (A 1.5 · B 1 · C 0.5 — Claude's guess) and which second clip he meant (now Spiky Orb; Cloud Dino & Unicorn clips exist in `02-hape/media/jadore/852458…/clips/`)
 - [ ] รอคุณแอม: Pocket Money has no lifestyle photos anywhere locally — ask Hape (Brandfolder) or generate; then swap into forecast page + price lists
 - [ ] รอคุณแอม: confirm Claude-proposed prices — Hape new items 33 · Flower Monaco 20 · Pocket Money marketplace 169/199/249/399 · no price yet E7590, 849472
-- [ ] รอ aoocommerce-a9: 4 messages sent (shop price changes · create 78 products from `02-hape/2026/05-our-pricelist/2026-12-container5-new-products-for-aoo.csv` · marketplace prices · J'adore barcodes) — no confirmation it applied them
+- [x] 2026-12-04 aoo checked (DB): 78 new products exist, barcode + price match the CSV; Pocket Money shop prices done (E8399 129 · E66xx/E1061/E1712 189 · E8397 149 · E1466 289)
+- [ ] Marketplace prices NOT applied in aoo: Pocket Money links still old (Kaleidoscope E8399 140 on Lazada/Shopee/TikTok · E66xx 190 · E1712 199 · E1466 290, last change Nov); new J'adore + Pocket Money items have no marketplace listing yet. Blocked on owner confirming 169/199/249/399 (item above) → then message aoocommerce-a9 again
 - [ ] รอ Alina: barcodes for E6622, E3874, E3434, E3607, E0706, E0150 · tell her 854535 UPC has 11 digits
 - [ ] 106 Hape items in hape/all/pricelist have no picture — source from Hape Brandfolder and rebuild
 - [ ] รอคุณแอม: J'adore SKU structure in aoo · B2S themes (roll paper / doodle book / foldable) · TISI check (T13) · drop "B2S" name from B2S pages too?

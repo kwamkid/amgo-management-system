@@ -8,25 +8,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Tokens copied from amgo app/globals.css (type scale · spacing · radius · warm palette) */
+/* Tokens copied from amgo app/globals.css (type scale · spacing · radius) · colours = J'adore dark theme (black + purple #9C1ACF + lime #DCF20A, owner 2026-12-04) */
 :root{
-  --warm-0:#FFFFFF;--warm-50:#FBF8F5;--warm-100:#F4EFEA;--warm-150:#ECE6DF;--warm-500:#7A6E60;--warm-700:#3E3530;--warm-900:#1A1411;
-  --bg-app:var(--warm-50);--bg-surface:var(--warm-0);--bg-sunken:var(--warm-100);
-  --fg-1:var(--warm-900);--fg-2:var(--warm-700);--fg-3:var(--warm-500);--border-1:var(--warm-150);
+  --ink-0:#0B0810;--ink-50:#16101C;--ink-100:#201728;--ink-150:#342640;--ink-500:#A596B4;--ink-700:#D6CBE0;--ink-900:#F7F2FB;
+  --bg-app:var(--ink-0);--bg-surface:var(--ink-50);--bg-sunken:var(--ink-100);
+  --fg-1:var(--ink-900);--fg-2:var(--ink-700);--fg-3:var(--ink-500);--border-1:var(--ink-150);--logo-chip:#FFFFFF;
   --font-sans:"IBM Plex Sans Thai","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-stat:26px;--fs-h2:32px;
   --lh-snug:1.3;--lh-normal:1.5;
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-7:32px;--s-8:40px;--s-9:56px;
   --r-md:8px;--r-lg:12px;
-  --jadore:#8969D3;--jadore-soft:#F3F0FA;--on-brand:#FFFFFF;
-  --good:#1f8a4c;--good-soft:#e5f5ec;--bad:#b42318;--bad-soft:#fdecea;--warn:#8a6100;--warn-soft:#fff5d6;
+  --jadore:#9C1ACF;--jadore-soft:#2A1238;--jadore-lime:#DCF20A;--on-brand:#FFFFFF;
+  --good:#6EDB9C;--good-soft:#11301F;--bad:#FF8A7F;--bad-soft:#3A1416;--warn:#F2CF5B;--warn-soft:#3A300C;
   --wrap:1240px;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:var(--font-sans);color:var(--fg-1);background:var(--bg-app);font-size:var(--fs-body);line-height:var(--lh-normal)}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:var(--s-8) var(--s-6) var(--s-9)}
 .lock{display:inline-block;background:var(--bad-soft);color:var(--bad);font-size:var(--fs-caption);font-weight:600;padding:var(--s-1) var(--s-3);border-radius:var(--r-md)}
-h1{font-size:var(--fs-h2);margin:var(--s-3) 0 var(--s-2);line-height:var(--lh-snug)}
+h1{color:var(--jadore-lime);font-size:var(--fs-h2);margin:var(--s-3) 0 var(--s-2);line-height:var(--lh-snug)}
 h2{font-size:var(--fs-h3);margin:var(--s-8) 0 var(--s-2)}
 .sub,.hint{color:var(--fg-2);margin:0}
 .hint{font-size:var(--fs-caption);color:var(--fg-3);margin-bottom:var(--s-4)}
@@ -38,10 +38,10 @@ h2{font-size:var(--fs-h3);margin:var(--s-8) 0 var(--s-2)}
 .seg small{color:var(--fg-3);font-size:var(--fs-caption)}
 .seg.on{background:var(--jadore);border-color:var(--jadore);color:var(--on-brand)}
 .seg.on small{color:var(--on-brand)}
-.num{font:inherit;font-size:var(--fs-body);width:96px;padding:var(--s-1) var(--s-2);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-surface);text-align:right}
+.num{font:inherit;font-size:var(--fs-body);width:96px;padding:var(--s-1) var(--s-2);border:1px solid var(--border-1);border-radius:var(--r-md);background:var(--bg-sunken);color:var(--fg-1);color-scheme:dark;text-align:right}
 .tabs{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-7);position:sticky;top:0;background:var(--bg-app);padding:var(--s-3) 0;z-index:2;border-bottom:1px solid var(--border-1)}
 .tab{border:1px solid var(--border-1);background:var(--bg-surface);font:inherit;font-size:var(--fs-body);font-weight:600;padding:var(--s-2) var(--s-5);border-radius:var(--r-md);cursor:pointer;color:var(--fg-1)}
-.tab.on{background:var(--fg-1);color:var(--on-brand);border-color:var(--fg-1)}
+.tab.on{background:var(--jadore);color:var(--on-brand);border-color:var(--jadore)}
 .tab small{font-weight:400;color:var(--fg-3);font-size:var(--fs-caption)}
 .tab.on small{color:var(--on-brand)}
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-4);margin-top:var(--s-6)}
@@ -65,10 +65,11 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 .assume label{display:flex;justify-content:space-between;align-items:center;gap:var(--s-2);font-size:var(--fs-body)}
 .acc{margin-top:var(--s-6)}.acc .scroll{margin-top:var(--s-4)}.gap{margin-top:var(--s-4)}
 .tab{display:inline-flex;align-items:center;gap:var(--s-2)}
-.tl{height:20px;width:auto;display:block}.tab.on .tl{background:var(--on-brand);border-radius:var(--r-md);padding:2px 4px;height:24px}
-.lg{height:22px;width:auto;vertical-align:middle;margin-right:var(--s-3)}.nm{display:inline-flex;align-items:center}
-.brandbar{display:flex;align-items:center;gap:var(--s-6);margin-bottom:var(--s-4)}.brandbar img{height:40px;width:auto;display:block}.brandbar .bx{height:32px}
-.hl{height:44px;width:auto;display:block}.acc-head{display:flex;align-items:center;gap:var(--s-4);margin-bottom:var(--s-3)}
+.tl{height:24px;width:auto;display:block;background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}
+.lg{height:26px;width:auto;vertical-align:middle;margin-right:var(--s-3);background:var(--logo-chip);border-radius:var(--r-md);padding:2px 4px}.nm{display:inline-flex;align-items:center}
+tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}
+.brandbar{display:flex;width:fit-content;align-items:center;gap:var(--s-6);margin-bottom:var(--s-4);background:var(--logo-chip);padding:var(--s-3) var(--s-5);border-radius:var(--r-lg)}.brandbar img{height:40px;width:auto;display:block}.brandbar .bx{height:32px}
+.hl{height:48px;width:auto;display:block;background:var(--logo-chip);border-radius:var(--r-md);padding:var(--s-1) var(--s-2)}.acc-head{display:flex;align-items:center;gap:var(--s-4);margin-bottom:var(--s-3)}
 .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
 .chart{background:var(--bg-surface);border:1px solid var(--border-1);border-radius:var(--r-lg);padding:var(--s-5) var(--s-5) var(--s-3);position:relative}
 .chart h3{margin:0;font-size:var(--fs-h4)}
@@ -82,7 +83,7 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 .chart rect.m:hover{opacity:.85}
 .legend{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);font-size:var(--fs-caption);color:var(--fg-2);margin-top:var(--s-2)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:var(--s-1);vertical-align:-1px}
-.tip{position:fixed;pointer-events:none;background:var(--fg-1);color:var(--on-brand);font-size:var(--fs-caption);padding:var(--s-2) var(--s-3);border-radius:var(--r-md);z-index:10;display:none;white-space:nowrap}
+.tip{position:fixed;pointer-events:none;background:var(--jadore);color:var(--on-brand);font-size:var(--fs-caption);padding:var(--s-2) var(--s-3);border-radius:var(--r-md);z-index:10;display:none;white-space:nowrap}
 @media (max-width:820px){.chart-grid{grid-template-columns:1fr}}
 .src{font-size:var(--fs-caption);color:var(--fg-3);margin-top:var(--s-3)}
 .reset{border:0;background:none;color:var(--fg-3);font:inherit;font-size:var(--fs-caption);text-decoration:underline;cursor:pointer;padding:0}
@@ -120,7 +121,7 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
 
 <script>
 (function(){
-  var KEY='agd-forecast-jadore-pm-v1';
+  var KEY='agd-forecast-jadore-pm-v2'; // v2: every account has tiers A/B/C
   var LOGO={central:'central.svg',b2s:'b2s.png',mall:'themall-group.svg',paragon:'paragon.svg',emporium:'emporium.webp',betrend:'betrend.png'};
   var logo=function(id,cls){return LOGO[id]?'<img class="'+(cls||'lg')+'" src="logos/'+LOGO[id]+'" alt="">':''};
   var PJ=199,PP=180,CJ=69.1,CP=50.8;
@@ -135,19 +136,19 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
        tiers:[['A — กลางเมือง',5,17.5,1.05],['B — รอบนอก',8,7,0.7],['C — ต่างจังหวัด',7,1.75,0.35]],
        known:'20 สาขา · GP 37% + DC 2% จากราคาขาย (พี่ชัชเสนอ 2 ธ.ค.) · ขอยกเว้นค่า PC 7% · ราคา 199 OK', guess:'เครดิตเทอม · ยอดต่อสาขา'},
       {id:'b2s',name:'B2S',start:1,charge:38.6,credit:60,fee:0,cover:21,minJ:33,minP:10,
-       tiers:[['A — สาขาใหญ่',10,1.4,0.5],['B — สาขาปกติ',20,0.7,0.3],['C — สาขาเล็ก',20,0.5,0.2]],
+       tiers:[['A — สาขาใหญ่',10,1.4,0.5],['B — สาขากลาง',20,0.7,0.3],['C — สาขาเล็ก',20,0.5,0.2]],
        known:'เครดิต 60 วัน · GP 35% + DC 4% + EDI/The 1 ≈ 38.6% (TTA 2027) · แผนเดิม: เข้า 30–50% ของ ~125 สาขา ~5 ชิ้น/สัปดาห์/สาขา', guess:'จำนวนสาขา 50 · ยอดต่อสาขา · เดือนเริ่ม · ค่าสินค้าใหม่ ฿1,000/SKU ยังไม่ใส่'},
       {id:'mall',name:'The Mall',start:1,charge:39,credit:60,fee:10000,cover:21,minJ:66,minP:20,
-       tiers:[['A — สาขาใหญ่',2,10,0.7],['B — สาขาปกติ',4,5,0.5]],
+       tiers:[['A — สาขาใหญ่',2,10,0.7],['B — สาขากลาง',2,5,0.5],['C — สาขาเล็ก',2,3,0.3]],
        known:'ค่าวางสินค้า ฿10,000/สาขา (Be Trend บอกว่าเท่า The Mall Group)', guess:'จำนวนสาขา 6 · GP · เครดิต · ยอดต่อสาขา · เดือนเริ่ม'},
       {id:'paragon',name:'Siam Paragon',start:1,charge:39,credit:60,fee:0,cover:21,minJ:66,minP:20,
-       tiers:[['Paragon',1,15,1.5]],
+       tiers:[['A — Siam Paragon',1,15,1.5],['B',0,0,0],['C',0,0,0]],
        known:'1 สาขา · มีเคาน์เตอร์ Hape อยู่แล้ว', guess:'GP · เครดิต · ยอดต่อวัน · เดือนเริ่ม'},
       {id:'emporium',name:'Emporium',start:1,charge:39,credit:60,fee:10000,cover:21,minJ:66,minP:20,
-       tiers:[['Emporium · EmQuartier',2,8,0.8]],
+       tiers:[['A — Emporium · EmQuartier',2,8,0.8],['B',0,0,0],['C',0,0,0]],
        known:'อยู่ในเครือ The Mall', guess:'จำนวนสาขา 2 · GP · ค่าวางสินค้า · เครดิต · ยอดต่อวัน'},
       {id:'betrend',name:'Be Trend',start:1,charge:35,credit:60,fee:10000,cover:21,minJ:33,minP:10,
-       tiers:[['A — สาขาใหญ่',2,2,0.5],['B — สาขาปกติ',5,1,0.3]],
+       tiers:[['A — สาขาใหญ่',2,2,0.5],['B — สาขากลาง',3,1,0.3],['C — สาขาเล็ก',2,0.5,0.2]],
        known:'7 สาขา · GP 35% · ค่าวางสินค้า ฿10,000/สาขา (MOU sheet 2 ธ.ค.)', guess:'DC/ค่าอื่น · เครดิต · ยอดต่อสาขา · เดือนเริ่ม'}
     ]};
   var st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -233,22 +234,31 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
     return {sales:salesHtml,rest:h};
   }
 
-  // Phase 1 = Dec–Feb, average pcs sold per day (owner 2026-12-04: keep it simple first)
+  // Phase 1 = Dec–Feb pieces sold, every account split into tiers A/B/C (owner 2026-12-04)
   var P1=[0,1,2];
   function phase1(models){
-    var dd=function(i){return i===0?17:MONTHS[i][1]};
-    var tbl=function(title,key){
-      var per=function(x,i){return x.M[i][key]/dd(i)};
-      var tot=function(i){return models.reduce(function(t,x){return t+x.M[i][key]},0)};
-      return '<h2>'+title+'</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th>'+P1.map(function(i){return '<th>'+MONTHS[i][0]+'</th>'}).join('')+'</tr>'+
-        models.map(function(x){return '<tr><td><span class="nm">'+logo(x.a.id)+x.a.name+'</span></td><td>'+f0(x.stores)+'</td>'+
-          P1.map(function(i){var v=per(x,i);return '<td>'+(v>0.05?v.toFixed(1):'—')+'</td>'}).join('')+'</tr>'}).join('')+
-        '<tr class="total"><td>เฉลี่ยวันละ (ทุกห้าง)</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td>'+P1.map(function(i){return '<td>'+f0(tot(i)/dd(i))+'</td>'}).join('')+'</tr>'+
-        '<tr><td>รวมทั้งเดือน (ชิ้น)</td><td></td>'+P1.map(function(i){return '<td>'+f0(tot(i))+'</td>'}).join('')+'</tr></table></div>';
+    var s=st.scn,dd=function(x,i){return i<x.a.start?0:(i===0?17:MONTHS[i][1])};
+    // pcs sold in month i by tier r of account x (same maths as model())
+    var pcs=function(x,r,i,c){return (+r[1]||0)*(+r[c]||0)*MONTHS[i][2]*s*dd(x,i)};
+    var tbl=function(title,c){
+      var tierTot=[0,1,2].map(function(){return P1.map(function(){return 0})});
+      var body=models.map(function(x){
+        var acc=P1.map(function(){return 0});
+        var rows=x.a.tiers.map(function(r,ti){var v=P1.map(function(i){return pcs(x,r,i,c)});
+          v.forEach(function(n,k){acc[k]+=n;if(tierTot[ti])tierTot[ti][k]+=n});
+          if(!(+r[1]))return '<tr><td>'+r[0]+'</td><td>—</td><td>—</td>'+P1.map(function(){return '<td>—</td>'}).join('')+'<td>—</td></tr>';
+          return '<tr><td>'+r[0]+'</td><td>'+f0(r[1])+'</td><td>'+(r[c]*s).toFixed(1)+'</td>'+v.map(function(n){return '<td>'+(n>0.5?f0(n):'—')+'</td>'}).join('')+'<td>'+f0(T(v))+'</td></tr>'}).join('');
+        return '<tr class="grp"><td colspan="'+(P1.length+4)+'"><span class="nm">'+logo(x.a.id)+x.a.name+'</span> <small>เริ่ม '+START.filter(function(q){return q[0]===x.a.start})[0][1]+'</small></td></tr>'+rows+
+          '<tr class="total"><td>รวม '+x.a.name+'</td><td>'+f0(x.stores)+'</td><td></td>'+acc.map(function(n){return '<td>'+f0(n)+'</td>'}).join('')+'<td>'+f0(T(acc))+'</td></tr>'}).join('');
+      var all=P1.map(function(k){return tierTot.reduce(function(t,v){return t+v[k]},0)});
+      var sum='<tr class="grp"><td colspan="'+(P1.length+4)+'">ทุกห้าง แยก tier</td></tr>'+['A','B','C'].map(function(n,ti){return '<tr><td>Tier '+n+'</td><td>'+f0(models.reduce(function(t,x){return t+(+x.a.tiers[ti][1]||0)},0))+'</td><td></td>'+tierTot[ti].map(function(v){return '<td>'+f0(v)+'</td>'}).join('')+'<td>'+f0(T(tierTot[ti]))+'</td></tr>'}).join('')+
+        '<tr class="total"><td>รวมทุกห้าง</td><td>'+f0(T(models.map(function(x){return x.stores})))+'</td><td></td>'+all.map(function(v){return '<td>'+f0(v)+'</td>'}).join('')+'<td>'+f0(T(all))+'</td></tr>'+
+        '<tr><td>เฉลี่ยวันละ (ทุกห้าง)</td><td></td><td></td>'+P1.map(function(i,k){return '<td>'+f0(all[k]/(i===0?17:MONTHS[i][1]))+'</td>'}).join('')+'<td></td></tr>';
+      return '<h2>'+title+'</h2><div class="scroll"><table><tr><th>Tier</th><th>สาขา</th><th>ชิ้น/วัน/สาขา</th>'+P1.map(function(i){return '<th>'+MONTHS[i][0]+'</th>'}).join('')+'<th>รวม 3 เดือน</th></tr>'+sum+body+'</table></div>';
     };
-    return '<div class="card acc"><div class="acc-head"><b>Phase 1 — ธ.ค. ม.ค. ก.พ. ขายได้เฉลี่ยวันละกี่ชิ้น</b></div>'+
-      'ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม</div>'+
-      tbl('J\'adore — ชิ้นต่อวัน','uj')+tbl('Pocket Money — ชิ้นต่อวัน','up');
+    return '<div class="card acc"><div class="acc-head"><b>Phase 1 — ธ.ค. ม.ค. ก.พ. ขายได้กี่ชิ้น แยก tier A · B · C ทุกห้าง</b></div>'+
+      'ธ.ค. นับ 17 วัน (Central เริ่ม 15 ธ.ค.) · ห้างอื่นเริ่มตามเดือนที่ตั้งในแท็บของห้าง · แก้จำนวนสาขา / ชิ้นต่อวันของแต่ละ tier ได้ในแท็บของห้าง · เปลี่ยนระดับยอดขายด้านบนแล้วตัวเลขเปลี่ยนตาม</div>'+
+      tbl('J\'adore — ขายได้ (ชิ้น)',2)+tbl('Pocket Money — ขายได้ (ชิ้น)',3);
   }
 
   function render(){
@@ -277,8 +287,8 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
         '<div class="kpi"><div class="l">เงินทุนต้องสำรองสูงสุด</div><div class="v">'+b(-S.low)+'</div><div class="n">ช่วงที่โอน Hape ก่อนเงินห้างเข้า</div></div></div>';
       h+='<h2>กราฟ</h2><div class="chart-grid">'+
         chart('ยอดขายรายเดือน แยกห้าง','บาท · ชี้ที่แท่งเพื่อดูตัวเลขแต่ละห้าง',models.map(function(x){return {name:x.a.name,color:COL[x.a.id],vals:x.M.map(function(m){return m.sales})}}),'stack')+
-        chart('กำไรรายเดือน ทุกห้าง','บาท · หลังหักค่าวางสินค้า',[{name:'กำไร',color:'#7A1FA8',vals:tot.map(function(m){return m.profit})}],'group')+
-        chart('เงินของเราที่อยู่ที่ห้าง (ปลายเดือน)','บาท · เงินค้างรับ + stock ที่สาขา (ทุน)',[{name:'เงินค้างรับจากห้าง',color:'#7A1FA8',vals:tot.map(function(m){return m.ar})},{name:'stock ที่สาขา (ทุน)',color:'#B8900A',vals:tot.map(function(m){return m.stockCost})}],'stack')+
+        chart('กำไรรายเดือน ทุกห้าง','บาท · หลังหักค่าวางสินค้า',[{name:'กำไร',color:'#B54BE8',vals:tot.map(function(m){return m.profit})}],'group')+
+        chart('เงินของเราที่อยู่ที่ห้าง (ปลายเดือน)','บาท · เงินค้างรับ + stock ที่สาขา (ทุน)',[{name:'เงินค้างรับจากห้าง',color:'#B54BE8',vals:tot.map(function(m){return m.ar})},{name:'stock ที่สาขา (ทุน)',color:'#B8900A',vals:tot.map(function(m){return m.stockCost})}],'stack')+
         chart('เงินสะสม (เงินหมุน)','บาท · แดง = ต้องใช้เงินทุนเรา · เขียว = เงินกลับมาแล้ว',[{name:'เงินสะสม',color:POS,vals:S.cum}],'signed')+
         '</div>';
       h+='<h2>สรุปรายห้าง</h2><div class="scroll"><table><tr><th>ห้าง</th><th>สาขา</th><th>เริ่ม</th><th>ค่าที่ห้างเก็บ</th><th>ยอดขายเดือนปกติ</th><th>ยอดขาย ธ.ค.–มิ.ย.</th><th>กำไร ธ.ค.–มิ.ย.</th><th>กำไร %</th><th>เงินที่ห้างสูงสุด</th><th>J\'adore ใช้ (ชิ้น)</th></tr>'+
@@ -310,16 +320,16 @@ tr.total td{font-weight:700;background:var(--jadore-soft)}
         '<div class="kpi"><div class="l">เงินเราที่อยู่ที่ห้างสูงสุด</div><div class="v">'+b(Math.max.apply(null,x.M.map(function(m){return m.atStore})))+'</div><div class="n">เงินค้างรับ + stock</div></div>'+
         '<div class="kpi"><div class="l">ยอดขายเดือนปกติ</div><div class="v">'+b(x.M[2].sales/28*30)+'</div><div class="n">'+f0(x.stores)+' สาขา</div></div></div>';
       h2+='<h2>กราฟ</h2><div class="chart-grid">'+
-        chart('ยอดขายรายเดือน','บาท · แยก J\'adore กับ Pocket Money',[{name:'J\'adore',color:'#7A1FA8',vals:x.M.map(function(m){return m.uj*PJ})},{name:'Pocket Money',color:'#B8900A',vals:x.M.map(function(m){return m.up*PP})}],'stack')+
-        chart('กำไรรายเดือน','บาท · หลังหักค่าวางสินค้า',[{name:'กำไร',color:'#7A1FA8',vals:x.M.map(function(m){return m.profit})}],'signed')+
+        chart('ยอดขายรายเดือน','บาท · แยก J\'adore กับ Pocket Money',[{name:'J\'adore',color:'#B54BE8',vals:x.M.map(function(m){return m.uj*PJ})},{name:'Pocket Money',color:'#B8900A',vals:x.M.map(function(m){return m.up*PP})}],'stack')+
+        chart('กำไรรายเดือน','บาท · หลังหักค่าวางสินค้า',[{name:'กำไร',color:'#B54BE8',vals:x.M.map(function(m){return m.profit})}],'signed')+
         '</div>';
       $('view').innerHTML=h2+(function(S){return S.sales+S.rest.replace('<h2>3.','<h2>2.')})(sections(x.M,null))+'<p class="hint">การสั่งของและเงินหมุนดูรวมทุกห้างในแท็บ "ภาพรวมทุกห้าง" เพราะใช้ stock ก้อนเดียวกัน</p>';
     }
   }
 
   // ---------- charts (inline SVG, one y-axis, 2px surface gap, 4px rounded data-end) ----------
-  var COL={central:'#F03D0E',b2s:'#7A1FA8',mall:'#1E8A4C',paragon:'#B8900A',emporium:'#9B7FE0',betrend:'#B06A1E'};
-  var SURF='#FFFFFF',NEG='#B42318',POS='#1F8A4C';
+  var COL={central:'#F03D0E',b2s:'#B54BE8',mall:'#1E8A4C',paragon:'#B8900A',emporium:'#9B7FE0',betrend:'#B06A1E'};
+  var SURF='#16101C',NEG='#FF8A7F',POS='#6EDB9C';
   function nice(v){if(v<=0)return 1;var e=Math.pow(10,Math.floor(Math.log10(v))),m=v/e;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*e}
   var kb=function(v){var a=Math.abs(v),s=v<0?'−':'';return s+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?Math.round(a/1e3)+'K':f0(a))};
   function colPath(x,y,w,h,up){var r=Math.min(4,Math.abs(h)/2,w/2);if(Math.abs(h)<0.5)return '';

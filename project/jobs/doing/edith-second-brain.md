@@ -29,13 +29,15 @@
 - [ ] Side job, not started: Hape education website + name (Hape trademark → ask Hape before using "Hape" in the name)
 - [ ] CodeLab SERP re-run: "เรียน vex", "vex robotics", "เรียนหุ่นยนต์", "เรียน coding เด็ก", "vex robotics ประเทศไทย" failed 2 Dec (DataForSEO connection drops) — one call at a time
 - [x] Contact wording 2 Dec: bots tell staff "ทักคุณแอมทาง Discord หรือ LINE ก่อน ถ้ายังไม่ตอบใน 5–10 นาที โทรได้เลย 089-153-0539" (km README · rules/decisions · people/amp-talk · replies/README · replies/aday-fresh, which also says "เรามี manager"); synced, verified on Edith; no restart
+- [x] 3 Dec: Joolz agent prices + "1 set = 1 ลัง = 1 foam box, minimum 1 set of any kind" in `km/products/joolz.md`, synced (d6f1de5)
+- [ ] รอคุณแอม: fix 3 Hape products priced ฿0 / ฿0.10 in aoocommerce (found while drafting `km/products/hape.md`; names in its Open list)
 - [ ] Review bot lesson drafts as they arrive in `00-Hermes/km/lessons/_inbox/<bot>/` → file into `km/lessons/` (none yet)
 
 ## Resume note
-Resume at: owner tests (owner-checks: /new then ask each bot) → then whichever side job the owner picks; KM open items in Dropbox `00-Hermes/km/_meta/interview.md`.
+Resume at: owner tests in Discord (owner-checks: /new then ask each bot), then the "Open for … (?)" answers as they arrive from Brand Managers → edit `00-Hermes/km/products/<brand>.md` and run `/root/hermes-sync.sh` on the VPS.
 ### State
-VPS backups: hermes-sync.sh `.bak-20261202` + `.bak-20261202b`; SOULs `.bak-20261202` (owner-brain rule) · `.bak-20261202b` (KM block) · friday `.bak-20261202c` (tasks). Local SOUL copies in `00-Hermes/souls/` match the VPS. Old `owner-brain/` removed from bots; `km/_meta` and `km/lessons/_inbox` excluded from all bots.
+All 12 product drafts live on bots 3 Dec (Friday without hape/flower-monaco/jadore). Refresh tool: `00-Hermes/tools/brand-dump.sh` (aoocommerce DB, read-only). VPS backups: hermes-sync.sh `.bak-20261202(b)`; SOULs `.bak-20261202(b|c)`. Local SOUL copies in `00-Hermes/souls/` match the VPS.
 ### Gotchas
-Wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"`, not ps|grep. SOUL edits need `hermes gateway restart` (warn owner: live chats drop). rclone keeps excluded dest files — delete stale bot copies by literal path; `rm -rf $D/$p/...` is blocked by the safety check — use `"${p:?}"`. Friday must never get Hape/J'adore/Flower Monaco notes. km/ is English body + Thai quick facts on top (staff search in Thai).
+Cost guard drops any line with กำไร/profit/margin/GP/PO/freight + an amount — write "ส่วนต่าง". Wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"`. SOUL edits need `hermes gateway restart` (warn owner first). `rm -rf $D/$p/...` blocked by the safety check — use `"${p:?}"`. Friday must never get Hape/J'adore/Flower Monaco.
 ### Read first
 `00-Hermes/km/README.md` · `01-AGD/.claude/rules/domains/hermes-bots.md`

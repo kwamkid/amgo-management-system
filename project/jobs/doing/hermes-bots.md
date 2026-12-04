@@ -1,8 +1,9 @@
 <!-- toc -->
-**Contents** (4)
+**Contents** (5)
 - 🤖 Hermes bots (Jarvis · Friday · Edith) — 2026-10-31
 - 2026-11-04 — brief page + bots can update tasks
 - 2026-12-02 — morning brief: counter sales + tasks by person
+- 2026-12-04 — Golf gets Jarvis
 - Resume note
 <!-- /toc -->
 
@@ -22,6 +23,9 @@
 - [x] /pricelists index page (admin + srp), list in lib/constants/priceLists.ts — 4778f74, checked live.
 - [x] /pricelists brand badges (Flower Monaco logo, OTHER_BRANDS) fbba3d2 · /brief per-person task stats card 3683de0 — both checked live.
 - [ ] รอคุณแอม: 18 overdue tasks have no assignee (show as "ไม่มีคนรับ" in the brief) — assign them in amgo tasks.
+
+## 2026-12-04 — Golf gets Jarvis
+- [x] Golf given Discord role `Jarvis Access` (owner by hand; bot lacks Manage Roles) — Golf confirmed seeing #jarvis. Detail in 01-AGD/.claude/rules/domains/hermes-bots.md.
 
 ## Resume note
 Resume at: SEO/AEO accuracy — ask the owner what to compare amgo ranks against.

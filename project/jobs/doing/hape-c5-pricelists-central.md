@@ -43,18 +43,22 @@
 - [x] 2026-12-04 Internal forecast page renamed `/internal/hape/central-forecast.html` → `/internal/hape/jadore-pocketmoney-forecast.html` (old URL redirects, next.config.ts) — 1142c6a
 - [x] 2026-12-04 Forecast page v2 (pushed 1159e36, live): tab "Phase 1 — ของตู้ 5" = pcs/sales/charge+VAT (tooltip)/cost/profit/profit per store per tier A/B/C per chain + summary, view month/3 months/1 year · tab "Forecast รายปี" Dec 69–Nov 70 with store roll-out (start month → all stores by Mar; Central full from 15 Dec) · Tier A pcs/day per chain + B/C = % of A (40/10) + preset buttons · B2S 20 stores, Tier A in-mall 10/day (owner) · Emporium 1 store (EmQuartier dropped) · seasonality Mar 95 → Aug 70% (owner) · J'adore dark theme, logos, underline tabs · shared state in DB — 9cc9911…1159e36
 - [x] 2026-12-04 Shared saved choices: table `internal_page_state` (migration 20261204100000, owner ran it) + `app/api/internal/state/route.ts` (users from lib/auth/internalPages.ts); verified saving as แอม on localhost
-- [x] 2026-12-04 Forecast page: "Stock ตู้ 5 · ต้องสั่งเท่าไหร่" on the Phase 1 tab — run-out date, next order J'adore/PM up to a chosen month (default Apr), transfer-by = run-out − 30 days, monthly sold / added to shelves / left / to order — 1ddab3a (not pushed yet)
+- [x] 2026-12-04 Forecast page: "Stock ตู้ 5 · ต้องสั่งเท่าไหร่" on the Phase 1 tab — run-out date, next order J'adore/PM up to a chosen month (default Apr), transfer-by = run-out − 30 days, monthly sold / added to shelves / left / to order — 1ddab3a (pushed dbd05a6, live)
 - [ ] รอคุณแอม: B2S tier split 5/8/7 (which of the 20 stores are in malls?) and B/C step 40%/10% per chain — Claude's guesses on the forecast page
 - [ ] รอคุณแอม: seasonality Sep 75 · Oct 85 · Nov 95% recovery is Claude's guess (owner gave only "falls ~30% by Aug")
 - [x] 2026-12-04 Cost FOB×35×1.13 excludes import VAT (1.13 = logistics 6–8% + duty 5.2%, `02-hape/.ai/2-order/shipping-costs.md`); import VAT is reclaimable input VAT → page profit is right, no change
 - [ ] Regenerate `types/database.ts` for `internal_page_state`, then drop the untyped `db()` cast in `app/api/internal/state/route.ts` (types file currently has another session's uncommitted edits — wait until it is committed)
 - [ ] Optional (offered, owner not answered): rename AGD master `02-hape/2026/07-partner-plans/central/2026-12-central-forecast-internal-cost.html` to match the new name
 
+- [ ] รอคุณแอม: forecast stock block assumes order/T/T 30 days before run-out — confirm Hape's real lead time; at current picks J'adore runs out ~14 Jan 70 → transfer by ~15 Dec 69, next order ~27.9k J'adore + ~2.3k PM to end Apr (≈ ฿2.0M cost)
+
+- [ ] Push c19790f (forecast "ต้องโอน Hape ทันที" flag now uses today's date instead of fixed 4 Dec)
+
 ## Resume note
-Resume at: forecast page next step — stock used vs container 5 + order size/date, shown simply (owner wants one thing at a time); or the owner's open answers above.
+Resume at: owner answers (tier split, seasonality Sep–Nov, Hape lead time, J'adore reorder) — or, without the owner, item "106 Hape items have no picture".
 ### State
-All code pushed (1159e36, 2026-12-04), Vercel success. Page = amgo `public/internal/hape/jadore-pocketmoney-forecast.html`; AGD master copy kept identical by `cp` after each edit (same folder as before). Shared state row key `jadore-pm-forecast` in `internal_page_state`.
+Pushed to dbd05a6 (2026-12-04, Vercel success); c19790f committed, not pushed. Forecast page = amgo `public/internal/hape/jadore-pocketmoney-forecast.html`, AGD master kept identical by `cp`; shared state key `jadore-pm-forecast` in `internal_page_state`.
 ### Gotchas
-Owner: keep it simple, one step at a time. Saved state is merged over `DEF` (never reset) — new defaults for existing fields don't reach saved data unless bumped via `rev` corrections in `merge()`. Tier B/C rates are derived by `norm()`; call it after any merge. `model(a,MO)` — never pass it to `.map` directly. Tab choice stays per device. No pills, no blue, underline tabs.
+Owner wants one small step at a time. Saved state merges over `DEF` (corrections via `rev` in `merge()`), call `norm()` after merges, `model(a,MO)` must not be passed to `.map` directly. Stock block uses YEAR model (roll-out + seasonality); No pills, no blue, underline tabs.
 ### Read first
-`public/internal/hape/jadore-pocketmoney-forecast.html` (phase1(), yearTab(), model(), merge()) · `02-hape/.ai/5-partners/central/central-cost.md`
+`public/internal/hape/jadore-pocketmoney-forecast.html` (stockBlock(), phase1(), yearTab(), model(), merge())

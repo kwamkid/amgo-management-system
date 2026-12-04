@@ -2839,3 +2839,7 @@ button:disabled,
 .aoo-masonry { column-gap: 16px; }
 .aoo-masonry > * { break-inside: avoid; margin-bottom: 16px; }
 @media (min-width: 1024px) { .aoo-masonry { column-count: 2; } }
+
+/* Brand book / marketing plan page (5 Dec 2026): self-contained HTML from the /brand-book skill in an iframe,
+ * full height under the page header, white like a document. */
+.aoo-doc-frame { display: block; width: 100%; height: calc(100vh - 180px); min-height: 480px; border: 1px solid rgb(229 231 235); border-radius: var(--r-md); background: white; }

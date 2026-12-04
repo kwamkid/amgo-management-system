@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { CalendarDays, ListChecks, Megaphone, Plus, RefreshCw, Target as TargetIcon, Timer, TrendingUp } from 'lucide-react'
+import { BookOpen, CalendarDays, ListChecks, Megaphone, Plus, RefreshCw, Target as TargetIcon, Timer, TrendingUp } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button, EmptyState, SelectMenu, TabBar, TabItem } from '@/components/aoo'
@@ -34,6 +34,7 @@ import {
   type PlanTask,
   type Target,
 } from '@/lib/services/marketingService'
+import { BRAND_DOC_KINDS, getBrandDocs, type BrandDocMeta } from '@/lib/services/brandDocService'
 
 type Tab = 'plan' | 'actions' | 'calendar' | 'kpi'
 const TABS: { key: Tab; label: string; icon: typeof ListChecks }[] = [
@@ -62,6 +63,7 @@ export default function BrandMarketingPage() {
   const [people, setPeople] = useState<TaskPerson[]>([])
   const [tab, setTab] = useState<Tab>('plan')
   const [creating, setCreating] = useState(false)
+  const [docs, setDocs] = useState<BrandDocMeta[]>([])
 
   const allowed = userData && (userData.role === 'admin' || userData.hasSrpAccess)
   useEffect(() => {
@@ -103,6 +105,18 @@ export default function BrandMarketingPage() {
       live = false
     }
   }, [allowed, brand, plansTick])
+
+  // brand book / marketing plan pages (skills /brand-book · /marketing-plan) — shown as header buttons
+  useEffect(() => {
+    if (!allowed) return
+    let live = true
+    getBrandDocs(brand)
+      .then((d) => live && setDocs(d))
+      .catch(() => live && setDocs([]))
+    return () => {
+      live = false
+    }
+  }, [allowed, brand])
 
   const plan = plans?.find((p) => p.id === planId) ?? null
   // only refetch numbers when the plan's id/period changes, not on every plans reload
@@ -181,6 +195,11 @@ export default function BrandMarketingPage() {
         backHref="/marketing"
         actions={
           <>
+            {BRAND_DOC_KINDS.filter((k) => docs.some((d) => d.kind === k.kind)).map((k) => (
+              <Button key={k.kind} variant="secondary" icon={BookOpen} href={`/marketing/${brand}/doc/${k.kind}`}>
+                {k.label}
+              </Button>
+            ))}
             {userData?.role === 'admin' && plan && (
               <Button
                 variant="ghost"

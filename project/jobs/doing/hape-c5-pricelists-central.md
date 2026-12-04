@@ -52,12 +52,12 @@
 
 - [ ] รอคุณแอม: forecast stock block assumes order/T/T 30 days before run-out — confirm Hape's real lead time; at current picks J'adore runs out ~14 Jan 70 → transfer by ~15 Dec 69, next order ~27.9k J'adore + ~2.3k PM to end Apr (≈ ฿2.0M cost)
 
-- [ ] Push c19790f (forecast "ต้องโอน Hape ทันที" flag now uses today's date instead of fixed 4 Dec)
+- [x] 2026-12-04 Pushed c19790f (transfer-now flag uses today) + d2cf723 (stores selling per month in the roll-out table) — live
 
 ## Resume note
 Resume at: owner answers (tier split, seasonality Sep–Nov, Hape lead time, J'adore reorder) — or, without the owner, item "106 Hape items have no picture".
 ### State
-Pushed to dbd05a6 (2026-12-04, Vercel success); c19790f committed, not pushed. Forecast page = amgo `public/internal/hape/jadore-pocketmoney-forecast.html`, AGD master kept identical by `cp`; shared state key `jadore-pm-forecast` in `internal_page_state`.
+Pushed to dbd05a6 (2026-12-04, Vercel success); pushed to d2cf723. Forecast page = amgo `public/internal/hape/jadore-pocketmoney-forecast.html`, AGD master kept identical by `cp`; shared state key `jadore-pm-forecast` in `internal_page_state`.
 ### Gotchas
 Owner wants one small step at a time. Saved state merges over `DEF` (corrections via `rev` in `merge()`), call `norm()` after merges, `model(a,MO)` must not be passed to `.map` directly. Stock block uses YEAR model (roll-out + seasonality); No pills, no blue, underline tabs.
 ### Read first

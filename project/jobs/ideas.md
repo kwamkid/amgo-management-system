@@ -48,3 +48,6 @@ aoo brands.logo_url exists but MCP company_overview returns names only. Add logo
 
 ## 2026-12-01 — agdragon mail: DMARC-aligned sending via Workspace relay
 Keep admin@agdragon.co.th (1 licence) as a shared sender; staff send-as through smtp-relay.gmail.com → DKIM d=agdragon.co.th, no "via gmail.com". Parked: owner accepts current setup. Detail: knowledge/learning/email-domains.md
+
+## 2026-12-04 — Bot chat logs into the amgo database
+Full daily chat logs now go to Dropbox `00-Hermes/chat-logs/*.md` (hermes_chatlog.py) with no retention. Idea: store the full transcript beside each `bot_memories` row (90 days), read it on /bot-memory, stop the Dropbox export; Jarvis transcripts owner-only (cost/salary). Owner (4 Dec): not needed now — bots never read those files, so no speed gain.

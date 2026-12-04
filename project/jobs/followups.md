@@ -26,3 +26,4 @@
 - [ ] 2026-12-03 · hermes-bots · 04:00 Jarvis brief: total excludes counter sales, urgent tasks grouped by person, no truncation → if wrong, fix /root/morning_brief.py (backups .bak-20261202, .bak-20261202b)
 - [ ] 2026-12-03 · edith-second-brain · ABC Google Business phones (Mega Bangna, Vibhavadi, Rama 2 → 064-265-2555; distribution point → 096-629-7109) passed Google review? business.google.com group "ABC the Baby" → if rejected, re-submit or tell owner
 - [ ] 2026-12-07 · tommee-tippee-ads · contest campaign 120256549063120054 ended 6 Dec: spend, post engagements, shares (meta-ads MCP, AGD 539887226664886) → report to owner before winners are announced
+- [ ] 2026-12-06 · edith-second-brain · bot speed after toolset cut (4 Dec 03:20 UTC): on VPS run `python3 /tmp/slow.py edith` (copy: 00-Hermes/tools/slow_turns.py) + tokens/call for chats after 4 Dec 03:20 UTC; before = Edith 35.6k tokens/call, median reply 14 s, Friday 28.2k → report before/after to owner

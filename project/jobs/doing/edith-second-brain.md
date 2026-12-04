@@ -34,6 +34,8 @@
 - [ ] Review bot lesson drafts as they arrive in `00-Hermes/km/lessons/_inbox/<bot>/` → file into `km/lessons/` (none yet)
 - [x] 4 Dec: new Discord avatars for all 3 bots — aoo line-art cartoons (Jarvis orange · Friday purple, male · Edith green), face-crop v2 live; files `00-Hermes/avatars/*-v2-1024.png`, set via Discord API (no restart)
 - [x] 4 Dec: chat reset — `session_reset` both: 2 h idle + daily 04:00 Thai (`at_hour: 21` UTC) on all 3 profiles; SOUL "New topic hint" (bot suggests /new once on a new topic); gateway restarted, all 3 reconnected. Tip posted in #jarvis (not pinned: owner said no pin). Web chat + local AI explained, owner keeps Discord + Claude
+- [x] 4 Dec: privacy — Edith/Friday memory + session_search off (they could pull other staff's chats); per-person memory live: amgo bot_memories + /api/bot/memory + /bot-memory (4aac979, pushed 870026d), VPS `hermes_memory.py` nightly 00:45 TH, SOUL rule on all 3, backfilled 7 days
+- [x] 4 Dec: speed — Edith/Friday unused toolsets off (~35k tokens/call before) + SOUL "Speed" rule; before/after check on 6 Dec in followups
 
 ## Resume note
 Resume at: the "Open for … (?)" answers as they arrive from Brand Managers → edit `00-Hermes/km/products/<brand>.md` and run `/root/hermes-sync.sh` on the VPS.

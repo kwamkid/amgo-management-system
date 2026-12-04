@@ -50,6 +50,7 @@ import {
   AudioLines,
   Megaphone,
   FileSpreadsheet,
+  Brain,
 } from 'lucide-react'
 import { UserData } from '@/hooks/useAuth'
 import type { StatTone } from '@/components/shared'
@@ -85,6 +86,8 @@ const navSections: NavSection[] = [
       { label: 'Dashboard', href: '/dashboard', icon: icon(LayoutDashboard), tone: 'accent' },
       // สรุปเช้าของ Jarvis (4 พ.ย. 69) — ยอดขาย/คน/งานค้าง รายวัน ลิงก์มาจาก Discord ทุกเช้า
       { label: 'สรุปเช้า', href: '/brief', icon: icon(Sun), tone: 'warning', roles: ['admin'] },
+      // ความจำของบอท (4 ธ.ค. 69) — สรุปรายคนรายวันที่ Jarvis/Friday/Edith คุย · เก็บ 90 วัน
+      { label: 'ความจำของบอท', href: '/bot-memory', icon: icon(Brain), tone: 'grape', roles: ['admin'] },
       // บอร์ดงาน (27 ต.ค. 69) — ทุกคนเห็นงานของทุกคน กรองตามคน/แบรนด์ได้ในหน้า
       { label: 'งานของทีม', href: '/tasks', icon: icon(ListChecks), tone: 'accent' },
       // เสียงประชุม → งาน (17 พ.ย. 69) — หน้าเฉพาะแอดมิน (ปุ่ม "จากเสียงประชุม" บน /tasks ยังอยู่)

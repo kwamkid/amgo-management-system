@@ -483,3 +483,13 @@ A release = a round of work in a project (`planned` · `active` · `released`, `
 - `DELETE /dev/releases?project=&release=` — items stay, they just leave the round
 - MCP: `release_list(project, items?)` · `release_add(project, name, …)` · `release_update(project, release, …)` · CLI: `releases [project]`
 - Web: Dev Management › Releases → `/dev/releases/<slug>` (cards with progress; managers drag cases/bugs between "ยังไม่อยู่ในรอบไหน" and the round)
+
+## 12. Per-person memory — `/memory` (4 Dec 2569)
+
+Nightly summaries of each person's chats with Jarvis / Friday / Edith (one row per bot × person × Thai day, kept 90 days). Page: https://app.amgovenger.com/bot-memory (admin).
+
+- `GET /memory?bot=edith&days=14` — the caller's **own** rows only, newest first (`days` 1–90, default 14; `bot` optional = all bots).
+  - `general` key: the person in `X-Discord-User-Id` (must be linked in `users`).
+  - `superadmin` key (Jarvis): `X-Discord-User-Id` when sent (owner or Golf), else the key's `acts_as` user.
+  - → `{ person, days, memories: [{ bot, day, summary, open_items[] }] }`
+- `POST /memory` — **superadmin only** (`/root/hermes_memory.py` on the Hermes VPS, nightly). Body `{ memories: [{ bot, discord_user_id, display_name, day, summary, open_items[] }] }` (1–500 rows). Same bot × person × day = replaced; rows older than 90 days are deleted on every write. Never put cost or salary in a summary.

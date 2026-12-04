@@ -40,8 +40,8 @@
 ## Resume note
 Resume at: the "Open for … (?)" answers as they arrive from Brand Managers → edit `00-Hermes/km/products/<brand>.md` and run `/root/hermes-sync.sh` on the VPS.
 ### State
-All 12 product drafts live on bots 3 Dec (Friday without hape/flower-monaco/jadore). Refresh tool: `00-Hermes/tools/brand-dump.sh` (aoocommerce DB, read-only). VPS backups: hermes-sync.sh `.bak-20261202(b)`; SOULs `.bak-20261202(b|c)` and `.bak-20261204` (configs too). Local SOUL copies in `00-Hermes/souls/` match the VPS.
+All 12 product drafts live on bots. 4 Dec: avatars, 2 h/04:00 chat reset, per-person memory (nightly `/root/hermes_memory.py` → /api/bot/memory), Edith/Friday toolsets cut (no memory/session_search/browser…). Speed before/after check due 6 Dec (followups). Local SOUL copies in `00-Hermes/souls/` match the VPS (backups `SOUL.md.bak-20261204`, `-b`, `-c`; configs `config.yaml.bak-20261204`, `-b`, `-c`).
 ### Gotchas
-Cost guard drops any line with กำไร/profit/margin/GP/PO/freight + an amount — write "ส่วนต่าง". Wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"`. SOUL edits need `hermes gateway restart` (warn owner first). `rm -rf $D/$p/...` blocked by the safety check — use `"${p:?}"`. Friday must never get Hape/J'adore/Flower Monaco.
+Cost guard drops any line with กำไร/profit/margin/GP/PO/freight + an amount — write "ส่วนต่าง". Wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"`. SOUL/config edits need `hermes gateway restart` (warn owner first). Friday must never get Hape/J'adore/Flower Monaco. Hermes memory + session_search are profile-wide, not per user — never re-enable on Edith/Friday. Container clock is UTC. bash 3.2 here: edit VPS scripts locally + scp.
 ### Read first
 `00-Hermes/km/README.md` · `01-AGD/.claude/rules/domains/hermes-bots.md`

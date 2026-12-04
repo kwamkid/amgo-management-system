@@ -32,11 +32,13 @@
 - [x] 3 Dec: Joolz agent prices + "1 set = 1 ลัง = 1 foam box, minimum 1 set of any kind" in `km/products/joolz.md`, synced (d6f1de5)
 - [ ] รอคุณแอม: fix 3 Hape products priced ฿0 / ฿0.10 in aoocommerce (found while drafting `km/products/hape.md`; names in its Open list)
 - [ ] Review bot lesson drafts as they arrive in `00-Hermes/km/lessons/_inbox/<bot>/` → file into `km/lessons/` (none yet)
+- [x] 4 Dec: new Discord avatars for all 3 bots — aoo line-art cartoons (Jarvis orange · Friday purple, male · Edith green), face-crop v2 live; files `00-Hermes/avatars/*-v2-1024.png`, set via Discord API (no restart)
+- [x] 4 Dec: chat reset — `session_reset` both: 2 h idle + daily 04:00 Thai (`at_hour: 21` UTC) on all 3 profiles; SOUL "New topic hint" (bot suggests /new once on a new topic); gateway restarted, all 3 reconnected. Tip posted in #jarvis (not pinned: owner said no pin). Web chat + local AI explained, owner keeps Discord + Claude
 
 ## Resume note
 Resume at: the "Open for … (?)" answers as they arrive from Brand Managers → edit `00-Hermes/km/products/<brand>.md` and run `/root/hermes-sync.sh` on the VPS.
 ### State
-All 12 product drafts live on bots 3 Dec (Friday without hape/flower-monaco/jadore). Refresh tool: `00-Hermes/tools/brand-dump.sh` (aoocommerce DB, read-only). VPS backups: hermes-sync.sh `.bak-20261202(b)`; SOULs `.bak-20261202(b|c)`. Local SOUL copies in `00-Hermes/souls/` match the VPS.
+All 12 product drafts live on bots 3 Dec (Friday without hape/flower-monaco/jadore). Refresh tool: `00-Hermes/tools/brand-dump.sh` (aoocommerce DB, read-only). VPS backups: hermes-sync.sh `.bak-20261202(b)`; SOULs `.bak-20261202(b|c)` and `.bak-20261204` (configs too). Local SOUL copies in `00-Hermes/souls/` match the VPS.
 ### Gotchas
 Cost guard drops any line with กำไร/profit/margin/GP/PO/freight + an amount — write "ส่วนต่าง". Wait on `pgrep -f "^/bin/bash /root/hermes-sync.sh"`. SOUL edits need `hermes gateway restart` (warn owner first). `rm -rf $D/$p/...` blocked by the safety check — use `"${p:?}"`. Friday must never get Hape/J'adore/Flower Monaco.
 ### Read first

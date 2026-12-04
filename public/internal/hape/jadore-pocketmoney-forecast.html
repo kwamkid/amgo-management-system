@@ -375,10 +375,15 @@ tr.grp td{background:var(--bg-app);font-weight:600;padding-top:var(--s-4)}.grp-h
     var TS=T(col('sales')),TP=T(col('profit'));
     var h='<div class="card acc"><div class="acc-head"><b>Forecast รายปี — ธ.ค. 69 ถึง พ.ย. 70</b></div>'+
       'แต่ละห้างเริ่มขายตามเดือนที่ตั้ง แล้วทยอยเปิดสาขาเพิ่มเท่า ๆ กันทุกเดือนจนครบในเดือนที่เลือก (ค่าเริ่มต้น มี.ค. · Central ครบตั้งแต่ 15 ธ.ค.) · ค่าวางสินค้าคิดตามสาขาที่เปิดใหม่ในเดือนนั้น · ฤดูกาลและชิ้น/วันใช้ชุดเดียวกับแท็บ Phase 1'+
-      '<div class="scroll gap"><table><tr><th>ห้าง</th><th>สาขา</th><th class="left">เริ่มขาย</th><th class="left">ครบทุกสาขา</th></tr>'+
+      '<div class="scroll gap"><table><tr><th>ห้าง</th><th>สาขา</th><th class="left">เริ่มขาย</th><th class="left">ครบทุกสาขา</th><th class="left">สาขาที่ขายอยู่ รายเดือน</th></tr>'+
       st.acc.map(function(a,ai){var fb=a.fullBy==null?a.start:a.fullBy;
         return '<tr><td><span class="nm">'+logo(a.id)+a.name+'</span></td><td>'+f0(ms[ai].stores)+'</td><td class="left">'+START.map(function(q){return '<button type="button" class="seg sm'+(a.start===q[0]?' on':'')+'" data-yacc="'+a.id+'" data-ys="'+q[0]+'">'+q[1]+'</button>'}).join(' ')+'</td>'+
-          '<td class="left">'+FULL.map(function(q){var off=q[0]<a.start;return '<button type="button" class="seg sm'+(Math.max(fb,a.start)===q[0]?' on':'')+'"'+(off?' disabled':'')+' data-yacc="'+a.id+'" data-full="'+q[0]+'">'+q[1]+'</button>'}).join(' ')+'</td></tr>'}).join('')+
+          '<td class="left">'+FULL.map(function(q){var off=q[0]<a.start;return '<button type="button" class="seg sm'+(Math.max(fb,a.start)===q[0]?' on':'')+'"'+(off?' disabled':'')+' data-yacc="'+a.id+'" data-full="'+q[0]+'">'+q[1]+'</button>'}).join(' ')+'</td>'+
+          // stores selling each month from start until full (owner 2026-12-04)
+          '<td class="left">'+(function(){var out=[];for(var i=a.start;i<=Math.max(fb,a.start);i++)out.push(YEAR[i][0].split(' ')[0]+' <b>'+f0(Math.round(ms[ai].stores*rf(a,i)))+'</b>');return out.join(' → ')})()+'</td></tr>'}).join('')+
+      (function(){var last=st.acc.reduce(function(m,a){return Math.max(m,a.start,a.fullBy==null?a.start:a.fullBy)},0),out=[];
+        for(var i=0;i<=last;i++)out.push(YEAR[i][0].split(' ')[0]+' <b>'+f0(ms.reduce(function(s2,x){return s2+Math.round(x.stores*rf(x.a,i))},0))+'</b>');
+        return '<tr class="total"><td>รวม</td><td>'+f0(T(ms.map(function(x){return x.stores})))+'</td><td></td><td></td><td class="left">'+out.join(' → ')+'</td></tr>'})()+
       '</table></div></div>';
     h+='<div class="kpis">'+
       '<div class="kpi hi"><div class="l">ยอดขายทั้งปี (ทุกห้าง)</div><div class="v">'+b(TS)+'</div><div class="n">เฉลี่ยเดือนละ '+b(TS/12)+'</div></div>'+

@@ -39,7 +39,7 @@ const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? `${brand} ${kind}`)
 
 const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } })
 
-// local images/videos (src="relative/path") → public bucket brand-docs/<brand>/<sha1>.<ext>, path rewritten.
+// local images/videos (src= / poster= "relative/path") → public bucket brand-docs/<brand>/<sha1>.<ext>, path rewritten.
 // Public on purpose: the page renders in a sandboxed iframe without a session; files are marketing media only.
 const BUCKET = 'brand-docs'
 const TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm' }
@@ -49,7 +49,7 @@ if (!buckets?.some((b) => b.name === BUCKET)) {
   if (be) throw new Error(`bucket: ${be.message}`)
 }
 const base = path.dirname(path.resolve(file))
-const srcs = [...new Set([...html.matchAll(/src="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^(https?:|data:|\/)/.test(s)))]
+const srcs = [...new Set([...html.matchAll(/(?:src|poster)="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^(https?:|data:|\/)/.test(s)))]
 let uploaded = 0
 for (const rel of srcs) {
   const abs = path.resolve(base, decodeURIComponent(rel))
@@ -60,7 +60,7 @@ for (const rel of srcs) {
   const { error: ue } = await sb.storage.from(BUCKET).upload(key, buf, { contentType: TYPES[ext], upsert: true, cacheControl: '31536000' })
   if (ue) throw new Error(`${rel}: ${ue.message}`)
   const url = sb.storage.from(BUCKET).getPublicUrl(key).data.publicUrl
-  html = html.split(`src="${rel}"`).join(`src="${url}"`)
+  html = html.split(`="${rel}"`).join(`="${url}"`)
   uploaded++
 }
 console.log(`media: ${uploaded} file(s) in bucket ${BUCKET}`)

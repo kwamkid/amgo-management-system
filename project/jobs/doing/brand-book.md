@@ -17,11 +17,13 @@
 - [ ] รอคุณแอม: confirm colour names vs real stock — Hape "GREEN" Fun Cube looks yellow, "YELLOW" Gum Droppable looks orange; Thai name for 854518 Teal Green (now "สีเขียวอมฟ้า")
 - [ ] Same 3:4 set (cover · product+logo · each colour + hand) for Fun Cube, Magic Orb, Spiky Orb, Gum Droppable, Cloud Dino & Unicorn, Glow Squish, 3PK — when owner says go (≈1.25 credits per colour hand)
 - [ ] รอคุณแอม: lab logos (SGS/BV) on images only with written permission — ask Hape; until then text badges
-- [ ] J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
+- [x] J'adore content plan 8 Dec–30 Jan (3/week Tue/Thu/Sat, 24 posts, AI-first from real Hape clips) — 02-hape/.ai/marketing-plan/jadore.md, pushed draft to amgo marketing_plan — 2026-12-05
+- [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later
+- [ ] (old) J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
 - [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push
 
 ## Resume note
-Resume at: owner reviews; next build = 3:4 sets for the other C1 models via assets/jadore/marketplace-colour.html (style A) + AI hand step.
+Resume at: owner reviews content plan (https://app.amgovenger.com/marketing/jadore/doc/marketing_plan); marketplace images paused by owner 5 Dec; next build = 3:4 sets for the other C1 models via assets/jadore/marketplace-colour.html (style A) + AI hand step.
 ### State
 39d0ed1 unpushed. Other chats' uncommitted files in the repo (import, websites, pricelists) — not ours. Higgsfield balance 107.47.
 ### Gotchas

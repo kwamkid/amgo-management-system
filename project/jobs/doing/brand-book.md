@@ -18,6 +18,7 @@
 - [ ] Same 3:4 set (cover · product+logo · each colour + hand) for Fun Cube, Magic Orb, Spiky Orb, Gum Droppable, Cloud Dino & Unicorn, Glow Squish, 3PK — when owner says go (≈1.25 credits per colour hand)
 - [ ] รอคุณแอม: lab logos (SGS/BV) on images only with written permission — ask Hape; until then text badges
 - [x] J'adore content plan 8 Dec–30 Jan (3/week Tue/Thu/Sat, 24 posts, AI-first from real Hape clips) — 02-hape/.ai/marketing-plan/jadore.md, pushed draft to amgo marketing_plan — 2026-12-05
+- [x] Content plan v2: month calendar (.cal in page.css) · §3 products + materials (no new shoots, owner 6 Dec) · material column · test clip #1 Kling 3.0 5s 10cr from Jadore1749 (media/jadore/_brand/content/2026-12-08-01-asmr-glitter/kling3-v1.mp4; shape drifts after 2.5s) — 2026-12-06. Credits 97.47. Costs: Seedance 2.5 5s 720p=35, 8s 1080p=128; Kling 3.0 5s=10
 - [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later
 - [ ] (old) J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
 - [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push

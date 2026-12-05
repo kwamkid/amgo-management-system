@@ -16,10 +16,13 @@
 - [x] amgo `.claude/rules/agd-workspace.md`: scope line (whole 99.1-CoWork-Project worked from amgo) + AGD memo path → `01-AGD/.ai/memo/` (2 Dec)
 - [x] First full sync verified 2 Dec: Edith has 0 files in 01-order-forms / 02-invoices / 01-pricelist / .ai/data / 2-order; Friday has Stokke + TT years, no Hape; Jarvis has all
 - [x] Stale old-name copies deleted on the VPS (2 Dec, owner "ใช่"): 15 folders across edith/friday/jarvis; sync re-run, only new names remain; Edith has 0 files under 01-order-forms / 02-invoices / 01-pricelist / .ai/data. Note: 2 Hape email notes in `.ai/5-partners/hape-hq/emails/*price-list*.md` reach Edith (link to price-list files + a few $ retail figures) — owner to decide
+- [ ] รอคุณแอม: should Edith stop seeing Hape email notes `01-AGD/02-hape/.ai/5-partners/hape-hq/emails/2026-11-03-hape-kreative-idols-price-list.md` + `2026-10-26-hape-jadore-price-list-s1-s2.md` (links to price-list files + a few $ retail figures, no cost/margin)? Yes → add an exclude rule (e.g. `**/emails/*price-list*`) to EDITH filters in `00-Hermes/hermes-sync.sh` + VPS `/root/hermes-sync.sh` (backup first), delete the 2 files from edith's knowledge on the VPS, re-run sync, verify
 - [ ] `hermes-bots.md` doing file line 11 still points at `01-AGD/memo/todo.md` (now `01-AGD/.ai/memo/todo.md`) — fix when that topic is next open
 
 ## Resume note
-Resume at: only the hermes-bots.md path fix is left (do it when that topic is open).
+Resume at: ask the owner the Edith email-notes question (first open item); the hermes-bots.md path fix waits until that topic is open.
+### State
+Nothing uncommitted for this topic. VPS cleanup done and verified 2 Dec.
 ### Gotchas
 - reorg.py rewrites only .md/.html/.css/.js/.py/.json/... inside the root it is given — not .mjs/.sh, not 00-Hermes, not the VPS.
 - Short paths in brand notes (`2026/04-brand-materials/…`) are not caught by reorg.py; regex them separately.

@@ -11,7 +11,7 @@
 - [x] amgo brand_docs table (owner ran migration 20261205100000) + /marketing/<brand>/doc/<kind> page + header buttons + scripts/brand-doc-push.mjs (uploads media to bucket brand-docs) — 4ef5e9a 781a92c 0b60514 pushed; 39d0ed1 (poster upload) local
 - [x] J'adore brand book in Thai, branded page (video hero, packshots, clips, Higgsfield brief), pushed to amgo as draft — Dropbox 01-AGD/02-hape/.ai/brand-book/jadore.md
 - [x] Glitter Cloud Shopee set 3:4 1200×1600: 34-01 cover (table + wave headline), 34-02 product+logo, 34-03…07 each colour with AI-added squeezing hand (+ -nohand) — media/jadore/_brand/marketplace-picks/854516 Glitter Cloud Squish/shopee/
-- [ ] Push 39d0ed1 (brand-doc-push uploads video posters) — script runs locally already, push only keeps the repo in sync
+- [x] Push 39d0ed1 (brand-doc-push uploads video posters) — pushed 0b60514..39f0e9b 2026-12-05
 - [ ] รอคุณแอม: review brand book sections 4–12 → then `node scripts/brand-doc-push.mjs jadore brand_book <html> --status approved`
 - [ ] รอคุณแอม: Shopee main image (the owner makes it, 5 Dec) — when it arrives, file it as shopee/34-01 and add to brand book §8
 - [ ] รอคุณแอม: confirm colour names vs real stock — Hape "GREEN" Fun Cube looks yellow, "YELLOW" Gum Droppable looks orange; Thai name for 854518 Teal Green (now "สีเขียวอมฟ้า")

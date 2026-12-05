@@ -3,7 +3,7 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (15)
+**Contents** (16)
 - OCPB labels: price line, brand filter, extra staff — 2026-12-03
 - Morning brief page (สรุปเช้า) — since 2026-12-02
 - Price list index (ใบราคา) — since 2026-12-02
@@ -18,6 +18,7 @@
 - Home screen quick actions — since 2026-11-05
 - Password vault (รหัสบัญชี) — since 2026-11-05
 - Internal forecast pages share saved settings — since 2026-12-04
+- Brand book + marketing plan pages per brand — since 2026-12-05
 - Bot memory per person (ความจำของบอท) — since 2026-12-04
 <!-- /toc -->
 
@@ -100,6 +101,12 @@
 - Private pages under `/internal/` (cost/margin, only the people listed in `lib/auth/internalPages.ts`) save what the user picks (sales level, pcs/day per tier, stores, view) to the database, so every device and every allowed person sees the same numbers; shows who saved last and when.
 - First page: J'adore + Pocket Money forecast `/internal/hape/jadore-pocketmoney-forecast.html` — Phase 1 (pcs, sales, store charge + VAT, cost, profit per tier per chain; month / 3 months / 1 year) and a yearly forecast with store roll-out.
 - Uses: `/api/internal/state` + table `internal_page_state`. Limit: one shared copy per page (last save wins).
+
+## Brand book + marketing plan pages per brand — since 2026-12-05
+- **What it does:** /marketing/<brand> shows "Brand Book" / "Marketing Plan" buttons; each opens the brand's branded HTML page (personality, voice, wording, pillars, colours/fonts, real product photos and clips, image briefs) at /marketing/<brand>/doc/<kind>.
+- **Uses:** table brand_docs (RLS marketing_can: admin every brand, brand manager = SRP access of that brand) · public storage bucket brand-docs for page media · written only by scripts/brand-doc-push.mjs from the global /brand-book and /marketing-plan skills (Markdown + HTML live in the CoWork Dropbox).
+- **Limits:** read-only in the app; push refuses cost words (FOB, margin, GP, ต้นทุน, กำไร). Media URLs are public (marketing images only).
+- **Package:** internal, not sold. First book: J'adore (draft).
 
 ## Bot memory per person (ความจำของบอท) — since 2026-12-04
 - Every night (00:45) each person's chats with Jarvis / Friday / Edith are summarised per day (topic, outcome, open items). When someone says "ต่อเรื่องเมื่อวาน" the bot pulls that person's own summaries — never anyone else's (amgo checks the Discord id).

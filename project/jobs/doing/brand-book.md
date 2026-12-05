@@ -1,0 +1,30 @@
+# 📘 Brand book + marketing plan skills · J'adore brand book & marketplace images — 2026-12-05, commits 4ef5e9a 781a92c 0b60514 39d0ed1
+
+> Topic: global skills /brand-book + /marketing-plan, amgo pages /marketing/<brand>/doc/<kind>, the J'adore brand book and the Glitter Cloud Shopee image set. J'adore launch tasks (B2S, stock) stay in [jadore-launch.md](jadore-launch.md).
+
+<!-- toc -->
+**Contents** (1)
+- Resume note
+<!-- /toc -->
+
+- [x] Skills ~/.claude/skills/brand-book (SKILL · template · render.mjs · page.css · cutout-white.mjs · marketplace-crop.sh) + ~/.claude/skills/marketing-plan — 2026-12-05
+- [x] amgo brand_docs table (owner ran migration 20261205100000) + /marketing/<brand>/doc/<kind> page + header buttons + scripts/brand-doc-push.mjs (uploads media to bucket brand-docs) — 4ef5e9a 781a92c 0b60514 pushed; 39d0ed1 (poster upload) local
+- [x] J'adore brand book in Thai, branded page (video hero, packshots, clips, Higgsfield brief), pushed to amgo as draft — Dropbox 01-AGD/02-hape/.ai/brand-book/jadore.md
+- [x] Glitter Cloud Shopee set 3:4 1200×1600: 34-01 cover (table + wave headline), 34-02 product+logo, 34-03…07 each colour with AI-added squeezing hand (+ -nohand) — media/jadore/_brand/marketplace-picks/854516 Glitter Cloud Squish/shopee/
+- [ ] Push 39d0ed1 (brand-doc-push uploads video posters) — script runs locally already, push only keeps the repo in sync
+- [ ] รอคุณแอม: review brand book sections 4–12 → then `node scripts/brand-doc-push.mjs jadore brand_book <html> --status approved`
+- [ ] รอคุณแอม: Shopee main image (the owner makes it, 5 Dec) — when it arrives, file it as shopee/34-01 and add to brand book §8
+- [ ] รอคุณแอม: confirm colour names vs real stock — Hape "GREEN" Fun Cube looks yellow, "YELLOW" Gum Droppable looks orange; Thai name for 854518 Teal Green (now "สีเขียวอมฟ้า")
+- [ ] Same 3:4 set (cover · product+logo · each colour + hand) for Fun Cube, Magic Orb, Spiky Orb, Gum Droppable, Cloud Dino & Unicorn, Glow Squish, 3PK — when owner says go (≈1.25 credits per colour hand)
+- [ ] รอคุณแอม: lab logos (SGS/BV) on images only with written permission — ask Hape; until then text badges
+- [ ] J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
+- [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push
+
+## Resume note
+Resume at: owner reviews; next build = 3:4 sets for the other C1 models via assets/jadore/marketplace-colour.html (style A) + AI hand step.
+### State
+39d0ed1 unpushed. Other chats' uncommitted files in the repo (import, websites, pricelists) — not ours. Higgsfield balance 107.47.
+### Gotchas
+Owner taste: flat colours only (no gradient/glow/3D/gloss text) · real photos before AI · hand must show the product's own action · headline Mitr thin + letter-spacing on a wave, sub + lime line parallel on the same wave · images 3:4. Cutout: cutout-white.mjs (2px border ring forced bg) — white box sides need the polygon fix (boxpoly) or HF alpha merge. Higgsfield bg remover erases translucent tops and returns 2048px. Contact shadows: measure lowest opaque pixel (colour template does it in JS).
+### Read first
+~/.claude/skills/brand-book/SKILL.md · 01-AGD/02-hape/.ai/brand-book/jadore.md §8–10 · assets/jadore/marketplace-colour.html, marketplace-table.html

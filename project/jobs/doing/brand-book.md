@@ -22,6 +22,8 @@
 - [x] AI clip v2: GPT Image 2.6 recoloured start frame to flat purple (1.25cr) + Kling 3.0 start=end frame (10cr) → kling3-v2-purple.mp4, shape holds. Owner asked why AI when Hape clips exist → plan now says ASMR = Hape clip first (854516_20260928_1 = 14s purple squeeze), AI only when missing. Credits 86.22 — 2026-12-06
 - [x] Post #1 done from real Hape clip: media/jadore/_brand/content/2026-12-08-01-asmr-glitter/01-asmr-glitter-9x16.mp4 (pad 9:16 flat purple + Mitr text via Chrome overlay PNG). AI v3 kling3-v3-glitter.mp4 (glitter swirl, keep pink) kept as option. TOC removed via `<!-- no-toc -->` in render.mjs. Credits 76.22 — 2026-12-06
 - [x] Post #2 carousel 4 slides 4:5 → media/jadore/_brand/content/2026-12-10-02-who-carousel/ · template assets/jadore/social-carousel.html (?s=who-N, cutouts copied to assets/jadore/social/) — 2026-12-06
+- [x] Channel fix (owner 6 Dec): Shopee + own web storefront only, stores not listed → carousel slides 2/4, plan #6 #18 #24, brand book §1/§4 updated + pushed — 2026-12-06
+- [ ] รอคุณแอม: web storefront URL (link in bio + captions)
 - [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later
 - [ ] (old) J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
 - [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push

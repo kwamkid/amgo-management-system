@@ -34,7 +34,8 @@
 - [x] Captions #1 #4 #5 drafted into plan §5 (plan re-pushed draft) — 2026-12-06
 - [ ] Next post: #6 (Sat 19 Dec) needs owner answers first (storefront URL + Shopee live date); then #7…#24 in calendar order (plan §4), each logged with ✅ in the calendar row + §5 gallery
 - [x] Post #1 draft in aoosocial (FB J'adore Thailand + IG jadorethailand) https://app.aoosocial.com/posts/2595956c-b479-460d-b5e8-682f0cb4625e — 2026-12-06. AGD workspace key = ~/.config/aoosocial/api-key-agd (MCP default key is Nerd MarTech → call the client with AOOSOCIAL_API_KEY=$(cat …api-key-agd) via a node script importing aoosocial/public/mcp/aoosocial-client.mjs)
-- [ ] Drafts #4 #5 in aoosocial when owner says (captions in plan §5)
+- [x] aoosocial fix d78de31 (pushed): API stores video width/height/duration → vertical 3–90s API videos post to FB as Reels. Post #1 draft now uses the ORIGINAL 3:4 Hape clip 854516_20260928_1 (owner prefers 3:4 over the padded 9:16) — 2026-12-06
+- [ ] Drafts #4 #5 in aoosocial when owner says (owner prefers 3:4 originals: #4 could use 854522_20260928 3:4 as-is) (captions in plan §5)
 - [ ] Captions #2 #3 were only in a lost chat → rewrite into plan §5
 - [ ] รอคุณแอม: approve the redone look of posts #2 (4 slides) and #3 (poll)
 - [ ] รอคุณแอม: Shopee listing live date (must be live before post #6 on Sat 19 Dec)

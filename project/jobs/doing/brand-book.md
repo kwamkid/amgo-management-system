@@ -25,6 +25,7 @@
 - [x] Channel fix (owner 6 Dec): Shopee + own web storefront only, stores not listed → carousel slides 2/4, plan #6 #18 #24, brand book §1/§4 updated + pushed — 2026-12-06
 - [ ] รอคุณแอม: web storefront URL (link in bio + captions)
 - [x] Post #3 pick-one poll 4:5 → media/jadore/_brand/content/2026-12-12-03-pick-one/03-pick-one.png (?s=pick-1). Product-only cutouts for all 8 designs via cutout-white.mjs (free) in assets/jadore/social/cut/ — 2026-12-06
+- [x] Redid posts #2 + #3 in the APPROVED style (owner: first version 'not the agreed style') — wave headline + lime sub/line, real cutouts on table, contact shadows; shared assets/jadore/jadore-look.js (waveHead auto-shrinks to fit, contactShadows). Plan = top-menu full-width layout — 2026-12-06
 - [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later
 - [ ] (old) J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
 - [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push
@@ -34,6 +35,7 @@ Resume at: owner reviews content plan (https://app.amgovenger.com/marketing/jado
 ### State
 39d0ed1 unpushed. Other chats' uncommitted files in the repo (import, websites, pricelists) — not ours. Higgsfield balance 107.47.
 ### Gotchas
+Every J'adore social post uses the approved marketplace style A (34-01): wave headline + lime sub/line, real cutouts standing on flat table, white logo top-right — never bullet lists / white boxes / straight headlines (owner 6 Dec).
 Owner taste: flat colours only (no gradient/glow/3D/gloss text) · real photos before AI · hand must show the product's own action · headline Mitr thin + letter-spacing on a wave, sub + lime line parallel on the same wave · images 3:4. Cutout: cutout-white.mjs (2px border ring forced bg) — white box sides need the polygon fix (boxpoly) or HF alpha merge. Higgsfield bg remover erases translucent tops and returns 2048px. Contact shadows: measure lowest opaque pixel (colour template does it in JS).
 ### Read first
 ~/.claude/skills/brand-book/SKILL.md · 01-AGD/02-hape/.ai/brand-book/jadore.md §8–10 · assets/jadore/marketplace-colour.html, marketplace-table.html

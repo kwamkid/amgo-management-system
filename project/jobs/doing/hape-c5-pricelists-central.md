@@ -28,7 +28,7 @@
 - [x] 2026-12-04 aoo checked (DB): 78 new products exist, barcode + price match the CSV; Pocket Money shop prices done (E8399 129 · E66xx/E1061/E1712 189 · E8397 149 · E1466 289)
 - [ ] Marketplace prices NOT applied in aoo: Pocket Money links still old (Kaleidoscope E8399 140 on Lazada/Shopee/TikTok · E66xx 190 · E1712 199 · E1466 290, last change Nov); new J'adore + Pocket Money items have no marketplace listing yet. Blocked on owner confirming 169/199/249/399 (item above) → then message aoocommerce-a9 again
 - [ ] รอ Alina: barcodes for E6622, E3874, E3434, E3607, E0706, E0150 · tell her 854535 UPC has 11 digits
-- [ ] 106 Hape items in hape/all/pricelist have no picture — source from Hape Brandfolder and rebuild
+- [x] 106 Hape items in hape/all/pricelist have no picture — 2026-12-06 pictures now from AOO (aoo MCP `stock` include_images, 579 codes) + catalogue crops; 3 left without picture, 5 without zoom — a883df2
 - [ ] รอคุณแอม: J'adore SKU structure in aoo · B2S themes (roll paper / doodle book / foldable) · TISI check (T13) · drop "B2S" name from B2S pages too?
 - [ ] Flower Monaco group C (25 SKUs B2S picked, not in stock) — order so it lands Feb 2570
 - [x] Email to คุณแชมป์ (The Mall) sent by owner (2026-12-02)
@@ -54,11 +54,24 @@
 
 - [x] 2026-12-04 Pushed c19790f (transfer-now flag uses today) + d2cf723 (stores selling per month in the roll-out table) — live
 
+### 2026-12-05/06 — price-list template v2 (live a883df2 · b8f4a7d, checked 2026-12-06)
+- [x] Owner decided: ONE generic catalogue for everyone (kids cafés · Central · The Mall), no per-customer list → hape/all/pricelist renamed "Hape Catalogue & Price List", no customer name; `lib/constants/priceLists.ts` row updated — a883df2
+- [x] Template `build.py`: AGD logo masthead · brand tabs = logo + (count) with Hape sub-tabs · named tab links (#play-area #bestsellers …, old #sN / #kids-cafe via `alias`) · # column · category + status dropdowns · sort by code/price · phone cards (aoo style) · picture grid view (ตาราง|รูป) · tap rows = interested (green) → copy text / CSV (no total, owner) · spec line · `repeat` tabs · ?v= cache-busting — a883df2 b8f4a7d
+- [x] New scripts in `01-AGD/.ai/system/tools/pricelist/`: `hape_categories.py` (16 Thai groups from Hape price list + spec from catalogue, `catalog-2027-spec.json`) · `aoo_images.py` · `hape_venue_items.py` (Play Area tab, 211 items, `02-hape/.ai/data/2026/hape/venue-items.json`)
+- [x] Removed 6 giveaway/Christmas items from the catalogue (owner)
+- [x] Hape logo replaced (red box, transparent) · copies in `02-hape/media/logo/`
+- [x] aoocommerce session added `include_images` to aoo MCP `stock` (f4f65b629, owner approved) · 7 container-5 items created in AOO, prices approved by owner and saved in `C1-hape/plan.json`
+- [ ] ~20 AOO pictures are tiny (<500px: E8404 52px · E0524 193px · E8397 · E2024 · E4096 · E4095 · E1657 …) — replace with Hape 2027 catalogue crops (method: pdftoppm page at 300 dpi, crop, save to public/pricelist/img/hape/lg/<code>.jpg) and/or ask aoocommerce to replace in AOO
+- [ ] 3 catalogue items with no picture + 5 with no zoom (bestsellers tab) — find which codes (`python3` over toys-hape-jadore-flower-monaco.json) and crop from the catalogue
+- [ ] 21 Hape items have no spec line (not in 2027 catalogue, no Age Group) — check the 2025/2026 price lists or leave
+- [ ] รอคุณแอม (offered, not answered): tablets 800–1024px show the table with sideways scroll — switch to cards there too? (one breakpoint in build.py CSS `@media (max-width:700px)`)
+- [ ] รอคุณแอม: J'adore / Flower Monaco pages have no category groups — add sub-categories later if wanted
+
 ## Resume note
-Resume at: owner answers (tier split, seasonality Sep–Nov, Hape lead time, J'adore reorder) — or, without the owner, item "106 Hape items have no picture".
+Resume at: without the owner → "~20 AOO pictures are tiny" (catalogue crops); otherwise owner answers (tier split, seasonality, lead time, J'adore reorder, tablet cards).
 ### State
-Pushed to dbd05a6 (2026-12-04, Vercel success); pushed to d2cf723. Forecast page = amgo `public/internal/hape/jadore-pocketmoney-forecast.html`, AGD master kept identical by `cp`; shared state key `jadore-pm-forecast` in `internal_page_state`.
+All pushed to b8f4a7d (live, checked 2026-12-06). Price-list source of truth = the list.json files in `02-hape/2026/05-our-pricelist/customer/` (the 2026-12 example script can't rerun: its snapshots were in a lost scratchpad). Rebuild order: hape_categories.py → aoo_images.py <aoo.json> hape → hape_venue_items.py (needs venue-legacy.json + hl-lines.json, also lost: regenerate from `02-hape/.ai/data/2026/legacy-hape/so.json` + aoo MCP list_orders/get_order Harborland) → build.py.
 ### Gotchas
-Owner wants one small step at a time. Saved state merges over `DEF` (corrections via `rev` in `merge()`), call `norm()` after merges, `model(a,MO)` must not be passed to `.map` directly. Stock block uses YEAR model (roll-out + seasonality); No pills, no blue, underline tabs.
+Customer pages must never show customer names (Play Area tab is built from Harbor Land / hotel orders). aoo MCP via amgo `.env.local` AOO_MCP_KEY (direct Supabase secret key is blocked). Test phone widths in an iframe, never resize the owner's Chrome window. Forecast page gotchas: `merge()`/`norm()`, see file.
 ### Read first
-`public/internal/hape/jadore-pocketmoney-forecast.html` (stockBlock(), phase1(), yearTab(), model(), merge())
+`01-AGD/.ai/system/tools/pricelist/build.py` (docstring) · `public/internal/hape/jadore-pocketmoney-forecast.html` for forecast items

@@ -32,6 +32,9 @@ Done this session (files in `01-AGD/02-hape/media/jadore/_brand/social/`): logo 
 - [ ] รอคุณแอม: new FB cover shows the orange donut = Donut Dough 854559 (cancelled from C1) — keep, or swap to an image with only C1 SKUs / regenerate; offered: make 1080×1350 + story sizes from `mix_ai_three-girls-blue-1` to match the cover.
 - [ ] Two cleaned AI images still have one tiny white speck: `852434_ai_mountain-hike-1.png` (on the mountain, bottom right) · `852421_ai_gym-2.png` (next to hair) — Canva Magic Eraser before use.
 
+- [x] 2026-12-06 aoo import file 1 (products, 8 products / 34 rows, SKU = Hape colour SKU, barcode = UPC, price 199 / 3PK 499, brand "J'adore", no category/images) built with aoocommerce's own createProductTemplate → `01-AGD/02-hape/2026/01-order-forms/C1-jadore/2026-12-06-aoo-1-products-jadore.xlsx`. Owner chose: qty = invoice INV-2626583 (not counted), warehouse = main, owner uploads files himself (Claude may not use aoocommerce DB keys).
+- [ ] รอคุณแอม: upload file 1 at https://app.aoocommerce.com/products/bulk/create → then export the stock template at https://app.aoocommerce.com/inventory/bulk-stock-update (J'adore, main warehouse) and send it; Claude fills "Stock ใหม่" from the price list qty column (needs variation_id, so it can't be prefilled)
+
 ## Resume note
 Resume at: owner actions — send the POSM confirm email (draft ready), decide C2 reorder + KPI targets; paste the web handoff into the aoosite chat (gift hub + articles + /brand/jadore/, live early Dec).
 ### State

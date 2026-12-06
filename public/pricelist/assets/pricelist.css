@@ -2,7 +2,7 @@
 :root{--brand:#2f2a45;--brand-soft:#efeef4;--ink:#1A1411;--muted:#7A6E60;--line:#ECE6DF;--bg:#FBF8F5;--card:#FFFFFF;--sunken:#F4EFEA;
 --good:#1f8a4c;--good-soft:#e5f5ec;--warn:#8a6100;--warn-soft:#fff5d6;--backdrop:rgba(26,20,17,.78);
 --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:40px;--radius:12px;
---fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-h2:32px;--wrap:1120px;--thumb:64px;--logo:48px;--chip-logo:22px;--tab-logo:32px;--company-logo:56px;--media:200px}
+--fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-h2:32px;--wrap:1120px;--thumb:64px;--logo:48px;--chip-logo:22px;--tab-logo:40px;--company-logo:56px;--media:200px;--card-w:180px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.55}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:var(--s-5) var(--s-4) var(--s-6)}
@@ -29,8 +29,14 @@ h2{font-size:var(--fs-h3);margin:0;color:var(--brand)}
 .bar.tabs a.tab{flex:0 0 auto;flex-direction:column;gap:var(--s-1);padding:var(--s-3) var(--s-4)}
 .tab-logo{height:var(--tab-logo);width:auto;display:block}
 .tab .label{font-size:var(--fs-caption)}
-.tab .count{font-size:var(--fs-caption);font-weight:600;padding:0 var(--s-2);border-radius:var(--radius);background:var(--sunken);color:var(--ink)}
-.tab[aria-selected=true] .count{background:var(--brand);color:var(--card)}
+.tab .count{font-size:var(--fs-caption);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.tab[aria-selected=true] .count{color:var(--brand)}
+/* sub-tabs under a brand (owner 2026-12-06): plain text + bar under the active one */
+.subtabs{display:flex;overflow-x:auto;gap:0;margin-top:var(--s-3);border-bottom:1px solid var(--line)}
+.subtabs.off{display:none}
+.subtab{flex:0 0 auto;text-decoration:none;font-weight:600;padding:var(--s-2) var(--s-4);color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.subtab .count{font-size:var(--fs-caption);font-weight:500;color:var(--muted)}
+.subtab[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
 th.no,td.no{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;width:1%}
 .filters{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s-2)}
 .shown{color:var(--muted);font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
@@ -102,6 +108,26 @@ thead th{color:var(--brand)}
 .table td.img,.table td.name{display:block}.table td.name{flex:1;min-width:0}
 .m-meta{display:block;color:var(--muted);font-size:var(--fs-caption);font-variant-numeric:tabular-nums;margin-top:var(--s-1);overflow-wrap:anywhere}
 .m-price{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);margin-top:var(--s-2);font-variant-numeric:tabular-nums}}
+/* view switch (owner 2026-12-06): ตาราง | รูป — picture grid like a shop's product list: picture, short name, price.
+   Same rows, so filters / sort / pick keep working. */
+.views{display:inline-flex;border:1px solid var(--line);border-radius:var(--s-2);overflow:hidden;margin-left:auto}
+.views button{font:inherit;font-weight:600;cursor:pointer;padding:var(--s-2) var(--s-4);border:0;background:var(--card);color:var(--muted)}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+main.view-grid .table{background:none;border:0;overflow:visible}
+main.view-grid .table table,main.view-grid .table tbody{display:block}
+main.view-grid .table thead{display:none}
+main.view-grid .table tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));gap:var(--s-3)}
+main.view-grid .table tr{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-3);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
+main.view-grid .table tbody tr.off{display:none}
+main.view-grid .table td{display:none;border:0;padding:0}
+main.view-grid .table td.img,main.view-grid .table td.name{display:block;min-width:0}
+main.view-grid .thumb{width:100%;height:auto;aspect-ratio:1}
+main.view-grid .zoom{width:100%}
+main.view-grid .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-caption)}
+main.view-grid .note,main.view-grid .spec,main.view-grid .m-meta,main.view-grid .m-price .badge{display:none}
+main.view-grid .m-price{display:block;margin-top:var(--s-1)}
+main.view-grid .table tr.sel{background:var(--good-soft);border-color:var(--good);outline:2px solid var(--good);outline-offset:-2px}
+@media (max-width:700px){:root{--card-w:140px}}
 @media print{.bar,.lightbox,.gallery video,.pickbar{display:none}body{background:var(--card)}.tabbed section.off{display:block}}
 .brand-hape{--brand:#E2231A;--brand-soft:#FDECEA}
 .brand-jadore{--brand:#8969D3;--brand-soft:#F3F0FA}

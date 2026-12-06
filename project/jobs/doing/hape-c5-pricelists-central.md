@@ -22,7 +22,8 @@
 
 ## Open
 - [x] Central terms (P' Chat 2026-12-02): GP 37% + DC 2% on selling price, no-PC 7% waived (pending approval), ฿199 OK → profit at FOB×35: J'adore ฿44/pc · PM ฿52/pc, in `02-hape/.ai/5-partners/central/central-cost.md`
-- [ ] รอคุณแอม: confirm Pocket Money pcs/day on the forecast page (A 1.5 · B 1 · C 0.5 — Claude's guess) and which second clip he meant (now Spiky Orb; Cloud Dino & Unicorn clips exist in `02-hape/media/jadore/852458…/clips/`)
+- [x] 2026-12-06 Owner: Pocket Money pcs/day A 1.5 · B 0.8 · C 0.3 → central forecast page + AGD master recalculated (30-day total ฿1,414,725)
+- [ ] รอคุณแอม: which second clip on the forecast page (now Spiky Orb; Cloud Dino & Unicorn clips exist in `02-hape/media/jadore/852458…/clips/`)
 - [ ] รอคุณแอม: Pocket Money has no lifestyle photos anywhere locally — ask Hape (Brandfolder) or generate; then swap into forecast page + price lists
 - [ ] รอคุณแอม: confirm Claude-proposed prices — Hape new items 33 · Flower Monaco 20 · Pocket Money marketplace 169/199/249/399 · no price yet E7590, 849472
 - [x] 2026-12-04 aoo checked (DB): 78 new products exist, barcode + price match the CSV; Pocket Money shop prices done (E8399 129 · E66xx/E1061/E1712 189 · E8397 149 · E1466 289)

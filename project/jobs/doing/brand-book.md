@@ -23,7 +23,8 @@
 - [x] Post #1 done from real Hape clip: media/jadore/_brand/content/2026-12-08-01-asmr-glitter/01-asmr-glitter-9x16.mp4 (pad 9:16 flat purple + Mitr text via Chrome overlay PNG). AI v3 kling3-v3-glitter.mp4 (glitter swirl, keep pink) kept as option. TOC removed via `<!-- no-toc -->` in render.mjs. Credits 76.22 — 2026-12-06
 - [x] Post #2 carousel 4 slides 4:5 → media/jadore/_brand/content/2026-12-10-02-who-carousel/ · template assets/jadore/social-carousel.html (?s=who-N, cutouts copied to assets/jadore/social/) — 2026-12-06
 - [x] Channel fix (owner 6 Dec): Shopee + own web storefront only, stores not listed → carousel slides 2/4, plan #6 #18 #24, brand book §1/§4 updated + pushed — 2026-12-06
-- [ ] รอคุณแอม: web storefront URL (link in bio + captions)
+- [x] Web storefront = ABC the Baby brand page https://www.abcthebaby.com/brand/jadore/ (owner 6 Dec). Post #1 caption = long Glitter Cloud launch text with this link (owner likes long, explanatory captions; wants "ของแท้ ปลอดภัย" wording) — 2026-12-06
+- [ ] Check abcthebaby.com/shop/search?q=J'adore Glitter Cloud actually lists buyable products (search page looked empty via curl; may be client-rendered)
 - [x] Post #3 pick-one poll 4:5 → media/jadore/_brand/content/2026-12-12-03-pick-one/03-pick-one.png (?s=pick-1). Product-only cutouts for all 8 designs via cutout-white.mjs (free) in assets/jadore/social/cut/ — 2026-12-06
 - [x] Redid posts #2 + #3 in the APPROVED style (owner: first version 'not the agreed style') — wave headline + lime sub/line, real cutouts on table, contact shadows; shared assets/jadore/jadore-look.js (waveHead auto-shrinks to fit, contactShadows). Plan = top-menu full-width layout — 2026-12-06
 - [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later

@@ -33,7 +33,8 @@
 - [x] Post #5 gift carousel 3 slides ?s=gift-1…3 → media/jadore/_brand/content/2026-12-17-05-gift-carousel/ · 3PK box cutout assets/jadore/social/cut/854970-3pk.png (cutout-white.mjs threshold 180 removes the grey floor shadow) · "under 300" only (3PK = ฿649) — 2026-12-06
 - [x] Captions #1 #4 #5 drafted into plan §5 (plan re-pushed draft) — 2026-12-06
 - [ ] Next post: #6 (Sat 19 Dec) needs owner answers first (storefront URL + Shopee live date); then #7…#24 in calendar order (plan §4), each logged with ✅ in the calendar row + §5 gallery
-- [ ] รอคุณแอม: connect the J'adore page(s) in aoosocial (only Nerd MarTech is connected, 6 Dec) → then create drafts #1 #4 #5 with captions from plan §5
+- [x] Post #1 draft in aoosocial (FB J'adore Thailand + IG jadorethailand) https://app.aoosocial.com/posts/2595956c-b479-460d-b5e8-682f0cb4625e — 2026-12-06. AGD workspace key = ~/.config/aoosocial/api-key-agd (MCP default key is Nerd MarTech → call the client with AOOSOCIAL_API_KEY=$(cat …api-key-agd) via a node script importing aoosocial/public/mcp/aoosocial-client.mjs)
+- [ ] Drafts #4 #5 in aoosocial when owner says (captions in plan §5)
 - [ ] Captions #2 #3 were only in a lost chat → rewrite into plan §5
 - [ ] รอคุณแอม: approve the redone look of posts #2 (4 slides) and #3 (poll)
 - [ ] รอคุณแอม: Shopee listing live date (must be live before post #6 on Sat 19 Dec)

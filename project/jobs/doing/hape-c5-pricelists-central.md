@@ -61,16 +61,16 @@
 - [x] Removed 6 giveaway/Christmas items from the catalogue (owner)
 - [x] Hape logo replaced (red box, transparent) · copies in `02-hape/media/logo/`
 - [x] aoocommerce session added `include_images` to aoo MCP `stock` (f4f65b629, owner approved) · 7 container-5 items created in AOO, prices approved by owner and saved in `C1-hape/plan.json`
-- [ ] ~20 AOO pictures are tiny (<500px: E8404 52px · E0524 193px · E8397 · E2024 · E4096 · E4095 · E1657 …) — replace with Hape 2027 catalogue crops (method: pdftoppm page at 300 dpi, crop, save to public/pricelist/img/hape/lg/<code>.jpg) and/or ask aoocommerce to replace in AOO
-- [ ] 3 catalogue items with no picture + 5 with no zoom (bestsellers tab) — find which codes (`python3` over toys-hape-jadore-flower-monaco.json) and crop from the catalogue
-- [ ] 21 Hape items have no spec line (not in 2027 catalogue, no Age Group) — check the 2025/2026 price lists or leave
+- [x] 2026-12-06 Tiny AOO pictures: override folder `02-hape/media/pricelist-pictures/` (README lists sources) beats AOO in `aoo_images.py` (`--override hape` applies it alone) — E1907 catalogue crop · E3436 E0327 E0388 E0462 from C1-hape/img/hi · E3237 toys.hape.com · E4311 E1060 global.hape.com. Still tiny, no source anywhere (discontinued): E8404 E8708 760019 E1552 E3131 E1607 E0354
+- [x] 2026-12-06 No picture → 0: the 3 were My Music Pal (no code) → code E0113/E0114/E0115 + detail Momo/Roro/Bobo, photos from toys.hape.com · no zoom → 1 (E7393 Intercity Train, only a 106 px picture exists)
+- [x] 2026-12-06 Spec: `hape_categories.py` now also reads Age Group from 2025/2024/2023 price lists (+ 'months') → 6 more (E0113-5 E0388 E1002 E8982); 15 left (760019 760094 800855 800856 E3166 E6041 E7330 E7516 E8350 E8404 E8596 E8708 E8778 E8877 E9019) not in any Hape list/site — left without spec
 - [ ] รอคุณแอม (offered, not answered): tablets 800–1024px show the table with sideways scroll — switch to cards there too? (one breakpoint in build.py CSS `@media (max-width:700px)`)
 - [ ] รอคุณแอม: J'adore / Flower Monaco pages have no category groups — add sub-categories later if wanted
 
 ## Resume note
-Resume at: without the owner → "~20 AOO pictures are tiny" (catalogue crops); otherwise owner answers (tier split, seasonality, lead time, J'adore reorder, tablet cards).
+Resume at: picture/spec items done 2026-12-06; next = owner answers owner answers (tier split, seasonality, lead time, J'adore reorder, tablet cards).
 ### State
-All pushed to b8f4a7d (live, checked 2026-12-06). Price-list source of truth = the list.json files in `02-hape/2026/05-our-pricelist/customer/` (the 2026-12 example script can't rerun: its snapshots were in a lost scratchpad). Rebuild order: hape_categories.py → aoo_images.py <aoo.json> hape → hape_venue_items.py (needs venue-legacy.json + hl-lines.json, also lost: regenerate from `02-hape/.ai/data/2026/legacy-hape/so.json` + aoo MCP list_orders/get_order Harborland) → build.py.
+All pushed to b8f4a7d (live, checked 2026-12-06). Price-list source of truth = the list.json files in `02-hape/2026/05-our-pricelist/customer/` (the 2026-12 example script can't rerun: its snapshots were in a lost scratchpad). Rebuild order: hape_categories.py → aoo_images.py <aoo.json> hape (override folder wins) → hape_venue_items.py (needs venue-legacy.json + hl-lines.json, also lost: regenerate from `02-hape/.ai/data/2026/legacy-hape/so.json` + aoo MCP list_orders/get_order Harborland) → build.py.
 ### Gotchas
 Customer pages must never show customer names (Play Area tab is built from Harbor Land / hotel orders). aoo MCP via amgo `.env.local` AOO_MCP_KEY (direct Supabase secret key is blocked). Test phone widths in an iframe, never resize the owner's Chrome window. Forecast page gotchas: `merge()`/`norm()`, see file.
 ### Read first

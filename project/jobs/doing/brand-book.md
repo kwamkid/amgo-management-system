@@ -29,13 +29,17 @@
 - [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later
 - [ ] (old) J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
 - [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push
+- [ ] Next post: #4 ASMR Glow Squish (Tue 15 Dec) from Hape clip 854522_EN_3to4 or 854522_20260928 → pad 9:16 flat purple + Mitr text overlay (same recipe as #1); then #5…#24 in calendar order (plan §4), each logged with ✅ in the calendar row + §5 gallery
+- [ ] Caption for post #1 not written yet (#2, #3 captions given in chat 6 Dec — copy them into the plan §5 so they are not lost)
+- [ ] รอคุณแอม: approve the redone look of posts #2 (4 slides) and #3 (poll)
+- [ ] รอคุณแอม: Shopee listing live date (must be live before post #6 on Sat 19 Dec)
+- [ ] รอคุณแอม: who publishes the posts — offer to schedule drafts in aoosocial
 
 ## Resume note
-Resume at: owner reviews content plan (https://app.amgovenger.com/marketing/jadore/doc/marketing_plan); marketplace images paused by owner 5 Dec; next build = 3:4 sets for the other C1 models via assets/jadore/marketplace-colour.html (style A) + AI hand step.
+Resume at: post #4 ASMR Glow Squish (15 Dec) from the real Hape clip; posts #1–#3 done (files in media/jadore/_brand/content/), plan live at https://app.amgovenger.com/marketing/jadore/doc/marketing_plan (draft).
 ### State
-39d0ed1 unpushed. Other chats' uncommitted files in the repo (import, websites, pricelists) — not ours. Higgsfield balance 107.47.
+Plan md: 01-AGD/02-hape/.ai/marketing-plan/jadore.md (layout: top, {half} sections) → render.mjs → brand-doc-push.mjs jadore marketing_plan. Higgsfield 76.22 credits. Shared skill files changed outside git: ~/.claude/skills/brand-book/{render.mjs,page.css}, marketing-plan/SKILL.md.
 ### Gotchas
-Every J'adore social post uses the approved marketplace style A (34-01): wave headline + lime sub/line, real cutouts standing on flat table, white logo top-right — never bullet lists / white boxes / straight headlines (owner 6 Dec).
-Owner taste: flat colours only (no gradient/glow/3D/gloss text) · real photos before AI · hand must show the product's own action · headline Mitr thin + letter-spacing on a wave, sub + lime line parallel on the same wave · images 3:4. Cutout: cutout-white.mjs (2px border ring forced bg) — white box sides need the polygon fix (boxpoly) or HF alpha merge. Higgsfield bg remover erases translucent tops and returns 2048px. Contact shadows: measure lowest opaque pixel (colour template does it in JS).
+Social posts = approved marketplace style A only (wave headline, real cutouts on table) via assets/jadore/social-carousel.html + jadore-look.js. Hape clips first for ASMR (AI only when missing; Kling 3.0 10cr/5s, Seedance 2.5 35cr/5s 720p). Sales channel now = Shopee + own web storefront; stores not listed yet. #1 recipe: ffmpeg pad=1080:1920:0:240:0x9C1ACF + Chrome-rendered transparent PNG overlay (Mitr in ~/Library/Fonts). Product-only cutouts: cutout-white.mjs on pack/*.jpg (free), saved in assets/jadore/social/cut/.
 ### Read first
-~/.claude/skills/brand-book/SKILL.md · 01-AGD/02-hape/.ai/brand-book/jadore.md §8–10 · assets/jadore/marketplace-colour.html, marketplace-table.html
+plan §3–§5 · assets/jadore/social-carousel.html · this file's open items

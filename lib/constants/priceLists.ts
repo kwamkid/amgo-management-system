@@ -18,8 +18,8 @@ export interface PriceListLink {
 export const PRICE_LISTS: PriceListLink[] = [
   {
     brands: ['jadore', 'hape', 'flower-monaco'],
-    title: "J'adore · Hape · Flower Monaco — ทั้งหมด",
-    audience: 'ทุกร้าน',
+    title: "Hape Catalogue & Price List — Hape · J'adore · Flower Monaco",
+    audience: 'ทุกที่ (ห้าง · คิดส์คาเฟ่ · Play Area)',
     href: '/hape/all/pricelist.html',
     xlsx: '/hape/all/pricelist.xlsx',
     kind: 'pricelist',

@@ -6,4 +6,36 @@ if(d.open&&e.target.closest('#lightbox'))d.close()})})();
 function id(a){return a.getAttribute('href').slice(1)}
 function show(x){t.forEach(function(a){var on=id(a)===x;a.setAttribute('aria-selected',on);document.getElementById(id(a)).classList.toggle('off',!on)})}
 t.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();show(id(a));history.replaceState(null,'','#'+id(a))})});
-var h=location.hash.slice(1);show(t.some(function(a){return id(a)===h})?h:id(t[0]))})();
+function open(){var h=decodeURIComponent(location.hash.slice(1)),a=t.filter(function(a){return id(a)===h||(' '+(a.dataset.alias||'')+' ').indexOf(' '+h+' ')>=0})[0];show(a?id(a):id(t[0]))}
+open();window.addEventListener('hashchange',open)})();
+/* filters (category · status) + sort (code · price) per section — owner 2026-12-06 */
+(function(){var A=Array.prototype;
+function rows(sec){return A.slice.call(sec.querySelectorAll('tbody tr'))}
+function apply(sec){var c=sec.dataset.cat||'',s=sec.dataset.st||'',n=0;rows(sec).forEach(function(r){var on=(!c||r.dataset.cat===c)&&(!s||r.dataset.st===s);r.classList.toggle('off',!on);if(on){++n;A.forEach.call(r.querySelectorAll('.nov'),function(x){x.textContent=n})}});var o=sec.querySelector('.shown .n');if(o)o.textContent=n}
+function sortBy(sec,k,dir){var tb=sec.querySelector('tbody'),rs=rows(sec);rs.sort(function(a,b){if(!k)return a.dataset.i-b.dataset.i;var x=a.dataset[k],y=b.dataset[k];var r=k==='price'?(+x||0)-(+y||0):x.localeCompare(y,'th',{numeric:true});return dir==='desc'?-r:r||a.dataset.i-b.dataset.i});rs.forEach(function(r){tb.appendChild(r)});
+A.forEach.call(sec.querySelectorAll('th[data-sort]'),function(th){th.setAttribute('aria-sort',th.dataset.sort===k?(dir==='desc'?'descending':'ascending'):'none')});apply(sec)}
+document.addEventListener('click',function(e){var th=e.target.closest('th[data-sort]');if(th){var sec=th.closest('section'),cur=th.getAttribute('aria-sort'),dir=cur==='none'||!cur?'asc':cur==='ascending'?'desc':'';sortBy(sec,dir?th.dataset.sort:'',dir);return}
+var b=e.target.closest('.cats button');if(b){var m=b.closest('details'),sec=m.closest('section'),k=m.dataset.key;A.forEach.call(b.parentNode.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});
+m.querySelector('.cur').textContent=b.dataset.label;m.open=false;if(k==='sort'){var v=b.dataset.val.split(':');sortBy(sec,v[0],v[1])}else{sec.dataset[k]=b.dataset.val;apply(sec)}return}
+A.forEach.call(document.querySelectorAll('details.catmenu[open]'),function(m){if(!m.contains(e.target))m.open=false})})})();
+/* pick items: tap a row to select (same item in two tabs = one pick), remembered per page; copy as text or download CSV */
+(function(){var bar=document.querySelector('.pickbar');if(!bar)return;var A=Array.prototype,K='pick:'+location.pathname,P={};
+try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(_){}
+function all(){return A.slice.call(document.querySelectorAll('tbody tr[data-key]'))}
+function info(r){return{code:r.dataset.code,sku:r.dataset.sku,bc:r.dataset.bc,name:r.dataset.name,price:+r.dataset.price||0,st:r.dataset.stl}}
+function paint(){all().forEach(function(r){r.classList.toggle('sel',!!P[r.dataset.key])});var ks=Object.keys(P);
+bar.classList.toggle('on',ks.length>0);bar.querySelector('.sum').textContent='สนใจ '+ks.length+' รายการ';localStorage.setItem(K,JSON.stringify(P))}
+document.addEventListener('click',function(e){var r=e.target.closest('tbody tr[data-key]');if(!r||e.target.closest('.zoom,a,button,details'))return;
+var k=r.dataset.key;if(P[k])delete P[k];else P[k]=info(r);paint()});
+function list(){return Object.keys(P).map(function(k){return P[k]})}
+function flash(b,t){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},1600)}
+bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var L=list(),title=document.querySelector('h1').textContent;
+if(b.dataset.act==='clear'){P={};paint();return}
+if(b.dataset.act==='copy'){var txt='สินค้าที่สนใจ ('+L.length+' รายการ) — '+title+'\n'+L.map(function(x,i){return 'ข้อ '+(i+1)+') '+x.code+' · '+x.name+' · ฿'+x.price.toLocaleString('en-US')+' · '+x.st}).join('\n')+'\n'+location.href.split('#')[0];
+navigator.clipboard.writeText(txt).then(function(){flash(b,'คัดลอกแล้ว ✓')},function(){window.prompt('คัดลอกข้อความนี้',txt)});return}
+if(b.dataset.act==='csv'){var q=function(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'};
+var rows=[['#','รหัสสินค้า','SKU','Barcode','ชื่อสินค้า','ราคาขายปลีก (บาท รวม VAT)','สถานะ']].concat(L.map(function(x,i){return[i+1,x.code,x.sku,x.bc,x.name,x.price,x.st]}));
+var tx=function(v){return v?'="'+String(v).replace(/"/g,'')+'"':''};/* codes / barcodes stay text in Excel (no 6.94E+12) */
+var blob=new Blob(['\ufeff'+rows.map(function(r,ri){return r.map(function(v,ci){return ri&&ci>=1&&ci<=3?tx(v):q(v)}).join(',')}).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+a.href=URL.createObjectURL(blob);a.download='สินค้าที่สนใจ-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}});
+paint()})();

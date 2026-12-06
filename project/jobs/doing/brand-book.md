@@ -29,14 +29,18 @@
 - [ ] Owner reviews content plan; then fill §5 KPI targets + open questions; full /marketing-plan sections later
 - [ ] (old) J'adore marketing plan with /marketing-plan (launch: 20 s ASMR clip, image posts, 3 ad sets A TikTok teens / B Meta parents / C gift exchange, live by ~12 Dec) — new chat
 - [ ] Brand book §8 still shows the older square covers; swap in the 3:4 set (34-01…07) and re-push
-- [ ] Next post: #4 ASMR Glow Squish (Tue 15 Dec) from Hape clip 854522_EN_3to4 or 854522_20260928 → pad 9:16 flat purple + Mitr text overlay (same recipe as #1); then #5…#24 in calendar order (plan §4), each logged with ✅ in the calendar row + §5 gallery
-- [ ] Caption for post #1 not written yet (#2, #3 captions given in chat 6 Dec — copy them into the plan §5 so they are not lost)
+- [x] Post #4 ASMR Glow Squish: 854522_3to4_EN 9–15.6s (glow in dark; later frames have a stray black rectangle) + 854522_20260928 → media/jadore/_brand/content/2026-12-15-04-asmr-glow/04-asmr-glow-9x16.mp4 (15s, free, overlay via Chrome headless --default-background-color=00000000) — 2026-12-06
+- [x] Post #5 gift carousel 3 slides ?s=gift-1…3 → media/jadore/_brand/content/2026-12-17-05-gift-carousel/ · 3PK box cutout assets/jadore/social/cut/854970-3pk.png (cutout-white.mjs threshold 180 removes the grey floor shadow) · "under 300" only (3PK = ฿649) — 2026-12-06
+- [x] Captions #1 #4 #5 drafted into plan §5 (plan re-pushed draft) — 2026-12-06
+- [ ] Next post: #6 (Sat 19 Dec) needs owner answers first (storefront URL + Shopee live date); then #7…#24 in calendar order (plan §4), each logged with ✅ in the calendar row + §5 gallery
+- [ ] รอคุณแอม: connect the J'adore page(s) in aoosocial (only Nerd MarTech is connected, 6 Dec) → then create drafts #1 #4 #5 with captions from plan §5
+- [ ] Captions #2 #3 were only in a lost chat → rewrite into plan §5
 - [ ] รอคุณแอม: approve the redone look of posts #2 (4 slides) and #3 (poll)
 - [ ] รอคุณแอม: Shopee listing live date (must be live before post #6 on Sat 19 Dec)
 - [ ] รอคุณแอม: who publishes the posts — offer to schedule drafts in aoosocial
 
 ## Resume note
-Resume at: post #4 ASMR Glow Squish (15 Dec) from the real Hape clip; posts #1–#3 done (files in media/jadore/_brand/content/), plan live at https://app.amgovenger.com/marketing/jadore/doc/marketing_plan (draft).
+Resume at: posts #1–#5 done; waiting for owner: J'adore page in aoosocial, storefront URL, Shopee live date (before #6) (files in media/jadore/_brand/content/), plan live at https://app.amgovenger.com/marketing/jadore/doc/marketing_plan (draft).
 ### State
 Plan md: 01-AGD/02-hape/.ai/marketing-plan/jadore.md (layout: top, {half} sections) → render.mjs → brand-doc-push.mjs jadore marketing_plan. Higgsfield 76.22 credits. Shared skill files changed outside git: ~/.claude/skills/brand-book/{render.mjs,page.css}, marketing-plan/SKILL.md.
 ### Gotchas

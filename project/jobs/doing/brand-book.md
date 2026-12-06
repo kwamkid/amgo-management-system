@@ -25,7 +25,7 @@
 - [x] Channel fix (owner 6 Dec): Shopee + own web storefront only, stores not listed → carousel slides 2/4, plan #6 #18 #24, brand book §1/§4 updated + pushed — 2026-12-06
 - [x] Web storefront = ABC the Baby brand page https://www.abcthebaby.com/brand/jadore/ (owner 6 Dec). Post #1 caption = long Glitter Cloud launch text with this link (owner likes long, explanatory captions; wants "ของแท้ ปลอดภัย" wording) — 2026-12-06
 - [x] J'adore FB+IG page footers set in aoosocial (FB has ABC link; IG says link in bio). Hashtags from DataForSEO TH monthly volume 6 Dec: สกุชชี่ 90.5k · squishy 9.9k · ของขวัญปีใหม่ 40.5k (Dec 246k) · ของขวัญจับฉลาก 9.9k (Dec 90.5k) · สกุชชี่ของแท้ 1.6k · fidget toys 1k · squishy toy 720 · stress ball 720 · ของเล่นคลายเครียด 320 · สกุชชี่น่ารัก 170 · สกุชชี่ก้อนเมฆ 110 (skip สกุชชี่ราคาถูก: brand book) — set on post #1
-- [ ] aoosocial fd5d8b6 (IG footer glued to caption) waiting for push
+- [x] aoosocial fd5d8b6 pushed + deployed (IG footer now after a blank line)
 - [ ] Check abcthebaby.com/shop/search?q=J'adore Glitter Cloud actually lists buyable products (search page looked empty via curl; may be client-rendered)
 - [x] Post #3 pick-one poll 4:5 → media/jadore/_brand/content/2026-12-12-03-pick-one/03-pick-one.png (?s=pick-1). Product-only cutouts for all 8 designs via cutout-white.mjs (free) in assets/jadore/social/cut/ — 2026-12-06
 - [x] Redid posts #2 + #3 in the APPROVED style (owner: first version 'not the agreed style') — wave headline + lime sub/line, real cutouts on table, contact shadows; shared assets/jadore/jadore-look.js (waveHead auto-shrinks to fit, contactShadows). Plan = top-menu full-width layout — 2026-12-06

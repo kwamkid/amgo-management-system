@@ -13,3 +13,4 @@ The owner works on AGD (AG Dragon: Hape · GB · Stokke · Taf Toys · Tommee Ti
 - AGD notes are English; AGD's memo (project/jobs/todo.md, tbc history) stays in `01-AGD/.ai/memo/`. New tbc notes for AGD/Hermes topics go in this repo's `project/jobs/doing/`.
 - AGD is not git — no commits there. Never commit AGD content into this repo.
 - Price list / customer page published into `public/<brand>/…` → add one row to `lib/constants/priceLists.ts` so it shows on /pricelists (admin + brand managers; the files stay public). Owner 2 Dec 2569.
+- Live aoo stock/sales for a brand: `node scripts/aoo-live.mjs <brand> --out <file.json>` (read-only AOO_MCP_KEY, main warehouse) — never aoocommerce's SUPABASE_SECRET_KEY (denied 6 Dec 2569).

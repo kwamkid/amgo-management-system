@@ -20,10 +20,10 @@ Notes live in AGD: `01-AGD/10-abcthebaby/.ai/` (log.md · next.md · 3-marketing
 - [ ] รอคุณแอม: open questions from the plan — are "คลังหลัก RAMA2" POS sales ABC's? · why GB year-end fell · budget · next fair date
 
 ## Resume note
-Resume at: owner decisions — permit filer + 5% WHT wording, LINE ticket system (aoo or amgo), aoo points; then contact placeholders and stale copies.
+Resume at: owner input — coordinator contact (name · phone · LINE · email) for the sponsor page contact section in public/abc/sponsor-2570.html; then decide fix-or-drop for the 3 stale copies.
 ### State
-Sponsor page code all pushed (1bcf6bf). Other uncommitted files in the repo belong to other chats — don't touch.
+All code pushed (hero 38145e5 live). Ticket system shipped in aoocommerce (Marketing tools → activities), owner confirmed 2026-12-06. Remaining items are owner decisions only. Campaign already running since 1 Dec 2569; live draw 17 Jan 2570.
 ### Gotchas
-Copying the AGD logo into amgo is blocked (no AGD content in repo) → text wordmark. Chrome resize_window doesn't change viewport; test phone with a 375px iframe. Never show margin/GP to suppliers.
+No AGD content/logo copied into amgo (text wordmark). Never show margin/GP to suppliers. Push only when owner types /push (batched, 1–2/day).
 ### Read first
-AGD `10-abcthebaby/.ai/log.md` (2026-11-24/25 rows) · `4-knowledge/learnings.md`
+AGD `10-abcthebaby/.ai/` notes (log.md, next.md) only if the owner's answer needs them.

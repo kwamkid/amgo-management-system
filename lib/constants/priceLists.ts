@@ -25,6 +25,13 @@ export const PRICE_LISTS: PriceListLink[] = [
     kind: 'pricelist',
   },
   {
+    brands: ['hape'],
+    title: 'Hape Catalogue 2027 (เล่มแคตตาล็อกออนไลน์ พลิกหน้าได้)',
+    audience: 'ทุกที่ (ห้าง · คิดส์คาเฟ่ · โรงแรม)',
+    href: '/hape/all/catalogue-2027.html',
+    kind: 'other',
+  },
+  {
     brands: ['jadore', 'hape'],
     title: "J'adore และ Hape Pocket Money",
     audience: 'B2S · แผนกของเล่น',

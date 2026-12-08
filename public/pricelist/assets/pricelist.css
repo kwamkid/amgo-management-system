@@ -2,7 +2,7 @@
 :root{--brand:#2f2a45;--brand-soft:#efeef4;--ink:#1A1411;--muted:#7A6E60;--line:#ECE6DF;--bg:#FBF8F5;--card:#FFFFFF;--sunken:#F4EFEA;
 --good:#1f8a4c;--good-soft:#e5f5ec;--warn:#8a6100;--warn-soft:#fff5d6;--backdrop:rgba(26,20,17,.78);
 --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:40px;--radius:12px;
---fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-h2:32px;--wrap:1120px;--thumb:64px;--logo:48px;--chip-logo:22px;--tab-logo:40px;--company-logo:56px;--media:200px;--card-w:180px}
+--fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-h2:32px;--wrap:1120px;--thumb:64px;--logo:48px;--chip-logo:22px;--tab-logo:40px;--company-logo:56px;--media:200px;--card-w:180px;--book-max:1400px;--find-w:200px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.55}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:var(--s-5) var(--s-4) var(--s-6)}
@@ -128,6 +128,23 @@ main.view-grid .note,main.view-grid .spec,main.view-grid .m-meta,main.view-grid 
 main.view-grid .m-price{display:block;margin-top:var(--s-1)}
 main.view-grid .table tr.sel{background:var(--good-soft);border-color:var(--good);outline:2px solid var(--good);outline-offset:-2px}
 @media (max-width:700px){:root{--card-w:140px}}
+/* catalogue flip-book (catalogue.py, owner 2026-12-08) */
+.book-wrap{max-width:var(--book-max)}
+.masthead .logo{margin-left:auto}
+.book-stage{margin-top:var(--s-5);display:flex;justify-content:center}
+.book-stage .book{margin:0 auto}
+.book-page{background:var(--card)}
+.book-page img{display:block;width:100%;height:100%;object-fit:contain}
+.book-nav{display:flex;justify-content:center;align-items:center;gap:var(--s-3);margin-top:var(--s-4)}
+.book-nav button,.book-find button{font:inherit;font-weight:600;cursor:pointer;padding:var(--s-2) var(--s-4);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink)}
+.book-nav [data-go=prev],.book-nav [data-go=next]{font-size:var(--fs-h3);line-height:1}
+.book-at{color:var(--muted);font-size:var(--fs-caption)}
+.book-find{display:flex;gap:var(--s-2);margin-left:auto}
+.book-find input{font:inherit;padding:var(--s-2) var(--s-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);width:var(--find-w)}
+.book-find.miss input{border-color:var(--warn);background:var(--warn-soft)}
+.book-zoom{max-width:96vw;max-height:96vh}
+.book-zoom img{max-height:96vh}
+@media (max-width:700px){.book-find{margin-left:0;width:100%}.book-find input{flex:1;width:auto}.book-nav{gap:var(--s-2)}}
 @media print{.bar,.lightbox,.gallery video,.pickbar{display:none}body{background:var(--card)}.tabbed section.off{display:block}}
 .brand-hape{--brand:#E2231A;--brand-soft:#FDECEA}
 .brand-jadore{--brand:#8969D3;--brand-soft:#F3F0FA}

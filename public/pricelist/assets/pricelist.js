@@ -13,7 +13,9 @@ function go(x){show(x);history.replaceState(null,'','#'+x)}
 t.concat(st).forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();go(id(a))})});
 function find(h){if(!h)return null;var all=t.concat(st);for(var i=0;i<all.length;i++){var a=all[i];if((' '+(a.dataset.alias||'')+' ').indexOf(' '+h+' ')>=0)return id(a)}
 return secs.some(function(s){return s.id===h})?h:null}
-function open(){show(find(decodeURIComponent(location.hash.slice(1)))||id(t[0]))}
+function open(){var h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^item-(.+)$/),r=m&&document.querySelector('tr[data-code="'+m[1].replace(/"/g,'')+'"]');
+if(r){show(r.closest('section[id]').id);setTimeout(function(){r.scrollIntoView({block:'center'});r.classList.add('flash')},60);return}
+show(find(h)||id(t[0]))}
 open();window.addEventListener('hashchange',open)})();
 /* filters (category · status) + sort (code · price) per section — owner 2026-12-06 */
 (function(){var A=Array.prototype;

@@ -1066,59 +1066,68 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
   color: var(--tone-ink);
 }
 
-/* ---------- Sidebar nav (เจ้าของสั่งปรับ 6 ต.ค. 69: minimal · ไม่มีเงา · สีสดต่อเรื่อง) ----------
- * แต่ละเมนูมี data-tone ของตัวเอง (เช็คอิน=ฟ้า · ลา=ม่วง · เบิก=เขียว …) ไอคอนอยู่ในชิปสีอ่อน
- * หน้าที่เปิดอยู่ = พื้นสีเต็มของเรื่องนั้น ตัวหนังสือขาว · เมนูย่อยไม่มีไอคอน เป็นรายการบาง ๆ บนเส้นสีเดียวกัน
+/* ---------- Sidebar nav — แบบ aoocommerce (เจ้าของสั่ง 9 ธ.ค. 69) ----------
+ * แถว = ไอคอนสีล้วนตาม data-tone (ไม่มีชิป) + ชื่อสีเทา · หน้าที่เปิดอยู่ = พื้นสีหลัก ตัวหนังสือขาว
+ * แถวทางเข้าชุดเมนู มีลูกศร › · ชุดที่หน้าปัจจุบันอยู่ = ชื่อสีหลัก (data-open)
+ * ชุดเมนู (data-nav-view ≠ main) = แผงพื้นเทาอุ่น + หัวชุด (กลับ · ไอคอน · ชื่อ)
  * ห้ามใส่ box-shadow — เจ้าของบอกเงาทำให้ดูหม่น */
-.aoo-nav-section { padding: 0 10px 6px; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.04em; color: var(--fg-3); }
+.aoo-nav-group + .aoo-nav-group { margin-top: 18px; }
+.aoo-nav-section { padding: 0 12px 6px; font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.04em; color: var(--fg-4); }
 .aoo-nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
   width: 100%;
-  padding: 5px 8px;
+  margin-bottom: 2px;
+  padding: 9px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: transparent;
-  color: var(--fg-1);
+  color: var(--fg-2);
   font-size: var(--fs-body);
   font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
   text-decoration: none;
   cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.aoo-nav-item:hover { background: color-mix(in srgb, var(--tone, var(--accent)) 9%, transparent); }
-.aoo-nav-item__icon {
+.aoo-nav-item > svg:first-child { flex-shrink: 0; color: var(--tone, currentColor); }
+/* เหลืองสดบนพื้นขาวมองยาก — ไอคอนสีเหลืองใช้เหลืองเข้ม (ink) */
+.aoo-nav-item[data-tone="warning"] > svg:first-child { color: var(--tone-ink); }
+.aoo-nav-item:hover:not([aria-current="page"]) { background: var(--bg-sunken); color: var(--fg-1); }
+.aoo-nav-item[data-open] { color: var(--brand-coral-700); font-weight: 600; }
+.aoo-nav-item[aria-current="page"] { background: var(--accent); color: var(--fg-on-brand); font-weight: 600; }
+.aoo-nav-item[aria-current="page"] > svg:first-child { color: currentColor; }
+.aoo-nav-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aoo-nav-item__arrow { flex-shrink: 0; color: var(--fg-4); transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+.aoo-nav-item:hover .aoo-nav-item__arrow { color: var(--fg-1); transform: translateX(2px); }
+
+/* หัวชุดเมนู: ลูกศรกลับ + ไอคอนชุด (พื้นสีหลัก) + ชื่อชุด */
+.aoo-nav-mode {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  margin-bottom: 12px; padding: 8px; border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--fg-2); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.aoo-nav-mode:hover { background: var(--border-1); }
+.aoo-nav-mode__back { flex-shrink: 0; }
+.aoo-nav-mode__icon {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 30px; height: 30px; border-radius: 9px;
-  background: color-mix(in srgb, var(--tone, var(--accent)) 14%, transparent);
-  color: var(--tone-ink, var(--brand-coral-700)); /* ink, not the vivid tone: vivid on its own 14% tint was ~2.9:1 */
-  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  width: 28px; height: 28px; border-radius: var(--r-md);
+  background: var(--accent); color: var(--fg-on-brand);
 }
-/* เหลืองสดบนพื้นเหลืองอ่อนแทบมองไม่เห็น — ไอคอนเมนูสีเหลืองใช้เหลืองเข้ม (ink) แทน */
-[data-tone="warning"] .aoo-nav-item__icon, .aoo-nav-item[data-tone="warning"] .aoo-nav-item__icon { color: var(--tone-ink); }
-.aoo-nav-item__chevron { color: var(--fg-3); transition: transform var(--dur-fast) var(--ease-out); }
-.aoo-nav-item[aria-expanded="false"] .aoo-nav-item__chevron { transform: rotate(-90deg); }
-/* เมนูแม่ที่มีหน้าลูกเปิดอยู่ — ชิปไอคอนเป็นสีเต็ม ชื่อเป็นสีของเรื่อง */
-.aoo-nav-item[data-child-active] { color: var(--tone-ink, var(--accent)); font-weight: 600; }
-.aoo-nav-item[data-child-active] .aoo-nav-item__icon { background: var(--tone, var(--accent)); color: var(--tone-on, #fff); }
-.aoo-nav-item[aria-current="page"] { background: var(--tone, var(--accent)); color: var(--tone-on, #fff); font-weight: 600; }
-.aoo-nav-item[aria-current="page"] .aoo-nav-item__icon { background: rgba(255, 255, 255, 0.22); color: var(--tone-on, #fff); }
+.aoo-nav-mode__icon > svg { width: 16px; height: 16px; }
+.aoo-nav-mode__title { min-width: 0; font-size: var(--fs-h4); font-weight: 700; line-height: 1.25; text-align: left; color: var(--fg-1); }
 
-.aoo-nav-sub { margin: 2px 0 6px 23px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--tone, var(--accent)) 25%, transparent); display: grid; gap: 1px; }
-.aoo-nav-sub__item {
-  display: block; padding: 6px 10px; border-radius: 9px;
-  color: var(--fg-3); font-size: var(--fs-caption); text-decoration: none;
-  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-.aoo-nav-sub__item:hover:not([aria-current="page"]) { color: var(--fg-1); background: color-mix(in srgb, var(--tone, var(--accent)) 8%, transparent); }
-.aoo-nav-sub__item[aria-current="page"] {
-  color: var(--tone-ink, var(--accent)); font-weight: 600;
-  background: color-mix(in srgb, var(--tone, var(--accent)) 14%, transparent);
-}
-.aoo-nav-item__label { flex: 1; min-width: 0; }
+/* สลับเมนูหลัก ↔ ชุดเมนู — เลื่อนเข้าเบา ๆ (ปิดเองเมื่อเครื่องตั้งลดการเคลื่อนไหว) */
+.aoo-nav-view { animation: aoo-nav-slide var(--dur-med) var(--ease-out) both; }
+.aoo-nav-view[data-from="right"] { --nav-from: 24px; }
+.aoo-nav-view[data-from="left"] { --nav-from: -24px; }
+@keyframes aoo-nav-slide { from { opacity: 0; transform: translateX(var(--nav-from)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .aoo-nav-view { animation: none; } }
 
-/* ---------- Sidebar shell + โหมดย่อ (icon rail) — แบบ AOO (เจ้าของขอ 30 ต.ค. 69) ----------
+/* ---------- Sidebar shell + โหมดย่อ (icon rail) — แบบ AOO ----------
  * 232px ↔ 68px · data-collapsed ติดเฉพาะตัวบนเดสก์ท็อป (ลิ้นชักมือถือเต็มความกว้างเสมอ)
  * โหมดย่อ: ซ่อนชื่อ/ลูกศร · หัวกลุ่มกลายเป็นเส้นคั่น · ชื่อเมนูลอยเป็น .aoo-nav-tip (position: fixed) */
 .aoo-sidebar {
@@ -1126,9 +1135,13 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
   width: 232px; height: 100%;
   border-right: 1px solid var(--border-1);
   background: var(--bg-surface);
-  transition: width var(--dur-med) var(--ease-out);
+  transition: width var(--dur-med) var(--ease-out), background var(--dur-fast) var(--ease-out);
 }
+/* อยู่ในชุดเมนู = แผงพื้นเทาอุ่น (แบบโหมดตั้งค่าของ aoo) */
+.aoo-sidebar[data-nav-view]:not([data-nav-view="main"]) { background: var(--bg-sunken); border-right-color: var(--border-2); }
+.aoo-sidebar[data-nav-view]:not([data-nav-view="main"]) .aoo-nav-item:hover:not([aria-current="page"]) { background: var(--border-1); }
 .aoo-sidebar__head { display: flex; align-items: center; gap: 8px; height: 56px; flex-shrink: 0; padding: 0 12px 0 16px; }
+.aoo-sidebar__nav { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 16px; }
 .aoo-sidebar__toggle {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 32px; height: 32px; border: 0; border-radius: 9px;
@@ -1136,12 +1149,26 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
   transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .aoo-sidebar__toggle:hover { background: var(--bg-sunken); color: var(--fg-1); }
+/* แถวล่างสุด — ปุ่มไอคอนล้วน (ตั้งค่า) */
+.aoo-sidebar__foot { display: flex; align-items: center; gap: 4px; flex-shrink: 0; padding: 8px 12px; border-top: 1px solid var(--border-1); }
+.aoo-sidebar__foot-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--fg-2); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.aoo-sidebar__foot-btn:hover:not([aria-pressed="true"]) { background: var(--bg-sunken); color: var(--fg-1); }
+.aoo-sidebar__foot-btn[aria-pressed="true"] { background: var(--accent); color: var(--fg-on-brand); }
 
 .aoo-sidebar[data-collapsed] { width: 68px; }
-.aoo-sidebar[data-collapsed] .aoo-sidebar__head { justify-content: center; padding: 0; }
-.aoo-sidebar[data-collapsed] .aoo-nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+.aoo-sidebar[data-collapsed] .aoo-sidebar__head,
+.aoo-sidebar[data-collapsed] .aoo-sidebar__foot { justify-content: center; padding-left: 0; padding-right: 0; }
+.aoo-sidebar[data-collapsed] .aoo-nav-item,
+.aoo-sidebar[data-collapsed] .aoo-nav-mode { justify-content: center; padding-left: 0; padding-right: 0; }
 .aoo-sidebar[data-collapsed] .aoo-nav-item__label,
-.aoo-sidebar[data-collapsed] .aoo-nav-item__chevron { display: none; }
+.aoo-sidebar[data-collapsed] .aoo-nav-item__arrow,
+.aoo-sidebar[data-collapsed] .aoo-nav-mode__back,
+.aoo-sidebar[data-collapsed] .aoo-nav-mode__title { display: none; }
 .aoo-sidebar[data-collapsed] .aoo-nav-section {
   height: 1px; padding: 0; margin: 0 8px 8px; overflow: hidden;
   font-size: 0; background: var(--border-1);

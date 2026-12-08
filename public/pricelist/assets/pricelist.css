@@ -2,7 +2,7 @@
 :root{--brand:#2f2a45;--brand-soft:#efeef4;--ink:#1A1411;--muted:#7A6E60;--line:#ECE6DF;--bg:#FBF8F5;--card:#FFFFFF;--sunken:#F4EFEA;
 --good:#1f8a4c;--good-soft:#e5f5ec;--warn:#8a6100;--warn-soft:#fff5d6;--backdrop:rgba(26,20,17,.78);
 --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:40px;--radius:12px;
---fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-h2:32px;--wrap:1120px;--thumb:64px;--logo:48px;--chip-logo:22px;--tab-logo:40px;--company-logo:56px;--media:200px;--card-w:180px;--book-max:1400px;--find-w:200px;--pop-w:280px;--pop-img:180px;--pop-sheet-img:112px;--hot-tint:rgba(26,20,17,.06)}
+--fs-caption:14px;--fs-body:16px;--fs-h4:18px;--fs-h3:22px;--fs-h2:32px;--wrap:1120px;--thumb:64px;--logo:48px;--chip-logo:22px;--tab-logo:40px;--company-logo:56px;--media:200px;--card-w:180px;--book-max:1400px;--find-w:200px;--pop-w:280px;--pop-img:180px;--pop-sheet-img:112px;--hot-tint:rgba(26,20,17,.06);--good-tint:rgba(31,138,76,.12)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:var(--fs-body);line-height:1.55}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:var(--s-5) var(--s-4) var(--s-6)}
@@ -147,6 +147,9 @@ main.view-grid .table tr.sel{background:var(--good-soft);border-color:var(--good
 @media (max-width:700px){.book-find{margin-left:0;width:100%}.book-find input{flex:1;width:auto}.book-nav{gap:var(--s-2)}}
 .hot{position:absolute;border:0;padding:0;margin:0;background:transparent;cursor:pointer;border-radius:var(--s-1)}
 .hot:hover,.hot:focus-visible{outline:2px solid var(--brand);background:var(--hot-tint)}
+.hot.sel{outline:3px solid var(--good);background:var(--good-tint)}
+.pop-go.on{background:var(--good)}
+.pop-note{color:var(--muted);font-size:var(--fs-caption)}
 .book-pop{position:fixed;z-index:50;width:var(--pop-w);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .book-pop[hidden]{display:none}
 .book-pop img{width:100%;height:var(--pop-img);object-fit:contain;background:var(--card);border-bottom:1px solid var(--line)}

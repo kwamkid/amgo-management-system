@@ -23,9 +23,9 @@ var fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches,hideT;
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fill(c){var it=I[c];if(!it)return false;pop.dataset.c=c;
 pop.innerHTML=(it.i?'<img src="'+esc(it.i)+'" alt="">':'')+'<div class="pop-body"><span class="pop-code">'+esc(c)+'</span><b class="pop-name">'+esc(it.n)+'</b>'
-+(it.s?'<span class="pop-spec">'+esc(it.s)+'</span>':'')+'<span class="pop-price">'+(it.p?'฿'+Number(it.p).toLocaleString('th-TH'):'')
-+' <span class="pop-st '+(it.r?'ready':'later')+'">'+(it.r?'พร้อมส่ง':'รอสินค้าเข้า')+'</span></span>'
-+(L?'<a class="pop-go" href="'+esc(L)+'#item-'+encodeURIComponent(c)+'" target="_blank" rel="noopener">ดูใน Price List</a>':'')
++(it.s?'<span class="pop-spec">'+esc(it.s)+'</span>':'')+(it.p?'<span class="pop-price">฿'+Number(it.p).toLocaleString('th-TH')
++' <span class="pop-st '+(it.r?'ready':'later')+'">'+(it.r?'พร้อมส่ง':'รอสินค้าเข้า')+'</span></span>':'<span class="pop-note">สั่งพิเศษ · สอบถามราคาได้</span>')
++(window.PICK?'<button type="button" class="pop-go'+(PICK.has(it.k)?' on':'')+'" data-pick="'+esc(c)+'">'+(PICK.has(it.k)?'✓ เลือกแล้ว (กดเพื่อเอาออก)':'เลือกสินค้านี้')+'</button>':'')
 +'</div><button type="button" class="pop-x" aria-label="ปิด">×</button>';return true}
 function place(b){pop.hidden=false;if(!fine){pop.classList.add('sheet');return}
 var r=b.getBoundingClientRect(),W=window.innerWidth,H=window.innerHeight,pw=pop.offsetWidth,ph=pop.offsetHeight,x=r.right+8,y=r.top;
@@ -34,6 +34,8 @@ pop.style.left=x+'px';pop.style.top=y+'px'}
 function open(b){if((pop.hidden||pop.dataset.c!==b.dataset.c)&&fill(b.dataset.c))place(b)}
 document.addEventListener('mouseover',function(e){if(!fine)return;var b=e.target.closest('.hot');clearTimeout(hideT);
 if(b){open(b);return}if(e.target.closest('#book-pop'))return;hideT=setTimeout(function(){pop.hidden=true},250)});
-document.addEventListener('click',function(e){var b=e.target.closest('.hot');if(b){open(b);return}
+document.addEventListener('click',function(e){var g=e.target.closest('[data-pick]');if(g){var c=g.dataset.pick,it=I[c],on=PICK.toggle(it.k,{code:c,sku:it.sku||'',bc:it.bc||'',name:it.n,price:it.p||0,st:it.st});
+g.classList.toggle('on',on);g.textContent=on?'✓ เลือกแล้ว (กดเพื่อเอาออก)':'เลือกสินค้านี้';return}
+var b=e.target.closest('.hot');if(b){open(b);return}
 if(e.target.closest('.pop-x')||!e.target.closest('#book-pop'))pop.hidden=true});
 window.addEventListener('scroll',function(){if(fine)pop.hidden=true},{passive:true})})();

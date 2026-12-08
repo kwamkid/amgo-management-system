@@ -33,19 +33,20 @@ function set(v){w.classList.toggle('view-grid',v==='grid');Array.prototype.forEa
 Array.prototype.forEach.call(bs,function(b){b.addEventListener('click',function(){set(b.dataset.view)})});
 var v='table';try{v=localStorage.getItem('pricelist:view')||'table'}catch(_){}set(v)})();
 /* pick items: tap a row to select (same item in two tabs = one pick), remembered per page; copy as text or download CSV */
-(function(){var bar=document.querySelector('.pickbar');if(!bar)return;var A=Array.prototype,K='pick:'+location.pathname,P={};
+(function(){var bar=document.querySelector('.pickbar');if(!bar)return;var A=Array.prototype,K='pick:'+(bar.dataset.list?new URL(bar.dataset.list,location.href).pathname:location.pathname),P={};/* data-list = the price list this page picks into (catalogue) */
 try{P=JSON.parse(localStorage.getItem(K)||'{}')}catch(_){}
 function all(){return A.slice.call(document.querySelectorAll('tbody tr[data-key]'))}
 function info(r){return{code:r.dataset.code,sku:r.dataset.sku,bc:r.dataset.bc,name:r.dataset.name,price:+r.dataset.price||0,st:r.dataset.stl}}
-function paint(){all().forEach(function(r){r.classList.toggle('sel',!!P[r.dataset.key])});var ks=Object.keys(P);
+function paint(){all().forEach(function(r){r.classList.toggle('sel',!!P[r.dataset.key])});A.forEach.call(document.querySelectorAll('.hot[data-k]'),function(h){h.classList.toggle('sel',!!P[h.dataset.k])});var ks=Object.keys(P);
 bar.classList.toggle('on',ks.length>0);bar.querySelector('.sum').textContent='สนใจ '+ks.length+' รายการ';localStorage.setItem(K,JSON.stringify(P))}
 document.addEventListener('click',function(e){var r=e.target.closest('tbody tr[data-key]');if(!r||e.target.closest('.zoom,a,button,details'))return;
 var k=r.dataset.key;if(P[k])delete P[k];else P[k]=info(r);paint()});
 function list(){return Object.keys(P).map(function(k){return P[k]})}
+window.PICK={has:function(k){return!!P[k]},toggle:function(k,x){if(P[k])delete P[k];else P[k]=x;paint();return!!P[k]}};
 function flash(b,t){var o=b.textContent;b.textContent=t;setTimeout(function(){b.textContent=o},1600)}
 bar.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var L=list(),title=document.querySelector('h1').textContent;
 if(b.dataset.act==='clear'){P={};paint();return}
-if(b.dataset.act==='copy'){var txt='สินค้าที่สนใจ ('+L.length+' รายการ) — '+title+'\n'+L.map(function(x,i){return 'ข้อ '+(i+1)+') '+x.code+' · '+x.name+' · ฿'+x.price.toLocaleString('en-US')+' · '+x.st}).join('\n')+'\n'+location.href.split('#')[0];
+if(b.dataset.act==='copy'){var txt='สินค้าที่สนใจ ('+L.length+' รายการ) — '+title+'\n'+L.map(function(x,i){return 'ข้อ '+(i+1)+') '+x.code+' · '+x.name+' · '+(x.price?'฿'+x.price.toLocaleString('en-US'):'สอบถามราคา')+' · '+x.st}).join('\n')+'\n'+location.href.split('#')[0];
 navigator.clipboard.writeText(txt).then(function(){flash(b,'คัดลอกแล้ว ✓')},function(){window.prompt('คัดลอกข้อความนี้',txt)});return}
 if(b.dataset.act==='csv'){var q=function(v){v=String(v==null?'':v);return '"'+v.replace(/"/g,'""')+'"'};
 var rows=[['#','รหัสสินค้า','SKU','Barcode','ชื่อสินค้า','ราคาขายปลีก (บาท รวม VAT)','สถานะ']].concat(L.map(function(x,i){return[i+1,x.code,x.sku,x.bc,x.name,x.price,x.st]}));

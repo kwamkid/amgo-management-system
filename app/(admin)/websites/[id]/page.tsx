@@ -458,6 +458,7 @@ export default function WebsiteDetailPage() {
             </ListRows>
           </SectionCard>
 
+          {site.platform === 'wordpress' && (
           <SectionCard
             title="โฮสต์"
             description="SSH เก็บที่โฮสต์ ไม่ใช่รายเว็บ — ผูกอัตโนมัติตอนกดสำรวจรายชื่อเว็บ"
@@ -518,6 +519,7 @@ export default function WebsiteDetailPage() {
               {!hosts.length && ' · ยังไม่มีโฮสต์ในระบบ ไปเพิ่มที่เมนูโฮสต์ก่อน'}
             </p>
           </SectionCard>
+          )}
         </div>
       </div>
 
@@ -564,6 +566,7 @@ export default function WebsiteDetailPage() {
       </SectionCard>
 
       {/* ── ปลั๊กอิน ── */}
+      {site.platform === 'wordpress' && (
       <SectionCard
         title={
           <div className="flex items-center justify-between">
@@ -621,6 +624,7 @@ export default function WebsiteDetailPage() {
           </>
         )}
       </SectionCard>
+      )}
 
       {/* ── บันทึกงาน ── */}
       <SectionCard title="บันทึกงานที่ทำ">

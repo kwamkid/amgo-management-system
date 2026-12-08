@@ -72,6 +72,8 @@ export interface WebBatch {
 export interface WebSite {
   id: string
   siteName: string
+  /** wordpress = งาน WP ทั้งหมด · aoosite = เช็คแค่เว็บล่ม/โดเมน/SSL (ไม่มีปลั๊กอิน/สแกน/สำรอง) */
+  platform: 'wordpress' | 'aoosite'
   isActive: boolean
   courseId: string | null
   courseName?: string
@@ -174,6 +176,7 @@ type SiteRow = Record<string, unknown>
 const toSite = (r: SiteRow): WebSite => ({
   id: r.id as string,
   siteName: (r.site_name as string) ?? '',
+  platform: (r.platform as WebSite['platform']) ?? 'wordpress',
   isActive: (r.is_active as boolean) ?? true,
   courseId: (r.course_id as string) ?? null,
   courseName: ((r.web_courses as { name?: string } | null)?.name as string) ?? '',
@@ -280,6 +283,7 @@ export async function saveSite(data: Partial<WebSite>): Promise<string> {
     ssh_user: data.sshUser ?? '',
     ssh_path: data.sshPath ?? '',
     notes: data.notes ?? '',
+    ...(data.platform ? { platform: data.platform } : {}),
     updated_at: new Date().toISOString(),
   }
   if (data.id) {

@@ -129,6 +129,7 @@ export default function WebsitesPage() {
               <AlertTriangle size={11} /> ล่ม
             </Pill>
           )}
+          {s.platform === 'aoosite' && <Pill tone="grape">aoosite</Pill>}
           {!s.isActive && (
             <Pill tone="neutral">ปิดแล้ว</Pill>
           )}

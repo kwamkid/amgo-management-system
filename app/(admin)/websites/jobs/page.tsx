@@ -557,7 +557,7 @@ export default function WebJobsPage() {
 
   /** เฉพาะเว็บที่สั่งงานได้จริง (ยังดูแลอยู่ + รู้ path บนโฮสต์) */
   const workable = useMemo(
-    () => (sites ?? []).filter((s) => s.isActive && s.publicHtmlPath && s.hostId),
+    () => (sites ?? []).filter((s) => s.isActive && s.platform === 'wordpress' && s.publicHtmlPath && s.hostId),
     [sites]
   )
 

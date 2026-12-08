@@ -7676,6 +7676,7 @@ export type Database = {
           notes: string | null
           page_issue: string | null
           pending_plugin_count: number
+          platform: string
           plugin_count: number
           plugins_checked_at: string | null
           public_html_path: string | null
@@ -7718,6 +7719,7 @@ export type Database = {
           notes?: string | null
           page_issue?: string | null
           pending_plugin_count?: number
+          platform?: string
           plugin_count?: number
           plugins_checked_at?: string | null
           public_html_path?: string | null
@@ -7760,6 +7762,7 @@ export type Database = {
           notes?: string | null
           page_issue?: string | null
           pending_plugin_count?: number
+          platform?: string
           plugin_count?: number
           plugins_checked_at?: string | null
           public_html_path?: string | null

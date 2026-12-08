@@ -100,6 +100,7 @@ export async function GET(request: NextRequest) {
     .from('web_sites')
     .select('id, host_id')
     .eq('is_active', true)
+    .eq('platform', 'wordpress')
     .not('host_id', 'is', null)
     .not('public_html_path', 'is', null)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

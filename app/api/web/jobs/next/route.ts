@@ -58,13 +58,22 @@ async function runDiscover(sb: Admin, job: Job) {
   const { data: host } = await sb.from('web_hosts').select('*').eq('id', job.host_id!).single()
   const found = await discoverSites(await targetForHost(sb, host!), host!.domains_path)
 
-  const { data: existing } = await sb.from('web_sites').select('id, site_name')
+  const { data: existing } = await sb.from('web_sites').select('id, site_name, platform')
   const byName = new Map((existing ?? []).map((s) => [s.site_name.toLowerCase(), s.id]))
+  // เว็บที่ย้ายไป aoosite แล้ว — WP เก่าที่ยังค้างบนโฮสต์ห้ามผูกกลับ/สร้างแถวซ้ำ
+  const moved = new Set(
+    (existing ?? []).filter((s) => s.platform === 'aoosite').map((s) => s.site_name.toLowerCase())
+  )
 
   let linked = 0
   let created = 0
+  let skippedMoved = 0
   for (const f of found) {
     const domain = f.domain.toLowerCase()
+    if (moved.has(domain)) {
+      skippedMoved++
+      continue
+    }
     const id = byName.get(domain)
     if (id) {
       await sb
@@ -89,7 +98,7 @@ async function runDiscover(sb: Admin, job: Job) {
   await sb.from('web_hosts').update({ last_discovered_at: new Date().toISOString() }).eq('id', host!.id)
   return {
     log: found.map((f) => `${f.domain} → ${f.path} (WP ${f.wpVersion || '?'})`).join('\n'),
-    summary: { found: found.length, linked, created },
+    summary: { found: found.length, linked, created, skippedMoved },
   }
 }
 

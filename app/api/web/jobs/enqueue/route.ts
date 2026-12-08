@@ -72,6 +72,7 @@ export async function POST(request: NextRequest) {
     .from('web_sites')
     .select('id, host_id, public_html_path, pending_plugin_count, plugins_checked_at')
     .eq('is_active', true)
+    .eq('platform', 'wordpress')
     .not('host_id', 'is', null)
   if (body.siteIds?.length) sq = sq.in('id', body.siteIds)
   if (body.hostId) sq = sq.eq('host_id', body.hostId)

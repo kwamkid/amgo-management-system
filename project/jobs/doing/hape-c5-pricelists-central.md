@@ -24,7 +24,7 @@
 - [x] Central terms (P' Chat 2026-12-02): GP 37% + DC 2% on selling price, no-PC 7% waived (pending approval), ฿199 OK → profit at FOB×35: J'adore ฿44/pc · PM ฿52/pc, in `02-hape/.ai/5-partners/central/central-cost.md`
 - [x] 2026-12-06 Owner: Pocket Money pcs/day A 1.5 · B 0.8 · C 0.3 → central forecast page + AGD master recalculated (30-day total ฿1,414,725)
 - [x] 2026-12-08 Owner: keep Spiky Orb as the second clip on the forecast page (no change)
-- [ ] รอคุณแอม: Pocket Money has no lifestyle photos anywhere locally — ask Hape (Brandfolder) or generate; then swap into forecast page + price lists
+- [x] 2026-12-08 Pocket Money lifestyle photos cropped from the 2027 catalogue (owner chose catalogue over Hape/AI) → `02-hape/media/pocket-money/lifestyle/` (README) · forecast page row of 4 (+ AGD master) · price lists Pocket Money tab media strip (all + b2s-toys)
 - [ ] รอคุณแอม: confirm Claude-proposed prices — Hape new items 33 · Flower Monaco 20 · Pocket Money marketplace 169/199/249/399 · no price yet E7590, 849472
 - [x] 2026-12-04 aoo checked (DB): 78 new products exist, barcode + price match the CSV; Pocket Money shop prices done (E8399 129 · E66xx/E1061/E1712 189 · E8397 149 · E1466 289)
 - [ ] Marketplace prices NOT applied in aoo: Pocket Money links still old (Kaleidoscope E8399 140 on Lazada/Shopee/TikTok · E66xx 190 · E1712 199 · E1466 290, last change Nov); new J'adore + Pocket Money items have no marketplace listing yet. Blocked on owner confirming 169/199/249/399 (item above) → then message aoocommerce-a9 again

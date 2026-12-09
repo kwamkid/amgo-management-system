@@ -1,12 +1,12 @@
 'use client'
 
 // Moving backdrop for a page header (owner 9 Dec 2569: "ไม่เอาแถบแดงเรียบ — อยากได้โบเก้ / เอฟเฟกต์").
-// Place inside a `position: relative` box; it fills it and sits behind the content. CSS only (`.aoo-fx*`),
+// Inside a `position: relative` box it fills that box; `cover="page"` = fixed behind the whole page. CSS only (`.aoo-fx*`),
 // stops moving for people who ask for less motion, sizes follow the box width so phones get it too.
 //   bokeh   — big soft out-of-focus lights drifting
 //   bubbles — round bubbles rising (squishy toys)
 //   blobs   — three large colour blobs slowly morphing
-export type FxKind = 'bokeh' | 'bubbles' | 'blobs'
+export type FxKind = 'bokeh' | 'bubbles' | 'blobs' | 'none'
 
 /** Fixed layouts (no Math.random) so server and browser draw the same thing */
 const LIGHTS: { x: number; y: number; s: number; c: number; d: number; t: number }[] = [
@@ -22,16 +22,19 @@ const LIGHTS: { x: number; y: number; s: number; c: number; d: number; t: number
   { x: 56, y: 92, s: 11, c: 0, d: 8, t: 12 },
 ]
 
-export function FxBackdrop({ fx }: { fx: FxKind }) {
+/** cover: 'box' = fills the nearest `position: relative` box · 'page' = fixed behind the whole page */
+export function FxBackdrop({ fx, cover = 'box' }: { fx: FxKind; cover?: 'box' | 'page' }) {
+  if (fx === 'none') return null
+  const page = cover === 'page' ? ' aoo-fx--page' : ''
   if (fx === 'blobs') {
     return (
-      <div className="aoo-fx aoo-fx--blobs" aria-hidden="true">
+      <div className={`aoo-fx aoo-fx--blobs${page}`} aria-hidden="true">
         {[0, 1, 2].map(i => <span key={i} data-c={i} />)}
       </div>
     )
   }
   return (
-    <div className={`aoo-fx aoo-fx--${fx}`} aria-hidden="true">
+    <div className={`aoo-fx aoo-fx--${fx}${page}`} aria-hidden="true">
       {LIGHTS.map((l, i) => (
         <span
           key={i}

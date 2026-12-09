@@ -47,8 +47,8 @@ export interface CustomerPlan {
   page_size?: number
   /** page theme — owner picks per page (9 Dec 2569); default light */
   theme?: 'light' | 'dark'
-  /** moving header backdrop (components/aoo/fx-backdrop) — default bokeh */
-  hero_fx?: 'bokeh' | 'bubbles' | 'blobs'
+  /** moving page background (components/aoo/fx-backdrop) — default bubbles; no header band (owner 9 Dec) */
+  page_fx?: 'bokeh' | 'bubbles' | 'blobs' | 'none'
   intro?: { text?: string; points?: string[] }
   sections: PlanSection[]
 }

@@ -106,27 +106,25 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
 
   return (
     <div className="cust-plan" data-theme={plan.theme ?? 'light'}>
-      {/* header with a moving backdrop (bokeh by default) — the flat red band was rejected 9 Dec */}
-      <header className="cust-plan__hero">
-        <FxBackdrop fx={plan.hero_fx ?? 'bokeh'} />
-        <div className="cust-plan__hero-inner">
-          <div className="cust-plan__logos">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/pricelist/brand/agd.png" alt="AG Dragon" className="cust-plan__logo" />
-            {plan.partner_logo && (
-              <>
-                <span className="cust-plan__x">×</span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={planAsset(plan.partner_logo)} alt={plan.partner ?? ''} className="cust-plan__logo" />
-              </>
-            )}
-          </div>
-          <h1 className="cust-plan__title">{plan.title}</h1>
-          <p className="cust-plan__meta">{plan.customer}{plan.date ? ` · ${plan.date}` : ''}</p>
-        </div>
-      </header>
-
+      {/* bubbles drift up behind the whole page (owner 9 Dec: bubbles suit squishies; no header band) */}
+      <FxBackdrop fx={plan.page_fx ?? 'bubbles'} cover="page" />
       <div className="cust-plan__inner">
+        <header className="cust-plan__mast">
+        <div className="cust-plan__logos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/pricelist/brand/agd.png" alt="AG Dragon" className="cust-plan__logo" />
+          {plan.partner_logo && (
+            <>
+              <span className="cust-plan__x">×</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={planAsset(plan.partner_logo)} alt={plan.partner ?? ''} className="cust-plan__logo" />
+            </>
+          )}
+        </div>
+        <h1 className="cust-plan__title">{plan.title}</h1>
+        <p className="cust-plan__meta">{plan.customer}{plan.date ? ` · ${plan.date}` : ''}</p>
+        </header>
+
       {plan.intro && (
         <section className="cust-plan__intro">
           {plan.intro.text && <p>{plan.intro.text}</p>}

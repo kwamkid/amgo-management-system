@@ -3047,14 +3047,18 @@ button:disabled,
   /* white page + red brand band (owner 9 Dec 2569) */
   /* black page + vivid chips (owner 9 Dec 2569: white looked bare) — the system's dark tokens, scoped to this
      page, so the central table / tabs / buttons inside turn dark with it */
+  /* themes: owner picks light or dark per page (9 Dec 2569) — light = the app's own tokens on a white page */
   .cust-plan {
+    --jadore-purple: #9C1ACF; --jadore-lime: #DCF20A;
+    min-height: 100vh; background: var(--bg-surface); color: var(--fg-1); font-weight: 500;
+  }
+  .cust-plan[data-theme="dark"] {
     --bg-app: #0B0B0D; --bg-surface: #161618; --bg-sunken: #1F1F22; --bg-inverse: #F4F4F5;
     --fg-1: #FFFFFF; --fg-2: #D9D9DC; --fg-3: #A6A6AB; --fg-4: #6E6E73;
     --border-1: rgba(255,255,255,.10); --border-2: rgba(255,255,255,.18); --border-3: rgba(255,255,255,.26);
     --accent-soft: rgba(240,61,14,.22);
-    --jadore-purple: #9C1ACF; --jadore-lime: #DCF20A;
     color-scheme: dark;
-    min-height: 100vh; background: var(--bg-app); color: var(--fg-1); font-weight: 500;
+    background: var(--bg-app);
   }
   .cust-plan .data-td { font-weight: 500; }
   .cust-plan .aoo-tiles__img { background: #fff; }
@@ -3073,7 +3077,12 @@ button:disabled,
     max-width: 1200px; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-9);
     display: flex; flex-direction: column; gap: var(--s-5);
   }
-  .cust-plan__hero { background: var(--accent); color: var(--fg-on-brand); }
+  .cust-plan__hero {
+    position: relative; overflow: hidden; isolation: isolate; color: var(--fg-1);
+    background: var(--bg-surface); border-bottom: 1px solid var(--border-1);
+    --fx-0: var(--ruby-500); --fx-1: var(--jadore-purple); --fx-2: var(--sun-500); --fx-3: var(--jadore-lime);
+  }
+  .cust-plan__hero-inner { position: relative; z-index: 1; }
   .cust-plan__hero-inner {
     max-width: 1200px; margin: 0 auto; padding: var(--s-6) var(--s-4);
     display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2);
@@ -3081,11 +3090,12 @@ button:disabled,
   .cust-plan__logos {
     display: flex; align-items: center; gap: var(--s-3);
     padding: var(--s-2) var(--s-4); margin-bottom: var(--s-2); background: #fff; border-radius: var(--r-md);
+    border: 1px solid var(--border-1);
   }
   .cust-plan__logo { height: 44px; width: auto; }
   .cust-plan__x { font-size: var(--fs-h3); color: var(--fg-4); }
   .cust-plan__title { font-size: var(--fs-h2); font-weight: 700; line-height: 1.2; }
-  .cust-plan__meta { font-size: var(--fs-body); opacity: .9; }
+  .cust-plan__meta { font-size: var(--fs-body); color: var(--fg-2); }
   .cust-plan__intro {
     padding: var(--s-4); background: var(--bg-surface); border: 1px solid var(--border-2); border-radius: var(--r-lg);
     display: flex; flex-direction: column; gap: var(--s-2);
@@ -3115,5 +3125,67 @@ button:disabled,
     .cust-plan__title { font-size: var(--fs-h3); }
     .cust-plan__logo { height: 34px; }
     .cust-plan__hero-inner { padding: var(--s-4); }
+  }
+}
+
+
+/* ==========================================================================
+ *  FxBackdrop (components/aoo/fx-backdrop.tsx, owner 9 Dec 2569) — moving header backgrounds
+ *  colours come from --fx-0..3 on the parent (default: system vivid set) · sizes scale with the box
+ * ========================================================================== */
+@layer components {
+  .aoo-fx {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  }
+  .aoo-fx > span { position: absolute; display: block; border-radius: 50%; }
+  .aoo-fx > span[data-c="0"] { --fx: var(--fx-0, #F03D0E); }
+  .aoo-fx > span[data-c="1"] { --fx: var(--fx-1, #9C1ACF); }
+  .aoo-fx > span[data-c="2"] { --fx: var(--fx-2, #FFD000); }
+  .aoo-fx > span[data-c="3"] { --fx: var(--fx-3, #DCF20A); }
+
+  /* bokeh: soft out-of-focus lights drifting */
+  .aoo-fx--bokeh > span {
+    left: var(--x); top: var(--y);
+    width: calc(var(--s) * 1vw + 40px); aspect-ratio: 1; translate: -50% -50%;
+    /* a lens disc: solid centre, soft rim */
+    background: radial-gradient(circle, var(--fx) 0 52%, transparent 71%);
+    opacity: .42; filter: blur(3px); mix-blend-mode: multiply;
+    animation: aoo-fx-drift var(--t) ease-in-out var(--d) infinite alternate;
+  }
+  @keyframes aoo-fx-drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(3vw, -2vw) scale(1.15); }
+  }
+
+  /* bubbles: round bubbles rising from the bottom */
+  .aoo-fx--bubbles > span {
+    left: var(--x); bottom: -30%;
+    width: calc(var(--s) * .45vw + 16px); aspect-ratio: 1;
+    background: radial-gradient(circle at 30% 30%, #fff 0 12%, var(--fx) 13% 100%);
+    opacity: .7;
+    animation: aoo-fx-rise var(--t) linear var(--d) infinite;
+  }
+  @keyframes aoo-fx-rise {
+    from { transform: translateY(0); opacity: 0; }
+    10%  { opacity: .75; }
+    to   { transform: translateY(-160%) translateY(-260px); opacity: 0; }
+  }
+
+  /* blobs: three big colour blobs slowly changing shape */
+  .aoo-fx--blobs > span {
+    width: 45vw; max-width: 520px; aspect-ratio: 1; filter: blur(40px); opacity: .45;
+    background: var(--fx); border-radius: 42% 58% 60% 40% / 45% 40% 60% 55%;
+    animation: aoo-fx-morph 16s ease-in-out infinite alternate;
+  }
+  .aoo-fx--blobs > span[data-c="0"] { left: -10%; top: -40%; }
+  .aoo-fx--blobs > span[data-c="1"] { left: 35%; top: 10%; animation-delay: -5s; }
+  .aoo-fx--blobs > span[data-c="2"] { right: -10%; top: -30%; animation-delay: -9s; }
+  @keyframes aoo-fx-morph {
+    from { transform: translate(0, 0) rotate(0); border-radius: 42% 58% 60% 40% / 45% 40% 60% 55%; }
+    to   { transform: translate(4vw, 2vw) rotate(40deg); border-radius: 60% 40% 38% 62% / 55% 60% 40% 45%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aoo-fx > span { animation: none; }
   }
 }

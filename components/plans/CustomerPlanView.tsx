@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import { LayoutGrid, Table2 } from 'lucide-react'
 import {
-  DataGrid, type DataGridColumn, ExportMenu, ItemTiles, Lightbox, type LightboxItem, UnderlineTabs,
+  DataGrid, type DataGridColumn, ExportMenu, FxBackdrop, ItemTiles, Lightbox, type LightboxItem, UnderlineTabs,
 } from '@/components/aoo'
 import Segmented from '@/components/shared/Segmented'
 import { DEFAULT_RECORDS_PER_PAGE } from '@/components/aoo/data-table'
@@ -105,9 +105,10 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
   const totalPages = Math.max(1, Math.ceil(section.items.length / perPage))
 
   return (
-    <div className="cust-plan">
-      {/* red brand band across the page: logos sit on a white plate (the AGD logo is red) */}
+    <div className="cust-plan" data-theme={plan.theme ?? 'light'}>
+      {/* header with a moving backdrop (bokeh by default) — the flat red band was rejected 9 Dec */}
       <header className="cust-plan__hero">
+        <FxBackdrop fx={plan.hero_fx ?? 'bokeh'} />
         <div className="cust-plan__hero-inner">
           <div className="cust-plan__logos">
             {/* eslint-disable-next-line @next/next/no-img-element */}

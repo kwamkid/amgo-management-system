@@ -45,6 +45,10 @@ export interface CustomerPlan {
   partner?: string
   partner_logo?: string
   page_size?: number
+  /** page theme — owner picks per page (9 Dec 2569); default light */
+  theme?: 'light' | 'dark'
+  /** moving header backdrop (components/aoo/fx-backdrop) — default bokeh */
+  hero_fx?: 'bokeh' | 'bubbles' | 'blobs'
   intro?: { text?: string; points?: string[] }
   sections: PlanSection[]
 }

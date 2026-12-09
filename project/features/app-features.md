@@ -3,7 +3,8 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (16)
+**Contents** (17)
+- Website fleet: aoosite sites — since 2026-12-09
 - OCPB labels: price line, brand filter, extra staff — 2026-12-03
 - Morning brief page (สรุปเช้า) — since 2026-12-02
 - Price list index (ใบราคา) — since 2026-12-02
@@ -23,6 +24,12 @@
 <!-- /toc -->
 
 ---
+
+## Website fleet: aoosite sites — since 2026-12-09
+- **What it does:** a site in the fleet can be marked WordPress or aoosite (our Next.js sites on Vercel). aoosite sites stay on the list with an aoosite tag and keep uptime, domain and SSL expiry checks, but get no plugin update, malware scan or backup jobs and drop out of the fleet counts.
+- **Uses:** web_sites.platform · /websites · /websites/jobs.
+- **Limits:** the platform is set in the database (no switch on the page yet).
+- **Package:** internal, not sold.
 
 ## OCPB labels: price line, brand filter, extra staff — 2026-12-03
 - **What it does:** every OCPB (สคบ.) label now prints "ตรวจสอบราคา ณ จุดขาย" instead of a price (price is no longer required). Merged rounds (Hape + J'adore) get a brand switch above the grid so one brand can be ticked and printed alone. Named staff outside admin/manager (Guide) can open the labels page.

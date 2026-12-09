@@ -100,6 +100,17 @@ thead th{color:var(--brand)}
 @media (max-width:600px){:root{--logo:34px;--media:140px}h1{font-size:var(--fs-h3)}.wrap{padding:var(--s-4) var(--s-3) var(--s-5)}}
 .m-meta,.m-price{display:none}
 td.qty{font-weight:700;color:var(--brand)}.m-qty{font-weight:700;color:var(--brand)}
+.gallery.full{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));overflow:visible}
+.gallery.full img{width:100%;height:auto}
+.bar.sec-dl{margin-top:var(--s-3)}
+@media (min-width:601px){.qcols th,.qcols td{padding-left:var(--s-2);padding-right:var(--s-2)}.qcols td.name{min-width:180px}}
+tr.pg-off{display:none}
+.pager{display:flex;flex-wrap:wrap;gap:var(--s-1);justify-content:center;margin-top:var(--s-3)}
+.pager:empty{display:none}
+.pager button{font:inherit;min-width:40px;padding:var(--s-2) var(--s-3);border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);cursor:pointer}
+.pager button[aria-current=page]{background:var(--brand);border-color:var(--brand);color:var(--card);font-weight:700}
+.bar.tabs a.tab .label{font-size:var(--fs-body);font-weight:600}
+.masthead .x{font-size:var(--fs-h3);color:var(--muted)}.company-logo.partner{max-width:220px;object-fit:contain}
 /* Phone: each row becomes a card like aoo's product list — big picture left; name, spec, # · code · barcode, price + status right (owner 2026-12-06) */
 @media (max-width:700px){:root{--thumb:88px}.catmenu.m-only{display:inline-block}.filters{margin-left:0;justify-content:flex-start}
 .table{overflow:visible}.table table,.table tbody{display:block}.table thead{display:none}

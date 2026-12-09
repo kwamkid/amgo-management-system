@@ -96,27 +96,30 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
 
   return (
     <div className="cust-plan">
-      <div className="cust-plan__inner">
-      <header className="cust-plan__mast">
-        <div className="cust-plan__logos">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/pricelist/brand/agd.png" alt="AG Dragon" className="cust-plan__logo" />
-          {plan.partner_logo && (
-            <>
-              <span className="cust-plan__x">×</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={planAsset(plan.partner_logo)} alt={plan.partner ?? ''} className="cust-plan__logo" />
-            </>
-          )}
+      {/* red brand band across the page: logos sit on a white plate (the AGD logo is red) */}
+      <header className="cust-plan__hero">
+        <div className="cust-plan__hero-inner">
+          <div className="cust-plan__logos">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/pricelist/brand/agd.png" alt="AG Dragon" className="cust-plan__logo" />
+            {plan.partner_logo && (
+              <>
+                <span className="cust-plan__x">×</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={planAsset(plan.partner_logo)} alt={plan.partner ?? ''} className="cust-plan__logo" />
+              </>
+            )}
+          </div>
+          <h1 className="cust-plan__title">{plan.title}</h1>
+          <p className="cust-plan__meta">{plan.customer}{plan.date ? ` · ${plan.date}` : ''}</p>
         </div>
-        <h1 className="cust-plan__title">{plan.title}</h1>
-        <p className="cust-plan__meta">{plan.customer}{plan.date ? ` · ${plan.date}` : ''}</p>
       </header>
 
+      <div className="cust-plan__inner">
       {plan.intro && (
         <section className="cust-plan__intro">
           {plan.intro.text && <p>{plan.intro.text}</p>}
-          {plan.intro.points?.length ? <ul>{plan.intro.points.map((p, i) => <li key={i}>{p}</li>)}</ul> : null}
+          {plan.intro.points?.length ? <ol>{plan.intro.points.map((p, i) => <li key={i}>{p}</li>)}</ol> : null}
         </section>
       )}
 

@@ -3031,30 +3031,41 @@ button:disabled,
   .aoo-tiles__empty { padding: var(--s-8) 0; text-align: center; color: var(--fg-3); }
 
   /* Customer plan page (components/plans/CustomerPlanView.tsx · /p/…) */
-  /* plain white page (owner 9 Dec 2569: no tinted backgrounds, white or black only) */
+  /* white page + red brand band (owner 9 Dec 2569) */
   .cust-plan { min-height: 100vh; background: var(--bg-surface); color: var(--fg-1); }
   .cust-plan__inner {
     max-width: 1200px; margin: 0 auto; padding: var(--s-6) var(--s-4) var(--s-9);
     display: flex; flex-direction: column; gap: var(--s-5);
   }
-  .cust-plan__mast { display: flex; flex-direction: column; gap: var(--s-2); }
-  .cust-plan__logos { display: flex; align-items: center; gap: var(--s-3); }
+  .cust-plan__hero { background: var(--accent); color: var(--fg-on-brand); }
+  .cust-plan__hero-inner {
+    max-width: 1200px; margin: 0 auto; padding: var(--s-6) var(--s-4);
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2);
+  }
+  .cust-plan__logos {
+    display: flex; align-items: center; gap: var(--s-3);
+    padding: var(--s-2) var(--s-4); margin-bottom: var(--s-2); background: var(--bg-surface); border-radius: var(--r-md);
+  }
   .cust-plan__logo { height: 44px; width: auto; }
   .cust-plan__x { font-size: var(--fs-h3); color: var(--fg-4); }
   .cust-plan__title { font-size: var(--fs-h2); font-weight: 700; line-height: 1.2; }
-  .cust-plan__meta { font-size: var(--fs-body); color: var(--fg-3); }
+  .cust-plan__meta { font-size: var(--fs-body); opacity: .9; }
   .cust-plan__intro {
     padding: var(--s-4); background: var(--bg-surface); border: 1px solid var(--border-2); border-radius: var(--r-lg);
     display: flex; flex-direction: column; gap: var(--s-2);
   }
-  .cust-plan__intro ul { padding-left: var(--s-5); list-style: disc; display: flex; flex-direction: column; gap: var(--s-1); color: var(--fg-2); }
+  .cust-plan__intro ol { padding-left: var(--s-5); list-style: decimal; display: flex; flex-direction: column; gap: var(--s-1); color: var(--fg-2); }
   .cust-plan__section { display: flex; flex-direction: column; gap: var(--s-4); }
   .cust-plan__h2 { font-size: var(--fs-h3); font-weight: 600; }
   .cust-plan__note { padding: var(--s-3) var(--s-4); background: var(--bg-surface); border: 1px solid var(--border-2); border-radius: var(--r-md); color: var(--fg-1); }
   .cust-plan__media { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--s-4); }
   .cust-plan__media figure { display: flex; flex-direction: column; gap: var(--s-2); }
-  .cust-plan__media button { display: block; width: 100%; cursor: zoom-in; border-radius: var(--r-md); overflow: hidden; background: var(--bg-app); }
-  .cust-plan__media img { width: 100%; height: auto; display: block; }
+  /* same box for every picture (PDQ boxes are portrait, product packshots square) so a row lines up */
+  .cust-plan__media button {
+    display: block; width: 100%; aspect-ratio: 631 / 800; cursor: zoom-in;
+    border: 1px solid var(--border-1); border-radius: var(--r-md); overflow: hidden; background: var(--bg-surface);
+  }
+  .cust-plan__media img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .cust-plan__media figcaption { font-size: var(--fs-caption); color: var(--fg-3); text-align: center; }
   .cust-plan__bar { display: flex; justify-content: flex-end; }
   .cust-plan__thumb { display: block; width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--r-sm); overflow: hidden; background: var(--bg-app); cursor: zoom-in; }
@@ -3068,5 +3079,6 @@ button:disabled,
     .cust-plan__inner { padding-top: var(--s-4); }
     .cust-plan__title { font-size: var(--fs-h3); }
     .cust-plan__logo { height: 34px; }
+    .cust-plan__hero-inner { padding: var(--s-4); }
   }
 }

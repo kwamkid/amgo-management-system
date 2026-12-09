@@ -1,6 +1,7 @@
 <!-- toc -->
-**Contents** (2)
+**Contents** (3)
 - 🟣 J'adore launch + B2S paperwork (AGD) — 2026-11-22
+- 🟣 J'adore store placement + plan pages — 2026-12-09, commits b44877b 04a28bc 169c6f4
 - Resume note
 <!-- /toc -->
 
@@ -27,7 +28,7 @@ Done this session (files in `01-AGD/02-hape/media/jadore/_brand/social/`): logo 
 - [x] 2026-11-23 marketing budget ฿250k/3 months + agent terms 40/30 approved; market sales check (Shopee ฿150–500: top 45 listings ≈ 3,400 pcs/month, NeeDoh Glitter & Glow ฿219 = 361/m) filed in AGD jadore.md; test reports filed; media re-sorted to `<code name>/photos/{packshot,packshot-png,lifestyle,ai-model}`; 10 AI watermarks removed; new FB cover sized (`_brand/social/jadore-fb-cover-three-girls-1-1640x624.jpg`).
 - [ ] รอคุณแอม: send the POSM confirm email to Alina (draft `01-AGD/02-hape/.ai/5-partners/hape-hq/emails/2026-11-23-agd-jadore-posm-confirm.md`: small/long/Try Me 50 each + floor display #854598 ×5 + light-up stand ×60 = $1,603.50) → then mark sent in they-owe H18 and wait for item codes/CBM + floor-display designs.
 - [ ] รอคุณแอม: C2 reorder — Claude recommends Cloud Dino & Unicorn (most), Spiky Orb, 3PK (all 0 refill left); hold Glitter Cloud (1,001 refill left) and Magic/Fun/Gum/Glow (516 each) until 4–6 weeks of real sales; check Hape stock first.
-- [ ] รอคุณแอม: give Glitter Cloud a full PDQ (22) in top stores (Paragon/Central/big B2S) from refill stock? — change on http://localhost:3002/import/distribution?r=C1-hape (table import_distributions is live but still empty; that page belongs to another session).
+- [x] 2026-12-09 superseded: plan saved in import_distributions (Central/The Mall 2 mixed PDQ, Glitter 12 + Fun Cube 12 box). Was: รอคุณแอม: give Glitter Cloud a full PDQ (22) in top stores (Paragon/Central/big B2S) from refill stock? — change on http://localhost:3002/import/distribution?r=C1-hape (table import_distributions is live but still empty; that page belongs to another session).
 - [ ] Sort `01-AGD/02-hape/media/Unconfirmed 748180.crdownload` once Chrome finishes (was still downloading 2026-11-23 12:39).
 - [ ] รอคุณแอม: new FB cover shows the orange donut = Donut Dough 854559 (cancelled from C1) — keep, or swap to an image with only C1 SKUs / regenerate; offered: make 1080×1350 + story sizes from `mix_ai_three-girls-blue-1` to match the cover.
 - [ ] Two cleaned AI images still have one tiny white speck: `852434_ai_mountain-hike-1.png` (on the mountain, bottom right) · `852421_ai_gym-2.png` (next to hair) — Canva Magic Eraser before use.
@@ -35,11 +36,23 @@ Done this session (files in `01-AGD/02-hape/media/jadore/_brand/social/`): logo 
 - [x] 2026-12-06 aoo import file 1 (products, 8 products / 34 rows, SKU = Hape colour SKU, barcode = UPC, price 199 / 3PK 499, brand "J'adore", no category/images) built with aoocommerce's own createProductTemplate → `01-AGD/02-hape/2026/01-order-forms/C1-jadore/2026-12-06-aoo-1-products-jadore.xlsx`. Owner chose: qty = invoice INV-2626583 (not counted), warehouse = main, owner uploads files himself (Claude may not use aoocommerce DB keys).
 - [x] 2026-12-07 J'adore C1 live in aoo: owner uploaded products + per-colour stock himself; verified via scripts/aoo-live.mjs (main warehouse RAMA2): 34 SKUs = price-list qty exactly, 8,640 pcs + 120 3PK = INV-2626583. Per-colour split is Hape PDQ ratio (invoice is per model) — adjust only if the warehouse count differs.
 
+## 🟣 J'adore store placement + plan pages — 2026-12-09, commits b44877b 04a28bc 169c6f4
+- [x] Single squish retail ฿199→฿189: SRP Calculator 32 rows · aoo 33 SKUs (applied by aoocommerce-dd, owner approved, verified via aoo MCP) · price lists hape/all + hape/b2s/pricelist-toys rebuilt — b44877b
+- [x] Distribution plan saved in amgo `import_distributions` (C1-hape, J'adore): Paragon → Central 20 (tiers A5/B8/C7) → The Mall 8 → B2S 20 (tier 1 = 10) → BeTrend 7 → ABC 4; Central/The Mall 2 mixed PDQ (A Glitter 12 + Fun 12 · B Glow 8 Spiky 3 Magic 4 Gum 4 Dino 3); B2S 3 PDQ, Spiky 3; 3PK 2 only tier 1 + The Mall. Detail in `01-AGD/02-hape/.ai/jadore.md` (2026-12-09 bullets)
+- [x] Warehouse packing sheet with logo tabs (Central · The Mall · B2S · Paragon): `01-AGD/02-hape/2026/01-order-forms/C1-jadore/2026-12-09-jadore-pdq-packing.html` (generator was in session scratchpad — not kept)
+- [x] Customer plan pages hape/central/jadore-plan + hape/b2s/jadore-plan (register tab, tier tabs, PDQ pictures, AGD × partner) via build.py new options — b44877b 04a28bc 169c6f4
+- [ ] Rebuild the customer plan pages as an amgo app page with central components (owner 2026-12-09, chosen: port aoocommerce's full DataTable): column resize · rows per page · pagination · central Export button (Excel + CSV icon, replaces the two long download buttons) · central table|picture switch · small underline tabs with the count on the same line · masthead AGD × partner logo, no company text · PDQ pictures full width · register tab first. Port list (~2.8k lines): aoocommerce `components/ui/DataTable.tsx` (next-intl → amgo strings) + `app/components/Pagination.tsx` + `app/components/ColumnSettingsDropdown.tsx` + `lib/useColumnToggle.ts` + `lib/numeric-input.ts` + `components/ui/{FormSelect,Tooltip,HelpHint,ExportImportButton}.tsx` + `lib/icons`; read aoo-techstack `ui/DATATABLE.md` first; dnd-kit already in amgo; check users of amgo `components/shared/DataTable.tsx` before replacing. New public route (proxy allow-list) e.g. `/p/hape/<who>/<page>` reading the list JSON `01-AGD/02-hape/2026/05-our-pricelist/customer/{central,b2s}-jadore-plan.json` (build.py could write a copy to `public/pricelist/data/`).
+- [ ] After the app page: point `lib/constants/priceLists.ts` rows to the new URL + `.html` → new URL in `PAGE_MOVES` (next.config).
+- [ ] Not pushed: b44877b · 04a28bc · 169c6f4 (static plan pages + price 189 in price lists) — owner decides /push; better after the app page if the links are not sent yet.
+- [ ] รอคุณแอม: real branch names per tier — Central A (5) / B (8) / C (7), B2S tier 1 (10) / tier 2 (10), The Mall 8 — then rename rows in import_distributions + packing sheet + plan pages.
+- [ ] รอคุณแอม: Excel price file `01-AGD/02-hape/2026/05-our-pricelist/jadore/2026-12-jadore-pricelist-C1.xlsx` still shows ฿199 (no openpyxl in system python3; use /usr/local/bin/python3).
+- [ ] Optional (offered): The Mall customer plan page; BeTrend/ABC Spiky down to 3 like Central/B2S; 20 spare 3PK for refills.
+
 ## Resume note
-Resume at: owner actions — send the POSM confirm email (draft ready), decide C2 reorder + KPI targets; paste the web handoff into the aoosite chat (gift hub + articles + /brand/jadore/, live early Dec).
+Resume at: the unticked "Rebuild the customer plan pages as an amgo app page" item — nothing ported yet.
 ### State
-Notes only in git. Outputs in AGD Dropbox: marketing page, social files `02-hape/media/jadore/_brand/social/`, test reports `02-hape/2026/05-test-reports/jadore/`. Duplicates/zips moved to macOS Trash `jadore-dups-1239`. OpenCV venv for inpainting only in session scratchpad (temporary).
+Static pages committed (3 commits above, unpushed). build.py (AGD `.ai/system/tools/pricelist/`) now has opt-in keys: item `qty` · section `qty_cols` · `brand_tabs:false` · `page_size` · `media_full` · section `xlsx` · `partner_logo`; masthead company text removed for all lists. Other chats' uncommitted files in project/ (CATALOG, devplan, ideas, learning/general) — not ours.
 ### Gotchas
-Kanit/Prompt fonts in ~/Library/Fonts are 0-byte → IBMPlexSansThai for images. All C1 SKUs now have PASS test reports — "all SKUs tested" allowed; 3PK 854970 report = ASTM F963-1,2 only. "jadore" search mixes with Dior perfume. Main Hape contact = Alina. All J'adore squish = TPR. Budget ฿250k is per 3 months (owner once misread it as per month). Shopee search needs login; Lazada catalog `?ajax=true` JSON works logged out.
+build.py *.json also hits catalogue-2027.json (not a list → KeyError): pass files explicitly. localhost:4780 does not serve dot-folders (`.ai/`) — use the 2026/07-partner-plans logos copy. Headless Chrome at 390 px clips text on every price-list page (render quirk, not the page). Owner rule: logos not text (memory logos-not-text).
 ### Read first
-`01-AGD/02-hape/.ai/jadore.md` (bullets 2026-11-23) · `5-partners/hape-hq/they-owe.md` H18 · `3-marketing/jadore-marketing.html`
+`01-AGD/02-hape/.ai/jadore.md` 2026-12-09 bullets · aoo-techstack `ui/DATATABLE.md` · aoocommerce `components/ui/DataTable.tsx`

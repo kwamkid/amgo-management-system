@@ -21,11 +21,13 @@ export interface UnderlineTabsProps {
   ariaLabel?: string
   /** right-side slot (e.g. Export button) */
   right?: ReactNode
+  /** underline (default) · boxed = each tab its own tinted box, active one solid (owner 9 Dec, plan pages) */
+  variant?: 'underline' | 'boxed'
 }
 
-export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right }: UnderlineTabsProps) {
+export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right, variant = 'underline' }: UnderlineTabsProps) {
   return (
-    <div className="aoo-utabs">
+    <div className="aoo-utabs" data-variant={variant}>
       <div className="aoo-utabs__list" role="tablist" aria-label={ariaLabel}>
         {tabs.map(t => (
           <button
@@ -38,7 +40,7 @@ export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right }: Under
           >
             {t.icon}
             <span>{t.label}</span>
-            {t.count != null && <span className="aoo-utabs__count">{t.count}</span>}
+            {t.count != null && <span className="aoo-utabs__count">({t.count})</span>}
           </button>
         ))}
       </div>

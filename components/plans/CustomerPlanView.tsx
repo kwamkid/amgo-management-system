@@ -106,8 +106,8 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
 
   return (
     <div className="cust-plan" data-theme={plan.theme ?? 'light'}>
-      {/* bubbles drift up behind the whole page (owner 9 Dec: bubbles suit squishies; no header band) */}
-      <FxBackdrop fx={plan.page_fx ?? 'bubbles'} cover="page" />
+      {/* optional moving background — off by default (owner 9 Dec: plain page) */}
+      <FxBackdrop fx={plan.page_fx ?? 'none'} cover="page" />
       <div className="cust-plan__inner">
         <header className="cust-plan__mast">
         <div className="cust-plan__logos">
@@ -134,6 +134,7 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
 
       <UnderlineTabs
         ariaLabel="ส่วนของแผน"
+        variant="boxed"
         value={section.id}
         onChange={v => { setTab(v); setPage(1) }}
         tabs={plan.sections.map(s => ({ value: s.id, label: s.tab || s.title, count: s.items.length }))}

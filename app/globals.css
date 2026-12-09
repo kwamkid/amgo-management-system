@@ -3028,6 +3028,16 @@ button:disabled,
   .aoo-utabs__count { font-size: var(--fs-caption); color: var(--fg-3); font-weight: 500; }
   .aoo-utabs__tab[aria-selected="true"] .aoo-utabs__count { color: var(--accent); }
   .aoo-utabs__right { flex-shrink: 0; padding-bottom: var(--s-2); }
+  /* boxed: every tab its own tinted box, active = solid accent with white text */
+  .aoo-utabs[data-variant="boxed"] { border-bottom: 0; }
+  .aoo-utabs[data-variant="boxed"] .aoo-utabs__list { gap: var(--s-2); padding-bottom: 2px; }
+  .aoo-utabs[data-variant="boxed"] .aoo-utabs__tab {
+    margin: 0; padding: var(--s-2) var(--s-4); border: 1px solid var(--border-2); border-radius: var(--r-md);
+    background: var(--bg-sunken); color: var(--fg-1);
+  }
+  .aoo-utabs[data-variant="boxed"] .aoo-utabs__tab:hover:not([aria-selected="true"]) { border-color: var(--border-3); }
+  .aoo-utabs[data-variant="boxed"] .aoo-utabs__tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--fg-on-brand); }
+  .aoo-utabs[data-variant="boxed"] .aoo-utabs__tab[aria-selected="true"] .aoo-utabs__count { color: var(--fg-on-brand); }
 
   /* ItemTiles (components/aoo/item-tiles.tsx) — picture side of a table | picture switch */
   .aoo-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s-3); }
@@ -3081,11 +3091,14 @@ button:disabled,
     display: flex; flex-direction: column; gap: var(--s-5);
   }
   /* title block on the page itself (no header band — owner 9 Dec) */
-  .cust-plan__mast { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  /* title block = its own section, closed by a divider (no frame around the logos) */
+  .cust-plan__mast {
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2);
+    padding-bottom: var(--s-5); border-bottom: 1px solid var(--border-2);
+  }
   .cust-plan__logos {
     display: flex; align-items: center; gap: var(--s-3);
-    padding: var(--s-2) var(--s-4); margin-bottom: var(--s-2); background: #fff; border-radius: var(--r-md);
-    border: 1px solid var(--border-1);
+    margin-bottom: var(--s-2);
   }
   .cust-plan__logo { height: 44px; width: auto; }
   .cust-plan__x { font-size: var(--fs-h3); color: var(--fg-4); }

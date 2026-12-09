@@ -62,4 +62,20 @@ export const PRICE_LISTS: PriceListLink[] = [
     href: '/hape/central/forecast-2026-12.html',
     kind: 'other',
   },
+  {
+    brands: ['jadore'],
+    title: "แผนวางสินค้า J'adore ล็อตแรก (แยกเทียร์ · จำนวนต่อสาขา)",
+    audience: 'Central · 20 สาขา',
+    href: '/hape/central/jadore-plan.html',
+    xlsx: '/hape/central/jadore-plan.xlsx',
+    kind: 'pricelist',
+  },
+  {
+    brands: ['jadore'],
+    title: "แผนวางสินค้า J'adore ล็อตแรก (แยกเทียร์ · จำนวนต่อสาขา)",
+    audience: 'B2S · 20 สาขา',
+    href: '/hape/b2s/jadore-plan.html',
+    xlsx: '/hape/b2s/jadore-plan.xlsx',
+    kind: 'pricelist',
+  },
 ]

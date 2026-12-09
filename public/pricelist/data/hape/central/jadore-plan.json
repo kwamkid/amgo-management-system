@@ -583,6 +583,11 @@
    "media": [
     {
      "type": "image",
+     "src": "media/jadore/plan-pdq-real.jpg",
+     "caption": "กล่อง PDQ ของจริง (ตัวอย่าง Fun Cube) · กล่องสินค้ายืนเรียงหันหน้าออก แถว 1 อยู่หน้าสุด"
+    },
+    {
+     "type": "image",
      "src": "media/jadore/plan-std-a.jpg",
      "caption": "กล่อง A · ตัวเด่น"
     },
@@ -1002,6 +1007,11 @@
    "media": [
     {
      "type": "image",
+     "src": "media/jadore/plan-pdq-real.jpg",
+     "caption": "กล่อง PDQ ของจริง (ตัวอย่าง Fun Cube) · กล่องสินค้ายืนเรียงหันหน้าออก แถว 1 อยู่หน้าสุด"
+    },
+    {
+     "type": "image",
      "src": "media/jadore/plan-std-a.jpg",
      "caption": "กล่อง A · ตัวเด่น"
     },
@@ -1401,6 +1411,11 @@
    "brand": "jadore",
    "note": "ต่อสาขา: 2 กล่อง PDQ · 46 ชิ้น · มูลค่าขายปลีก ≈ ฿8,694/สาขา · 7 สาขา รวม 322 ชิ้น",
    "media": [
+    {
+     "type": "image",
+     "src": "media/jadore/plan-pdq-real.jpg",
+     "caption": "กล่อง PDQ ของจริง (ตัวอย่าง Fun Cube) · กล่องสินค้ายืนเรียงหันหน้าออก แถว 1 อยู่หน้าสุด"
+    },
     {
      "type": "image",
      "src": "media/jadore/plan-std-a.jpg",

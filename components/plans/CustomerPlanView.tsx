@@ -96,6 +96,7 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
 
   return (
     <div className="cust-plan">
+      <div className="cust-plan__inner">
       <header className="cust-plan__mast">
         <div className="cust-plan__logos">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -211,6 +212,8 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
           />
         )}
       </section>
+
+      </div>
 
       {zoom && (
         <Lightbox

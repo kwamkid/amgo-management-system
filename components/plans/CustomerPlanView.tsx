@@ -16,6 +16,16 @@ import type { ExportSheet } from '@/lib/utils/tableExport'
 
 const baht = (n?: number) => (n == null ? '' : `฿${n.toLocaleString()}`)
 
+/** Quantity as a vivid chip — one colour per quantity column (tier 1/2/3/total), `.cust-plan__qty[data-c]` */
+function Qty({ n, c, label }: { n?: number; c: number; label?: string }) {
+  return (
+    <span className="cust-plan__qty" data-c={c % 4}>
+      {label && <span className="cust-plan__qty-label">{label}</span>}
+      {n ?? '–'}
+    </span>
+  )
+}
+
 /** Quantity columns of a section: `qty_cols` (register: per tier + total) or one per-branch column */
 function qtyColumns(plan: CustomerPlan, s: PlanSection): { key: string; label: string; get: (i: PlanItem) => number | undefined }[] {
   if (s.qty_cols?.length) {
@@ -77,17 +87,17 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
       sortValue: i => i.name,
       render: i => (
         <div>
-          <div>{i.name}</div>
+          <div className="cust-plan__name">{i.name}</div>
           {i.detail && <div className="cust-plan__sub">{i.detail}</div>}
         </div>
       ),
     },
     { key: 'price', label: 'ราคาขายปลีก', align: 'right', defaultWidth: 110, render: i => baht(i.price) },
     { key: 'status', label: 'สถานะ', defaultWidth: 100, defaultVisible: false, render: i => i.status },
-    ...qcols.map<DataGridColumn<PlanItem>>(q => ({
+    ...qcols.map<DataGridColumn<PlanItem>>((q, qi) => ({
       key: q.key, label: q.label, align: 'right', defaultWidth: 100,
       sortValue: i => q.get(i),
-      render: i => <span className="cust-plan__qty">{q.get(i) ?? '–'}</span>,
+      render: i => <Qty n={q.get(i)} c={qi} />,
     })),
   // eslint-disable-next-line react-hooks/exhaustive-deps -- openItem only reads the section
   ], [qcols, itemZoom])
@@ -191,10 +201,10 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
                   </button>
                 )}
                 <div className="cust-plan__card-body">
-                  <div>{i.name}</div>
-                  <div className="cust-plan__sub">SKU {i.sku}{i.barcode ? ` · ${i.barcode}` : ''}</div>
-                  <div className="cust-plan__sub">
-                    {[baht(i.price), ...qcols.map(q => `${q.label} ${q.get(i) ?? '–'}`)].filter(Boolean).join(' · ')}
+                  <div className="cust-plan__name">{i.name}</div>
+                  <div className="cust-plan__sub">SKU {i.sku}{i.barcode ? ` · ${i.barcode}` : ''} · {baht(i.price)}</div>
+                  <div className="cust-plan__chips">
+                    {qcols.map((q, qi) => <Qty key={q.key} n={q.get(i)} c={qi} label={qcols.length > 1 ? q.label : undefined} />)}
                   </div>
                 </div>
               </div>
@@ -206,10 +216,11 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
               id: i.sku,
               img: planAsset(i.img),
               title: i.name,
-              value: qcols.length === 1 ? qcols[0].get(i) : undefined,
               lines: [
-                `SKU ${i.sku}${i.barcode ? ` · ${i.barcode}` : ''}`,
-                [baht(i.price), ...(qcols.length > 1 ? qcols.map(q => `${q.label} ${q.get(i) ?? '–'}`) : [])].filter(Boolean).join(' · '),
+                `SKU ${i.sku} · ${baht(i.price)}`,
+                <span key="q" className="cust-plan__chips">
+                  {qcols.map((q, qi) => <Qty key={q.key} n={q.get(i)} c={qi} label={qcols.length > 1 ? q.label : undefined} />)}
+                </span>,
               ],
               onImageClick: () => openItem(i),
             }))}

@@ -51,6 +51,29 @@ export interface CustomerPlan {
   page_fx?: 'bokeh' | 'bubbles' | 'blobs' | 'none'
   intro?: { text?: string; points?: string[] }
   sections: PlanSection[]
+  /** Central's ONE New SKU form, filled by scripts/central-sku-form.mjs → offered in the Export menu */
+  central_form?: CentralForm
+}
+
+export interface CentralForm {
+  /** Central's .xlsm template (AGD 20-accounts/central/forms/) */
+  template: string
+  /** output under public/pricelist/ */
+  out: string
+  label: string
+  /** section whose items go in the form (default register) */
+  section?: string
+  vendor: number
+  dept: number
+  sub_dept: number
+  class: number
+  sub_class: number
+  brand6?: string
+  brand2?: string
+  buyer?: string
+  staff_disc?: string
+  gp?: number
+  th_prefix?: string
 }
 
 export const PLAN_ASSET_BASE = '/pricelist/'

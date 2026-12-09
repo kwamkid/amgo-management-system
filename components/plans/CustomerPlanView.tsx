@@ -166,7 +166,11 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
 
         {/* table tools sit right above the table: Export + table | picture */}
         <div className="cust-plan__bar">
-          <ExportMenu fileName={plan.path.split('/').join('-')} sheets={() => exportSheets(plan, section)} />
+          <ExportMenu
+            fileName={plan.path.split('/').join('-')}
+            sheets={() => exportSheets(plan, section)}
+            files={plan.central_form ? [{ label: plan.central_form.label, href: planAsset(plan.central_form.out)! }] : []}
+          />
           <Segmented
             value={view}
             onChange={v => setView(v as 'table' | 'tiles')}

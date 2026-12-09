@@ -15,9 +15,18 @@ export interface ExportMenuProps {
   sheets: ExportSheet<any>[] | (() => ExportSheet<any>[])
   label?: string
   disabled?: boolean
+  /** ready-made files listed first, e.g. a customer's own template (Central ONE SKU form) */
+  files?: { label: string; href: string }[]
 }
 
-export function ExportMenu({ fileName, sheets, label = 'Export', disabled }: ExportMenuProps) {
+function download(href: string) {
+  const a = document.createElement('a')
+  a.href = href
+  a.download = href.split('/').pop() ?? ''
+  a.click()
+}
+
+export function ExportMenu({ fileName, sheets, label = 'Export', disabled, files = [] }: ExportMenuProps) {
   const [busy, setBusy] = useState(false)
   const run = async (format: ExportFormat) => {
     setBusy(true)
@@ -32,6 +41,7 @@ export function ExportMenu({ fileName, sheets, label = 'Export', disabled }: Exp
       label={label}
       minWidth={170}
       items={[
+        ...files.map(f => ({ label: f.label, icon: 'FileSpreadsheet' as const, onSelect: () => download(f.href) })),
         { label: 'Excel (.xlsx)', icon: 'FileSpreadsheet', onSelect: () => void run('xlsx') },
         { label: 'CSV (.csv)', icon: 'FileText', onSelect: () => void run('csv') },
       ]}

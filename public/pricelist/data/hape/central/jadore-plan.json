@@ -1814,5 +1814,19 @@
  "brand_tabs": false,
  "page_size": 20,
  "partner": "Central",
- "partner_logo": "brand/partner-central.svg"
+ "partner_logo": "brand/partner-central.svg",
+ "central_form": {
+  "template": "~/Dropbox/99.1-CoWork-Project/01-AGD/20-accounts/central/forms/ONE-New-SKU-form-V23.2-consignment.xlsm",
+  "out": "files/hape/central/jadore-central-sku-form.xlsm",
+  "label": "แบบฟอร์ม Central (ONE SKU .xlsm)",
+  "section": "register",
+  "vendor": 161856,
+  "dept": 9,
+  "sub_dept": 907,
+  "class": 101,
+  "sub_class": 19,
+  "brand6": "",
+  "brand2": "",
+  "th_prefix": "สกุชชี่"
+ }
 }

@@ -128,7 +128,6 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
         value={section.id}
         onChange={v => { setTab(v); setPage(1) }}
         tabs={plan.sections.map(s => ({ value: s.id, label: s.tab || s.title, count: s.items.length }))}
-        right={<ExportMenu fileName={plan.path.split('/').join('-')} sheets={() => exportSheets(plan, section)} />}
       />
 
       <section className="cust-plan__section" role="tabpanel">
@@ -155,7 +154,9 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
           </div>
         ) : null}
 
+        {/* table tools sit right above the table: Export + table | picture */}
         <div className="cust-plan__bar">
+          <ExportMenu fileName={plan.path.split('/').join('-')} sheets={() => exportSheets(plan, section)} />
           <Segmented
             value={view}
             onChange={v => setView(v as 'table' | 'tiles')}

@@ -1,0 +1,226 @@
+'use client'
+
+// Customer plan page (public link for a store's buyer): masthead AGD × partner logo · intro · underline tabs
+// (register first, then tiers) with item count on the same line · central Export (Excel/CSV) · PDQ pictures
+// full width · table | picture switch · full DataGrid (resize, rows per page, pagination, phone cards).
+// Built only from central pieces (components/aoo + components/shared) — look lives in globals.css `.cust-plan*`.
+import { useMemo, useState } from 'react'
+import { LayoutGrid, Table2 } from 'lucide-react'
+import {
+  DataGrid, type DataGridColumn, ExportMenu, ItemTiles, Lightbox, type LightboxItem, UnderlineTabs,
+} from '@/components/aoo'
+import Segmented from '@/components/shared/Segmented'
+import { DEFAULT_RECORDS_PER_PAGE } from '@/components/aoo/data-table'
+import { planAsset, type CustomerPlan, type PlanItem, type PlanSection } from '@/lib/plans/customerPlans'
+import type { ExportSheet } from '@/lib/utils/tableExport'
+
+const baht = (n?: number) => (n == null ? '' : `฿${n.toLocaleString()}`)
+
+/** Quantity columns of a section: `qty_cols` (register: per tier + total) or one per-branch column */
+function qtyColumns(plan: CustomerPlan, s: PlanSection): { key: string; label: string; get: (i: PlanItem) => number | undefined }[] {
+  if (s.qty_cols?.length) {
+    return s.qty_cols.map(c => ({
+      key: `qty:${c}`,
+      label: c,
+      get: (i: PlanItem) => (typeof i.qty === 'object' ? i.qty[c] : undefined),
+    }))
+  }
+  return [{ key: 'qty', label: plan.qty_label || 'จำนวน', get: (i: PlanItem) => (typeof i.qty === 'number' ? i.qty : undefined) }]
+}
+
+function exportSheets(plan: CustomerPlan, first: PlanSection): ExportSheet<PlanItem>[] {
+  const ordered = [first, ...plan.sections.filter(s => s !== first)]
+  return ordered.map(s => ({
+    name: s.sheet || s.tab || s.title,
+    rows: s.items,
+    columns: [
+      { label: 'SKU', value: i => i.sku, width: 12 },
+      { label: 'Barcode', value: i => i.barcode, width: 16 },
+      { label: 'ชื่อสินค้า', value: i => i.name, width: 36 },
+      { label: 'รายละเอียด', value: i => i.detail, width: 16 },
+      { label: 'ราคาขายปลีก', value: i => i.price, width: 12 },
+      ...qtyColumns(plan, s).map(q => ({ label: q.label, value: (i: PlanItem) => q.get(i), width: 12 })),
+    ],
+  }))
+}
+
+export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
+  const [tab, setTab] = useState(plan.sections[0]?.id ?? '')
+  const [view, setView] = useState<'table' | 'tiles'>('table')
+  const [page, setPage] = useState(1)
+  const [perPage, setPerPage] = useState(plan.page_size ?? DEFAULT_RECORDS_PER_PAGE)
+  const [zoom, setZoom] = useState<{ media: LightboxItem[]; index: number } | null>(null)
+
+  const section = plan.sections.find(s => s.id === tab) ?? plan.sections[0]
+  const qcols = useMemo(() => qtyColumns(plan, section), [plan, section])
+  const itemZoom = useMemo<LightboxItem[]>(
+    () => section.items.map(i => ({ url: planAsset(i.zoom || i.img) ?? '', alt: i.name, note: i.sku })),
+    [section],
+  )
+  const openItem = (i: PlanItem) => setZoom({ media: itemZoom, index: section.items.indexOf(i) })
+
+  const columns = useMemo<DataGridColumn<PlanItem>[]>(() => [
+    {
+      key: 'img', label: 'รูป', alwaysVisible: true, defaultWidth: 72, resizable: false, sortable: false, hideMobile: true,
+      render: i => i.img ? (
+        <button type="button" className="cust-plan__thumb" onClick={() => openItem(i)} aria-label={i.name}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={planAsset(i.img)} alt="" loading="lazy" />
+        </button>
+      ) : null,
+    },
+    { key: 'sku', label: 'SKU', defaultWidth: 100, render: i => <span className="cust-plan__mono">{i.sku}</span> },
+    { key: 'barcode', label: 'Barcode', defaultWidth: 140, render: i => <span className="cust-plan__mono">{i.barcode}</span> },
+    { key: 'code', label: 'รหัสรุ่น', defaultWidth: 100, defaultVisible: false, render: i => <span className="cust-plan__mono">{i.code}</span> },
+    {
+      key: 'name', label: 'ชื่อสินค้า', alwaysVisible: true, grow: true, defaultWidth: 280,
+      sortValue: i => i.name,
+      render: i => (
+        <div>
+          <div>{i.name}</div>
+          {i.detail && <div className="cust-plan__sub">{i.detail}</div>}
+        </div>
+      ),
+    },
+    { key: 'price', label: 'ราคาขายปลีก', align: 'right', defaultWidth: 110, render: i => baht(i.price) },
+    { key: 'status', label: 'สถานะ', defaultWidth: 100, defaultVisible: false, render: i => i.status },
+    ...qcols.map<DataGridColumn<PlanItem>>(q => ({
+      key: q.key, label: q.label, align: 'right', defaultWidth: 100,
+      sortValue: i => q.get(i),
+      render: i => <span className="cust-plan__qty">{q.get(i) ?? '–'}</span>,
+    })),
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- openItem only reads the section
+  ], [qcols, itemZoom])
+
+  const totalPages = Math.max(1, Math.ceil(section.items.length / perPage))
+
+  return (
+    <div className="cust-plan">
+      <header className="cust-plan__mast">
+        <div className="cust-plan__logos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/pricelist/brand/agd.png" alt="AG Dragon" className="cust-plan__logo" />
+          {plan.partner_logo && (
+            <>
+              <span className="cust-plan__x">×</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={planAsset(plan.partner_logo)} alt={plan.partner ?? ''} className="cust-plan__logo" />
+            </>
+          )}
+        </div>
+        <h1 className="cust-plan__title">{plan.title}</h1>
+        <p className="cust-plan__meta">{plan.customer}{plan.date ? ` · ${plan.date}` : ''}</p>
+      </header>
+
+      {plan.intro && (
+        <section className="cust-plan__intro">
+          {plan.intro.text && <p>{plan.intro.text}</p>}
+          {plan.intro.points?.length ? <ul>{plan.intro.points.map((p, i) => <li key={i}>{p}</li>)}</ul> : null}
+        </section>
+      )}
+
+      <UnderlineTabs
+        ariaLabel="ส่วนของแผน"
+        value={section.id}
+        onChange={v => { setTab(v); setPage(1) }}
+        tabs={plan.sections.map(s => ({ value: s.id, label: s.tab || s.title, count: s.items.length }))}
+        right={<ExportMenu fileName={plan.path.split('/').join('-')} sheets={() => exportSheets(plan, section)} />}
+      />
+
+      <section className="cust-plan__section" role="tabpanel">
+        <h2 className="cust-plan__h2">{section.title}</h2>
+        {section.note && <p className="cust-plan__note">{section.note}</p>}
+
+        {section.media?.length ? (
+          <div className="cust-plan__media">
+            {section.media.map((m, idx) => (
+              <figure key={m.src}>
+                <button
+                  type="button"
+                  onClick={() => setZoom({
+                    media: section.media!.map(x => ({ url: planAsset(x.src) ?? '', kind: x.type, alt: x.caption, note: x.caption })),
+                    index: idx,
+                  })}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={planAsset(m.src)} alt={m.caption ?? ''} loading="lazy" />
+                </button>
+                {m.caption && <figcaption>{m.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="cust-plan__bar">
+          <Segmented
+            value={view}
+            onChange={v => setView(v as 'table' | 'tiles')}
+            options={[
+              { value: 'table', label: 'ตาราง', icon: Table2 },
+              { value: 'tiles', label: 'รูป', icon: LayoutGrid },
+            ]}
+          />
+        </div>
+
+        {view === 'table' ? (
+          <DataGrid<PlanItem>
+            key={section.id}
+            storageKey={`cust-plan:${plan.path}:${section.qty_cols ? 'register' : 'tier'}`}
+            columns={columns}
+            data={section.items}
+            allRows={section.items}
+            getRowId={i => i.sku}
+            currentPage={page}
+            totalPages={totalPages}
+            totalRecords={section.items.length}
+            recordsPerPage={perPage}
+            onPageChange={setPage}
+            onRecordsPerPageChange={setPerPage}
+            onLimitChange={(limit, p) => { setPerPage(limit); setPage(p) }}
+            mobileCardRender={i => (
+              <div className="cust-plan__card">
+                {i.img && (
+                  <button type="button" className="cust-plan__thumb" onClick={() => openItem(i)} aria-label={i.name}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={planAsset(i.img)} alt="" loading="lazy" />
+                  </button>
+                )}
+                <div className="cust-plan__card-body">
+                  <div>{i.name}</div>
+                  <div className="cust-plan__sub">SKU {i.sku}{i.barcode ? ` · ${i.barcode}` : ''}</div>
+                  <div className="cust-plan__sub">
+                    {[baht(i.price), ...qcols.map(q => `${q.label} ${q.get(i) ?? '–'}`)].filter(Boolean).join(' · ')}
+                  </div>
+                </div>
+              </div>
+            )}
+          />
+        ) : (
+          <ItemTiles
+            items={section.items.map(i => ({
+              id: i.sku,
+              img: planAsset(i.img),
+              title: i.name,
+              value: qcols.length === 1 ? qcols[0].get(i) : undefined,
+              lines: [
+                `SKU ${i.sku}${i.barcode ? ` · ${i.barcode}` : ''}`,
+                [baht(i.price), ...(qcols.length > 1 ? qcols.map(q => `${q.label} ${q.get(i) ?? '–'}`) : [])].filter(Boolean).join(' · '),
+              ],
+              onImageClick: () => openItem(i),
+            }))}
+          />
+        )}
+      </section>
+
+      {zoom && (
+        <Lightbox
+          open
+          onClose={() => setZoom(null)}
+          media={zoom.media}
+          index={zoom.index}
+          onIndexChange={n => setZoom(z => (z ? { ...z, index: n } : z))}
+        />
+      )}
+    </div>
+  )
+}

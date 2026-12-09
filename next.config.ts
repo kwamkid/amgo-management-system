@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
       ['/hape/new-items-c5/:file*', '/hape/team/new-items-c5/:file*'],
       ['/jadore/pricelist-c1/:file*', '/hape/team/new-items-c5'],
       ['/internal/hape/central-forecast.html', '/internal/hape/jadore-pocketmoney-forecast.html'],
+      // J'adore plan pages became an app page (/p/…, 9 Dec 2569)
+      ['/hape/central/jadore-plan.html', '/p/hape/central/jadore-plan'],
+      ['/hape/b2s/jadore-plan.html', '/p/hape/b2s/jadore-plan'],
     ]
     return [
       ...PAGE_MOVES.map(([source, destination]) => ({ source, destination, permanent: false })),

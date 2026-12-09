@@ -18,7 +18,7 @@ import {
   Edit3,
   Check
 } from 'lucide-react'
-import { SelectMenu, Input, Alert, Pill, Card, Button, IconButton, Popover, type PillTone } from '@/components/aoo'
+import { SelectMenu, Input, Alert, Pill, Card, Button, IconButton, Popover, DataGrid, type DataGridColumn, type PillTone } from '@/components/aoo'
 import TechLoader from '@/components/shared/TechLoader'
 import { LeaveQuotaYear, LeaveType } from '@/types/leave'
 import {
@@ -29,11 +29,10 @@ import {
 } from '@/lib/services/leaveService'
 import Link from 'next/link'
 import CarryOverDialog from '@/components/leave/CarryOverDialog'
-import { PageHeader, DataTable, StatCard, StatusBadge, InfoPanel, FilterBar, FilterSelect } from '@/components/shared'
+import { PageHeader, StatCard, StatusBadge, InfoPanel, FilterBar, FilterSelect } from '@/components/shared'
 import { Button as AooButton } from '@/components/aoo'
 import UserAvatar from '@/components/shared/UserAvatar'
 
-import TableFooter from '@/components/shared/TableFooter'
 interface UserQuota {
   user: {
     id: string
@@ -213,9 +212,6 @@ export default function LeaveQuotaManagementPage() {
   const [loading, setLoading] = useState(false)
   const [userQuotas, setUserQuotas] = useState<UserQuota[]>([])
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1)
-  const [itemsPerPage, setItemsPerPage] = useState(25)
 
   // CarryOver Dialog state
   const [showCarryOverDialog, setShowCarryOverDialog] = useState(false)
@@ -321,19 +317,6 @@ export default function LeaveQuotaManagementPage() {
       return matchSearch && matchFilter
     })
   }, [userQuotas, searchTerm, filterType])
-
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredQuotas.length / itemsPerPage)
-  const paginatedQuotas = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage
-    const end = start + itemsPerPage
-    return filteredQuotas.slice(start, end)
-  }, [filteredQuotas, currentPage, itemsPerPage])
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [searchTerm, filterType, year])
 
   // Show loading while checking auth
   if (!userData) {
@@ -459,11 +442,13 @@ export default function LeaveQuotaManagementPage() {
 
       {/* Table */}
       <Card padding={0} className="overflow-hidden">
-        <DataTable
+        <DataGrid
+          storageKey="leaves-quota"
+          pageResetKey={[searchTerm, filterType, year].join('|')}
           columns={[
             {
-              key: 'user', header: 'พนักงาน', mobilePrimary: true, sortValue: ({ user }) => user.fullName,
-              cell: ({ user }) => (
+              key: 'user', label: 'พนักงาน', alwaysVisible: true, mobilePrimary: true, sortValue: ({ user }) => user.fullName,
+              render: ({ user }) => (
                 <div className="flex items-center gap-3">
                   <UserAvatar name={user.fullName} userId={user.id} size="md" />
                   <div>
@@ -473,12 +458,13 @@ export default function LeaveQuotaManagementPage() {
                 </div>
               ),
             },
-            ...leaveTypes.map(({ type, label, tone }) => ({
+            ...leaveTypes.map(({ type, label, tone }): DataGridColumn<(typeof filteredQuotas)[number]> => ({
               key: type,
+              label,
               header: <StatusBadge status={type} kind="leaveType" />,
-              align: 'center' as const,
-              mobileLabel: label,
-              cell: ({ quota }: { quota: (typeof paginatedQuotas)[number]['quota'] }) => (
+              align: 'center',
+              sortValue: ({ quota }) => quota?.[type].total ?? 0,
+              render: ({ quota }) => (
                 <InfoPanel tone={tone}>
                   <div className="flex flex-col items-center gap-1">
                     <span className="font-semibold text-lg">{quota?.[type].total || 0}</span>
@@ -490,8 +476,8 @@ export default function LeaveQuotaManagementPage() {
               ),
             })),
             {
-              key: 'status', header: 'สถานะ', align: 'center', mobileFooterAction: true,
-              cell: ({ user, quota }) => (
+              key: 'status', label: 'สถานะ', align: 'center', sortValue: ({ quota }) => (hasNoQuota(quota) ? 0 : 1), mobileFooterAction: true,
+              render: ({ user, quota }) => (
                 <div className="flex items-center justify-center gap-2">
                   <QuotaEditAll
                     userId={user.id}
@@ -509,18 +495,11 @@ export default function LeaveQuotaManagementPage() {
               ),
             },
           ]}
-          rows={paginatedQuotas}
-          rowKey={({ user }) => user.id}
-          rowClassName={({ quota }) => (hasNoQuota(quota) ? 'bg-orange-50' : undefined)}
-          emptyTitle="ไม่พบข้อมูลพนักงาน"
+          data={filteredQuotas}
+          getRowId={({ user }) => user.id}
+          rowClassName={({ quota }) => (hasNoQuota(quota) ? 'bg-orange-50' : '')}
+          emptyMessage="ไม่พบข้อมูลพนักงาน"
         />
-
-        {/* Pagination */}
-        {filteredQuotas.length > 0 && (
-          <div className="p-4 border-t border-gray-100">
-            <TableFooter page={currentPage} pageSize={itemsPerPage} total={filteredQuotas.length} onPageChange={setCurrentPage} onPageSizeChange={setItemsPerPage} />
-          </div>
-        )}
       </Card>
 
       {/* CarryOver Dialog */}

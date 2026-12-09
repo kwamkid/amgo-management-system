@@ -4,7 +4,7 @@ import { ChevronsLeft, ChevronsRight, ChevronLeft as ChevronLeftIcon, ChevronRig
 import { ReactNode } from 'react';
 import { SelectMenu } from '../select-menu';
 import { Tip as Tooltip } from './tips';
-import { DT_TEXT } from './strings';
+import { useDtText } from './strings';
 
 /**
  * GLOBAL enum for records-per-page across every list/data table.
@@ -72,6 +72,7 @@ export default function Pagination({
   hidePageSize,
   hideRange,
 }: PaginationProps) {
+  const DT_TEXT = useDtText();
   if (totalRecords <= 0) return null;
 
   return (

@@ -17,8 +17,7 @@ import {
   Table2,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { sortRows, type SortState } from '@/components/shared/DataTable'
-import { Button, ActionMenu, useConfirm, Checkbox, Popover, Pill } from '@/components/aoo'
+import { Button, ActionMenu, useConfirm, Pill, DataGrid, type DataGridColumn } from '@/components/aoo'
 import { useToast } from '@/hooks/useToast'
 import { reactivateUser } from '@/lib/services/userService'
 import {
@@ -26,13 +25,10 @@ import {
   StatCard,
   StatGrid,
   StatusBadge,
-  DataTable,
   UserCell,
   FilterBar,
   FilterSelect,
-  TableFooter,
   TechLoader,
-  type Column,
 } from '@/components/shared'
 
 const ROLE_OPTIONS = [
@@ -49,21 +45,8 @@ const STATUS_OPTIONS = [
   { value: 'inactive', label: 'สิ้นสุดแล้ว' },
 ]
 
-const PER_PAGE = 25
-
-/** คอลัมน์ที่ผู้ใช้เปิด/ปิดเองได้ — จำไว้ใน localStorage ต่อเครื่อง */
-const TOGGLEABLE_COLUMNS: { key: string; label: string }[] = [
-  { key: 'contact', label: 'ติดต่อ' },
-  { key: 'role', label: 'สิทธิ์' },
-  { key: 'status', label: 'สถานะ' },
-  { key: 'start', label: 'เริ่มงาน / อายุงาน' },
-  { key: 'company', label: 'บริษัท' },
-  { key: 'position', label: 'ตำแหน่ง' },
-  { key: 'birthday', label: 'วันเกิด' },
-  { key: 'bank', label: 'บัญชีธนาคาร' },
-]
+/** Columns shown until the user changes them in the table's column menu (DataGrid remembers per device) */
 const DEFAULT_VISIBLE = ['contact', 'role', 'status', 'start']
-const COLUMNS_STORAGE_KEY = 'employees.columns.v1'
 
 /** อายุงานอ่านง่าย ๆ — "2 ปี 3 เดือน" / น้อยกว่าปีก็ "8 เดือน" */
 function tenureLabel(start: Date): string {
@@ -79,8 +62,6 @@ function tenureLabel(start: Date): string {
 }
 
 export default function EmployeesPage() {
-  const [colsOpen, setColsOpen] = useState(false)
-  const colsBtnRef = useRef<HTMLSpanElement>(null)
   const router = useRouter()
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<string | null>(null)
@@ -88,8 +69,6 @@ export default function EmployeesPage() {
   // กดการ์ด "รออนุมัติ" — กรองเฉพาะคนที่ needs_approval (เป็นคนละแกนกับสถานะทำงาน)
   const [pendingOnly, setPendingOnly] = useState(false)
   const [company, setCompany] = useState<string | null>(null)
-  const [page, setPage] = useState(1)
-  const [sort, setSort] = useState<SortState>(null)
 
   // ตัวเลือกบริษัท/ตำแหน่ง — ไว้กรองและโชว์คอลัมน์เสริม
   const [companies, setCompanies] = useState<{ id: string; code: string; name_th: string }[]>([])
@@ -102,23 +81,6 @@ export default function EmployeesPage() {
       .then(({ data }) => setPositions(new Map((data ?? []).map((j) => [j.id, j.name_th]))))
   }, [])
 
-  // คอลัมน์ที่เลือกไว้ — จำต่อเครื่องใน localStorage
-  const [visibleCols, setVisibleCols] = useState<string[]>(() => {
-    if (typeof window === 'undefined') return DEFAULT_VISIBLE
-    try {
-      const saved = JSON.parse(localStorage.getItem(COLUMNS_STORAGE_KEY) ?? '')
-      return Array.isArray(saved) ? saved : DEFAULT_VISIBLE
-    } catch {
-      return DEFAULT_VISIBLE
-    }
-  })
-  const toggleColumn = (key: string) => {
-    setVisibleCols((prev) => {
-      const next = prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-      localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(next))
-      return next
-    })
-  }
   const [navigating, setNavigating] = useState(false)
   const { confirm, dialog } = useConfirm()
   const { showToast } = useToast()
@@ -153,8 +115,6 @@ export default function EmployeesPage() {
     const timer = setTimeout(() => (search ? searchUsers(search) : refetch()), 500)
     return () => clearTimeout(timer)
   }, [search]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => setPage(1), [search, role, status, company, sort, pendingOnly])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -201,13 +161,13 @@ export default function EmployeesPage() {
     }
   }
 
-  const allColumns: Column<User>[] = [
+  const allColumns: DataGridColumn<User>[] = [
     {
       key: 'code',
-      header: 'รหัส',
-      width: 56,
+      label: 'รหัส',
+      defaultWidth: 56,
       sortValue: (u) => u.employeeCode ?? null,
-      cell: (u) => (
+      render: (u) => (
         <span className="font-mono tabular-nums text-sm text-gray-600">
           {u.employeeCode != null ? String(u.employeeCode).padStart(3, '0') : '-'}
         </span>
@@ -215,10 +175,10 @@ export default function EmployeesPage() {
     },
     {
       key: 'user',
-      header: 'พนักงาน',
-      width: 260,
+      label: 'พนักงาน',
+      defaultWidth: 260,
       sortValue: (u) => u.displayName || u.fullName,
-      cell: (u) => (
+      render: (u) => (
         // กดที่ชื่อเข้าหน้าแก้ไขได้เลย — เร็วกว่าไปเปิดเมนู ⋯ ทุกครั้ง
         <div
           role="button"
@@ -245,8 +205,8 @@ export default function EmployeesPage() {
     },
     {
       key: 'contact',
-      header: 'ติดต่อ',
-      cell: (u) => (
+      label: 'ติดต่อ',
+      render: (u) => (
         <div className="space-y-0.5 text-sm text-gray-600">
           {u.phone && (
             <div className="flex items-center gap-1.5">
@@ -266,18 +226,18 @@ export default function EmployeesPage() {
     },
     {
       key: 'role',
-      header: 'สิทธิ์',
+      label: 'สิทธิ์',
       sortValue: (u) => u.role,
-      cell: (u) => <StatusBadge status={u.role} />,
+      render: (u) => <StatusBadge status={u.role} />,
     },
     {
       key: 'status',
-      header: 'สถานะ',
+      label: 'สถานะ',
       sortValue: (u) =>
         u.needsApproval ? 'pending' : ((u as { employmentStatus?: string }).employmentStatus ?? ''),
       // แสดงสถานะจริง (ทดลองงาน/ลาออก/เลิกจ้าง/เกษียณ) ไม่ใช่แค่เปิด-ปิดการใช้งาน
       // คนที่ยังไม่ผ่านอนุมัติต้องขึ้น "รออนุมัติ" ก่อนเสมอ — ไม่งั้นขึ้นทำงานอยู่ทั้งที่ยังไม่รับเข้า
-      cell: (u) => (
+      render: (u) => (
         <StatusBadge
           status={
             u.needsApproval
@@ -291,10 +251,10 @@ export default function EmployeesPage() {
     {
       // วันเริ่มงานจริง + อายุงาน — วันสมัครเข้าระบบไม่มีใครอยากรู้
       key: 'start',
-      header: 'เริ่มงาน',
-      hideOnMobile: true,
+      label: 'เริ่มงาน',
+      hideMobile: true,
       sortValue: (u) => (u.startDate ? new Date(u.startDate).getTime() : null),
-      cell: (u) =>
+      render: (u) =>
         u.startDate ? (
           <div className="text-sm">
             <p className="text-gray-800">
@@ -312,10 +272,10 @@ export default function EmployeesPage() {
     },
     {
       key: 'company',
-      header: 'บริษัท',
-      hideOnMobile: true,
+      label: 'บริษัท',
+      hideMobile: true,
       sortValue: (u) => companies.find((c) => c.id === u.companyId)?.code ?? null,
-      cell: (u) => {
+      render: (u) => {
         const c = companies.find((x) => x.id === u.companyId)
         return c ? (
           <span className="text-sm text-gray-700" title={c.name_th}>{c.code}</span>
@@ -326,9 +286,9 @@ export default function EmployeesPage() {
     },
     {
       key: 'position',
-      header: 'ตำแหน่ง',
+      label: 'ตำแหน่ง',
       sortValue: (u) => (u.jobFunctionId && positions.get(u.jobFunctionId)) || null,
-      cell: (u) => {
+      render: (u) => {
         const name = u.jobFunctionId ? positions.get(u.jobFunctionId) : null
         return name ? (
           <span className="text-sm text-gray-700">{name}</span>
@@ -339,10 +299,10 @@ export default function EmployeesPage() {
     },
     {
       key: 'birthday',
-      header: 'วันเกิด',
-      hideOnMobile: true,
+      label: 'วันเกิด',
+      hideMobile: true,
       sortValue: (u) => (u.birthDate ? new Date(u.birthDate).getTime() : null),
-      cell: (u) =>
+      render: (u) =>
         u.birthDate ? (
           <span className="text-sm text-gray-600">
             {new Date(u.birthDate).toLocaleDateString('th-TH', {
@@ -357,10 +317,10 @@ export default function EmployeesPage() {
     },
     {
       key: 'bank',
-      header: 'บัญชีธนาคาร',
-      hideOnMobile: true,
+      label: 'บัญชีธนาคาร',
+      hideMobile: true,
       sortValue: (u) => u.bankName ?? null,
-      cell: (u) =>
+      render: (u) =>
         u.bankAccountNo ? (
           <div className="flex items-center gap-2 text-sm">
             {getBank(u.bankName)?.logo && (
@@ -378,11 +338,11 @@ export default function EmployeesPage() {
     },
     {
       key: 'actions',
-      header: '',
+      label: '',
       align: 'right',
-      width: 48,
+      defaultWidth: 48,
       mobileFooterAction: true,
-      cell: (u) => (
+      render: (u) => (
         <ActionMenu
           items={[
             { label: 'แก้ไขข้อมูล', icon: 'Pencil', onSelect: () => handleEdit(u.id!) },
@@ -421,14 +381,12 @@ export default function EmployeesPage() {
     },
   ]
 
-  // คอลัมน์ตายตัว (รหัส/ชื่อ/เมนู) + คอลัมน์ที่ผู้ใช้เลือกเปิดไว้
-  const columns = allColumns.filter(
-    (c) => !TOGGLEABLE_COLUMNS.some((t) => t.key === c.key) || visibleCols.includes(c.key)
+  // fixed columns (code / name / menu) always on · the others start from DEFAULT_VISIBLE
+  const columns = allColumns.map((c) =>
+    ['code', 'user', 'actions'].includes(c.key)
+      ? { ...c, alwaysVisible: true, mobilePrimary: c.key === 'user' }
+      : { ...c, defaultVisible: DEFAULT_VISIBLE.includes(c.key) },
   )
-
-  // เรียงทั้งก้อนก่อนค่อยตัดหน้า — ไม่งั้นเรียงแค่ในหน้าที่เห็น
-  const sorted = sortRows(filtered, columns, sort)
-  const paginated = sorted.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   if ((loading && users.length === 0) || navigating) return <TechLoader />
 
@@ -538,40 +496,16 @@ export default function EmployeesPage() {
           options={companies.map((c) => ({ value: c.id, label: c.name_th }))}
           onChange={setCompany}
         />
-        <span ref={colsBtnRef} className="inline-flex">
-          <Button
-            variant="secondary"
-            icon="Settings2"
-            title="เลือกคอลัมน์ที่แสดง"
-            onClick={() => setColsOpen((o) => !o)}
-          >
-            คอลัมน์
-          </Button>
-        </span>
-        <Popover open={colsOpen} onClose={() => setColsOpen(false)} anchor={colsBtnRef.current} align="end" minWidth={224} padding={12}>
-            <p className="mb-2 text-xs font-medium text-gray-500">คอลัมน์ที่แสดง (จำไว้ในเครื่องนี้)</p>
-            <div className="space-y-2">
-              {TOGGLEABLE_COLUMNS.map((c) => (
-                <label key={c.key} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <Checkbox
-                    checked={visibleCols.includes(c.key)}
-                    onChange={() => toggleColumn(c.key)}
-                  />
-                  {c.label}
-                </label>
-              ))}
-            </div>
-        </Popover>
       </FilterBar>
 
-      <DataTable
+      <DataGrid
+        storageKey="employees"
         columns={columns}
-        rows={paginated}
-        rowKey={(u) => u.id!}
-        sort={sort}
-        onSortChange={setSort}
+        data={filtered}
+        getRowId={(u) => u.id!}
         loading={loading}
-        emptyTitle={
+        pageResetKey={[search, role, status, company, pendingOnly].join('|')}
+        emptyMessage={
           search
             ? 'ไม่พบพนักงานที่ค้นหา'
             : pendingOnly
@@ -579,14 +513,6 @@ export default function EmployeesPage() {
               : 'ยังไม่มีพนักงาน'
         }
         emptyBody={search ? `ไม่มีผลลัพธ์สำหรับ "${search}"` : undefined}
-      />
-
-      <TableFooter
-        page={page}
-        pageSize={PER_PAGE}
-        total={filtered.length}
-        onPageChange={setPage}
-        unit="คน"
       />
 
       <EndEmploymentDialog

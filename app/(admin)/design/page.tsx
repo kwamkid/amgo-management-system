@@ -26,13 +26,14 @@ import {
   useToast,
   type PillTone,
   type DateRangeValue,
+  DataGrid,
+  type DataGridColumn,
 } from '@/components/aoo'
 import {
   PageHeader,
   StatCard,
   StatGrid,
   StatusBadge,
-  DataTable,
   UserCell,
   FilterBar,
   FilterSelect,
@@ -41,7 +42,6 @@ import {
   ListRows,
   DateStepper,
   UserAvatar,
-  type Column,
   type StatTone,
 } from '@/components/shared'
 
@@ -88,14 +88,14 @@ export default function DesignPage() {
   const [busy, setBusy] = useState(false)
   const [month, setMonth] = useState(new Date(2026, 8, 1))
 
-  const columns: Column<Row>[] = [
-    { key: 'name', header: 'ชื่อ', cell: (r) => <UserCell name={r.name} subtitle={r.unit} /> },
-    { key: 'status', header: 'สถานะ', cell: (r) => <StatusBadge status={r.status} /> },
+  const columns: DataGridColumn<Row>[] = [
+    { key: 'name', label: 'ชื่อ', mobilePrimary: true, render: (r) => <UserCell name={r.name} subtitle={r.unit} /> },
+    { key: 'status', label: 'สถานะ', render: (r) => <StatusBadge status={r.status} /> },
     {
       key: 'hours',
-      header: 'ชั่วโมง',
+      label: 'ชั่วโมง',
       align: 'right',
-      cell: (r) => <span className="font-mono tabular-nums">{r.hours}</span>,
+      render: (r) => <span className="font-mono tabular-nums">{r.hours}</span>,
     },
   ]
 
@@ -317,14 +317,15 @@ export default function DesignPage() {
           />
         </FilterBar>
 
-        <DataTable columns={columns} rows={ROWS} rowKey={(r) => r.id} />
+        <DataGrid storageKey="design-demo" columns={columns} data={ROWS} getRowId={(r) => r.id} />
 
         <p className="mt-4 mb-2 text-sm text-gray-500">ตอนไม่มีข้อมูล:</p>
-        <DataTable
+        <DataGrid
+          storageKey="design-demo-empty"
           columns={columns}
-          rows={[]}
-          rowKey={(r) => r.id}
-          emptyTitle="ยังไม่มีพนักงาน"
+          data={[]}
+          getRowId={(r) => r.id}
+          emptyMessage="ยังไม่มีพนักงาน"
           emptyBody="กดปุ่มเชิญพนักงานใหม่เพื่อเริ่ม"
           emptyAction={<Button size="sm" icon="UserPlus">เชิญพนักงาน</Button>}
         />

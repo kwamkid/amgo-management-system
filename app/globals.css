@@ -2960,8 +2960,8 @@ button:disabled,
   .dt-page-size { width: 88px; margin-inline: var(--s-1); }
   .dt-page-load { color: var(--fg-4); }
   .dt-page-gap { padding-inline: var(--s-2); color: var(--fg-4); }
-  /* page numbers + arrows: 32px squares with a thin border, like the central Pagination */
-  .dt-page-btn, .data-pagination .dt-tool-btn {
+  /* page numbers = 32px squares with a thin border · arrows, reset and column buttons stay bare icons (owner 9 Dec) */
+  .dt-page-btn {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 32px; height: 32px; padding: 0 var(--s-2);
     border: 1px solid var(--border-2); border-radius: var(--r-md);
@@ -2994,6 +2994,16 @@ button:disabled,
   .data-cards { background: var(--bg-surface); border: 1px solid var(--border-1); border-radius: var(--r-md); overflow: hidden; }
   .data-cards-list > * + * { border-top: 1px solid var(--border-1); }
   .data-card-label { flex-shrink: 0; font-size: var(--fs-caption); color: var(--fg-3); }
+  .data-card { position: relative; }
+  .data-card-title { padding-right: var(--s-7); font-weight: 600; color: var(--fg-1); }
+  .data-card-grid { margin-top: var(--s-3); display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-4); }
+  .data-card-value { color: var(--fg-1); overflow: hidden; text-overflow: ellipsis; }
+  .data-card-action { position: absolute; right: 0; bottom: 0; }
+  /* empty state (both desktop and phone) */
+  .dt-empty-icon { width: 40px; height: 40px; color: var(--fg-4); }
+  .dt-empty-title { font-weight: 500; color: var(--fg-1); }
+  .dt-empty-body { font-size: var(--fs-caption); color: var(--fg-3); }
+  .data-tfoot td { padding: var(--s-3) var(--s-4); font-weight: 500; background: var(--bg-sunken); border-top: 1px solid var(--border-1); }
 }
 
 /* ==========================================================================

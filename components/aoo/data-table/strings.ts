@@ -1,3 +1,5 @@
+import { createContext, useContext } from 'react'
+
 // Thai UI strings of the DataTable family (amgo is Thai-only — aoocommerce reads these from next-intl UI.DataTable)
 export const DT_TEXT = {
   empty: 'ไม่พบข้อมูล',
@@ -23,4 +25,10 @@ export const DT_TEXT = {
   // column settings
   columnSettings: 'ตั้งค่าคอลัมน์',
   showColumns: 'แสดงคอลัมน์',
-} as const
+}
+
+export type DtText = { [K in keyof typeof DT_TEXT]: (typeof DT_TEXT)[K] extends (...a: infer A) => string ? (...a: A) => string : string }
+
+/** Pages not in Thai (factory label link: en/zh) pass `text` to DataGrid; pieces inside read it here. */
+export const DtTextContext = createContext<DtText>(DT_TEXT)
+export const useDtText = () => useContext(DtTextContext)

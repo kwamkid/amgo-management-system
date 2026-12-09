@@ -20,7 +20,7 @@ import { useColumnToggle, type ColumnConfig } from './useColumnToggle';
 import { NUMERIC_TEXT_INPUT_PROPS, sanitizeNumericInput } from '@/lib/numeric-input';
 import { SelectMenu } from '../select-menu';
 import { Tip, HelpHint } from './tips';
-import { DT_TEXT as T } from './strings';
+import { DT_TEXT, DtTextContext, useDtText, type DtText } from './strings';
 
 // ── Types ──
 
@@ -75,7 +75,14 @@ export interface EditConfig<T> {
 
 export interface DataTableColumn<T> {
   key: string;
+  /** Plain name — column settings menu, phone cards, export */
   label: string;
+  /** Rich header in the table (badge, logo…) — `label` is used where text is needed */
+  header?: ReactNode;
+  /** Phone card: this column is the bold card title (no label) · default card = label : value rows */
+  mobilePrimary?: boolean;
+  /** Phone card: this cell floats at the card's bottom-right without a label (row "…" menu) */
+  mobileFooterAction?: boolean;
   /** Small logo before the label (which side a column belongs to: `PlatformIcon`) · header and auto mobile cards */
   labelIcon?: ReactNode;
   /** Explanation of the column: a `HelpHint` right after the label, in the
@@ -165,18 +172,33 @@ export interface DataTableProps<T> {
   onRowClick?: (row: T) => void;
   /** Row className (e.g. for cancelled/opacity) */
   rowClassName?: (row: T) => string;
-  /** Empty state message */
-  emptyMessage?: string;
+  /** Empty state title */
+  emptyMessage?: ReactNode;
+  /** Empty state line under the title */
+  emptyBody?: ReactNode;
+  /** Empty state button */
+  emptyAction?: ReactNode;
+  /** No-pager tables: show "N รายการ" in their small toolbar (off when the page pages itself) */
+  showRecordCount?: boolean;
+  /** Summary row under the body (desktop table only) — `<td>` cells in column order */
+  footer?: ReactNode;
+  /** Text of the table chrome (pagination, menus) — default Thai; pages in other languages pass theirs */
+  text?: Partial<DtText>;
   /** Empty state icon */
   emptyIcon?: ReactNode;
 
   // ── Pagination ──
-  currentPage: number;
-  totalPages: number;
-  totalRecords: number;
-  recordsPerPage: number;
-  onPageChange: (page: number) => void;
-  onRecordsPerPageChange: (limit: number) => void;
+  // All optional: leave them out and DataGrid pages the rows itself (pass every row as `data` or `allRows`).
+  currentPage?: number;
+  totalPages?: number;
+  totalRecords?: number;
+  recordsPerPage?: number;
+  onPageChange?: (page: number) => void;
+  onRecordsPerPageChange?: (limit: number) => void;
+  /** Rows per page when DataGrid pages itself (default 20) */
+  defaultRecordsPerPage?: number;
+  /** Self paging: back to page 1 whenever this changes (search text, filters) */
+  pageResetKey?: string;
   /** Preferred: combined handler for limit + page reset in one call (avoids
    *  stale closure issues when state is URL-based). When provided, used
    *  instead of onRecordsPerPageChange + onPageChange(1). */
@@ -270,16 +292,23 @@ export default function DataTable<T>({
   onRowClick,
   rowClassName,
   emptyMessage,
+  emptyBody,
+  emptyAction,
+  text,
+  footer,
+  showRecordCount = true,
   emptyIcon,
-  currentPage,
-  totalPages,
-  totalRecords,
-  recordsPerPage,
-  onPageChange,
-  onRecordsPerPageChange,
-  onLimitChange,
+  currentPage: currentPageProp,
+  totalPages: totalPagesProp,
+  totalRecords: totalRecordsProp,
+  recordsPerPage: recordsPerPageProp,
+  onPageChange: onPageChangeProp,
+  onRecordsPerPageChange: onRecordsPerPageChangeProp,
+  defaultRecordsPerPage = 20,
+  pageResetKey,
+  onLimitChange: onLimitChangeProp,
   loadTime,
-  hidePagination = false,
+  hidePagination: hidePaginationProp = false,
   selectedIds,
   onSelectionChange,
   isRowSelectable,
@@ -300,10 +329,28 @@ export default function DataTable<T>({
   onToggleExpand,
   expandToggleInCell,
 }: DataTableProps<T>) {
+  const T: DtText = useMemo(() => ({ ...DT_TEXT, ...text }), [text]);
+  // ── Self paging: no `currentPage` given → DataGrid holds page + rows per page, every row is in `data`/`allRows` ──
+  const selfPaged = currentPageProp === undefined;
+  const [ownPage, setOwnPage] = useState(1);
+  const [ownPerPage, setOwnPerPage] = useState(defaultRecordsPerPage);
+  const [seenResetKey, setSeenResetKey] = useState(pageResetKey);
+  if (seenResetKey !== pageResetKey) { setSeenResetKey(pageResetKey); setOwnPage(1); }
+  const allRowsEff = selfPaged && !hidePaginationProp ? (allRows ?? dataProp) : allRows;
+  const recordsPerPage = recordsPerPageProp ?? ownPerPage;
+  const totalRecords = totalRecordsProp ?? (allRowsEff ?? dataProp).length;
+  const totalPages = totalPagesProp ?? Math.max(1, Math.ceil(totalRecords / recordsPerPage));
+  // a filter that shrinks the list never leaves the page past the end
+  const currentPage = selfPaged ? Math.min(ownPage, totalPages) : currentPageProp;
+  const onPageChange = onPageChangeProp ?? setOwnPage;
+  const onRecordsPerPageChange = onRecordsPerPageChangeProp ?? setOwnPerPage;
+  const onLimitChange = onLimitChangeProp ?? (selfPaged ? (limit: number, page: number) => { setOwnPerPage(limit); setOwnPage(page); } : undefined);
+  // one page of rows or fewer → no pager (tiny lists, examples)
+  const hidePagination = hidePaginationProp || (selfPaged && recordsPerPage === defaultRecordsPerPage && totalRecords <= recordsPerPage);
   // ── Local sort (no `onSort`, every row is here) ──
   const [localSort, setLocalSort] = useState<{ key: string; dir: SortDir } | null>(null);
-  const sourceRows = allRows ?? dataProp;
-  const holdsAllRows = !!allRows || hidePagination || totalRecords <= dataProp.length;
+  const sourceRows = allRowsEff ?? dataProp;
+  const holdsAllRows = !!allRowsEff || hidePagination || totalRecords <= dataProp.length;
   const readSortValue = (col: DataTableColumn<T>) =>
     col.sortValue ?? ((row: T) => (row as Record<string, unknown>)[col.key] as SortValue);
   const isColSortable = (col: DataTableColumn<T>): boolean => {
@@ -329,13 +376,13 @@ export default function DataTable<T>({
         .sort((a, b) => compareSortKeys(a.k, b.k, localSort.dir) || a.i - b.i)
         .map(x => x.row);
     }
-    if (allRows && !hidePagination) {
+    if (allRowsEff && !hidePagination) {
       const from = (currentPage - 1) * recordsPerPage;
       rows = rows.slice(from, from + recordsPerPage);
     }
     return rows;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceRows, localSort, onSort, holdsAllRows, columns, allRows, hidePagination, currentPage, recordsPerPage]);
+  }, [sourceRows, localSort, onSort, holdsAllRows, columns, allRowsEff, hidePagination, currentPage, recordsPerPage]);
 
   // refetch with nothing to show yet → still the spinner (not a flash of "empty")
   const loading = loadingProp || (refreshing && data.length === 0);
@@ -778,10 +825,14 @@ export default function DataTable<T>({
    *  whenever the table had spare width (products page 4 of a search: 10 Nov 2569) */
   const hasExpandCol = (hasSubRows || hasPanel) && !expandToggleInCell
     && data.some(row => rowHasPanel(row) || (getSubRows?.(row)?.length ?? 0) > 0);
+  // phone card layout (columns flagged mobilePrimary / mobileFooterAction)
+  const primaryCol = visibleCols.find(c => c.mobilePrimary);
+  const footerCol = visibleCols.find(c => c.mobileFooterAction);
+  const cardCols = visibleCols.filter(c => c !== primaryCol && c !== footerCol && !c.hideMobile);
   const bodyColSpan = visibleCols.length + (hasSelection ? 1 : 0) + (hasExpandCol ? 1 : 0) + (Object.keys(colWidths).length > 0 ? 1 : 0);
 
   return (
-    <>
+    <DtTextContext.Provider value={T}>
       {/* Desktop Table — DndContext mounted on client only (see `mounted` above)
           to avoid hydration mismatch on @dnd-kit's accessibility IDs. */}
       {mounted ? (
@@ -878,8 +929,10 @@ export default function DataTable<T>({
               ) : data.length === 0 ? (
                 <tr><td colSpan={bodyColSpan} className="py-16 text-center">
                   <div className="flex flex-col items-center gap-2">
-                    {emptyIcon || <ProductIcon className="w-10 h-10 text-gray-300 dark:text-slate-600" />}
-                    <p className="text-gray-500 dark:text-slate-400 data-text">{emptyMessage ?? T.empty}</p>
+                    {emptyIcon || <ProductIcon className="dt-empty-icon" />}
+                    <p className="dt-empty-title">{emptyMessage ?? T.empty}</p>
+                    {emptyBody && <p className="dt-empty-body">{emptyBody}</p>}
+                    {emptyAction && <div className="mt-2">{emptyAction}</div>}
                   </div>
                 </td></tr>
               ) : data.map((row, idx) => {
@@ -979,6 +1032,7 @@ export default function DataTable<T>({
                 );
               })}
             </tbody>
+            {footer && <tfoot className="data-tfoot"><tr>{footer}</tr></tfoot>}
           </table>
         </div>
         </div>
@@ -986,7 +1040,7 @@ export default function DataTable<T>({
             ตารางที่ไม่แบ่งหน้าจึงต้องมีแถบเล็ก ๆ ของตัวเอง ไม่งั้นผู้ใช้หาปุ่มไม่เจอ */}
         {hidePagination && (
           <div className="dt-toolbar">
-            <span className="helper-text mr-auto">{T.recordCount(totalRecords)}</span>
+            <span className="helper-text mr-auto">{showRecordCount ? T.recordCount(totalRecords) : null}</span>
             <Tip text={T.resetLayoutTitle}>
               <button
                 type="button"
@@ -1036,7 +1090,7 @@ export default function DataTable<T>({
             <table className="w-full"><thead className="data-thead"><tr>
               {hasExpandCol && <th className="data-th w-8 !px-0" aria-hidden="true" />}
               {visibleCols.map(col => (
-                <th key={col.key} className={`data-th ${alignTextClass(col)} ${col.headerClassName || ''}`}><span className="inline-flex items-center gap-1.5">{col.labelIcon}{col.label}</span></th>
+                <th key={col.key} className={`data-th ${alignTextClass(col)} ${col.headerClassName || ''}`}><span className="inline-flex items-center gap-1.5">{col.labelIcon}{col.header ?? col.label}</span></th>
               ))}
             </tr></thead></table>
           </div>
@@ -1050,8 +1104,10 @@ export default function DataTable<T>({
           <div className="flex justify-center py-16"><LoadingIcon className="w-6 h-6 text-primary animate-spin" /></div>
         ) : data.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-16">
-            {emptyIcon || <ProductIcon className="w-10 h-10 text-gray-300 dark:text-slate-600" />}
-            <p className="text-gray-500 dark:text-slate-400">{emptyMessage ?? T.empty}</p>
+            {emptyIcon || <ProductIcon className="dt-empty-icon" />}
+            <p className="dt-empty-title">{emptyMessage ?? T.empty}</p>
+            {emptyBody && <p className="dt-empty-body">{emptyBody}</p>}
+            {emptyAction && <div className="mt-2">{emptyAction}</div>}
           </div>
         ) : (
           <div className="data-cards-list">
@@ -1068,7 +1124,25 @@ export default function DataTable<T>({
                   className={`${mobileCompact ? 'px-3 py-2' : 'p-4'} ${onRowClick ? 'cursor-pointer hover:bg-gray-50 dark:hover:bg-slate-700/50' : ''} ${rowClassName?.(row) || ''}`}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                 >
-                  {mobileCardRender ? mobileCardRender(row, idx, expand) : (
+                  {mobileCardRender ? mobileCardRender(row, idx, expand) : primaryCol ? (
+                    // card with a title: bold title · the rest in two columns (label over value) · "…" bottom-right
+                    <div className="data-card">
+                      <div className="data-card-title">{primaryCol.mobileRender ? primaryCol.mobileRender(row, idx) : primaryCol.render(row, idx)}</div>
+                      {cardCols.length > 0 && (
+                        <div className="data-card-grid">
+                          {cardCols.map(col => (
+                            <div key={col.key} className="min-w-0">
+                              <p className="data-card-label">{col.label}</p>
+                              <div className="data-card-value">{col.mobileRender ? col.mobileRender(row, idx) : col.render(row, idx)}</div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {footerCol && (
+                        <div className="data-card-action" onClick={e => e.stopPropagation()}>{footerCol.render(row, idx)}</div>
+                      )}
+                    </div>
+                  ) : (
                     <div className="space-y-1">
                       {visibleCols.filter(c => !c.hideMobile).map(col => (
                         <div key={col.key} className="flex items-start justify-between gap-2">
@@ -1123,7 +1197,7 @@ export default function DataTable<T>({
           </Pagination>
         )}
       </div>
-    </>
+    </DtTextContext.Provider>
   );
 }
 
@@ -1192,7 +1266,7 @@ function SortableHeader<T>({
       <div className={`flex items-center gap-1 ${headerJustifyClass(col)}`}>
         {/* No `truncate` — the label stays whole and sets the column's minimum (see .data-th min-width). */}
         {col.labelIcon && <span className="flex-shrink-0 inline-flex mr-0.5">{col.labelIcon}</span>}
-        <span className="whitespace-nowrap">{col.label}</span>
+        <span className="whitespace-nowrap">{col.header ?? col.label}</span>
         {/* HelpHint stops the click, so it never triggers the th's sort. */}
         {col.hint && <HelpHint leading align={col.align === 'right' ? 'right' : 'left'}>{col.hint}</HelpHint>}
         {/* right after the label, so it's clear which column is sorted */}
@@ -1234,6 +1308,7 @@ function SortableHeader<T>({
  * based on edit.type, handles Enter/Esc, validates, calls onSave.
  * ============================================================ */
 function EditCell<T>({ row, config, onDone }: { row: T; config: EditConfig<T>; onDone: () => void }) {
+  const T = useDtText();
   const initial = config.getValue(row);
   const [value, setValue] = useState<string>(initial == null ? '' : String(initial));
   const [error, setError] = useState<string | null>(null);

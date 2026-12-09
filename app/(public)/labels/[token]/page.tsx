@@ -7,9 +7,9 @@
 import { use, useEffect, useMemo, useState } from 'react'
 import { Search, Sticker } from 'lucide-react'
 import { Toaster } from 'react-hot-toast'
-import { Alert, Input, Pagination } from '@/components/aoo'
+import { Alert, Input, DataGrid, type DtText } from '@/components/aoo'
 import { LabelDownloads } from '@/components/labels/LabelDownloads'
-import { DataTable, LanguageSwitcher, TechLoader, type UiLang } from '@/components/shared'
+import { LanguageSwitcher, TechLoader, type UiLang } from '@/components/shared'
 
 interface Share {
   name: string
@@ -19,12 +19,29 @@ interface Share {
 }
 
 const LANG_KEY = 'labels.lang'
-const PAGE_SIZE = 20
+/** Table chrome (pager, column menu) in the page's language — Thai comes from DataGrid itself */
+const GRID_TEXT: Record<UiLang, Partial<DtText> | undefined> = {
+  en: {
+    empty: 'No matching items', recordCount: (n) => `${n.toLocaleString()} items`,
+    range: (a, b, n) => `${a}–${b} of ${n}`, perPage: '/ page',
+    first: 'First page', prev: 'Previous', next: 'Next', last: 'Last page',
+    resetLayout: 'Reset columns', resetLayoutTitle: 'Reset column widths / order',
+    columnSettings: 'Columns', showColumns: 'Show columns',
+  },
+  zh: {
+    empty: '没有符合的货号', recordCount: (n) => `共 ${n.toLocaleString()} 项`,
+    range: (a, b, n) => `第 ${a}–${b} 项，共 ${n} 项`, perPage: '/ 页',
+    first: '第一页', prev: '上一页', next: '下一页', last: '最后一页',
+    resetLayout: '重置列', resetLayoutTitle: '重置列宽 / 顺序',
+    columnSettings: '列设置', showColumns: '显示列',
+  },
+  th: undefined,
+}
 
 const T: Record<UiLang, {
   title: string; noticeTitle: string; notice: (n: number) => string; expiredTitle: string; expired: string
   qty: string; search: string; item: string; name: string; size: string; ordered: string; labels: string
-  shown: (a: number, b: number, n: number) => string; none: string
+  none: string
 }> = {
   en: {
     title: 'Thai product labels',
@@ -32,7 +49,7 @@ const T: Record<UiLang, {
     notice: (n) => `Thai consumer-protection (OCPB / สคบ.) labels. Text is already converted to outlines — no Thai font needed. Quantities include spare labels: ${n.toLocaleString()} labels in total.`,
     expiredTitle: 'Link not available', expired: 'This link was closed or does not exist. Please ask AG Dragon for a new link.',
     qty: 'Quantities', search: 'Search item code or name', item: 'Item', name: 'Name', size: 'Size', ordered: 'Ordered', labels: 'Labels',
-    shown: (a, b, n) => `${a}–${b} of ${n}`, none: 'No matching items',
+    none: 'No matching items',
   },
   zh: {
     title: '泰国产品标签',
@@ -40,7 +57,7 @@ const T: Record<UiLang, {
     notice: (n) => `泰国消费者保护局 (OCPB / สคบ.) 标签。文字已转曲，无需泰文字体。数量已含备用标签：共 ${n.toLocaleString()} 张。`,
     expiredTitle: '链接无效', expired: '此链接已关闭或不存在，请联系 AG Dragon 获取新链接。',
     qty: '数量', search: '搜索货号或名称', item: '货号', name: '名称', size: '尺寸', ordered: '订购', labels: '标签',
-    shown: (a, b, n) => `第 ${a}–${b} 项，共 ${n} 项`, none: '没有符合的货号',
+    none: '没有符合的货号',
   },
   th: {
     title: 'ฉลากสินค้า สคบ.',
@@ -48,7 +65,7 @@ const T: Record<UiLang, {
     notice: (n) => `ฉลากตามกฎ สคบ. ตัวหนังสือแปลงเป็นเส้นแล้ว ไม่ต้องมีฟอนต์ไทยในเครื่อง · จำนวนรวมเผื่อเสียแล้ว ทั้งหมด ${n.toLocaleString()} ดวง`,
     expiredTitle: 'ลิงก์ใช้ไม่ได้', expired: 'ลิงก์นี้ถูกปิดหรือไม่มีอยู่ ติดต่อ AG Dragon เพื่อขอลิงก์ใหม่',
     qty: 'จำนวน', search: 'ค้นหารหัสหรือชื่อสินค้า', item: 'รหัส', name: 'ชื่อ', size: 'ขนาด', ordered: 'สั่ง', labels: 'ดวง',
-    shown: (a, b, n) => `${a}–${b} จาก ${n}`, none: 'ไม่พบรายการ',
+    none: 'ไม่พบรายการ',
   },
 }
 
@@ -69,7 +86,6 @@ export default function LabelSharePage({ params }: { params: Promise<{ token: st
   const [err, setErr] = useState(false)
   const [lang, setLangState] = useState<UiLang>('en')
   const [q, setQ] = useState('')
-  const [page, setPage] = useState(1)
 
   useEffect(() => { setLangState(startLang()) }, [])
   const setLang = (l: UiLang) => {
@@ -89,9 +105,6 @@ export default function LabelSharePage({ params }: { params: Promise<{ token: st
     const k = q.trim().toLowerCase()
     return (data?.lines ?? []).filter((l) => !k || l.code.toLowerCase().includes(k) || l.name.toLowerCase().includes(k))
   }, [data, q])
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const cur = Math.min(page, pageCount)
-  const shown = rows.slice((cur - 1) * PAGE_SIZE, cur * PAGE_SIZE)
 
   const header = (
     <div className="flex items-start justify-between gap-3">
@@ -134,44 +147,38 @@ export default function LabelSharePage({ params }: { params: Promise<{ token: st
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-semibold">{t.qty}</h2>
           <div className="ml-auto w-full sm:w-72">
-            <Input prefix={<Search size={16} />} value={q} placeholder={t.search} onChange={(e) => { setQ(e.target.value); setPage(1) }} />
+            <Input prefix={<Search size={16} />} value={q} placeholder={t.search} onChange={(e) => setQ(e.target.value)} />
           </div>
         </div>
-        {/* phones: one compact line per item (DataTable's card view used ~160 px per item) */}
-        <div className="divide-y divide-[var(--border-1)] rounded-lg border border-[var(--border-1)] bg-[var(--bg-surface)] sm:hidden">
-          {shown.length ? shown.map((l) => (
-            <div key={l.code} className="flex items-center gap-3 px-3 py-2">
+        <DataGrid
+          storageKey="label-share"
+          data={rows}
+          getRowId={(l) => l.code}
+          pageResetKey={q}
+          text={GRID_TEXT[lang]}
+          emptyMessage={t.none}
+          mobileCompact
+          // phones: one compact line per item (the default card used ~160 px per item)
+          mobileCardRender={(l) => (
+            <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm"><b>{l.code}</b> <span className="text-[var(--fg-2)]">{l.name}</span></div>
+                <div className="truncate"><b>{l.code}</b> <span className="text-[var(--fg-2)]">{l.name}</span></div>
                 <div className="text-xs text-[var(--fg-3)]">{mm(l.size)} · {t.ordered} {l.qty.toLocaleString()}</div>
               </div>
               <div className="shrink-0 text-right">
-                <div className="text-sm font-semibold">{l.copies.toLocaleString()}</div>
+                <div className="font-semibold">{l.copies.toLocaleString()}</div>
                 <div className="text-xs text-[var(--fg-3)]">{t.labels}</div>
               </div>
             </div>
-          )) : <div className="px-3 py-6 text-center text-sm text-[var(--fg-3)]">{t.none}</div>}
-        </div>
-        <div className="hidden sm:block">
-        <DataTable
-          rows={shown}
-          rowKey={(l) => l.code}
-          emptyTitle={t.none}
+          )}
           columns={[
-            { key: 'code', header: t.item, mobilePrimary: true, cell: (l) => <b>{l.code}</b> },
-            { key: 'name', header: t.name, cell: (l) => l.name },
-            { key: 'size', header: t.size, cell: (l) => <span className="whitespace-nowrap">{mm(l.size)}</span> },
-            { key: 'qty', header: t.ordered, align: 'right', cell: (l) => l.qty.toLocaleString() },
-            { key: 'copies', header: t.labels, align: 'right', cell: (l) => l.copies.toLocaleString() },
+            { key: 'code', label: t.item, alwaysVisible: true, render: (l) => <b>{l.code}</b> },
+            { key: 'name', label: t.name, render: (l) => l.name },
+            { key: 'size', label: t.size, render: (l) => <span className="whitespace-nowrap">{mm(l.size)}</span> },
+            { key: 'qty', label: t.ordered, align: 'right', render: (l) => l.qty.toLocaleString() },
+            { key: 'copies', label: t.labels, align: 'right', render: (l) => l.copies.toLocaleString() },
           ]}
         />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm text-[var(--fg-3)]">
-            {rows.length ? t.shown((cur - 1) * PAGE_SIZE + 1, Math.min(cur * PAGE_SIZE, rows.length), rows.length) : ''}
-          </span>
-          {pageCount > 1 && <Pagination currentPage={cur} pageCount={pageCount} onPageChange={setPage} />}
-        </div>
       </section>
     </main>
   )

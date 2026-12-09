@@ -5,7 +5,7 @@ import { Columns3 } from 'lucide-react';
 import { Checkbox } from '../checkbox';
 import { Popover } from '../popover';
 import { Tip } from './tips';
-import { DT_TEXT as T } from './strings';
+import { useDtText } from './strings';
 
 interface ColumnSettingsDropdownProps<T extends string> {
   configs: { key: T; label: string; alwaysVisible?: boolean }[];
@@ -23,6 +23,7 @@ export default function ColumnSettingsDropdown<K extends string>({
   toggle,
   buttonClassName,
 }: ColumnSettingsDropdownProps<K>) {
+  const T = useDtText();
   const [show, setShow] = useState(false);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const toggleable = configs.filter(c => !c.alwaysVisible);

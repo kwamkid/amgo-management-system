@@ -5,3 +5,4 @@ export type { DataTableColumn as DataGridColumn, DataTableProps as DataGridProps
 export { RECORDS_PER_PAGE_OPTIONS, DEFAULT_RECORDS_PER_PAGE } from './TablePagination'
 export { default as ColumnSettingsDropdown } from './ColumnSettingsDropdown'
 export { useColumnToggle } from './useColumnToggle'
+export type { DtText } from './strings'

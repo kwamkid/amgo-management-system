@@ -2,9 +2,9 @@
 
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
-import { Button as AooButton, Alert, Pill, Card, CardContent, CardHeader, CardTitle, CardDescription, EmptyState, IconButton, SelectMenu, useConfirm, type PillTone } from '@/components/aoo'
-import { PageHeader, DataTable, StatCard, FilterBar, FilterSelect } from '@/components/shared'
+import { useState, useMemo } from 'react'
+import { Button as AooButton, Alert, Pill, Card, CardContent, CardHeader, CardTitle, CardDescription, EmptyState, IconButton, SelectMenu, useConfirm, DataGrid, type PillTone } from '@/components/aoo'
+import { PageHeader, StatCard, FilterBar, FilterSelect } from '@/components/shared'
 import { useRouter } from 'next/navigation'
 import { useHolidays, useHolidayStats } from '@/hooks/useHolidays'
 import { useLocations } from '@/hooks/useLocations'
@@ -22,7 +22,6 @@ import {
 import { format } from 'date-fns'
 import { th } from 'date-fns/locale'
 import TechLoader from '@/components/shared/TechLoader'
-import TableFooter from '@/components/shared/TableFooter'
 const TYPE_TONE: Record<string, PillTone> = { public: 'sky', company: 'accent', special: 'pink' }
 
 export default function HolidaysPage() {
@@ -36,10 +35,6 @@ export default function HolidaysPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [showImportDialog, setShowImportDialog] = useState(false)
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1)
-  const [itemsPerPage, setItemsPerPage] = useState(25)
-  
   // Hooks
   const { holidays, loading, deleteHoliday, importPublicHolidays } = useHolidays({
     year: selectedYear,
@@ -58,19 +53,6 @@ export default function HolidaysPage() {
     })
   }, [holidays, searchTerm])
 
-  // Pagination calculations
-  const totalPages = Math.ceil(filteredHolidays.length / itemsPerPage)
-  const paginatedHolidays = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage
-    const end = start + itemsPerPage
-    return filteredHolidays.slice(start, end)
-  }, [filteredHolidays, currentPage, itemsPerPage])
-
-  // Reset page when filters change
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [searchTerm, selectedYear, selectedType])
-  
   // Get existing holiday dates for comparison
   const existingHolidayDates = holidays.map(h => 
     format(new Date(h.date), 'yyyy-MM-dd')
@@ -171,13 +153,15 @@ export default function HolidaysPage() {
               )}
             />
           ) : (
-            <div className="overflow-x-auto">
-              <DataTable
+            <div>
+              <DataGrid
+                storageKey="settings-holidays"
+                pageResetKey={[searchTerm, selectedYear, selectedType].join('|')}
                 columns={[
-                  { key: 'date', header: 'วันที่', cell: (holiday) => format(new Date(holiday.date), 'dd MMM yyyy', { locale: th }), sortValue: (holiday) => new Date(holiday.date).getTime(), mobilePrimary: true },
+                  { key: 'date', label: 'วันที่', alwaysVisible: true, render: (holiday) => format(new Date(holiday.date), 'dd MMM yyyy', { locale: th }), sortValue: (holiday) => new Date(holiday.date).getTime(), mobilePrimary: true },
                   {
-                    key: 'name', header: 'ชื่อวันหยุด', sortValue: (holiday) => holiday.name,
-                    cell: (holiday) => (
+                    key: 'name', label: 'ชื่อวันหยุด', sortValue: (holiday) => holiday.name,
+                    render: (holiday) => (
                       <div className="font-medium">
                         {holiday.name}
                         {holiday.description && <p className="text-sm font-normal text-gray-500">{holiday.description}</p>}
@@ -185,16 +169,16 @@ export default function HolidaysPage() {
                     ),
                   },
                   {
-                    key: 'type', header: 'ประเภท',
-                    cell: (holiday) => (
+                    key: 'type', label: 'ประเภท',
+                    render: (holiday) => (
                       <Pill tone={TYPE_TONE[holiday.type] ?? 'neutral'}>
                         {HOLIDAY_TYPE_LABELS[holiday.type]}
                       </Pill>
                     ),
                   },
                   {
-                    key: 'working', header: 'การทำงาน',
-                    cell: (holiday) =>
+                    key: 'working', label: 'การทำงาน',
+                    render: (holiday) =>
                       holiday.isWorkingDay ? (
                         <Pill tone="warning"><CheckCircle size={14} />ทำงาน</Pill>
                       ) : (
@@ -202,8 +186,8 @@ export default function HolidaysPage() {
                       ),
                   },
                   {
-                    key: 'ot', header: 'OT Rate', hideOnMobile: true,
-                    cell: (holiday) =>
+                    key: 'ot', label: 'OT Rate', hideMobile: true,
+                    render: (holiday) =>
                       holiday.overtimeRates ? (
                         <div className="text-sm space-y-1">
                           <div>Office: {holiday.overtimeRates.office}x</div>
@@ -212,8 +196,8 @@ export default function HolidaysPage() {
                       ) : null,
                   },
                   {
-                    key: 'branches', header: 'สาขา', hideOnMobile: true,
-                    cell: (holiday) =>
+                    key: 'branches', label: 'สาขา', hideMobile: true,
+                    render: (holiday) =>
                       holiday.applicableLocationIds && holiday.applicableLocationIds.length > 0 ? (
                         <Pill tone="neutral">{holiday.applicableLocationIds.length} สาขา</Pill>
                       ) : (
@@ -221,23 +205,16 @@ export default function HolidaysPage() {
                       ),
                   },
                   {
-                    key: 'actions', header: '', align: 'right', mobileFooterAction: true,
-                    cell: (holiday) => (
+                    key: 'actions', label: 'ลบ', header: '', alwaysVisible: true, resizable: false, sortable: false, align: 'right', mobileFooterAction: true,
+                    render: (holiday) => (
                       <IconButton icon={Trash2} tone="danger" title="ลบ" onClick={() => handleDelete(holiday.id!, holiday.name)} />
                     ),
                   },
                 ]}
-                rows={paginatedHolidays}
-                rowKey={(holiday) => holiday.id!}
-                emptyTitle="ไม่มีวันหยุด"
+                data={filteredHolidays}
+                getRowId={(holiday) => holiday.id!}
+                emptyMessage="ไม่มีวันหยุด"
               />
-
-              {/* Pagination */}
-              {filteredHolidays.length > 0 && (
-                <div className="mt-4">
-                  <TableFooter page={currentPage} pageSize={itemsPerPage} total={filteredHolidays.length} onPageChange={setCurrentPage} onPageSizeChange={setItemsPerPage} />
-                </div>
-              )}
             </div>
           )}
         </CardContent>

@@ -7,7 +7,7 @@
 import { useMemo, useState } from 'react'
 import { LayoutGrid, Table2 } from 'lucide-react'
 import {
-  DataGrid, type DataGridColumn, ExportMenu, FxBackdrop, ItemTiles, Lightbox, type LightboxItem, UnderlineTabs,
+  DataGrid, type DataGridColumn, ExportMenu, FxBackdrop, ItemTiles, Lightbox, type LightboxItem, StatusTabs, UnderlineTabs,
 } from '@/components/aoo'
 import Segmented from '@/components/shared/Segmented'
 import { DEFAULT_RECORDS_PER_PAGE } from '@/components/aoo/data-table'
@@ -32,14 +32,14 @@ function qtyColumns(plan: CustomerPlan, s: PlanSection): { key: string; label: s
     return s.qty_cols.map(c => ({
       key: `qty:${c}`,
       label: c,
-      get: (i: PlanItem) => (typeof i.qty === 'object' ? i.qty[c] : undefined),
+      get: (i: PlanItem) => (i.qty && typeof i.qty === 'object' ? (i.qty[c] ?? undefined) : undefined),
     }))
   }
   return [{ key: 'qty', label: plan.qty_label || 'จำนวน', get: (i: PlanItem) => (typeof i.qty === 'number' ? i.qty : undefined) }]
 }
 
-function exportSheets(plan: CustomerPlan, first: PlanSection): ExportSheet<PlanItem>[] {
-  const ordered = [first, ...plan.sections.filter(s => s !== first)]
+function exportSheets(plan: CustomerPlan, sections: PlanSection[], first: PlanSection): ExportSheet<PlanItem>[] {
+  const ordered = [first, ...sections.filter(s => s !== first)]
   return ordered.map(s => ({
     name: s.sheet || s.tab || s.title,
     rows: s.items,
@@ -55,13 +55,17 @@ function exportSheets(plan: CustomerPlan, first: PlanSection): ExportSheet<PlanI
 }
 
 export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
-  const [tab, setTab] = useState(plan.sections[0]?.id ?? '')
+  const [opt, setOpt] = useState(plan.options?.[0]?.id ?? '')
+  const option = plan.options?.find(o => o.id === opt) ?? plan.options?.[0]
+  const sections = option?.sections ?? plan.sections
+  const intro = option ? option.intro : plan.intro
+  const [tab, setTab] = useState(sections[0]?.id ?? '')
   const [view, setView] = useState<'table' | 'tiles'>('table')
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(plan.page_size ?? DEFAULT_RECORDS_PER_PAGE)
   const [zoom, setZoom] = useState<{ media: LightboxItem[]; index: number } | null>(null)
 
-  const section = plan.sections.find(s => s.id === tab) ?? plan.sections[0]
+  const section = sections.find(s => s.id === tab) ?? sections[0]
   const qcols = useMemo(() => qtyColumns(plan, section), [plan, section])
   const itemZoom = useMemo<LightboxItem[]>(
     () => section.items.map(i => ({ url: planAsset(i.zoom || i.img) ?? '', alt: i.name, note: i.sku })),
@@ -125,10 +129,20 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
         <p className="cust-plan__meta">{plan.customer}{plan.date ? ` · ${plan.date}` : ''}</p>
         </header>
 
-      {plan.intro && (
+      {plan.options && (
+        <StatusTabs
+          ariaLabel="ตัวเลือกแผน"
+          fill
+          activeKey={option?.id ?? null}
+          onSelect={k => { setOpt(k); setPage(1) }}
+          tabs={plan.options.map(o => ({ key: o.id, label: o.label, count: o.count, hint: o.hint, tone: o.tone }))}
+        />
+      )}
+
+      {intro && (
         <section className="cust-plan__intro">
-          {plan.intro.text && <p>{plan.intro.text}</p>}
-          {plan.intro.points?.length ? <ol>{plan.intro.points.map((p, i) => <li key={i}>{p}</li>)}</ol> : null}
+          {intro.text && <p>{intro.text}</p>}
+          {intro.points?.length ? <ol>{intro.points.map((p, i) => <li key={i}>{p}</li>)}</ol> : null}
         </section>
       )}
 
@@ -137,7 +151,7 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
         variant="boxed"
         value={section.id}
         onChange={v => { setTab(v); setPage(1) }}
-        tabs={plan.sections.map(s => ({ value: s.id, label: s.tab || s.title, count: s.items.length }))}
+        tabs={sections.map(s => ({ value: s.id, label: s.tab || s.title, count: s.items.length }))}
       />
 
       <section className="cust-plan__section" role="tabpanel">
@@ -167,8 +181,8 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
         {/* table tools sit right above the table: Export + table | picture */}
         <div className="cust-plan__bar">
           <ExportMenu
-            fileName={plan.path.split('/').join('-')}
-            sheets={() => exportSheets(plan, section)}
+            fileName={[...plan.path.split('/'), option?.id].filter(Boolean).join('-')}
+            sheets={() => exportSheets(plan, sections, section)}
             files={plan.central_form ? [{ label: plan.central_form.label, href: planAsset(plan.central_form.out)! }] : []}
           />
           <Segmented

@@ -1,3 +1,4 @@
+import type { PillTone } from '@/components/aoo/pill'
 // Customer plan pages (public, no login) — /p/<path>. One row per page; data = the list JSON that
 // AGD's build.py reads (copied to public/pricelist/data/<path>.json). Image paths in the JSON are
 // relative to /pricelist/. New page = copy its JSON + one row here.
@@ -15,7 +16,8 @@ export interface PlanItem {
   price?: number
   status?: string
   /** one number per branch, or one per column in `qty_cols` (register tab) */
-  qty?: number | Record<string, number>
+  /** null = not decided yet (shown as –) */
+  qty?: number | null | Record<string, number | null>
   cat?: string
 }
 
@@ -49,10 +51,24 @@ export interface CustomerPlan {
   theme?: 'light' | 'dark'
   /** moving page background (components/aoo/fx-backdrop) — default none: plain page (owner 9 Dec) */
   page_fx?: 'bokeh' | 'bubbles' | 'blobs' | 'none'
-  intro?: { text?: string; points?: string[] }
+  intro?: { text?: string; points?: string[] } | null
+  /** empty when the page offers options instead */
   sections: PlanSection[]
+  /** proposals to choose from (B2S 9 Dec 2569: plan 1 = 1 PDQ · plan 2 = 2 PDQ), coloured tabs above the tiers */
+  options?: PlanOption[]
   /** Central's ONE New SKU form, filled by scripts/central-sku-form.mjs → offered in the Export menu */
   central_form?: CentralForm
+}
+
+export interface PlanOption {
+  id: string
+  label: string
+  /** big figure on the tab, e.g. "24 ชิ้น" */
+  count?: string
+  hint?: string
+  tone?: PillTone
+  intro?: { text?: string; points?: string[] } | null
+  sections: PlanSection[]
 }
 
 export interface CentralForm {

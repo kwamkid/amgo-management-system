@@ -713,7 +713,8 @@
       }
      ]
     }
-   ]
+   ],
+   "art": "media/jadore/pdq-cut-1.webp"
   },
   {
    "id": "plan2",
@@ -2509,7 +2510,8 @@
       }
      ]
     }
-   ]
+   ],
+   "art": "media/jadore/pdq-cut-2.webp"
   }
  ]
 }

@@ -135,7 +135,7 @@ export function CustomerPlanView({ plan }: { plan: CustomerPlan }) {
           fill
           activeKey={option?.id ?? null}
           onSelect={k => { setOpt(k); setPage(1) }}
-          tabs={plan.options.map(o => ({ key: o.id, label: o.label, count: o.count, hint: o.hint, tone: o.tone }))}
+          tabs={plan.options.map(o => ({ key: o.id, label: o.label, count: o.count, hint: o.hint, tone: o.tone, art: planAsset(o.art) }))}
         />
       )}
 

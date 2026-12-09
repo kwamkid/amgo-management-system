@@ -67,6 +67,8 @@ export interface PlanOption {
   count?: string
   hint?: string
   tone?: PillTone
+  /** picture on the option tab, path under public/pricelist/ */
+  art?: string
   intro?: { text?: string; points?: string[] } | null
   sections: PlanSection[]
 }

@@ -17,6 +17,8 @@ export interface StatusTab {
   tone?: PillTone;
   /** โลโก้เล็กหน้าป้ายชื่อ (เช่น แท็บบริษัท) */
   image?: string | null;
+  /** larger picture above the label (plan options: 1 or 2 PDQ boxes) */
+  art?: string | null;
 }
 
 export function StatusTabs({
@@ -49,6 +51,10 @@ export function StatusTabs({
           className={compact ? "aoo-status-tab aoo-status-tab--compact" : "aoo-status-tab"}
           onClick={() => onSelect(t.key)}
         >
+          {t.art && !compact && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={t.art} alt="" className="aoo-status-tab__art" />
+          )}
           <span className="aoo-status-tab__label">
             {t.image && (
               // eslint-disable-next-line @next/next/no-img-element

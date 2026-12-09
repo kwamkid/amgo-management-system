@@ -279,6 +279,7 @@
   --fs-stat:    26px;
   --fs-h2:      32px;
   --fs-h1:      44px;
+  --tab-art-h:  112px; /* picture on a StatusTab (plan options: PDQ box) */
   --fs-display: 60px;
   --fs-small:   var(--fs-caption);
   --fs-meta:    var(--fs-caption);
@@ -2771,6 +2772,8 @@ button:disabled,
 .aoo-status-tab__label { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-body); font-weight: 500; white-space: nowrap; }
 .aoo-status-tab__count { display: block; font-size: var(--fs-h3); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .aoo-status-tab__hint { display: block; font-size: var(--fs-caption); opacity: .85; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.aoo-status-tab__art { display: block; height: var(--tab-art-h); width: auto; max-width: 100%; margin: 0 auto var(--s-2); object-fit: contain; }
+@media (max-width: 640px) { :root { --tab-art-h: 72px; } }
 .aoo-status-tab__image { width: 18px; height: 18px; border-radius: 4px; object-fit: contain; background: var(--bg-surface); }
 .aoo-status-tab--compact { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 12px; border-radius: var(--r-pill); }
 .aoo-status-tab__badge {

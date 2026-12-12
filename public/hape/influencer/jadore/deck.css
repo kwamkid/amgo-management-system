@@ -212,6 +212,13 @@ html[data-lang='th'] [lang='en'], html[data-lang='en'] [lang='th'] { display: no
 .logo-card { background: var(--white); border-radius: var(--r); padding: var(--s5); display: grid; place-items: center; }
 .logo-card img { width: 420px; }
 .big-num { font-family: var(--font-en); font-weight: 900; font-size: 260px; line-height: .85; color: var(--lime); }
+/* affiliate slide: big rate panel + 3 steps */
+.aff { display: grid; grid-template-columns: 1.1fr 2fr; gap: var(--s4); margin-top: var(--s5); align-items: stretch; }
+.aff-rate { background: var(--ink); border-radius: var(--r); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s2); justify-content: center; }
+.aff-rate .mega { color: var(--lime); }
+.aff-logo { width: 72px; height: 72px; }
+.aff-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.s-aff .note { margin-top: var(--s4); }
 .s-thanks { place-items: center; text-align: center; }
 .thanks-row { display: flex; align-items: center; justify-content: center; gap: var(--s3); }
 .s-thanks .mega { font-size: 170px; }

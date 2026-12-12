@@ -174,11 +174,14 @@ function squish(el) {
 // ---------- events ----------
 addEventListener('resize', fit)
 addEventListener('keydown', e => {
+  if ([' ', 'Enter'].includes(e.key) && e.target.closest?.('.menu, .ui')) return // let focused buttons click
   if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1) }
   if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1) }
   if (e.key === 'Home') go(0)
   if (e.key === 'End') go(slides.length - 1)
   if (e.key === 'f' || e.key === 'F') fullscreen()
+  if (e.key === 'Escape') toggleMenu(false)
+  if (e.key === 'm' || e.key === 'M') toggleMenu(menu.hidden)
 })
 let x0 = null
 addEventListener('touchstart', e => (x0 = e.touches[0].clientX), { passive: true })
@@ -224,6 +227,29 @@ function setLang(l) {
 document.querySelector('[data-prev]').onclick = () => go(cur - 1)
 document.querySelector('[data-next]').onclick = () => go(cur + 1)
 document.querySelector('[data-full]').onclick = fullscreen
+document.querySelector('[data-home]').onclick = () => go(0)
+
+// slide picker: the counter opens a list of every slide
+const menu = document.querySelector('.menu')
+const menuBtn = document.querySelector('[data-menu]')
+menu.innerHTML = slides.map((s, k) => {
+  const h = s.querySelector('h1, h2')
+  const name = h ? h.innerHTML.replace(/<br>/g, ' ') : s.matches('.s-cover') ? t('หน้าปก', 'Cover') : t('ขอบคุณ', 'Thank you')
+  return `<button data-go="${k}"><b>${k + 1}</b><span>${name}</span></button>`
+}).join('')
+function toggleMenu(open) {
+  menu.hidden = !open
+  menuBtn.setAttribute('aria-expanded', open)
+  if (open) menu.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('is-cur', +b.dataset.go === cur))
+}
+menuBtn.onclick = e => { e.stopPropagation(); toggleMenu(menu.hidden) }
+menu.onclick = e => {
+  const b = e.target.closest('[data-go]')
+  if (!b) return
+  toggleMenu(false)
+  go(+b.dataset.go)
+}
+addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.menu')) toggleMenu(false) })
 document.querySelector('[data-lang-btn]').onclick = () => setLang(document.documentElement.dataset.lang === 'th' ? 'en' : 'th')
 
 setLang(new URLSearchParams(location.search).get('lang') || localStorage.getItem('jadore-deck-lang') || 'th')

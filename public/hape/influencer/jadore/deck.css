@@ -6,6 +6,8 @@
   --purple-vivid: #9c1acf;
   --purple-deep: #2b0f4c;
   --lime: #dcf20a;
+  --blue: #1f8fff;
+  --blue-deep: #0b3d91;
   --ink: #16091f;
   --white: #ffffff;
   --paper: #f6f1ff;
@@ -45,6 +47,7 @@ html[data-lang='th'] [lang='en'], html[data-lang='en'] [lang='th'] { display: no
 .bg-purple { background: var(--purple); }
 .bg-vivid { background: var(--purple-vivid); }
 .bg-deep { background: var(--purple-deep); }
+.bg-blue { background: var(--blue); }
 .bg-lime { background: var(--lime); color: var(--ink); }
 .bg-paper { background: var(--paper); color: var(--ink); }
 
@@ -222,6 +225,7 @@ html[data-lang='th'] [lang='en'], html[data-lang='en'] [lang='th'] { display: no
 .bg-purple .tint { background: var(--purple); } .bg-vivid .tint { background: var(--purple-vivid); opacity: .78; }
 .bg-deep .tint { background: var(--purple-deep); opacity: .72; } .bg-lime .tint { background: var(--lime); opacity: .86; }
 .bg-paper .tint { background: var(--paper); opacity: .9; }
+.bg-blue .tint { background: var(--blue); opacity: .8; }
 /* moving colour clouds */
 .glow { position: absolute; width: 900px; height: 900px; border-radius: 50%; opacity: .75; }
 .glow.g1 { left: -300px; top: -360px; animation: drift1 16s ease-in-out infinite; }
@@ -242,6 +246,9 @@ html[data-lang='th'] [lang='en'], html[data-lang='en'] [lang='th'] { display: no
 .bg-lime .g1 { background: radial-gradient(closest-side, var(--white), transparent); }
 .bg-lime .g2 { background: radial-gradient(closest-side, var(--c-yellow), transparent); }
 .bg-lime .g3 { background: radial-gradient(closest-side, var(--c-teal), transparent); opacity: .3; }
+.bg-blue .g1 { background: radial-gradient(closest-side, var(--c-blue), transparent); }
+.bg-blue .g2 { background: radial-gradient(closest-side, var(--white), transparent); opacity: .45; }
+.bg-blue .g3 { background: radial-gradient(closest-side, var(--blue-deep), transparent); }
 .bg-paper .g1 { background: radial-gradient(closest-side, var(--lime), transparent); opacity: .45; }
 .bg-paper .g2 { background: radial-gradient(closest-side, var(--purple), transparent); opacity: .35; }
 .bg-paper .g3 { background: radial-gradient(closest-side, var(--c-pink), transparent); opacity: .25; }

@@ -60,7 +60,7 @@ function productSlide(m, i) {
       <div class="colour-name">${label(c0, l0)}</div>
     </div>
     <div class="stack">
-      <div class="tag-row rv d1"><span class="tag">${String(i + 1).padStart(2, '0')} / 07</span><span class="tag">฿189</span></div>
+      <div class="tag-row rv d1"><span class="tag">${String(i + 1).padStart(2, '0')} / 07</span><span class="tag">฿249</span></div>
       <h2 class="h2 rv d2">${m.name}</h2>
       <p class="lead rv d3">${t(m.th, m.en)}</p>
       <ul class="points rv d4">${m.pts.map(p => `<li>${t(p[0], p[1])}</li>`).join('')}</ul>

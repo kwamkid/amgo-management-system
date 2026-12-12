@@ -167,14 +167,14 @@ html[data-lang='th'] [lang='en'], html[data-lang='en'] [lang='th'] { display: no
 .bg-lime .tag { background: var(--purple-vivid); color: var(--white); }
 
 /* ---------- quality matrix ---------- */
-.matrix { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin-top: var(--s4); font-size: var(--t-body); }
+.matrix { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: var(--s2); font-size: var(--t-body); }
 .matrix th { font-weight: 700; font-size: var(--t-note); color: var(--lime); text-align: center; padding: 0 var(--s1) var(--s1); line-height: 1.2; }
 .matrix th:first-child, .matrix td:first-child { text-align: left; }
-.matrix td { background: var(--glass); padding: 10px var(--s2); text-align: center; }
+.matrix td { background: var(--glass); padding: 4px var(--s2); text-align: center; }
 .matrix td:first-child { border-radius: var(--r) 0 0 var(--r); font-weight: 700; }
 .matrix td:last-child { border-radius: 0 var(--r) var(--r) 0; }
 .matrix .lab { font-size: var(--t-note); opacity: .8; font-weight: 500; }
-.ok { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); color: var(--ink); font-weight: 900; font-size: 24px; }
+.ok { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--lime); color: var(--ink); font-weight: 900; font-size: 24px; }
 .no { opacity: .35; }
 .is-on .matrix tbody tr { animation: rise .6s var(--ease-jelly) calc(var(--enter, 0s) + var(--d, 0s)) both; }
 .matrix tbody tr:nth-child(2) { --d: .1s; } .matrix tbody tr:nth-child(3) { --d: .2s; } .matrix tbody tr:nth-child(4) { --d: .3s; }
@@ -278,3 +278,8 @@ html[data-lang='th'] [lang='en'], html[data-lang='en'] [lang='th'] { display: no
 .wipe .b-body { background: var(--white); }
 .wipe .eye { width: 64px; height: 64px; background: var(--ink); } .wipe .eye b { width: 26px; height: 26px; background: var(--white); }
 .wipe .b-smile { width: 120px; stroke-width: 12; }
+
+/* dense slides (test matrix): smaller heading, no arcs or buddies over the table */
+.s-dense .h2 { font-size: 60px; }
+.s-dense .arc, .s-dense .buddy { display: none; }
+.s-dense { padding-bottom: var(--s7); }

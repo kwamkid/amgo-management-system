@@ -17,7 +17,7 @@ const MODELS = [
     th: 'ก้อนเจลใสเหมือนก้อนน้ำแข็ง นุ่ม เด้ง ดึงยืดได้', en: 'A clear jelly cube like an ice block: soft, bouncy and stretchy.',
     pts: [['ใสเหมือนน้ำแข็ง แต่บีบได้ นุ่มมือ', 'Looks like ice, feels soft'], ['ดึงยืดได้ไกล เนื้อเหมือนแป้งโด', 'Pulls long, dough-like texture'], ['ทรงสี่เหลี่ยม วางบนโต๊ะเรียนสวย', 'Cube shape, cute on any desk']],
     colours: [['clear', '852421-clear'], ['green', '852421-green'], ['pink', '852421-pink'], ['blue', '852421-blue'], ['orange', '852421-orange']],
-    minis: ['852421-pack1'] },
+    minis: ['852421-box'] },
   { key: 'glow', code: '854522', name: 'Glow Squish', bg: 'bg-deep', video: 'glow',
     th: 'ลูกบอลมีเม็ดบีดข้างใน เรืองแสงในที่มืด', en: 'A beaded ball that glows in the dark.',
     pts: [['ปิดไฟแล้วเรืองแสง เล่นได้ทั้งกลางวันกลางคืน', 'Glows when the lights go off'], ['เม็ดบีดข้างในให้สัมผัสกรุบ ๆ', 'Beads inside for extra texture'], ['5 สีสดใส', '5 bright colours']],

@@ -17,6 +17,13 @@ export interface PriceListLink {
 
 export const PRICE_LISTS: PriceListLink[] = [
   {
+    brands: ['jadore'],
+    title: "J'adore FUN — Presentation (ไทย/EN · รูป · คลิป · ผลทดสอบ)",
+    audience: 'Influencer · ครีเอเตอร์',
+    href: '/hape/influencer/jadore.html',
+    kind: 'other',
+  },
+  {
     brands: ['jadore', 'hape', 'flower-monaco'],
     title: "Hape Catalogue & Price List — Hape · J'adore · Flower Monaco",
     audience: 'ทุกที่ (ห้าง · คิดส์คาเฟ่ · Play Area)',
@@ -65,7 +72,7 @@ export const PRICE_LISTS: PriceListLink[] = [
   {
     brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก (แยกเทียร์ · จำนวนต่อสาขา)",
-    audience: 'Central · 20 สาขา',
+    audience: 'Central · 26 สาขา',
     href: '/p/hape/central/jadore-plan',
     xlsx: '/hape/central/jadore-plan.xlsx',
     kind: 'pricelist',

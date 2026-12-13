@@ -39,6 +39,13 @@ export const PRICE_LISTS: PriceListLink[] = [
     kind: 'other',
   },
   {
+    brands: ['hape'],
+    title: 'Hape Family Room (เสนอขายห้องพักครอบครัว 7 ธีม · ซื้อขาด)',
+    audience: 'โรงแรม · รีสอร์ต',
+    href: '/hape/hotel/family-room.html',
+    kind: 'other',
+  },
+  {
     brands: ['jadore', 'hape'],
     title: "J'adore และ Hape Pocket Money",
     audience: 'B2S · แผนกของเล่น',

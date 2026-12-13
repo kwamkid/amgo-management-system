@@ -6,7 +6,8 @@ const IMG = 'family-room/img/'
 const TOYS = `${IMG}toys/`
 const LANGS = ['th', 'en', 'zh', 'ja']
 const L = (th, en, zh, ja) => ({ th, en, zh, ja })
-const toyPics = await fetch(`${TOYS}index.json`).then(r => r.json()).catch(() => ({}))
+// toy pictures = aoo URLs (scripts/aoo-images.mjs --urls → img/toys/urls.json)
+const toyPics = await fetch(`${TOYS}urls.json`).then(r => r.json()).catch(() => ({}))
 // Play Area slide: picture URLs straight from aoo (scripts/aoo-images.mjs --urls), spec from the Hape price list
 const venueUrls = await fetch(`${IMG}venue/urls.json`).then(r => r.json()).catch(() => ({}))
 const VENUE = {
@@ -115,12 +116,12 @@ const LINEN = L('ชุดผ้าและของแต่งห้อง: �
   'リネンと装飾：ベッドカバー、クッション、プレイマット、ロゴ入りタオル、ウォールアート、身長計、ドア・バスルームのステッカー')
 const THEME_WORD = L('ธีม', 'Theme', '主题', 'テーマ')
 const TOY_BY_CODE = {}
-THEMES.forEach(m => m.toys.forEach(t => { if (toyPics[t.code]) (TOY_BY_CODE[t.code] ??= { ...t, themes: [] }).themes.push(m.name) }))
+THEMES.forEach(m => m.toys.forEach(t => { if (toyPics[t.code]?.length) (TOY_BY_CODE[t.code] ??= { ...t, themes: [] }).themes.push(m.name) }))
 
 function chip(t) {
   const n = toyPics[t.code]
   return n
-    ? `<button class="toy-chip" data-toy="${t.code}"><img src="${TOYS}${t.code}-1.webp" alt="Hape ${t.name.en}" loading="lazy">${tx(t.name)}</button>`
+    ? `<button class="toy-chip" data-toy="${t.code}"><img src="${toyPics[t.code][0]}" alt="Hape ${t.name.en}" loading="lazy">${tx(t.name)}</button>`
     : `<span class="toy-chip no-img">${tx(t.name)}</span>`
 }
 function themeSlide(m, i) {
@@ -217,7 +218,7 @@ function prodPop(pics, alt, info) {
 function toyPop(code) {
   const t = TOY_BY_CODE[code]
   if (!t) return
-  const pics = Array.from({ length: toyPics[code] }, (_, i) => `${TOYS}${code}-${i + 1}.webp`)
+  const pics = toyPics[code]
   prodPop(pics, `Hape ${t.name.en}`, `<span class="code">HAPE · ${code}</span><h3>${tx(t.name)}</h3>
       <p>${tx(THEME_WORD)}: ${t.themes.join(' · ')}</p>`)
 }

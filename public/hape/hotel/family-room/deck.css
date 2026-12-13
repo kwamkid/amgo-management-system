@@ -244,8 +244,11 @@ button.toy-chip:hover { transform: translateY(-3px); outline: 3px solid var(--ye
 .marquee img:hover { transform: scale(1.03); }
 .marquee:hover .row { animation-play-state: paused; }
 @keyframes roll { to { transform: translateX(-50%); } }
-.hotels { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
-.hotel { padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--white); color: var(--ink); font-weight: 700; font-size: var(--t-note); }
+.s-hotels { grid-template-columns: minmax(0, 1fr); } /* the photo marquee is max-content wide — keep the column at slide width */
+.hotels { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s2); margin-top: var(--s4); }
+.hotel { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--s1); padding: var(--s2); border-radius: var(--r); background: var(--white); color: var(--ink); text-align: center; }
+.hotel img { height: 48px; width: 100%; max-width: 160px; object-fit: contain; }
+.hotel b { font-weight: 700; font-size: 15px; line-height: 1.25; }
 
 /* ---------- public area: before/after slider + photo grid ---------- */
 .ba { position: relative; height: 600px; border-radius: var(--r); overflow: hidden; user-select: none; touch-action: none; cursor: ew-resize; }

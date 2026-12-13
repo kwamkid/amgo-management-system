@@ -81,16 +81,6 @@ slides.forEach(s => {
   const light = s.matches('.bg-lime, .bg-paper')
   s.insertAdjacentHTML('afterbegin', `<img class="brand" src="${IMG}jadore-fun-logo-${light ? 'black' : 'white'}.webp" alt="J'adore FUN"><span class="brand-r eyebrow">Escape to fun</span>`)
 })
-const progress = document.querySelector('.progress')
-const count = document.querySelector('.count')
-progress.max = slides.length - 1
-let cur = -1
-
-function fit() {
-  const s = Math.min(innerWidth / 1600, innerHeight / 900)
-  stage.style.transform = `scale(${s})`
-}
-
 const SMILE = '<svg class="b-smile" viewBox="0 0 60 30"><path d="M6 6 Q30 34 54 6"/></svg>'
 const buddy = cls => `<div class="buddy ${cls}"><div class="b-body"><div class="eyes"><i class="eye"><b></b></i><i class="eye"><b></b></i></div>${SMILE}</div></div>`
 const COLOURS = ['b-lime', 'b-pink', 'b-blue', 'b-orange', 'b-teal', 'b-purple']
@@ -107,42 +97,30 @@ slides.forEach((s, i) => {
 const wipe = stage.querySelector('.wipe')
 wipe.innerHTML = buddy('')
 const WIPES = ['w-lime', 'w-pink', 'w-vivid', 'w-blue']
-let busy = false
-
-function show(n) {
-  slides.forEach((el, k) => {
-    el.classList.toggle('is-on', k === n)
-    el.classList.toggle('is-out', false)
-    el.querySelectorAll('video').forEach(v => (k === n ? (v.preload = 'auto', v.play().catch(() => {})) : (v.pause(), (v.muted = true))))
-  })
-  cur = n
-  progress.value = n
-  count.textContent = `${n + 1} / ${slides.length}`
-  history.replaceState(null, '', `#${n + 1}`)
-  slides[n].querySelectorAll('[data-count]').forEach(countUp)
-}
 
 // in/out: pieces leave, a smiley colour circle sweeps over, the next slide's pieces bounce in
-async function go(n) {
-  n = Math.max(0, Math.min(slides.length - 1, n))
-  if (n === cur || busy) return
-  if (calm) return show(n)
-  busy = true
-  const fwd = n > cur
-  const from = fwd ? '100% 50%' : '0% 50%'
-  const to = fwd ? '0% 50%' : '100% 50%'
-  slides[cur].classList.add('is-out')
-  wipe.className = `wipe ${WIPES[n % WIPES.length]}`
+async function transition(from, to, show) {
+  const fwd = to > from
+  const a = fwd ? '100% 50%' : '0% 50%'
+  const b = fwd ? '0% 50%' : '100% 50%'
+  slides[from].classList.add('is-out')
+  wipe.className = `wipe ${WIPES[to % WIPES.length]}`
   const face = wipe.querySelector('.buddy')
-  await wipe.animate([{ clipPath: `circle(0% at ${from})` }, { clipPath: `circle(150% at ${from})` }],
+  await wipe.animate([{ clipPath: `circle(0% at ${a})` }, { clipPath: `circle(150% at ${a})` }],
     { duration: 520, delay: 180, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).finished
   face.animate([{ scale: '.6' }, { scale: '1.25 .8' }, { scale: '.9 1.1' }, { scale: '1' }], { duration: 420, easing: 'ease-out' })
   stage.style.setProperty('--enter', '.45s')
-  show(n)
+  show()
   await new Promise(r => setTimeout(r, 260))
-  await wipe.animate([{ clipPath: `circle(150% at ${to})` }, { clipPath: `circle(0% at ${to})` }],
+  await wipe.animate([{ clipPath: `circle(150% at ${b})` }, { clipPath: `circle(0% at ${b})` }],
     { duration: 520, easing: 'cubic-bezier(.7,0,.3,1)', fill: 'forwards' }).finished
-  busy = false
+}
+// only the open slide plays its videos
+function onShow(n) {
+  slides.forEach((el, k) => {
+    el.classList.remove('is-out')
+    el.querySelectorAll('video').forEach(v => (k === n ? (v.preload = 'auto', v.play().catch(() => {})) : (v.pause(), (v.muted = true))))
+  })
 }
 
 // eyes follow the pointer
@@ -155,15 +133,6 @@ addEventListener('pointermove', e => {
   })
 })
 
-function countUp(el) {
-  const end = +el.dataset.count
-  let k = 0
-  const id = setInterval(() => {
-    k++
-    el.textContent = Math.round(end * (1 - Math.pow(1 - k / 30, 3)))
-    if (k >= 30) clearInterval(id)
-  }, 40)
-}
 
 function squish(el) {
   if (calm) return
@@ -172,26 +141,6 @@ function squish(el) {
 }
 
 // ---------- events ----------
-addEventListener('resize', fit)
-addEventListener('keydown', e => {
-  if ([' ', 'Enter'].includes(e.key) && e.target.closest?.('.menu, .ui')) return // let focused buttons click
-  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1) }
-  if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1) }
-  if (e.key === 'Home') go(0)
-  if (e.key === 'End') go(slides.length - 1)
-  if (e.key === 'f' || e.key === 'F') fullscreen()
-  if (e.key === 'Escape') toggleMenu(false)
-  if (e.key === 'm' || e.key === 'M') toggleMenu(menu.hidden)
-})
-let x0 = null
-addEventListener('touchstart', e => (x0 = e.touches[0].clientX), { passive: true })
-addEventListener('touchend', e => {
-  if (x0 === null) return
-  const dx = e.changedTouches[0].clientX - x0
-  if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1))
-  x0 = null
-})
-
 stage.addEventListener('click', e => {
   const sw = e.target.closest('.sw')
   if (sw) {
@@ -214,44 +163,5 @@ stage.addEventListener('click', e => {
   if (toy) squish(toy)
 })
 
-function fullscreen() {
-  if (document.fullscreenElement) document.exitFullscreen()
-  else document.documentElement.requestFullscreen?.()
-}
-function setLang(l) {
-  document.documentElement.dataset.lang = l
-  document.documentElement.lang = l
-  localStorage.setItem('jadore-deck-lang', l)
-  document.querySelector('[data-lang-btn]').textContent = l === 'th' ? 'EN' : 'TH'
-}
-document.querySelector('[data-prev]').onclick = () => go(cur - 1)
-document.querySelector('[data-next]').onclick = () => go(cur + 1)
-document.querySelector('[data-full]').onclick = fullscreen
-document.querySelector('[data-home]').onclick = () => go(0)
 
-// slide picker: the counter opens a list of every slide
-const menu = document.querySelector('.menu')
-const menuBtn = document.querySelector('[data-menu]')
-menu.innerHTML = slides.map((s, k) => {
-  const h = s.querySelector('h1, h2')
-  const name = h ? h.innerHTML.replace(/<br>/g, ' ') : s.matches('.s-cover') ? t('หน้าปก', 'Cover') : t('ขอบคุณ', 'Thank you')
-  return `<button data-go="${k}"><b>${k + 1}</b><span>${name}</span></button>`
-}).join('')
-function toggleMenu(open) {
-  menu.hidden = !open
-  menuBtn.setAttribute('aria-expanded', open)
-  if (open) menu.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('is-cur', +b.dataset.go === cur))
-}
-menuBtn.onclick = e => { e.stopPropagation(); toggleMenu(menu.hidden) }
-menu.onclick = e => {
-  const b = e.target.closest('[data-go]')
-  if (!b) return
-  toggleMenu(false)
-  go(+b.dataset.go)
-}
-addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.menu')) toggleMenu(false) })
-document.querySelector('[data-lang-btn]').onclick = () => setLang(document.documentElement.dataset.lang === 'th' ? 'en' : 'th')
-
-setLang(new URLSearchParams(location.search).get('lang') || localStorage.getItem('jadore-deck-lang') || 'th')
-fit()
-show(Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1)))
+Deck.start({ stage, langs: ['th', 'en'], transition, onShow })

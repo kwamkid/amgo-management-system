@@ -1,0 +1,83 @@
+// English / Chinese / Japanese for the static text in family-room.html (Thai stays in the HTML, keyed by data-t).
+window.FAMILY_ROOM_TEXT = {
+  'c.eyebrow': { en: 'Hape Family Room · for hotels & resorts', zh: 'Hape 亲子主题房 · 酒店与度假村方案', ja: 'Hape ファミリールーム · ホテル・リゾート向け' },
+  'c.h1': { en: 'The room kids<br><span class="hl">never want to leave</span>', zh: '让孩子<br><span class="hl">不想回家的房间</span>', ja: '子どもが<br><span class="hl">帰りたくない部屋</span>' },
+  'c.lead': {
+    en: 'Turn a family room into a complete Hape toy world.<br>7 ready-made themes, quality wooden toys from Germany, full linen and décor sets.',
+    zh: '把亲子房打造成完整的 Hape 玩具世界<br>7 款现成主题 · 德国品质木制玩具 · 全套布草与装饰',
+    ja: 'ファミリールームを丸ごと Hape のおもちゃの世界に。<br>7つのテーマ · ドイツ品質の木製玩具 · リネンと装飾をフルセットで',
+  },
+  'c.note': { en: 'Press → or swipe to continue', zh: '按 → 键或滑动屏幕继续', ja: '→ キーまたはスワイプで次へ' },
+
+  'w.eyebrow': { en: 'Why family rooms', zh: '为什么要做亲子房', ja: 'なぜファミリールームか' },
+  'w.h2': {
+    en: 'Families choose the hotel<br>their kids <span class="hl-pink hl">want to visit</span>',
+    zh: '家庭选酒店<br>看孩子 <span class="hl-pink hl">想不想去</span>',
+    ja: '家族が選ぶのは<br>子どもが <span class="hl-pink hl">行きたいホテル</span>',
+  },
+  'w.s1': { en: 'more views of the room page after the Hape rooms went on sale', zh: '上线 Hape 主题房后，房型页面浏览量提升', ja: 'Hape ルーム販売開始後の客室ページ閲覧数' },
+  'w.s2': { en: 'more people clicking through to room details', zh: '点击查看房型详情的人数增加', ja: '客室詳細のクリック数' },
+  'w.s3': { en: 'higher view-to-booking conversion', zh: '浏览转化预订率提升', ja: '閲覧から予約への転換率' },
+  'w.s4': { en: 'growth in family-room bookings year on year', zh: '亲子房预订量同比增长', ja: 'ファミリールームの予約数（前年比）' },
+  'w.foot': {
+    en: 'Rooms can be priced above standard rooms and sell best on holidays · figures from Hape partner hotels in China',
+    zh: '房价可高于普通客房，节假日更畅销 · 数据来自 Hape 中国合作酒店',
+    ja: '通常客室より高い料金設定が可能、休暇シーズンに特に好調 · 数値は中国の Hape 提携ホテルより',
+  },
+
+  'h.eyebrow': { en: 'About Hape', zh: '认识 Hape', ja: 'Hape について' },
+  'h.h2': { en: 'Wooden toys<br>trusted worldwide', zh: '源自德国的木制玩具<br>全球父母信赖之选', ja: 'ドイツ生まれの木製玩具<br>世界中の親が信頼' },
+  'h.f1': { en: 'Founded in Germany', zh: '创立于德国', ja: 'ドイツで創業' },
+  'h.f2': { en: 'group companies worldwide', zh: '家全球集团公司', ja: '社のグループ会社（世界）' },
+  'h.f3': { en: 'safety standards: EU · US · AU · CA · JP', zh: '项玩具安全标准：欧洲 · 美国 · 澳大利亚 · 加拿大 · 日本', ja: 'つの安全基準（欧 · 米 · 豪 · 加 · 日）' },
+  'h.f4': { en: 'skills built through play: hands, problem solving, social', zh: '项在玩耍中锻炼的能力，如手部精细动作、解决问题、社交', ja: 'つの力を遊びで育む（手先 · 問題解決 · 社会性）' },
+
+  'g.eyebrow': { en: '7 themes to choose from', zh: '7 款主题任选', ja: '7つのテーマから選べる' },
+  'g.h2': { en: 'One room: beds, toys and bathroom, all themed', zh: '一间房，床品、玩具、浴室全套主题', ja: 'ベッド · おもちゃ · バスルームまで丸ごとテーマ' },
+
+  'k.eyebrow': { en: 'Real projects', zh: '真实案例', ja: '導入実績' },
+  'k.h2': { en: 'Already open in leading hotels', zh: '已在知名酒店落地运营', ja: '一流ホテルですでに導入' },
+
+  'p.eyebrow': { en: 'Beyond the room', zh: '不止客房', ja: '客室だけじゃない' },
+  'p.h2': { en: 'Lobby kids\' corner · Kids Club · Café', zh: '大堂儿童角 · 儿童俱乐部 · 亲子咖啡', ja: 'ロビーのキッズコーナー · キッズクラブ · カフェ' },
+  'p.lead': {
+    en: 'We design public areas as Hape play zones to fit your space: kitchen corner, shop, dollhouse, train tracks and outdoor toys.',
+    zh: '根据场地面积，将公共区域设计成 Hape 游乐区：厨房角、小商店、娃娃屋、轨道火车及户外玩具。',
+    ja: 'スペースに合わせて共用エリアを Hape のプレイゾーンに。キッチン、お店、ドールハウス、トレイン、屋外遊具まで。',
+  },
+  'p.sqm': { en: 'm²', zh: '平方米', ja: '㎡' },
+  'p.before': { en: 'Before', zh: '改造前', ja: 'ビフォー' },
+  'p.after': { en: 'After', zh: '改造后', ja: 'アフター' },
+  'p.pick1': { en: 'Shared playroom', zh: '公共游乐室', ja: '共用プレイルーム' },
+  'p.pick2': { en: 'Activity room', zh: '活动室', ja: 'アクティビティルーム' },
+  'p.drag': { en: 'Drag the yellow bar to compare before and after', zh: '拖动黄色滑杆对比改造前后', ja: '黄色のバーをドラッグしてビフォー · アフターを比較' },
+
+  'b.eyebrow': { en: 'How to order', zh: '采购方式', ja: 'ご購入方法' },
+  'b.h2': { en: 'Outright purchase<br>the hotel owns every piece', zh: '一次性买断<br>所有物品归酒店所有', ja: '買い取り方式<br>すべてホテルの所有に' },
+  'b.i1': { en: '7–10 Hape toys per room, matched to the theme', zh: '每间房 7–10 件主题 Hape 玩具', ja: 'テーマに合わせた Hape のおもちゃ 1室7〜10点' },
+  'b.i2': { en: 'Bed cover, cushions, play mat, door mat', zh: '床罩、抱枕、游戏垫、地垫', ja: 'ベッドカバー、クッション、プレイマット、玄関マット' },
+  'b.i3': { en: 'Face, hand and bath towels with embroidered logo, 4 of each', zh: '绣标方巾、手巾、浴巾各 4 条', ja: 'ロゴ刺繍入りフェイス · ハンド · バスタオル各4枚' },
+  'b.i4': { en: 'Wall art, height chart, kids\' notebook', zh: '装饰画、身高尺、儿童笔记本', ja: 'ウォールアート、身長計、キッズノート' },
+  'b.i5': { en: 'Door, mirror and bathroom stickers, plus Good Morning / Good Night signs', zh: '门贴、镜贴、浴室贴及 Good Morning / Good Night 挂牌', ja: 'ドア · 鏡 · バスルームのステッカー、Good Morning / Good Night サイン' },
+  'b.i6': { en: 'Hape tent for an in-room play corner', zh: 'Hape 帐篷，打造房内游戏角', ja: '室内プレイコーナー用 Hape テント' },
+  'b.price': { en: 'Price', zh: '价格', ja: '価格' },
+  'b.ask': { en: 'Ask us', zh: '欢迎咨询', ja: 'お問い合わせ' },
+  'b.lead': { en: 'Price depends on the theme and number of rooms; each room can have a different theme.', zh: '价格取决于主题和房间数量，每间房可选不同主题。', ja: '価格はテーマと部屋数により異なります。部屋ごとに別のテーマも選べます。' },
+  'b.body': { en: 'Tell us how many rooms and which themes you like, and we\'ll prepare a quotation.', zh: '告诉我们房间数量和心仪主题，我们为您准备报价。', ja: '部屋数とご希望のテーマをお知らせいただければ、お見積もりをお送りします。' },
+
+  's.eyebrow': { en: 'Steps', zh: '合作流程', ja: '導入の流れ' },
+  's.h2': { en: 'From first chat to rooms on sale', zh: '从第一次沟通到客房开售', ja: '初回のご相談から販売開始まで' },
+  's.t1': { en: 'Discuss needs', zh: '沟通需求', ja: 'ヒアリング' },
+  's.n1': { en: 'Number of rooms, room size, guest profile', zh: '房间数量、面积、客群', ja: '部屋数 · 広さ · 客層' },
+  's.t2': { en: 'Pick themes', zh: '选择主题', ja: 'テーマ選び' },
+  's.n2': { en: 'Each room can differ', zh: '每间房可不同', ja: '部屋ごとに選択可' },
+  's.t3': { en: 'Quotation', zh: '报价', ja: 'お見積もり' },
+  's.n3': { en: 'Confirm the list and order', zh: '确认清单并下单', ja: '内容確認 · ご発注' },
+  's.t4': { en: 'Delivery', zh: '送货到酒店', ja: 'ホテルへ納品' },
+  's.n4': { en: 'Toys, linen and décor, complete', zh: '玩具、布草、装饰全套', ja: 'おもちゃ · リネン · 装飾一式' },
+  's.t5': { en: 'Set up & sell', zh: '布置完成即开售', ja: '設置 · 販売開始' },
+  's.n5': { en: 'Arranged to Hape\'s layout', zh: '按 Hape 方案摆放', ja: 'Hape のレイアウト通りに設置' },
+
+  't.h1': { en: 'Thank you', zh: '谢谢', ja: 'ありがとうございました' },
+  't.lead': { en: 'AG Dragon Co., Ltd. · Importer and distributor of Hape in Thailand', zh: 'AG Dragon 有限公司 · Hape 泰国进口商与经销商', ja: 'AG Dragon Co., Ltd. · タイにおける Hape の輸入 · 販売代理店' },
+}

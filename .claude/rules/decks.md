@@ -8,7 +8,7 @@ paths:
 ---
 # Hand-made slide decks (owner 13 Dec 2026)
 
-- ONE engine for every deck: `public/deck/deck.js` + `deck.css` (modelled on the Nerd MarTech course slides in aoosite).
+- ONE engine for every deck: `public/deck/deck.js` + `deck.css` = copy of `aoo-techstack/slides/templates/` (change it there first; docs SLIDES.md, skill /slide-presentation). Controls copy the Nerd MarTech course slides.
   Controls stay hidden: edge click / swipe / keys, thumbnail strip on the bottom edge (T pins), overview grid (G),
   F full screen, L next language, language dropdown top-right, shared pop-over `deck.pop(html, cls)`.
 - A deck = its own `deck.css` (look; sets `--deck-accent`, `--deck-font`) + `deck.js` (content) calling

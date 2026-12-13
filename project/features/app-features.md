@@ -44,6 +44,7 @@
 - **Package:** internal, not sold.
 
 ## Price list index (ใบราคา) — since 2026-12-02
+- 2026-12-14: became **Sales material (สื่อการขาย)** at /materials (old /pricelists redirects): tabs Price lists · catalogues / Presentations / Plans · forecast, each item a card with large brand logos, who it is for and a sentence on what it is; open, copy link, Excel.
 - **What it does:** /pricelists lists every price list page in one place with the brands inside each (logo badges), who it is for, open, Excel download and copy-link to send to a customer.
 - **Uses:** static pages under public/ (built from the AGD workspace); the list is lib/constants/priceLists.ts.
 - **Limits:** index visible to admin + brand managers (SRP access); the price list files themselves are public to anyone with the link. A new price list needs one row added to the list.

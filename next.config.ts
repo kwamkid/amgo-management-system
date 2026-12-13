@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
     // Public brand pages live at /<brand>/<who>/<page> (owner 2026-12-01).
     // Old links already sent to customers/staff keep working through these.
     const PAGE_MOVES: [string, string][] = [
+      ['/pricelists', '/materials'], // menu renamed สื่อการขาย (14 Dec 2569)
       ['/pricelist/b2s-toys.html', '/hape/b2s/pricelist-toys.html'],
       ['/pricelist/b2s-toys.xlsx', '/hape/b2s/pricelist-toys.xlsx'],
       ['/pricelist/b2s-stationery.html', '/hape/b2s/pricelist-stationery.html'],

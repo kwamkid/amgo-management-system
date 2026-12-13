@@ -4,10 +4,10 @@ import { Pill, type SelectOption } from '@/components/aoo'
 import { BRANDS, brandLabel, brandLogo } from '@/lib/constants/brands'
 
 /** โลโก้แบรนด์ขนาดเล็ก — ใช้ในป้ายและเป็นไอคอนในช่องเลือก · ไม่มีโลโก้ = ไม่แสดงอะไร */
-export function BrandLogo({ brand }: { brand: string }) {
+export function BrandLogo({ brand, size = 'sm' }: { brand: string; size?: 'sm' | 'lg' }) {
   const src = brandLogo(brand)
   // eslint-disable-next-line @next/next/no-img-element -- ไฟล์ 64px ใน public อยู่แล้ว
-  return src ? <img src={src} alt="" className="aoo-brand-logo" /> : null
+  return src ? <img src={src} alt={size === 'lg' ? brandLabel(brand) : ''} title={size === 'lg' ? brandLabel(brand) : undefined} className={size === 'lg' ? 'aoo-brand-logo aoo-brand-logo--lg' : 'aoo-brand-logo'} /> : null
 }
 
 /** ป้ายแบรนด์ = โลโก้ + ชื่อ · สีม่วงเดียวทั้งระบบ แยกจากป้ายสถานะ */

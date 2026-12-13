@@ -2507,6 +2507,17 @@ button:disabled,
   width: 18px; height: 18px; flex: none; object-fit: contain;
   border-radius: 4px; background: #fff;
 }
+/* large logo — cards that are about a brand (owner 14 Dec: every material card shows its logos) */
+.aoo-brand-logo--lg { width: 44px; height: 44px; border-radius: var(--r-md); border: 1px solid var(--border-1); }
+
+/* material card (/materials) — logos · title · audience · description · actions */
+.aoo-mcard { display: flex; flex-direction: column; gap: 12px; height: 100%; text-align: left; }
+.aoo-mcard__logos { display: flex; flex-wrap: wrap; gap: 8px; }
+.aoo-mcard__title { font-size: var(--fs-h4); font-weight: 600; color: var(--fg-1); line-height: 1.35; }
+.aoo-mcard__audience { font-size: var(--fs-caption); color: var(--fg-3); }
+.aoo-mcard__desc { font-size: var(--fs-body); color: var(--fg-2); line-height: 1.55; flex: 1; }
+.aoo-mcard__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.aoo-mcard-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
 /* หน้าต่างงาน (app/(admin)/tasks/page.tsx) — แท็บแบบ segmented เต็มความกว้าง */
 .aoo-task-modal__tabs { display: flex; width: 100%; margin-bottom: 16px; }

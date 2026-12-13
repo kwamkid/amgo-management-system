@@ -12,6 +12,16 @@
 window.Deck = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
   const NAMES = { th: 'ไทย', en: 'English', zh: '中文', ja: '日本語' }
+  // Flags as inline SVG (Windows has no emoji flags)
+  const svg = (vb, body) => `<svg class="deck-flag" viewBox="${vb}" aria-hidden="true">${body}</svg>`
+  const STAR = 'M0,-1L.588,.809L-.951,-.309L.951,-.309L-.588,.809Z'
+  const FLAGS = {
+    th: svg('0 0 9 6', '<path fill="#a51931" d="M0 0h9v6H0z"/><path fill="#f4f5f8" d="M0 1h9v4H0z"/><path fill="#2d2a4a" d="M0 2h9v2H0z"/>'),
+    en: svg('0 0 60 30', '<path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30M60 0L0 30"/><path stroke="#c8102e" stroke-width="2" d="M0 0l60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/>'),
+    zh: svg('0 0 30 20', `<path fill="#ee1c25" d="M0 0h30v20H0z"/><g fill="#ffff00"><path transform="translate(5 5) scale(3)" d="${STAR}"/>${[[10,2],[12,4],[12,7],[10,9]].map(([x,y]) => `<path transform="translate(${x} ${y}) scale(1)" d="${STAR}"/>`).join('')}</g>`),
+    ja: svg('0 0 3 2', '<path fill="#fff" d="M0 0h3v2H0z"/><circle fill="#bc002d" cx="1.5" cy="1" r=".6"/>'),
+  }
+  const FLAG = l => FLAGS[l] || ''
   const UI = {
     th: { all: 'สไลด์ทั้งหมด', help: '← → เปลี่ยนหน้า · G ดูทุกหน้า · T แถบภาพย่อ · F เต็มจอ', close: 'ปิด', pdf: 'บันทึกเป็น PDF', rotate: 'หมุนโทรศัพท์เป็นแนวนอนเพื่อดูเต็มจอ',
       pdfTip: 'ในหน้าต่างพิมพ์ ช่อง <b>Destination</b> เลือก <b>Save as PDF</b> · ถ้าเลือกเครื่องพิมพ์จะได้ A4 มีขอบขาว', safari: 'Safari ทำ PDF 16:9 ไม่ได้ เปิดหน้านี้ใน Google Chrome แล้วกดปุ่มนี้อีกครั้ง' },
@@ -114,7 +124,8 @@ window.Deck = (() => {
       tab.textContent = u().all
       pdfBtn.lastChild.textContent = u().pdf
       if (langBox) {
-        langBox.querySelector('.deck-lang-cur').textContent = NAMES[l] || l
+        langBox.querySelector('.deck-lang-cur').innerHTML = FLAG(l) || NAMES[l] || l
+        langBox.querySelector('.deck-lang-btn').setAttribute('aria-label', NAMES[l] || l)
         langBox.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('is-sel', b.dataset.lang === l))
       }
       minisDirty = true
@@ -123,7 +134,7 @@ window.Deck = (() => {
     }
     if (langs.length > 1) {
       langBox = el('div', 'deck-lang', `<button class="deck-lang-btn" aria-haspopup="true" aria-expanded="false"><span class="deck-lang-cur"></span><i></i></button>
-        <div class="deck-lang-menu" hidden>${langs.map(l => `<button data-lang="${l}">${NAMES[l] || l}</button>`).join('')}</div>`)
+        <div class="deck-lang-menu" hidden>${langs.map(l => `<button data-lang="${l}">${FLAG(l)}<span>${NAMES[l] || l}</span></button>`).join('')}</div>`)
       body.append(langBox)
       const btn = langBox.querySelector('.deck-lang-btn')
       const menu = langBox.querySelector('.deck-lang-menu')

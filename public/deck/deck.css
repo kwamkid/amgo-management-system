@@ -44,7 +44,9 @@ body:hover .deck-lang-btn, .deck-lang-btn[aria-expanded="true"] { opacity: 1; }
 .deck-lang-menu { position: absolute; right: 0; top: 36px; min-width: 140px; padding: 6px; border-radius: var(--deck-r); background: var(--deck-paper);
   display: grid; gap: 2px; border: 1px solid #e6e1d9; }
 .deck-lang-menu[hidden] { display: none; }
-.deck-lang-menu button { text-align: left; padding: 8px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--deck-ink); font: inherit; cursor: pointer; }
+.deck-flag { display: block; flex: none; width: 24px; height: 16px; border-radius: 2px; outline: 1px solid rgba(0,0,0,.12); outline-offset: -1px; }
+.deck-lang-cur { display: flex; }
+.deck-lang-menu button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--deck-ink); font: inherit; cursor: pointer; }
 .deck-lang-menu button:hover { background: #f1eee9; }
 .deck-lang-menu button.is-sel { background: var(--deck-accent); color: #fff; }
 

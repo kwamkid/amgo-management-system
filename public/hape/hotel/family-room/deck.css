@@ -240,7 +240,9 @@ button.toy-chip:hover { transform: translateY(-3px); outline: 3px solid var(--ye
 /* ---------- cases: photo strip rolls by ---------- */
 .marquee { overflow: hidden; margin: var(--s4) calc(-1 * var(--s7)) 0; }
 .marquee .row { display: flex; gap: var(--s2); width: max-content; animation: roll 40s linear infinite; }
-.marquee img { height: 380px; width: auto; border-radius: var(--r); }
+.marquee img { height: 380px; width: auto; border-radius: var(--r); cursor: zoom-in; transition: transform .25s var(--ease-jelly); }
+.marquee img:hover { transform: scale(1.03); }
+.marquee:hover .row { animation-play-state: paused; }
 @keyframes roll { to { transform: translateX(-50%); } }
 .hotels { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
 .hotel { padding: var(--s1) var(--s3); border-radius: var(--r); background: var(--white); color: var(--ink); font-weight: 700; font-size: var(--t-note); }

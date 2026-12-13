@@ -227,7 +227,7 @@ stage.addEventListener('click', e => {
     ba.querySelector('.after').src = pick.dataset.a
     return
   }
-  const zoom = e.target.closest('.main img, .minigrid img')
+  const zoom = e.target.closest('.main img, .minigrid img, .marquee img')
   if (zoom) return deck.pop(`<img src="${zoom.src}" alt="">`, 'is-zoom')
   const toy = e.target.closest('.blk, .peek, .peek-static, .toy-chip, .stat-box')
   if (toy) bounce(toy)

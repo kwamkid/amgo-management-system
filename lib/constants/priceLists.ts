@@ -1,5 +1,5 @@
 // Sales material (owner 2 Dec 2569, menu "สื่อการขาย" 14 Dec 2569) — ONE list, shown at /materials in tabs:
-// ใบราคา (price lists + catalogues) · Presentation (decks) · แผน/Forecast. Every row carries its brand logos + a line
+// ใบราคา (price lists + catalogues) · Presentation (decks) · แผน/Forecast — a new kind = one MATERIAL_KINDS row = a new tab. Every row carries its brand logos + a line
 // saying what it is. The files are static pages under public/ (built from the AGD workspace) and open to anyone with
 // the link; only the index page is limited to admin + brand managers. New file in public/ → add one row here.
 
@@ -11,6 +11,8 @@ export interface PriceListLink {
   title: string
   /** one or two sentences: what it is / what the customer sees (owner: every card has words, not just a title) */
   description: string
+  /** made for one customer chain → its logo on the card (slugs from lib/constants/customers.ts) */
+  customers?: string[]
   /** who it is for, e.g. "B2S · แผนกของเล่น" */
   audience: string
   /** page path under public/ */
@@ -50,6 +52,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     brands: ['jadore', 'hape'],
     title: "J'adore และ Hape Pocket Money",
     description: "ใบราคา J'adore กับของเล่นราคาเล็ก Pocket Money สำหรับวางขายในแผนกของเล่น",
+    customers: ['b2s'],
     audience: 'B2S · แผนกของเล่น',
     href: '/hape/b2s/pricelist-toys.html',
     xlsx: '/hape/b2s/pricelist-toys.xlsx',
@@ -59,6 +62,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     brands: ['flower-monaco'],
     title: 'Flower Monaco',
     description: 'ใบราคาเครื่องเขียน Flower Monaco ที่ B2S เลือก แยกเป็นของพร้อมส่ง · ของเข้า ก.พ. · ตัวที่ยังไม่ได้เลือก',
+    customers: ['b2s'],
     audience: 'B2S · แผนกเครื่องเขียน',
     href: '/hape/b2s/pricelist-stationery.html',
     xlsx: '/hape/b2s/pricelist-stationery.xlsx',
@@ -97,6 +101,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     brands: ['jadore', 'hape'],
     title: "Forecast ยอดขาย J'adore + Pocket Money",
     description: 'คาดการณ์ยอดขายต่อวันต่อสาขาแยกเทียร์ A · B · C พร้อมรูปสินค้าและคลิป',
+    customers: ['central'],
     audience: 'Central · 20 สาขา',
     href: '/hape/central/forecast-2026-12.html',
     kind: 'plan',
@@ -105,6 +110,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก",
     description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ ให้ห้างกรอกยืนยันได้',
+    customers: ['central'],
     audience: 'Central · 26 สาขา',
     href: '/p/hape/central/jadore-plan',
     xlsx: '/hape/central/jadore-plan.xlsx',
@@ -114,6 +120,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก",
     description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ ให้ห้างกรอกยืนยันได้',
+    customers: ['b2s'],
     audience: 'B2S · 20 สาขา',
     href: '/p/hape/b2s/jadore-plan',
     xlsx: '/hape/b2s/jadore-plan.xlsx',

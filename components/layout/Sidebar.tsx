@@ -313,7 +313,7 @@ const navSections: NavSection[] = [
       // แผนการตลาดรายแบรนด์ (21 พ.ย. 69)
       { label: 'แผนการตลาด', href: '/marketing', icon: icon(Megaphone), tone: 'pink', roles: ['admin', 'srp'] },
       // สื่อการขาย: ใบราคา · แคตตาล็อก · Presentation · แผน รวมที่เดียว (2 ธ.ค. 69 · ขยาย 14 ธ.ค. 69)
-      { label: 'สื่อการขาย', href: '/materials', icon: icon(FolderOpen), tone: 'grape', roles: ['admin', 'srp'] },
+      { label: 'สื่อการขาย', href: '/materials', icon: icon(FolderOpen), tone: 'grape', roles: ['admin', 'manager', 'srp'] },
       // แผนสั่งของนำเข้าตามตู้ — ต้องมีชื่อใน import_access
       { label: 'แพลนสั่งของ', href: '/import', icon: icon(Ship), tone: 'sky', roles: ['import'] },
     ],

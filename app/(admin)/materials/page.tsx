@@ -2,7 +2,7 @@
 
 // สื่อการขาย (owner 2 Dec 2569 as "ใบราคา", widened 14 Dec 2569) — every price list, catalogue, presentation and
 // plan we send out, in tabs, each card with its brand logos + a line on what it is, so the team can open/copy and send.
-// Index = admin + brand manager (srp) only · the files themselves are public (anyone with the link).
+// Index = admin + manager + brand manager (srp) · the files themselves are public (anyone with the link).
 // The list lives in lib/constants/priceLists.ts — a new file in public/ = one row there. Old URL /pricelists redirects here.
 
 import { useEffect, useState } from 'react'
@@ -21,7 +21,8 @@ export default function MaterialsPage() {
   const { userData } = useAuth()
   const { showToast } = useToast()
   const [tab, setTab] = useState<MaterialKind>('pricelist')
-  const allowed = userData && (userData.role === 'admin' || userData.hasSrpAccess)
+  // admin · managers · brand managers (SRP access) — owner 14 Dec 2569
+  const allowed = userData && (userData.role === 'admin' || userData.role === 'manager' || userData.hasSrpAccess)
 
   useEffect(() => {
     if (userData && !allowed) router.push('/unauthorized')
@@ -51,6 +52,7 @@ export default function MaterialsPage() {
             <MaterialCard
               key={p.href}
               brands={p.brands}
+              customers={p.customers}
               title={p.title}
               audience={p.audience}
               description={p.description}

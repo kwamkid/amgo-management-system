@@ -128,6 +128,20 @@ export const PRICE_LISTS: PriceListLink[] = [
     description: "แนะนำ J'adore FUN ให้ครีเอเตอร์ จุดเด่นสินค้า รูป คลิป ผลทดสอบความปลอดภัย และการร่วมขายแบบ affiliate (ไทย · EN)",
     audience: 'Influencer · ครีเอเตอร์',
     href: '/hape/influencer/jadore.html',
+    langLink: true,
+    messages: {
+      chat: "สวัสดีครับ 🙌\n\nขอแนะนำ J'adore FUN สกุชชี่ของแท้จาก Hape ครับ มี 7 รุ่น บีบนิ่มติดมือ มีทั้งเรืองแสง กากเพชร เจลใส ถ่ายคลิป ASMR สวยทุกตัว และผ่านการทดสอบความปลอดภัยจาก Bureau Veritas และ SGS ทุกรุ่น\n\nเรากำลังชวนครีเอเตอร์มาร่วมรีวิวและรับค่าคอมผ่าน Shopee Affiliate ครับ ดูสินค้า ไอเดียคอนเทนต์ และวิธีร่วมได้ที่ลิงก์นี้เลยครับ 👇",
+      email: {
+        th: {
+          subject: "ชวนร่วมรีวิว J'adore FUN สกุชชี่ของแท้จาก Hape",
+          body: "สวัสดีครับ คุณ…\n\nขอแนะนำ J'adore FUN คอลเลกชันสกุชชี่ใหม่จาก J'adore แบรนด์ดีไซเนอร์ในเครือ Hape ครับ มีทั้งหมด 7 รุ่น ทำจาก TPR นิ่ม บีบแล้วคืนรูป มีทั้งรุ่นเรืองแสง กากเพชร และเจลใส ถ่ายคลิป ASMR ได้สวยทุกตัว ทุกรุ่นผ่านการทดสอบความปลอดภัยจาก Bureau Veritas และ SGS\n\nเราอยากชวนคุณมาร่วมรีวิว และรับค่าคอมมิชชันจากทุกออเดอร์ที่ขายผ่านลิงก์ Shopee Affiliate ของคุณครับ\n\nดูสินค้า ผลทดสอบ ไอเดียคอนเทนต์ และวิธีร่วมได้ที่ลิงก์นี้ครับ\n{link}\n\nหากสนใจ ตอบกลับอีเมลนี้ได้เลย เราจะส่งสินค้าตัวอย่างและรายละเอียดเพิ่มเติมให้ครับ\n\nขอบคุณครับ\n…\nAG Dragon (ผู้นำเข้าและจัดจำหน่าย J'adore ในประเทศไทย)",
+        },
+        en: {
+          subject: "Invitation to review J'adore FUN: genuine squishies by Hape",
+          body: "Hi …,\n\nI would like to introduce J'adore FUN, the new squishy collection from J'adore, a designer brand of the Hape group. There are 7 designs in soft TPR that bounce back after every squeeze, including glow-in-the-dark, glitter and clear gel styles, and every one films beautifully for ASMR. All designs have passed safety tests by Bureau Veritas and SGS.\n\nWe would love you to review them and earn commission on every order sold through your Shopee Affiliate link.\n\nYou can see the products, test results, content ideas and how to join here:\n{link}\n\nIf you are interested, just reply to this email and we will send samples and more details.\n\nBest regards,\n…\nAG Dragon (J'adore importer and distributor, Thailand)",
+        },
+      },
+    },
     kind: 'presentation',
   },
 

@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (31)
+**Contents** (32)
+- 2026-12-13 — Deck slides blank on phones; thumbnail strip snapped back while scrolling · fixed `ba38d3a`
 - 2026-12-01 — Space in the task description wiped the space and threw the caret to the start · fixed `d71f597`
 - 2026-11-30 — Jarvis/Friday/Edith all answer "HTTP 401: invalid x-api-key" · fixed (VPS only)
 - 2026-11-27 — Typing a space in the task description turned into "&nbsp;" garbage · fixed `16c727b`
@@ -38,6 +39,10 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-12-13 — Deck slides blank on phones; thumbnail strip snapped back while scrolling · fixed `ba38d3a`
+- Phone: scaled `.deck-stage` stayed at its left offset and landed off-screen (x=605) → pin stage absolute at 50%/50% + `translate(-50%,-50%) scale()` (`public/deck/deck.css`).
+- Strip: a MutationObserver re-centred on every body class change (hover) → re-centre only on open / slide change (`public/deck/deck.js`). Engine source of truth: `aoo-techstack/slides/`.
 
 ## 2026-12-01 — Space in the task description wiped the space and threw the caret to the start · fixed `d71f597`
 - Symptom: /tasks → เพิ่มงาน → รายละเอียดงาน (RichTextEditor): each space bar press lost the space and moved the caret to the start of the box (staff report to the owner, 30 Nov). Regression from the 27 Nov `&nbsp;` fix below.

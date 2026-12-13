@@ -72,8 +72,14 @@
 - [ ] รอคุณแอม (offered, not answered): tablets 800–1024px show the table with sideways scroll — switch to cards there too? (one breakpoint in build.py CSS `@media (max-width:700px)`)
 - [ ] รอคุณแอม: J'adore / Flower Monaco pages have no category groups — add sub-categories later if wanted
 
+### 2026-12-10/13 — hotel + influencer decks, central deck engine
+- [x] Hape Family Room hotel deck (7 themes, buy-out, 4 languages TH/EN/ZH/JA, toy pop-over with aoo photos, rail animation) — 53af122 ccb38a6 73fab4e (pushed)
+- [x] Central deck engine `public/deck/` (Nerd MarTech controls, phone fix, strip no snap-back, PDF button); J'adore deck moved onto it; source of truth + skill `/slide-presentation` in `aoo-techstack/slides/` — ba38d3a (pushed) · aoo-techstack 5f1ce56 (now on GitHub kwamkid/aoo-techstack, private)
+- [ ] รอคุณแอม: contact block for the Family Room last slide (phone / LINE / email / QR?) — asked several times, no answer
+- [ ] aoo-techstack `README.md` Slides row added but uncommitted (file holds other sessions' edits) — commit only that hunk once safe
+
 ## Resume note
-Resume at: picture/spec items done 2026-12-06; next = owner answers owner answers (tier split, seasonality, lead time, J'adore reorder, tablet cards).
+Resume at: owner answers (Family Room contact block, tier split, seasonality, lead time, J'adore reorder, tablet cards). Deck engine edits: change aoo-techstack/slides first, copy to amgo public/deck/.
 ### State
 All pushed to b8f4a7d (live, checked 2026-12-06). Price-list source of truth = the list.json files in `02-hape/2026/05-our-pricelist/customer/` (the 2026-12 example script can't rerun: its snapshots were in a lost scratchpad). Rebuild order: hape_categories.py → aoo_images.py <aoo.json> hape (override folder wins) → hape_venue_items.py (needs venue-legacy.json + hl-lines.json, also lost: regenerate from `02-hape/.ai/data/2026/legacy-hape/so.json` + aoo MCP list_orders/get_order Harborland) → build.py.
 ### Gotchas

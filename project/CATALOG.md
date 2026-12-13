@@ -6,6 +6,7 @@
 | Rule file | About |
 |---|---|
 | `agd-workspace.md` | AGD brand work + Hermes bots — run from this repo (owner 2026-10-30) |
+| `decks.md` | Hand-made slide decks (owner 13 Dec 2026) |
 | `domains/bot-api.md` | Bot API (/api/bot) — rules |
 | `domains/dev-tracker.md` | Dev tracker (UAT · later bugs/releases) — rules (owner, 3 Nov 2569) |
 | `domains/expenses.md` | Expenses — reimburse + supplier payments (owner, 3 Nov 2026) |
@@ -29,7 +30,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [bugs.md](bugs/bugs.md) | 1 | 0 | One entry: `## YYYY-MM-DD · area · symptom` + what is known. Fixed → move it to `bugs_fixed.md` with root caus |
-| [bugs_fixed.md](bugs/bugs_fixed.md) | 101 | 31 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
+| [bugs_fixed.md](bugs/bugs_fixed.md) | 102 | 32 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
 
 ### business/
 | File | KB | Sections | About |

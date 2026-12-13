@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Copy, ExternalLink, FileSpreadsheet, FolderOpen } from 'lucide-react'
+import { Copy, ExternalLink, FileSpreadsheet, FolderOpen, MessageSquareText } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button, UnderlineTabs } from '@/components/aoo'
@@ -35,6 +35,11 @@ export default function MaterialsPage() {
     await navigator.clipboard.writeText(SITE + href)
     showToast('คัดลอกลิงก์แล้ว')
   }
+  // chat message + link on its own line, ready to paste into LINE / Messenger
+  const copyMessage = async (text: string, href: string) => {
+    await navigator.clipboard.writeText(`${text}\n${SITE + href}`)
+    showToast('คัดลอกข้อความพร้อมลิงก์แล้ว')
+  }
   const items = PRICE_LISTS.filter((p) => p.kind === tab)
 
   return (
@@ -61,6 +66,7 @@ export default function MaterialsPage() {
                 <>
                   <Button variant="secondary" size="sm" icon={ExternalLink} onClick={() => open(p.href)}>เปิด</Button>
                   <Button variant="secondary" size="sm" icon={Copy} onClick={() => copy(p.href)}>คัดลอกลิงก์</Button>
+                  {p.share && <Button variant="secondary" size="sm" icon={MessageSquareText} onClick={() => copyMessage(p.share!, p.href)}>คัดลอกข้อความ</Button>}
                   {p.xlsx && (
                     // plain <a download>: Button href goes through next/link, which tries a client route for a file
                     <a className="aoo-btn aoo-btn--ghost aoo-btn--sm" href={p.xlsx} download>

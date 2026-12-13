@@ -17,6 +17,9 @@ export interface PriceListLink {
   audience: string
   /** page path under public/ */
   href: string
+  /** ready-to-paste chat message (3–4 short lines, blank line between paragraphs); the card's "คัดลอกข้อความ"
+   *  button copies it with the link on the last line (owner 14 Dec 2569) */
+  share?: string
   /** Excel copy, if any */
   xlsx?: string
   kind: MaterialKind
@@ -85,6 +88,7 @@ export const PRICE_LISTS: PriceListLink[] = [
     description: 'เสนอขายห้องพักครอบครัวธีม Hape 7 ธีมให้โรงแรม มีผลงานจริง ของเล่นในแต่ละธีม และของเล่นสำหรับ Play Area · 4 ภาษา (ไทย · EN · 中文 · 日本語)',
     audience: 'โรงแรม · รีสอร์ต',
     href: '/hape/hotel/family-room.html',
+    share: 'สวัสดีครับ 🙏\n\nขอแนะนำ Hape Family Room ครับ เป็นโปรเจกต์ที่ Hape ทำร่วมกับโรงแรมทั่วโลก เปลี่ยนห้องพักให้เป็นห้องครอบครัวตามธีม มีให้เลือก 7 ธีม พร้อมของเล่น Hape ของจริงในห้อง\n\nตอนนี้เปิดให้บริการแล้วกว่า 15,000 แห่งครับ ดูตัวอย่างห้องและรายละเอียดได้ที่ลิงก์นี้เลยครับ 👇',
     kind: 'presentation',
   },
   {

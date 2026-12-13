@@ -2520,6 +2520,12 @@ button:disabled,
 .aoo-mcard__audience { font-size: var(--fs-caption); color: var(--fg-3); }
 .aoo-mcard__desc { font-size: var(--fs-body); color: var(--fg-2); line-height: 1.55; flex: 1; }
 .aoo-mcard__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* prepared customer email (EmailCopyModal) — subject + body blocks, each with its own copy button */
+.aoo-msg { display: flex; flex-direction: column; gap: 16px; }
+.aoo-msg__block { display: flex; flex-direction: column; gap: 8px; }
+.aoo-msg__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aoo-msg__label { font-size: var(--fs-caption); font-weight: 600; color: var(--fg-3); }
+.aoo-msg__text { padding: 12px 14px; border-radius: var(--r-md); background: var(--bg-sunken); color: var(--fg-1); font-size: var(--fs-body); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow-y: auto; }
 .aoo-mcard-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 
 /* หน้าต่างงาน (app/(admin)/tasks/page.tsx) — แท็บแบบ segmented เต็มความกว้าง */

@@ -4,6 +4,13 @@
 // the link; only the index page is limited to admin + brand managers. New file in public/ → add one row here.
 
 export type MaterialKind = 'pricelist' | 'presentation' | 'plan'
+export type MessageLang = 'th' | 'en' | 'zh' | 'ja'
+export const MESSAGE_LANGS: { value: MessageLang; label: string }[] = [
+  { value: 'th', label: 'ไทย' },
+  { value: 'en', label: 'English' },
+  { value: 'zh', label: '中文' },
+  { value: 'ja', label: '日本語' },
+]
 
 export interface PriceListLink {
   /** brands inside the file — slugs from lib/constants/brands.ts (logos + names) */
@@ -17,9 +24,12 @@ export interface PriceListLink {
   audience: string
   /** page path under public/ */
   href: string
-  /** ready-to-paste chat message (3–4 short lines, blank line between paragraphs); the card's "คัดลอกข้อความ"
-   *  button copies it with the link on the last line (owner 14 Dec 2569) */
-  share?: string
+  /** ready-to-send texts (owner 14 Dec 2569): `chat` = 3–4 short Thai lines, blank line between paragraphs, copied
+   *  with the link on the last line · `email` = subject + body per language, picked in a dialog. Write `{link}` in an
+   *  email body where the link goes; for decks with `langLink` it gets `?lang=<xx>` so the page opens in that language. */
+  messages?: { chat?: string; email?: Partial<Record<MessageLang, { subject: string; body: string }>> }
+  /** the page understands ?lang=th|en|zh|ja (deck engine) */
+  langLink?: boolean
   /** Excel copy, if any */
   xlsx?: string
   kind: MaterialKind
@@ -88,7 +98,28 @@ export const PRICE_LISTS: PriceListLink[] = [
     description: 'เสนอขายห้องพักครอบครัวธีม Hape 7 ธีมให้โรงแรม มีผลงานจริง ของเล่นในแต่ละธีม และของเล่นสำหรับ Play Area · 4 ภาษา (ไทย · EN · 中文 · 日本語)',
     audience: 'โรงแรม · รีสอร์ต',
     href: '/hape/hotel/family-room.html',
-    share: 'สวัสดีครับ 🙏\n\nขอแนะนำ Hape Family Room ครับ เป็นโปรเจกต์ที่ Hape ทำร่วมกับโรงแรมทั่วโลก เปลี่ยนห้องพักให้เป็นห้องครอบครัวตามธีม มีให้เลือก 7 ธีม พร้อมของเล่น Hape ของจริงในห้อง\n\nตอนนี้เปิดให้บริการแล้วกว่า 15,000 แห่งครับ ดูตัวอย่างห้องและรายละเอียดได้ที่ลิงก์นี้เลยครับ 👇',
+    langLink: true,
+    messages: {
+      chat: 'สวัสดีครับ 🙏\n\nขอแนะนำ Hape Family Room ครับ เป็นโปรเจกต์ที่ Hape ทำร่วมกับโรงแรมทั่วโลก เปลี่ยนห้องพักให้เป็นห้องครอบครัวตามธีม มีให้เลือก 7 ธีม พร้อมของเล่น Hape ของจริงในห้อง\n\nตอนนี้เปิดให้บริการแล้วกว่า 15,000 แห่งครับ ดูตัวอย่างห้องและรายละเอียดได้ที่ลิงก์นี้เลยครับ 👇',
+      email: {
+        th: {
+          subject: 'แนะนำ Hape Family Room ห้องพักครอบครัวธีมของเล่นสำหรับโรงแรม',
+          body: 'เรียน คุณ…\n\nขอแนะนำ Hape Family Room ครับ เป็นโปรเจกต์ที่ Hape ทำร่วมกับโรงแรมทั่วโลก เปลี่ยนห้องพักให้เป็นห้องครอบครัวตามธีม มีให้เลือก 7 ธีม พร้อมของเล่น Hape ของจริง ชุดผ้า และของตกแต่งครบทั้งห้อง ตอนนี้เปิดให้บริการแล้วกว่า 15,000 แห่ง\n\nโรงแรมที่เปิดห้องแบบนี้มียอดจองห้องครอบครัวโตขึ้นชัดเจน และเราจัดโซนเล่นในล็อบบี้หรือ Kids Club ให้ได้ด้วย\n\nดูตัวอย่างห้องและรายละเอียดได้ที่ลิงก์นี้ครับ\n{link}\n\nหากสนใจ ยินดีนัดคุยและทำใบเสนอราคาตามจำนวนห้องครับ\n\nขอแสดงความนับถือ\n…\nAG Dragon (ผู้จัดจำหน่าย Hape ในประเทศไทย)',
+        },
+        en: {
+          subject: 'Hape Family Room: themed family rooms for your hotel',
+          body: 'Dear …,\n\nI would like to introduce Hape Family Room, a programme Hape runs with hotels around the world. We turn a guest room into a themed family room, with 7 themes to choose from and real Hape toys, linen and décor throughout. It is already open in more than 15,000 locations.\n\nHotels that offer these rooms see a clear rise in family-room bookings, and we can also set up a play area in your lobby or Kids Club.\n\nYou can see the rooms and all the details here:\n{link}\n\nIf this is of interest, I would be happy to arrange a call and prepare a quotation for your number of rooms.\n\nBest regards,\n…\nAG Dragon (Hape distributor, Thailand)',
+        },
+        zh: {
+          subject: 'Hape 亲子主题客房：为酒店打造的家庭房',
+          body: '尊敬的…：\n\n您好！向您介绍 Hape Family Room 亲子主题客房。这是 Hape 与全球酒店合作的项目，把客房打造成主题家庭房，共有 7 个主题可选，房内配有真正的 Hape 玩具、布草和装饰。目前已在超过 15,000 处开设。\n\n开设这类客房的酒店，家庭房预订明显增长；我们也可以为大堂或儿童俱乐部打造游乐区。\n\n客房实景和详细介绍请看：\n{link}\n\n如您有兴趣，我们很乐意安排沟通，并按房间数量为您报价。\n\n此致\n敬礼\n…\nAG Dragon（Hape 泰国经销商）',
+        },
+        ja: {
+          subject: 'Hape Family Room：ホテル向けテーマ型ファミリールーム',
+          body: '…様\n\nいつもお世話になっております。Hape Family Room のご案内です。Hape が世界中のホテルと取り組んでいるプロジェクトで、客室を 7 つのテーマから選べるファミリールームに仕上げ、本物の Hape のおもちゃ・リネン・装飾をお部屋いっぱいにご用意します。現在 15,000 か所以上で導入されています。\n\n導入したホテルではファミリールームの予約が大きく伸びており、ロビーやキッズクラブのプレイエリアづくりもお手伝いできます。\n\nお部屋の様子と詳細はこちらからご覧いただけます。\n{link}\n\nご興味がございましたら、お打ち合わせと客室数に合わせたお見積りをご用意いたします。\n\nよろしくお願いいたします。\n…\nAG Dragon（タイ Hape 正規販売代理店）',
+        },
+      },
+    },
     kind: 'presentation',
   },
   {

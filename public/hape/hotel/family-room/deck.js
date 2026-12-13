@@ -7,6 +7,13 @@ const TOYS = `${IMG}toys/`
 const LANGS = ['th', 'en', 'zh', 'ja']
 const L = (th, en, zh, ja) => ({ th, en, zh, ja })
 const toyPics = await fetch(`${TOYS}index.json`).then(r => r.json()).catch(() => ({}))
+// Play Area slide: picture URLs straight from aoo (scripts/aoo-images.mjs --urls), spec from the Hape price list
+const venueUrls = await fetch(`${IMG}venue/urls.json`).then(r => r.json()).catch(() => ({}))
+const VENUE = {
+  E3145: [3, 8, 15, '97×97×37'], E3405: [3, 10, 29, '80.2×72.2×29'], E3233: [3, 8, 50, '80×79.5×31'], E3000: [3, 8, 40, '55×81×28'],
+  E3023: [3, 10, 13, '60×58.3×30'], E3021: [3, 10, 22, '47.8×74×47.8'], E3019: [3, 10, 3, '57.2×59×40'], E3209: [3, 8],
+  E3219: [3, 8, 14, '33.4×41×21.5'], E3234: [2, 8, 10, '46×58×35.6'],
+}
 const imgs = (k, n) => (Array.isArray(n) ? n : Array.from({ length: n }, (_, i) => i + 1)).map(i => `${IMG}${k}-${i}.webp`)
 
 // toys per room from Hape's package list (2026-10-hape-family-room-packages.xlsx)
@@ -193,16 +200,12 @@ function setPhoto(slide, k) {
   vs.forEach(v => v.classList.toggle('is-sel', v === on))
 }
 
-// toy pop-over: every angle aoo has for that model
-function toyPop(code) {
-  const t = TOY_BY_CODE[code]
-  if (!t) return
-  const pics = Array.from({ length: toyPics[code] }, (_, i) => `${TOYS}${code}-${i + 1}.webp`)
+// product pop-over (toys on theme slides, Play Area cards): big picture + every angle + info
+function prodPop(pics, alt, info) {
   const p = deck.pop(`<div class="deck-prod">
-    <div><div class="deck-prod-main"><img src="${pics[0]}" alt="Hape ${t.name.en}"></div>
-      ${pics.length > 1 ? `<div class="deck-prod-th">${pics.map((s, k) => `<button class="${k ? '' : 'is-sel'}" data-src="${s}"><img src="${s}" alt=""></button>`).join('')}</div>` : ''}</div>
-    <div class="deck-prod-info"><span class="code">HAPE · ${code}</span><h3>${tx(t.name)}</h3>
-      <p>${tx(THEME_WORD)}: ${t.themes.join(' · ')}</p></div></div>`)
+    <div><div class="deck-prod-main"><img src="${pics[0]}" alt="${alt}"></div>
+      ${pics.length > 1 ? `<div class="deck-prod-th">${pics.map((s, k) => `<button class="${k ? '' : 'is-sel'}" data-src="${s}"><img src="${s}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</div>
+    <div class="deck-prod-info">${info}</div></div>`)
   p.addEventListener('click', e => {
     const b = e.target.closest('.deck-prod-th button')
     if (!b) return
@@ -211,9 +214,36 @@ function toyPop(code) {
   })
 }
 
+function toyPop(code) {
+  const t = TOY_BY_CODE[code]
+  if (!t) return
+  const pics = Array.from({ length: toyPics[code] }, (_, i) => `${TOYS}${code}-${i + 1}.webp`)
+  prodPop(pics, `Hape ${t.name.en}`, `<span class="code">HAPE · ${code}</span><h3>${tx(t.name)}</h3>
+      <p>${tx(THEME_WORD)}: ${t.themes.join(' · ')}</p>`)
+}
+
+const SPEC = {
+  age: L('อายุ', 'Age', '适龄', '対象年齢'), yrs: L('ปี', 'yrs', '岁', '歳'),
+  pcs: L('จำนวนชิ้น', 'Pieces', '件数', 'ピース数'), size: L('ขนาด', 'Size', '尺寸', 'サイズ'), cm: L('ซม.', 'cm', '厘米', 'cm'),
+  more: L('ดูในแคตตาล็อก', 'See in the catalogue', '在目录中查看', 'カタログで見る'),
+}
+function venuePop(card) {
+  const code = card.dataset.venue
+  const pics = venueUrls[code]?.length ? venueUrls[code] : [card.querySelector('img').src]
+  const label = card.querySelector('[data-t]')
+  const name = { th: label._th || label.textContent, ...(window.FAMILY_ROOM_TEXT?.[label.dataset.t] || {}) }
+  const [a1, a2, pcs, size] = VENUE[code] || []
+  const row = (k, v) => `<div><dt>${tx(SPEC[k])}</dt><dd>${v}</dd></div>`
+  prodPop(pics, `Hape ${name.en || ''}`, `<span class="code">HAPE · ${code}</span><h3>${tx(name)}</h3>
+    <dl class="deck-prod-spec">${a1 ? row('age', `${a1}–${a2} ${tx(SPEC.yrs)}`) : ''}${pcs ? row('pcs', pcs) : ''}${size ? row('size', `${size} ${tx(SPEC.cm)}`) : ''}</dl>
+    <a class="deck-prod-link" href="../all/pricelist.html#item-${code}" target="_blank" rel="noopener">${tx(SPEC.more)}</a>`)
+}
+
 stage.addEventListener('click', e => {
   const toyBtn = e.target.closest('[data-toy]')
   if (toyBtn) { bounce(toyBtn); return toyPop(toyBtn.dataset.toy) }
+  const venue = e.target.closest('[data-venue]')
+  if (venue) return venuePop(venue)
   const th = e.target.closest('.thumbs button')
   if (th) return setPhoto(th.closest('.slide'), [...th.parentElement.children].indexOf(th))
   const v = e.target.closest('[data-jump]')

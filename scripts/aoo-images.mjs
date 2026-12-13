@@ -2,6 +2,7 @@
 // Product photos (every angle) from aoo, for decks / price lists. Read-only key AOO_MCP_KEY in ./.env.local.
 //
 //   node scripts/aoo-images.mjs --codes E3153,E3152 --out public/hape/hotel/family-room/img/toys [--max 6] [--width 720]
+//   node scripts/aoo-images.mjs --codes E3153 --out <dir> --urls   → only <dir>/urls.json = { code: [aoo picture URLs] }, no download
 //
 // For each item code: aoo `stock` (include_images) → that model's pictures in display order → <out>/<code>-<n>.webp
 // (cwebp, resized to --width). Writes <out>/index.json = { code: number of pictures } so a page knows what exists.
@@ -21,6 +22,7 @@ const codes = (opt('--codes', '') || '').split(',').map((s) => s.trim()).filter(
 const out = opt('--out')
 const MAX = +opt('--max', 6)
 const WIDTH = +opt('--width', 720)
+const URLS_ONLY = args.includes('--urls')
 if (!codes.length || !out) {
   console.error('usage: node scripts/aoo-images.mjs --codes A,B --out <dir> [--max 6] [--width 720]')
   process.exit(1)
@@ -47,6 +49,21 @@ async function tool(name, a) {
 }
 
 const dir = path.resolve(out)
+if (URLS_ONLY) {
+  await fs.mkdir(dir, { recursive: true })
+  const f = path.join(dir, 'urls.json')
+  const all = JSON.parse(await fs.readFile(f, 'utf8').catch(() => '{}'))
+  for (const code of codes) {
+    const rows = await tool('stock', { q: code, include_zero: true, include_images: true, limit: 20 })
+    const up = code.toUpperCase()
+    const row = rows.find((r) => (r.code || '').toUpperCase() === up) || rows.find((r) => (r.sku || '').toUpperCase().startsWith(up))
+    const urls = [...new Set(row?.images || [])].slice(0, MAX)
+    if (urls.length) all[code] = urls
+    console.log(code, urls.length)
+  }
+  await fs.writeFile(f, JSON.stringify(all, null, 1) + '\n')
+  process.exit(0)
+}
 const tmp = path.join(dir, '.src')
 await fs.mkdir(tmp, { recursive: true })
 const indexFile = path.join(dir, 'index.json')

@@ -134,6 +134,12 @@ body:has(.deck-pop) .deck-help, body:has(.deck-pop) .deck-tab, body:has(.deck-po
 .deck-prod-info .code { font: 700 15px var(--deck-font); color: var(--deck-accent); letter-spacing: 1px; }
 .deck-prod-info h3 { margin: 0; font-size: 34px; line-height: 1.2; }
 .deck-prod-info p { margin: 0; font-size: 18px; line-height: 1.5; color: #5c554d; }
+.deck-prod-spec { display: grid; gap: 0; margin: 4px 0 0; border-top: 1px solid #eee8e0; }
+.deck-prod-spec div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eee8e0; font-size: 18px; }
+.deck-prod-spec dt { color: #8a8178; }
+.deck-prod-spec dd { margin: 0; font-weight: 600; }
+.deck-prod-link { align-self: flex-start; margin-top: 8px; padding: 10px 18px; border-radius: var(--deck-r); background: var(--deck-accent); color: #fff; font-weight: 700; text-decoration: none; }
+.deck-prod-link::after { content: ' →'; }
 @media (max-width: 760px) { .deck-prod { grid-template-columns: 1fr; } .deck-prod-info { padding-top: 0; } }
 
 /* toast (PDF tip) */

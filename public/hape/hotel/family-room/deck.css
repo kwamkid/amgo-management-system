@@ -278,7 +278,7 @@ button.toy-chip:hover { transform: translateY(-3px); outline: 3px solid var(--ye
 .s-venue .h2 { font-size: 56px; }
 .venue-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); }
 .venue-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); margin-top: var(--s4); }
-.venue-card { display: flex; flex-direction: column; border-radius: var(--r); overflow: hidden; background: var(--white); color: var(--ink); text-decoration: none; transition: transform .2s var(--ease-jelly); }
+.venue-card { display: flex; text-align: left; padding: 0; flex-direction: column; border-radius: var(--r); overflow: hidden; background: var(--white); color: var(--ink); text-decoration: none; transition: transform .2s var(--ease-jelly); }
 .venue-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; padding: var(--s1); background: var(--white); }
 .venue-card span { padding: var(--s1) var(--s2) var(--s2); font-size: 20px; font-weight: 700; line-height: 1.25; }
 .venue-card:hover { transform: translateY(-4px); }

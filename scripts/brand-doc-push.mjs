@@ -40,7 +40,7 @@ const title = (html.match(/<title>([^<]*)<\/title>/)?.[1] ?? `${brand} ${kind}`)
 const sb = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } })
 
 // local images/videos (src= / poster= "relative/path") → public bucket brand-docs/<brand>/<sha1>.<ext>, path rewritten.
-// Public on purpose: the page renders in a sandboxed iframe without a session; files are marketing media only.
+// Public on purpose: plain <img>/<video> URLs inside the doc, no signed links; files are marketing media only.
 const BUCKET = 'brand-docs'
 const TYPES = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', mp4: 'video/mp4', webm: 'video/webm' }
 const { data: buckets } = await sb.storage.listBuckets()

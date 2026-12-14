@@ -13,6 +13,16 @@ import { brandLabel } from '@/lib/constants/brands'
 import { thDateShort } from '@/components/marketing/format'
 import { BRAND_DOC_KINDS, getBrandDoc, isBrandDocKind, type BrandDocMeta } from '@/lib/services/brandDocService'
 
+// In a srcdoc iframe, "#section" links resolve against the PARENT page URL, so clicking the TOC
+// navigated the frame to the app itself (no scripts in the sandbox → stuck on the loader).
+// <base href="about:srcdoc"> keeps fragment links inside the document. Images are absolute
+// (brand-doc-push rewrites them to bucket URLs), so the base doesn't affect them.
+function withSrcdocBase(html: string): string {
+  const base = '<base href="about:srcdoc">'
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => m + base)
+  return base + html
+}
+
 export default function BrandDocPage() {
   const { brand, kind } = useParams<{ brand: string; kind: string }>()
   const router = useRouter()
@@ -53,7 +63,7 @@ export default function BrandDocPage() {
         actions={doc ? <Pill tone={doc.status === 'approved' ? 'success' : 'warning'}>{doc.status === 'approved' ? 'อนุมัติแล้ว' : 'ร่าง'}</Pill> : undefined}
       />
       {doc ? (
-        <iframe title={doc.title} srcDoc={doc.html} sandbox="allow-popups allow-popups-to-escape-sandbox" className="aoo-doc-frame" />
+        <iframe title={doc.title} srcDoc={withSrcdocBase(doc.html)} sandbox="allow-popups allow-popups-to-escape-sandbox" className="aoo-doc-frame" />
       ) : (
         <SectionCard>
           <EmptyState icon={<BookOpen size={28} />} title={`${brandLabel(brand)} ยังไม่มี ${label}`} body="ให้ Claude ทำด้วยสกิล /brand-book หรือ /marketing-plan แล้วระบบจะขึ้นที่นี่" />

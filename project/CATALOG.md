@@ -30,7 +30,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [bugs.md](bugs/bugs.md) | 1 | 0 | One entry: `## YYYY-MM-DD · area · symptom` + what is known. Fixed → move it to `bugs_fixed.md` with root caus |
-| [bugs_fixed.md](bugs/bugs_fixed.md) | 102 | 32 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
+| [bugs_fixed.md](bugs/bugs_fixed.md) | 102 | 33 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
 
 ### business/
 | File | KB | Sections | About |
@@ -40,7 +40,7 @@
 ### features/
 | File | KB | Sections | About |
 |---|---|---|---|
-| [app-features.md](features/app-features.md) | 13 | 17 | By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet. |
+| [app-features.md](features/app-features.md) | 14 | 17 | By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet. |
 | [platforms.md](features/platforms.md) | 1 | 2 | One row per outside system, grouped by type, status live / partial / planned / paused / none. Not drafted yet. |
 
 ### jobs/

@@ -43,6 +43,7 @@
 - [ ] รอคุณแอม: approve the redone look of posts #2 (4 slides) and #3 (poll)
 - [ ] รอคุณแอม: Shopee listing live date (must be live before post #6 on Sat 19 Dec)
 - [ ] รอคุณแอม: who publishes the posts — offer to schedule drafts in aoosocial
+- [x] Brand doc page TOC links hung (srcdoc iframe resolved `#id` against the app URL) → `9962915` temp fix, then `305a0a4` render in-app without iframe: lib/marketing/brandDocHtml.ts + components/marketing/BrandDocView.tsx + `.aoo-doc` in globals.css (sticky TOC, mobile toggle). Tested Brand Book + Marketing Plan desktop + 390px; pushed — 2026-12-16
 
 ## Resume note
 Resume at: posts #1–#5 done; waiting for owner: J'adore page in aoosocial, storefront URL, Shopee live date (before #6) (files in media/jadore/_brand/content/), plan live at https://app.amgovenger.com/marketing/jadore/doc/marketing_plan (draft).

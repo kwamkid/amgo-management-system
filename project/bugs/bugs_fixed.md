@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (32)
+**Contents** (33)
+- 2026-12-16 — Brand Book / Marketing Plan: clicking a TOC item hung on loading · fixed `305a0a4`
 - 2026-12-13 — Deck slides blank on phones; thumbnail strip snapped back while scrolling · fixed `ba38d3a`
 - 2026-12-01 — Space in the task description wiped the space and threw the caret to the start · fixed `d71f597`
 - 2026-11-30 — Jarvis/Friday/Edith all answer "HTTP 401: invalid x-api-key" · fixed (VPS only)
@@ -39,6 +40,10 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-12-16 — Brand Book / Marketing Plan: clicking a TOC item hung on loading · fixed `305a0a4`
+- Cause: doc shown in a sandboxed `srcdoc` iframe; `#hash` links resolve against the parent URL, so the iframe navigated to the app itself.
+- Fix: dropped the iframe — doc `<main>` is sanitised and rendered in-app ([brandDocHtml.ts](../../lib/marketing/brandDocHtml.ts), [BrandDocView.tsx](../../components/marketing/BrandDocView.tsx)); TOC scroll runs after a double rAF so the closing mobile TOC doesn't make it overshoot.
 
 ## 2026-12-13 — Deck slides blank on phones; thumbnail strip snapped back while scrolling · fixed `ba38d3a`
 - Phone: scaled `.deck-stage` stayed at its left offset and landed off-screen (x=605) → pin stage absolute at 50%/50% + `translate(-50%,-50%) scale()` (`public/deck/deck.css`).

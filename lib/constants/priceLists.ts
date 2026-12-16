@@ -50,6 +50,19 @@ export const PRICE_LISTS: PriceListLink[] = [
     description: "ราคาสินค้า Hape · J'adore · Flower Monaco ทั้งหมดในที่เดียว มีรูป แยกหมวด กรองได้ ลูกค้าเลือกสินค้าแล้วคัดลอกรายการส่งกลับได้",
     audience: 'ทุกที่ (ห้าง · คิดส์คาเฟ่ · Play Area)',
     href: '/hape/all/pricelist.html',
+    messages: {
+      chat: "สวัสดีครับ 🙏\n\nส่งใบราคาสินค้า Hape · J'adore · Flower Monaco ให้ครับ รวมไว้ในหน้าเดียว มีรูปทุกตัว แยกหมวด และกรองได้ รวมถึงชุด Play Area สำหรับคิดส์คาเฟ่\n\nเลือกสินค้าที่สนใจในหน้านั้นแล้วกดคัดลอกรายการส่งกลับมาได้เลยครับ 👇",
+      email: {
+        th: {
+          subject: "ใบราคาสินค้า Hape · J'adore · Flower Monaco",
+          body: "เรียน คุณ…\n\nส่งใบราคาสินค้า Hape · J'adore · Flower Monaco ทั้งหมดมาให้ครับ รวมไว้ในหน้าเดียว มีรูปสินค้าทุกตัว แยกหมวด และกรองตามหมวดได้ รวมถึงชุด Play Area สำหรับคิดส์คาเฟ่และโซนเด็ก\n\nดูใบราคาได้ที่ลิงก์นี้ครับ\n{link}\n\nเลือกสินค้าที่สนใจในหน้านั้นแล้วกดคัดลอกรายการส่งกลับมาได้เลย เราจะทำใบเสนอราคาให้ครับ\n\nขอบคุณครับ\n…\nAG Dragon (ผู้นำเข้าและจัดจำหน่าย Hape ในประเทศไทย)",
+        },
+        en: {
+          subject: "Price list: Hape · J'adore · Flower Monaco",
+          body: "Dear …,\n\nPlease find our full price list for Hape, J'adore and Flower Monaco. Everything is on one page with a photo of every item, sorted by category with filters, including our Play Area range for kids' cafés and play zones.\n\nYou can view it here:\n{link}\n\nJust pick the items you are interested in, copy the list from the page and send it back to us, and we will prepare a quotation.\n\nBest regards,\n…\nAG Dragon (Hape importer and distributor, Thailand)",
+        },
+      },
+    },
     xlsx: '/hape/all/pricelist.xlsx',
     kind: 'pricelist',
   },
@@ -59,6 +72,19 @@ export const PRICE_LISTS: PriceListLink[] = [
     description: 'แคตตาล็อก Hape 2027 แบบพลิกหน้าเหมือนเล่มจริง กดที่สินค้าเพื่อดูรูป สเปก ราคา แล้วเลือกใส่รายการได้',
     audience: 'ทุกที่ (ห้าง · คิดส์คาเฟ่ · โรงแรม)',
     href: '/hape/all/catalogue-2027.html',
+    messages: {
+      chat: 'สวัสดีครับ 🙏\n\nส่งแคตตาล็อก Hape 2027 ให้ครับ เปิดดูแบบพลิกหน้าเหมือนเล่มจริง กดที่สินค้าเพื่อดูรูป สเปก และราคาได้เลย\n\nถูกใจตัวไหนเลือกใส่รายการแล้วส่งกลับมาได้เลยครับ 👇',
+      email: {
+        th: {
+          subject: 'แคตตาล็อก Hape 2027',
+          body: 'เรียน คุณ…\n\nส่งแคตตาล็อก Hape 2027 มาให้ครับ เปิดดูแบบพลิกหน้าเหมือนเล่มจริง กดที่สินค้าเพื่อดูรูป สเปก และราคาได้ทันที\n\nดูแคตตาล็อกได้ที่ลิงก์นี้ครับ\n{link}\n\nถูกใจสินค้าตัวไหน เลือกใส่รายการในหน้านั้นแล้วส่งกลับมาได้เลย เราจะทำใบเสนอราคาให้ครับ\n\nขอบคุณครับ\n…\nAG Dragon (ผู้นำเข้าและจัดจำหน่าย Hape ในประเทศไทย)',
+        },
+        en: {
+          subject: 'Hape Catalogue 2027',
+          body: 'Dear …,\n\nPlease find the Hape Catalogue 2027. It opens like a real book you can flip through, and you can tap any product to see its photos, specs and price.\n\nYou can view it here:\n{link}\n\nAdd the items you like to the list on the page and send it back to us, and we will prepare a quotation.\n\nBest regards,\n…\nAG Dragon (Hape importer and distributor, Thailand)',
+        },
+      },
+    },
     kind: 'pricelist',
   },
   {
@@ -68,6 +94,15 @@ export const PRICE_LISTS: PriceListLink[] = [
     customers: ['b2s'],
     audience: 'B2S · แผนกของเล่น',
     href: '/hape/b2s/pricelist-toys.html',
+    messages: {
+      chat: "สวัสดีครับ 🙏\n\nส่งใบราคา J'adore และของเล่นราคาเล็ก Hape Pocket Money สำหรับแผนกของเล่นให้ครับ มีรูปสินค้าทุกตัว\n\nดูรายละเอียดได้ที่ลิงก์นี้ และมีไฟล์ Excel ให้ด้วยครับ 👇",
+      email: {
+        th: {
+          subject: "ใบราคา J'adore และ Hape Pocket Money สำหรับแผนกของเล่น",
+          body: "เรียน คุณ…\n\nส่งใบราคา J'adore และของเล่นราคาเล็ก Hape Pocket Money สำหรับวางขายในแผนกของเล่นมาให้ครับ มีรูปสินค้าทุกตัว\n\nดูใบราคาได้ที่ลิงก์นี้ครับ (ในหน้ามีปุ่มดาวน์โหลด Excel)\n{link}\n\nหากต้องการปรับรายการหรือสอบถามเพิ่มเติม ตอบกลับอีเมลนี้ได้เลยครับ\n\nขอบคุณครับ\n…\nAG Dragon (ผู้นำเข้าและจัดจำหน่าย Hape ในประเทศไทย)",
+        },
+      },
+    },
     xlsx: '/hape/b2s/pricelist-toys.xlsx',
     kind: 'pricelist',
   },
@@ -78,6 +113,15 @@ export const PRICE_LISTS: PriceListLink[] = [
     customers: ['b2s'],
     audience: 'B2S · แผนกเครื่องเขียน',
     href: '/hape/b2s/pricelist-stationery.html',
+    messages: {
+      chat: 'สวัสดีครับ 🙏\n\nส่งใบราคาเครื่องเขียน Flower Monaco ที่เลือกไว้ให้ครับ แยกเป็นของพร้อมส่ง · ของที่จะเข้า ก.พ. · และตัวที่ยังไม่ได้เลือก\n\nดูรายละเอียดได้ที่ลิงก์นี้ครับ 👇',
+      email: {
+        th: {
+          subject: 'ใบราคาเครื่องเขียน Flower Monaco',
+          body: 'เรียน คุณ…\n\nส่งใบราคาเครื่องเขียน Flower Monaco ที่เลือกไว้มาให้ครับ ในหน้าแยกเป็น 3 ส่วน คือของพร้อมส่ง · ของที่จะเข้าเดือน ก.พ. · และตัวที่ยังไม่ได้เลือก เผื่อพิจารณาเพิ่มครับ\n\nดูใบราคาได้ที่ลิงก์นี้ครับ (ในหน้ามีปุ่มดาวน์โหลด Excel)\n{link}\n\nหากต้องการปรับรายการหรือสอบถามเพิ่มเติม ตอบกลับอีเมลนี้ได้เลยครับ\n\nขอบคุณครับ\n…\nAG Dragon',
+        },
+      },
+    },
     xlsx: '/hape/b2s/pricelist-stationery.xlsx',
     kind: 'pricelist',
   },

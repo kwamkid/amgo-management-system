@@ -1,7 +1,8 @@
 <!-- toc -->
-**Contents** (3)
+**Contents** (4)
 - 🟣 J'adore launch + B2S paperwork (AGD) — 2026-11-22
 - 🟣 J'adore store placement + plan pages — 2026-12-09, commits b44877b 04a28bc 169c6f4
+- 🟣 J'adore Central 26 · influencer deck · web images — 2026-12-11…18, commits 509455d 06f5150 a3fe1e7 52b4b69 0ab084e 67
 - Resume note
 <!-- /toc -->
 
@@ -47,16 +48,25 @@ Done this session (files in `01-AGD/02-hape/media/jadore/_brand/social/`): logo 
 - [ ] Optional: move the ~25 adapter pages to the DataGrid API (label/render) and drop TableFooter paging — then delete the adapter.
 - [ ] build.py (AGD pricelist tool) should also write the list JSON to amgo `public/pricelist/data/<path>.json` — today the two J'adore plan JSONs were copied by hand; re-copy after any change.
 - [ ] Owner to look at the new pages: http://localhost:3002/p/hape/central/jadore-plan · http://localhost:3002/p/hape/b2s/jadore-plan
-- [ ] Not pushed: b44877b · 04a28bc · 169c6f4 (static plan pages + price 189 in price lists) — owner decides /push; better after the app page if the links are not sent yet.
+- [x] 2026-12-18 pushed (on origin/main). Was: Not pushed: b44877b · 04a28bc · 169c6f4 (static plan pages + price 189 in price lists) — owner decides /push; better after the app page if the links are not sent yet.
 - [ ] รอคุณแอม: real branch names per tier — Central A (5) / B (8) / C (7), B2S tier 1 (10) / tier 2 (10), The Mall 8 — then rename rows in import_distributions + packing sheet + plan pages.
 - [ ] รอคุณแอม: Excel price file `01-AGD/02-hape/2026/05-our-pricelist/jadore/2026-12-jadore-pricelist-C1.xlsx` still shows ฿199 (no openpyxl in system python3; use /usr/local/bin/python3).
 - [ ] Optional (offered): The Mall customer plan page; BeTrend/ABC Spiky down to 3 like Central/B2S; 20 spare 3PK for refills.
 
+## 🟣 J'adore Central 26 · influencer deck · web images — 2026-12-11…18, commits 509455d 06f5150 a3fe1e7 52b4b69 0ab084e 671a0d8 cc7dd87 1b8c873 28b4e1a
+- [x] Central plan = 26 branches (tiers 5/10/11) 509455d; New SKU form filled (Buyer 161856, Brand ID JADORE provisional, GP 37%) 06f5150 a3fe1e7 → `01-AGD/20-accounts/central/forms/2026-12-11-JADORE-New-SKU-form-filled.xlsm`; ASN/SCON applications done by owner 2026-12-12.
+- [x] Influencer deck `public/hape/influencer/jadore.html` (TH/EN, clips, platform prices ฿249 / 3PK ฿649, affiliate slide Shopee 8% preliminary) 52b4b69…28b4e1a, pushed. Later moved to the central deck engine by another chat (73fab4e).
+- [x] Web product images, all 8 models → `01-AGD/02-hape/media/jadore/<code> <name>/photos/web/` (SEO names + Thai `alt-text.csv`); notes in `02-hape/.ai/jadore.md`.
+- [ ] รอคุณแอม: Shopee store link + final affiliate rate + contact channels after the J'adore Shopee store opens → update the affiliate slide in `public/hape/influencer/jadore.html` and drop the "อัตราเบื้องต้น" note.
+- [ ] รอคุณแอม: tell K. Natnaree (Central) that GIC/SCON onboarding is done, if not yet (offered to draft).
+- [ ] รอคุณแอม: update `import_distributions` (C1-hape) + Central packing sheet from 20 to 26 Central branches (~276 more pcs) — asked, no answer yet.
+- [ ] Per-image Thai alt in aoocommerce: no field today (storefront alt = product name + "รูปที่ n"; `image_alts` only in product_translations). Handoff text given to owner for an aoocommerce session; meanwhile put keywords in the product names.
+
 ## Resume note
-Resume at: owner review of /p/hape/*/jadore-plan, then move the 5 old-DataTable pages to DataGrid.
+Resume at: waiting on owner items (Shopee affiliate details, Central 26-branch distribution); otherwise the 5 old-DataTable pages → DataGrid (optional).
 ### State
-Static pages committed (3 commits above, unpushed). build.py (AGD `.ai/system/tools/pricelist/`) now has opt-in keys: item `qty` · section `qty_cols` · `brand_tabs:false` · `page_size` · `media_full` · section `xlsx` · `partner_logo`; masthead company text removed for all lists. Other chats' uncommitted files in project/ (CATALOG, devplan, ideas, learning/general) — not ours.
+All this topic's code is pushed. Deck now runs on the central engine (`public/deck/`, rule `.claude/rules/decks.md`) — edit slides there, no per-deck nav.
 ### Gotchas
-build.py *.json also hits catalogue-2027.json (not a list → KeyError): pass files explicitly. localhost:4780 does not serve dot-folders (`.ai/`) — use the 2026/07-partner-plans logos copy. Headless Chrome at 390 px clips text on every price-list page (render quirk, not the page). Owner rule: logos not text (memory logos-not-text).
+Glitter Cloud SGS matrix shows no ASTM, but owner says the brand's own image claims (ASTM/CPSIA/benzene/REACH) are fine to use. Gum orange = SKU 852445 (Hape list calls it yellow). build.py *.json also hits catalogue-2027.json: pass files explicitly.
 ### Read first
-`01-AGD/02-hape/.ai/jadore.md` 2026-12-09 bullets · aoo-techstack `ui/DATATABLE.md` · aoocommerce `components/ui/DataTable.tsx`
+`01-AGD/02-hape/.ai/jadore.md` (2026-12-09…18 bullets) · `01-AGD/20-accounts/central/central.md`

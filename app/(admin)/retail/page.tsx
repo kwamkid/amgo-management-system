@@ -13,7 +13,7 @@ import { BarList, PageHeader, SectionCard, StatCard, StatGrid, TechLoader, Trend
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
-import { buildPlan, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type ProductRow, type StorePlan } from '@/lib/retail/plan'
+import { buildPlan, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
 
 type Resp = RetailBrandData & { access: RetailAccess; from: string }
@@ -113,15 +113,32 @@ export default function RetailPage() {
                 logoOnly
                 ariaLabel="แบรนด์"
                 value={brand ?? ''}
-                onChange={(v) => { setBrand(v); setStore(null); if (view === 'gp' && !access.gpBrands.includes(v)) setView('plan') }}
+                onChange={(v) => { setBrand(v); setStore(null); if (view === 'gp' && !access.gpBrands.includes(v)) setView('sales') }}
                 tabs={access.brands.map((b) => ({ value: b, icon: <BrandLogo brand={b} size="lg" />, label: brandLabel(b) }))}
               />
             )}
+            {/* one view at a time (owner 25 Dec 2569): view tabs first, then only the filters that view uses */}
+            <UnderlineTabs
+              ariaLabel="มุมมอง"
+              value={view}
+              onChange={(v) => setView(v as View)}
+              tabs={[
+                { value: 'sales', label: 'ยอดขาย' },
+                { value: 'products', label: 'เติมรายสินค้า', count: plan ? plan.products.filter((p) => p.status === 'urgent' || p.status === 'refill').length || undefined : undefined },
+                { value: 'plan', label: 'เติมรายสาขา', count: plan ? plan.count('urgent') + plan.count('refill') || undefined : undefined },
+                { value: 'stock', label: 'สต็อก' },
+                ...(seeGp ? [{ value: 'gp', label: 'GP และส่วนลด' }] : []),
+              ]}
+            />
             <div className="aoo-retail-filters">
-              <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: isoDaysAgo(0) })} showShortcuts maxDate={new Date()} aria-label="ช่วงวันที่" />
+              {view !== 'stock' && (
+                <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: isoDaysAgo(0) })} showShortcuts maxDate={new Date()} aria-label="ช่วงวันที่" />
+              )}
               <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า: ชื่อ รหัส บาร์โค้ด" prefix={<Search size={16} />} />
-              <SelectMenu value={nDays} options={NDAYS} onChange={(v) => setNDays(v ?? '14')} ariaLabel="เติมให้พอกี่วัน" />
+              {(view === 'products' || view === 'plan') && (
+                <SelectMenu value={nDays} options={NDAYS} onChange={(v) => setNDays(v ?? '14')} ariaLabel="เติมให้พอกี่วัน" />
+              )}
             </div>
             {error && <EmptyState icon={<AlertTriangle />} title="โหลดข้อมูลไม่สำเร็จ" body={error} />}
             {loading && !data ? (
@@ -130,7 +147,7 @@ export default function RetailPage() {
               data.stock.length === 0 && data.sales.length === 0 ? (
                 <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูลของแบรนด์นี้" body="ระบบดึงข้อมูลทุกเช้า 7:30 — ถ้าเพิ่งเริ่มเชื่อม รอรอบถัดไป" />
               ) : (
-                <BrandBody data={data} plan={plan} view={view} setView={setView} seeGp={seeGp} store={store} q={q} nDays={Number(nDays)} />
+                <BrandBody data={data} plan={plan} view={view} seeGp={seeGp} store={store} q={q} nDays={Number(nDays)} from={from} until={until} />
               )
             ) : null}
           </>
@@ -142,47 +159,69 @@ export default function RetailPage() {
 
 type Plan = ReturnType<typeof buildPlan>
 
-function BrandBody({ data, plan, view, setView, seeGp, store, q, nDays }: { data: Resp; plan: Plan; view: View; setView: (v: View) => void; seeGp: boolean; store: string | null; q: string; nDays: number }) {
+function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until }: { data: Resp; plan: Plan; view: View; seeGp: boolean; store: string | null; q: string; nDays: number; from: string; until: string }) {
   const urgent = plan.stores.filter((s) => s.status === 'urgent')
   const check = plan.stores.filter((s) => s.status === 'check')
   const negOnly = plan.stores.filter((s) => s.status !== 'check' && s.negSkus > 0)
   const lastRun = data.lastRuns.find((r) => r.kind === 'stock')
+  const pulled = lastRun ? ` · ดึงล่าสุด ${new Date(lastRun.ran_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}` : ''
+  const top = plan.products.filter((p) => p.net > 0).sort((a, b) => b.net - a.net)[0]
+  const outCells = plan.stockRows.filter((r) => r.qty === 0).length
+  const negCells = plan.stockRows.filter((r) => r.qty < 0).length
   return (
     <>
-      <p className="text-sm text-[var(--fg-3)]">
-        ยอดขาย {thDate(plan.first)} – {thDate(plan.last)} ({plan.nDays} วัน) · สต็อก ณ {thDate(data.stockDate)}
-        {lastRun && ` · ดึงล่าสุด ${new Date(lastRun.ran_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}`}
-      </p>
-      <StatGrid cols={4}>
-        <StatCard label="ยอดขายสุทธิ" value={baht(plan.tot.net)} icon={ShoppingBag} tone="success" hint={`เฉลี่ยวันละ ${baht(plan.tot.net / plan.nDays)} · ${n0(plan.tot.sold)} ชิ้น`} />
-        <StatCard label="มูลค่าสต็อกที่สาขา" value={baht(plan.tot.stockValue)} icon={Boxes} tone="sky" hint={plan.tot.net ? `พอขายอีก ~${n0(plan.tot.stockValue / (plan.tot.net / plan.nDays))} วัน · ราคาป้าย` : 'ราคาป้าย · ยังไม่มียอดขาย'} />
-        <StatCard label="สาขาที่มีขาย" value={n0(plan.stores.length)} unit="สาขา" icon={Store} tone="grape" hint={plan.stores[0] && plan.stores[0].net > 0 ? `ขายดีสุด ${plan.stores[0].name}` : 'ยังไม่มียอดขาย'} />
-        <StatCard label={`ต้องเติมให้พอ ${nDays} วัน`} value={baht(plan.tot.refillValue)} icon={AlertTriangle} tone="warning" hint={`เติมด่วน ${plan.count('urgent')} สาขา · ควรเติม ${plan.count('refill')} · เช็กของ ${plan.count('check')}`} />
-      </StatGrid>
-      {(urgent.length > 0 || check.length > 0 || negOnly.length > 0) && (
-        <div className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 text-sm">
-          {urgent.length > 0 && <p>🚨 ของจะหมดใน 3 วัน: <b>{urgent.map((s) => s.name).join(', ')}</b></p>}
-          {check.length > 0 && <p>🟣 สต็อกรวมติดลบ ให้เช็กการรับของก่อนส่งเพิ่ม: <b>{check.map((s) => `${s.name} (${n0(s.stockRaw)})`).join(', ')}</b></p>}
-          {negOnly.length > 0 && <p>มีบาง SKU ติดลบ (ขายเกินยอดรับในระบบห้าง) ดูในแท็บสต็อก › ติดลบ: {negOnly.map((s) => `${s.name} ${s.negSkus} SKU`).join(' · ')}</p>}
-        </div>
+      {view === 'sales' && (
+        <>
+          <p className="text-sm text-[var(--fg-3)]">ยอดขาย {thDate(plan.first)} – {thDate(plan.last)} ({plan.nDays} วัน){pulled}</p>
+          <StatGrid cols={4}>
+            <StatCard variant="soft" label="ยอดขายสุทธิ" value={baht(plan.tot.net)} icon={ShoppingBag} tone="success" hint={`เฉลี่ยวันละ ${baht(plan.tot.net / plan.nDays)}`} />
+            <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(plan.tot.sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`เฉลี่ยชิ้นละ ${plan.tot.sold ? baht(plan.tot.net / plan.tot.sold) : '-'}`} />
+            <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(plan.stores.filter((s) => s.sold > 0).length)} unit="สาขา" icon={Store} tone="grape" hint={plan.stores[0]?.net > 0 ? `ขายดีสุด ${plan.stores[0].name}` : 'ยังไม่มียอดขาย'} />
+            <StatCard variant="soft" label="สินค้าขายดี" value={top ? baht(top.net) : '-'} icon={PackageSearch} tone="warning" hint={top ? top.name : 'ยังไม่มียอดขาย'} />
+          </StatGrid>
+        </>
       )}
-      <UnderlineTabs
-        ariaLabel="มุมมอง"
-        value={view}
-        onChange={(v) => setView(v as View)}
-        tabs={[
-          { value: 'sales', label: 'ยอดขาย' },
-          { value: 'products', label: 'เติมรายสินค้า', count: plan.products.filter((p) => p.status === 'urgent' || p.status === 'refill').length || undefined },
-          { value: 'plan', label: 'เติมรายสาขา', count: plan.count('urgent') + plan.count('refill') || undefined },
-          { value: 'stock', label: 'สต็อก' },
-          ...(seeGp ? [{ value: 'gp', label: 'GP และส่วนลด' }] : []),
-        ]}
-      />
+      {(view === 'products' || view === 'plan') && (
+        <>
+          <StatGrid cols={4}>
+            <StatCard variant="soft" label={`ต้องเติมให้พอ ${nDays} วัน`} value={baht(plan.tot.refillValue)} icon={AlertTriangle} tone="warning" hint="มูลค่าราคาป้าย · ไม่รวมสาขาที่ต้องเช็กของ" />
+            {(() => {
+              const byProduct = view === 'products'
+              const cnt = (st: PlanStatus) => (byProduct ? plan.products.filter((p) => p.status === st).length : plan.count(st))
+              const u = byProduct ? 'รายการ' : 'สาขา'
+              return (
+                <>
+                  <StatCard variant="soft" label="เติมด่วน" value={cnt('urgent')} unit={u} icon={AlertTriangle} tone="danger" hint="ของจะหมดภายใน 3 วัน" />
+                  <StatCard variant="soft" label="ควรเติม" value={cnt('refill')} unit={u} icon={Store} tone="sky" hint={`พอขาย ${cnt('ok')} ${u}`} />
+                  <StatCard variant="soft" label="เช็กการรับของ" value={cnt('check')} unit={u} icon={PackageSearch} tone="grape" hint="สต็อกติดลบในระบบห้าง" />
+                </>
+              )
+            })()}
+          </StatGrid>
+          {(urgent.length > 0 || check.length > 0) && (
+            <div className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 text-sm">
+              {urgent.length > 0 && <p>🚨 ของจะหมดใน 3 วัน: <b>{urgent.map((s) => s.name).join(', ')}</b></p>}
+              {check.length > 0 && <p>🟣 สต็อกรวมติดลบ ให้เช็กการรับของก่อนส่งเพิ่ม: <b>{check.map((s) => `${s.name} (${n0(s.stockRaw)})`).join(', ')}</b></p>}
+            </div>
+          )}
+        </>
+      )}
+      {view === 'stock' && (
+        <>
+          <p className="text-sm text-[var(--fg-3)]">สต็อก ณ {thDate(data.stockDate)}{pulled}</p>
+          <StatGrid cols={4}>
+            <StatCard variant="soft" label="มูลค่าสต็อกที่สาขา" value={baht(plan.tot.stockValue)} icon={Boxes} tone="sky" hint="ราคาป้าย" />
+            <StatCard variant="soft" label="จำนวน" value={n0(plan.tot.stock)} unit="ชิ้น" icon={Boxes} tone="success" hint={`${plan.stores.length} สาขา`} />
+            <StatCard variant="soft" label="หมด (0)" value={n0(outCells)} unit="รายการ" icon={AlertTriangle} tone="danger" hint="สินค้า × สาขา ที่เหลือ 0" />
+            <StatCard variant="soft" label="ติดลบ" value={n0(negCells)} unit="รายการ" icon={PackageSearch} tone="grape" hint={negOnly.length ? `ขายเกินยอดรับ: ${negOnly.slice(0, 2).map((s) => s.name).join(', ')}` : 'ขายเกินยอดรับในระบบห้าง'} />
+          </StatGrid>
+        </>
+      )}
       {view === 'plan' && <PlanView plan={plan} nDays={nDays} />}
       {view === 'products' && <ProductsView plan={plan} nDays={nDays} />}
       {view === 'sales' && <SalesView plan={plan} />}
       {view === 'stock' && <StockView data={data} plan={plan} />}
-      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} />}
+      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} from={from} until={until} />}
     </>
   )
 }
@@ -348,10 +387,11 @@ function StockView({ data, plan }: { data: Resp; plan: Plan }) {
   )
 }
 
-function GpView({ rows, store, q, cost }: { rows: BillingRow[]; store: string | null; q: string; cost: Resp['cost'] }) {
+function GpView({ rows, store, q, cost, from, until }: { rows: BillingRow[]; store: string | null; q: string; cost: Resp['cost']; from: string; until: string }) {
   // admin only (server sends `cost` to admins): profit ≈ what the chain pays us − list price × brand average cost share
   const profit = (s: BillingSum) => (cost ? s.net - s.gross * cost.pct : 0)
-  const list = rows.filter((r) => (!store || r.store_no === store) && matchProduct({ sku: r.upc ?? '', name: r.product_name, barcode: r.upc }, q))
+  // billing periods (half months) that overlap the picked date range
+  const list = rows.filter((r) => r.period_to >= from && r.period_from <= until && (!store || r.store_no === store) && matchProduct({ sku: r.upc ?? '', name: r.product_name, barcode: r.upc }, q))
   if (!rows.length) return <EmptyState icon={<Wallet />} title="ยังไม่มีข้อมูล GP" body="ดึงจากรายงานรอบบิลของห้าง (ทุกครึ่งเดือน) ตั้งแต่ ก.ย. 2569" />
   const periods = sumBilling(list, (r) => [r.period_from, `${Number(r.period_from.slice(8))}–${thDate(r.period_to)}`]).sort((a, b) => b.key.localeCompare(a.key))
   const stores = sumBilling(list, (r) => [r.store_no ?? '-', r.store_name ?? r.store_no ?? '-']).sort((a, b) => b.gross - a.gross)
@@ -381,12 +421,13 @@ function GpView({ rows, store, q, cost }: { rows: BillingRow[]; store: string | 
     <>
       {t && (
         <StatGrid cols={cost ? 5 : 4}>
-          <StatCard label="ยอดขายราคาป้าย" value={baht(t.gross)} tone="success" hint={`${n0(t.qty)} ชิ้น · ${periods.length} รอบบิล`} />
-          <StatCard label="ลูกค้าจ่ายจริง" value={baht(t.gross - t.disc)} tone="warning" hint={`ลดให้ลูกค้า ${pct(t.disc, t.gross)}`} />
-          <StatCard label="ห้างหัก (GP + ส่วนลดที่เราออก)" value={baht(t.gp + t.share)} tone="danger" hint={`GP ${pct(t.gp, t.gross)} · เราออกส่วนลด ${pct(t.share, t.gross)}`} />
-          <StatCard label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross - t.disc)} ของที่ลูกค้าจ่าย`} />
+          <StatCard variant="soft" label="ยอดขายราคาป้าย" value={baht(t.gross)} tone="success" hint={`${n0(t.qty)} ชิ้น · ${periods.length} รอบบิล`} />
+          <StatCard variant="soft" label="ลูกค้าจ่ายจริง" value={baht(t.gross - t.disc)} tone="warning" hint={`ลดให้ลูกค้า ${pct(t.disc, t.gross)}`} />
+          <StatCard variant="soft" label="ห้างหัก (GP + ส่วนลดที่เราออก)" value={baht(t.gp + t.share)} tone="danger" hint={`GP ${pct(t.gp, t.gross)} · เราออกส่วนลด ${pct(t.share, t.gross)}`} />
+          <StatCard variant="soft" label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross - t.disc)} ของที่ลูกค้าจ่าย`} />
           {cost && (
             <StatCard
+              variant="soft"
               label="กำไรโดยประมาณ (แอดมิน)"
               value={baht(profit(t))}
               tone={profit(t) > 0 ? 'success' : 'danger'}
@@ -395,7 +436,7 @@ function GpView({ rows, store, q, cost }: { rows: BillingRow[]; store: string | 
           )}
         </StatGrid>
       )}
-      <SectionCard flush title="สรุปรายรอบบิล" description={`ห้างจ่ายเรา = ยอดขายราคาป้าย − GP − ส่วนลดที่เราออก · ห้างตัดรอบทุกครึ่งเดือน${cost ? ` · กำไร = ห้างจ่ายเรา − ต้นทุนเฉลี่ย ${(cost.pct * 100).toFixed(1)}% ของราคาป้าย (จาก SRP ${cost.products} รายการ)` : ''}`}>
+      <SectionCard flush title="สรุปรายรอบบิล" description={`รอบบิลที่อยู่ในช่วงวันที่ที่เลือก (ห้างตัดรอบทุกครึ่งเดือน) · ห้างจ่ายเรา = ยอดขายราคาป้าย − GP − ส่วนลดที่เราออก${cost ? ` · กำไร = ห้างจ่ายเรา − ต้นทุนเฉลี่ย ${(cost.pct * 100).toFixed(1)}% ของราคาป้าย (จาก SRP ${cost.products} รายการ)` : ''}`}>
         <DataGrid storageKey="retail-gp-periods" columns={cols} data={periods} getRowId={(s) => s.key} emptyMessage="ไม่มีข้อมูลตามตัวกรอง" />
       </SectionCard>
       <SectionCard title="GP รายสาขา">

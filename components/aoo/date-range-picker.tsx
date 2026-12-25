@@ -85,10 +85,12 @@ const RANGE_CLASSES = {
   // วันที่เลือกอยู่: hover ทับด้วยเงาเข้มบาง ๆ แทนพื้นชมพูของ day_button — ตัวหนังสือขาวบนชมพูอ่อนอ่านไม่ออก
   // วงแหวน "วันนี้" อยู่ที่ปุ่มด้านใน · ห้ามตั้งสีตัวอักษรตรงนี้ (selected ตั้ง !text-white ที่ <td>)
   today: 'font-bold [&>button]:ring-1 [&>button]:ring-inset [&>button]:ring-red-500',
-  selected: '!bg-red-400 !text-white [&>button:hover]:!bg-black/10',
+  selected: '!bg-red-500 !text-white [&>button:hover]:!bg-black/10',
   range_start: '!bg-red-500 !text-white !rounded-l-full [&>button:hover]:!bg-black/10',
   range_end: '!bg-red-500 !text-white !rounded-r-full [&>button:hover]:!bg-black/10',
-  range_middle: '!bg-red-300 !rounded-none !text-white [&>button:hover]:!bg-black/10',
+  // days between start and end = soft brand tint + dark text (owner 25 Dec 2569: the solid red-300 band
+  // with white text looked heavy/odd) · [&&] doubles specificity so it beats `selected` regardless of CSS order
+  range_middle: '!rounded-none [&&]:!bg-red-50 [&&]:!text-gray-900 [&>button:hover]:!bg-red-100',
   outside: 'text-gray-300',
   disabled: 'cursor-not-allowed text-gray-300',
 }

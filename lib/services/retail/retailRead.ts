@@ -43,6 +43,8 @@ export interface RetailBrandData {
   stock: { store_no: string; sku: string; qty: number }[]
   stockDaily: { snapshot_date: string; store_no: string; qty: number; qty_raw: number }[]
   sales: { sale_date: string; store_no: string; sku: string; qty: number; gross: number; discount: number }[]
+  /** receipt lines (bill = sale_date + store_no + ticket) — empty when the chain sends none (Central only, ~1 year back) */
+  tickets: { sale_date: string; store_no: string; ticket: string; sku: string | null; qty: number; gross: number; discount: number }[]
   billing: Record<string, unknown>[] | null
   lastRuns: { kind: string; ran_at: string; ok: boolean; note: string | null }[]
   /** admin only: brand average landed cost ÷ selling price from the SRP calculator (null = hidden / no data) */
@@ -102,7 +104,7 @@ async function srpCostPct(sb: SupabaseClient, brand: string): Promise<RetailBran
 
 export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [cost, aoo, stores, products, stock, stockDaily, sales, billing, runs] = await Promise.all([
+  const [cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets] = await Promise.all([
     seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
     selectAll<{ store_no: string; name: string }>((f, t) => sb.from('retail_stores').select('store_no, name').eq('chain', chain).range(f, t)),
@@ -120,6 +122,10 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
             .eq('chain', chain).eq('brand', brand).order('period_from').range(f, t))
       : Promise.resolve(null),
     sb.from('retail_feed_runs').select('kind, ran_at, ok, note').eq('chain', chain).order('ran_at', { ascending: false }).limit(6),
+    // table may not exist yet / no lines for this chain → no bill numbers, the rest of the page still works
+    selectAll<RetailBrandData['tickets'][number]>((f, t) =>
+      sb.from('retail_ticket_lines').select('sale_date, store_no, ticket, sku, qty, gross, discount').eq('chain', chain).eq('brand', brand).gte('sale_date', from).order('sale_date').range(f, t))
+      .catch(() => [] as RetailBrandData['tickets']),
   ])
   const num = <T extends Record<string, unknown>>(rows: T[], keys: (keyof T)[]) =>
     rows.map((r) => { const o = { ...r }; for (const k of keys) (o as Record<string, unknown>)[k as string] = Number(r[k] ?? 0); return o })
@@ -134,6 +140,7 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     stock: num(stock, ['qty']).map(({ store_no, sku, qty }) => ({ store_no, sku, qty })),
     stockDaily: num(stockDaily, ['qty', 'qty_raw']),
     sales: num(sales, ['qty', 'gross', 'discount']),
+    tickets: num(tickets, ['qty', 'gross', 'discount']),
     billing: billing ? billing.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && !/_no$|upc/.test(k) ? Number(v) : v]))) : null,
     lastRuns: (runs.data ?? []) as RetailBrandData['lastRuns'],
     cost,

@@ -13,7 +13,7 @@ import { BarList, PageHeader, SectionCard, Skeleton, StatCard, StatGrid, TechLoa
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
-import { buildPlan, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
+import { billStats, buildPlan, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
 import { baht, isoDaysAgo, n0, n1, pct, thDate } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
@@ -208,14 +208,16 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until }: { 
   const top = plan.products.filter((p) => p.net > 0).sort((a, b) => b.net - a.net)[0]
   const outCells = plan.stockRows.filter((r) => r.qty === 0).length
   const negCells = plan.stockRows.filter((r) => r.qty < 0).length
+  const bill = useMemo(() => billStats(data.tickets ?? [], from, until, { store, q }, new Map(data.products.map((p) => [p.sku, p]))), [data, from, until, store, q])
   return (
     <>
       {view === 'sales' && (
         <>
           <p className="text-sm text-[var(--fg-3)]">ยอดขาย {thDate(plan.first)} – {thDate(plan.last)} ({plan.nDays} วัน){pulled}</p>
-          <StatGrid cols={4}>
+          <StatGrid cols={bill ? 5 : 4}>
             <StatCard variant="soft" label="ยอดขายสุทธิ" value={baht(plan.tot.net)} icon={ShoppingBag} tone="success" hint={`เฉลี่ยวันละ ${baht(plan.tot.net / plan.nDays)}`} />
-            <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(plan.tot.sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`เฉลี่ยชิ้นละ ${plan.tot.sold ? baht(plan.tot.net / plan.tot.sold) : '-'}`} />
+            <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(plan.tot.sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`${bill ? `${n0(bill.bills)} บิล · ` : ''}เฉลี่ยชิ้นละ ${plan.tot.sold ? baht(plan.tot.net / plan.tot.sold) : '-'}`} />
+            {bill && <StatCard variant="soft" label="ยอดต่อบิล" value={baht(bill.perBill)} icon={Wallet} tone="danger" hint={`${n1(bill.qtyPerBill)} ชิ้นต่อบิล · ซื้อหลายชิ้น ${pct(bill.multi, bill.bills)}`} />}
             <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(plan.stores.filter((s) => s.sold > 0).length)} unit="สาขา" icon={Store} tone="grape" hint={plan.stores[0]?.net > 0 ? `ขายดีสุด ${plan.stores[0].name}` : 'ยังไม่มียอดขาย'} />
             <StatCard variant="soft" label="สินค้าขายดี" value={top ? baht(top.net) : '-'} icon={PackageSearch} tone="warning" hint={top ? top.name : 'ยังไม่มียอดขาย'} />
           </StatGrid>

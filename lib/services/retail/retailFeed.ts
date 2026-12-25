@@ -139,3 +139,24 @@ export async function ingestBilling(sb: SupabaseClient, chain: RetailChain, from
   if (last) await sb.from('retail_feed_runs').insert({ chain, kind: 'billing', ok: true, rows: out.length, note: `${from}..${to}` })
   return { saved: out.length, skipped }
 }
+
+/** receipt lines: part 0 clears every line from `from` to `to` (the dates the export covers), then rows are inserted */
+export async function ingestTickets(sb: SupabaseClient, chain: RetailChain, from: string, to: string, rows: Row[], part: number, last: boolean) {
+  const { known, skipped } = mapBrand(chain, rows)
+  if (part === 0) {
+    const { error } = await sb.from('retail_ticket_lines').delete().eq('chain', chain).gte('sale_date', from).lte('sale_date', to)
+    if (error) throw new Error(error.message)
+  }
+  const out = known
+    .filter((r) => /^\d{4}-\d{2}-\d{2}/.test(String(r.date ?? '')) && str(r.ticket) && str(r.storeNo))
+    .map((r) => ({
+      chain, sale_date: String(r.date).slice(0, 10), store_no: String(r.storeNo).trim(), ticket: String(r.ticket).trim(),
+      brand: r.brand, brand_code: str(r.brandCode)?.split('-')[0] ?? null, sku: str(r.sku), barcode: str(r.barcode), name: str(r.name),
+      sales_type: str(r.salesType), qty: num(r.qty), unit_price: r.unitPrice != null && r.unitPrice !== '' ? num(r.unitPrice) : null,
+      gross: num(r.gross), discount: num(r.discount), discount_share: num(r.discountShare), tender: num(r.tender), net: num(r.net),
+      discounts: r.discounts && typeof r.discounts === 'object' ? r.discounts : null,
+    }))
+  await insertAll(sb, 'retail_ticket_lines', out)
+  if (last) await sb.from('retail_feed_runs').insert({ chain, kind: 'tickets', ok: true, rows: out.length, note: `${from}..${to}` })
+  return { saved: out.length, skipped }
+}

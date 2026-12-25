@@ -293,3 +293,28 @@ export function sumBilling(rows: BillingRow[], keyOf: (r: BillingRow) => [string
   }
   return [...m.values()]
 }
+
+/** Bills from receipt lines (owner 26 Dec 2569): bill = date + store + ticket number; a bill spanning several brands
+ *  counts once when lines of several brands are passed together. Lines outside from..to, other stores or not matching
+ *  the product search are left out. null = no receipt data for that range (page hides the bill cards). */
+export function billStats(
+  lines: RetailBrandData['tickets'], from: string, to: string, f: Filters, prod: Map<string, { name: string | null; barcode: string | null }>,
+) {
+  const bills = new Map<string, { qty: number; net: number }>()
+  for (const r of lines) {
+    if (r.sale_date < from || r.sale_date > to || (f.store && r.store_no !== f.store)) continue
+    const p = r.sku ? prod.get(r.sku) : undefined
+    if (f.q && !matchProduct({ sku: r.sku ?? '', name: p?.name ?? null, barcode: p?.barcode ?? null }, f.q)) continue
+    const k = `${r.sale_date}|${r.store_no}|${r.ticket}`
+    const b = bills.get(k) ?? { qty: 0, net: 0 }
+    b.qty += r.qty
+    b.net += r.gross - r.discount
+    bills.set(k, b)
+  }
+  // returns-only bills (net ≤ 0) are not customer purchases
+  const sold = [...bills.values()].filter((b) => b.net > 0)
+  if (!sold.length) return null
+  const net = sold.reduce((a, b) => a + b.net, 0)
+  const qty = sold.reduce((a, b) => a + b.qty, 0)
+  return { bills: sold.length, net, qty, perBill: net / sold.length, qtyPerBill: qty / sold.length, multi: sold.filter((b) => b.qty > 1).length }
+}

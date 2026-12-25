@@ -10,8 +10,8 @@ import { DataGrid, EmptyState, type DataGridColumn } from '@/components/aoo'
 import { BarList, SectionCard, StatCard, StatGrid, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
-import { buildPlan, matchProduct, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
-import { baht, n0, pct, thDate } from '@/lib/retail/format'
+import { billStats, buildPlan, matchProduct, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
+import { baht, n0, n1, pct, thDate } from '@/lib/retail/format'
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
 
 export type OverviewView = 'sales' | 'plan' | 'stock' | 'gp'
@@ -41,13 +41,17 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
     [list, from, until, nDays, store, q],
   )
   if (!lines.length) return <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูล" body="ระบบดึงข้อมูลทุกเช้า 7:30" />
-  if (view === 'sales') return <Sales lines={lines} store={store} onPick={onPick} />
+  if (view === 'sales') return <Sales lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
   if (view === 'plan') return <Refill lines={lines} nDays={nDays} onPick={onPick} />
   if (view === 'stock') return <Stock lines={lines} onPick={onPick} />
   return <Gp lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
 }
 
-function Sales({ lines, store, onPick }: { lines: Line[]; store: string | null; onPick: (b: string) => void }) {
+function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store: string | null; q: string; from: string; until: string; onPick: (b: string) => void }) {
+  // bills across brands: lines of every brand together, so a bill with two of our brands counts once
+  const prod = new Map(lines.flatMap((l) => l.data.products.map((p) => [p.sku, p] as const)))
+  const bill = billStats(lines.flatMap((l) => l.data.tickets ?? []), from, until, { store, q }, prod)
+  const billOf = (l: Line) => billStats(l.data.tickets ?? [], from, until, { store, q }, prod)
   const net = lines.reduce((a, l) => a + l.plan.tot.net, 0)
   const sold = lines.reduce((a, l) => a + l.plan.tot.sold, 0)
   const byBrand = [...lines].sort((a, b) => b.plan.tot.net - a.plan.tot.net)
@@ -75,15 +79,18 @@ function Sales({ lines, store, onPick }: { lines: Line[]; store: string | null; 
     { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (l) => <b>{baht(l.plan.tot.net)}</b>, sortValue: (l) => l.plan.tot.net },
     { key: 'share', label: 'สัดส่วน', align: 'right', render: (l) => pct(l.plan.tot.net, net), sortValue: (l) => l.plan.tot.net },
     { key: 'sold', label: 'ชิ้น', align: 'right', render: (l) => n0(l.plan.tot.sold), sortValue: (l) => l.plan.tot.sold },
+    { key: 'bills', label: 'บิล', align: 'right', render: (l) => { const b = billOf(l); return b ? n0(b.bills) : '-' }, sortValue: (l) => billOf(l)?.bills ?? 0 },
+    { key: 'perBill', label: 'ยอดต่อบิล', align: 'right', render: (l) => { const b = billOf(l); return b ? baht(b.perBill) : '-' }, sortValue: (l) => billOf(l)?.perBill ?? 0 },
     { key: 'stores', label: 'สาขาที่มีขาย', align: 'right', render: (l) => n0(l.plan.stores.filter((s) => s.sold > 0).length), sortValue: (l) => l.plan.stores.filter((s) => s.sold > 0).length },
     { key: 'stock', label: 'มูลค่าสต็อกที่ห้าง', align: 'right', hideMobile: true, render: (l) => baht(l.plan.tot.stockValue), sortValue: (l) => l.plan.tot.stockValue },
   ]
   return (
     <>
       <p className="text-sm text-[var(--fg-3)]">ยอดขายทุกแบรนด์ {thDate(first)} – {thDate(last)}</p>
-      <StatGrid cols={4}>
+      <StatGrid cols={bill ? 5 : 4}>
         <StatCard variant="soft" label="ยอดขายสุทธิ" value={baht(net)} icon={ShoppingBag} tone="success" hint={`${lines.length} แบรนด์`} />
-        <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`เฉลี่ยชิ้นละ ${sold ? baht(net / sold) : '-'}`} />
+        <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`${bill ? `${n0(bill.bills)} บิล · ` : ''}เฉลี่ยชิ้นละ ${sold ? baht(net / sold) : '-'}`} />
+        {bill && <StatCard variant="soft" label="ยอดต่อบิล" value={baht(bill.perBill)} icon={Wallet} tone="danger" hint={`${n1(bill.qtyPerBill)} ชิ้นต่อบิล · ซื้อหลายชิ้น ${pct(bill.multi, bill.bills)}`} />}
         <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(storeRows.length)} unit="สาขา" icon={Store} tone="grape" hint={storeRows[0] ? `ขายดีสุด ${storeRows[0].name}` : 'ยังไม่มียอดขาย'} />
         <StatCard variant="soft" label="แบรนด์ขายดี" value={byBrand[0]?.plan.tot.net ? baht(byBrand[0].plan.tot.net) : '-'} icon={PackageSearch} tone="warning" hint={byBrand[0]?.plan.tot.net ? brandLabel(byBrand[0].brand) : 'ยังไม่มียอดขาย'} />
       </StatGrid>

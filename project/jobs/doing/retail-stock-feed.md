@@ -1,7 +1,7 @@
 # Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
 
 <!-- toc -->
-**Contents** (8)
+**Contents** (9)
 - Already live (25 Dec 2569)
 - Findings that shape the design
 - Plan
@@ -10,6 +10,7 @@
 - History available in Central Connect (probed 25 Dec 2569)
 - B2S (OfficeMate supplier portal) — owner logged in 25 Dec 2569
 - Status 25 Dec 2569 (evening)
+- 25 Dec 2569 — The Mall + B2S (local Mac)
 <!-- /toc -->
 
 Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".
@@ -67,10 +68,16 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - ✅ Central live end-to-end: commits 4d7e7cd · 0119c77 (pushed) · 8ee08f4 (not pushed: check status = store total < 0). Tables created by the owner. VPS `/root/central_connect.py` v2 + `/opt/central-connect/central_export.mjs` (JOB daily · sales-all · periods · billing:<label>), cron 00:30/03:30 UTC unchanged. Loaded: stock 2,579 rows, sales history 2025-01-01..2026-12-24 (3,963 rows — Central keeps everything since Jan 2025, one export with Date = Select all), GP 7 half-month periods 01/09–15/12/2026 (billing-done.txt tracks uploaded periods). Old J'adore v1 kept as /root/central_connect.py.bak-20261225; the local Dropbox J'adore page is no longer updated.
 - GP report gotchas: Brand ID is a name ("HAPE   HA", "GOODBA GO", "STOKKE NO/Y1", "TOMMEE TI") → `brandNames` prefixes in retailBrands.ts; coupon column is "Sum of CPN". No J'adore / Taf Toys rows in the 7 periods.
 - ❌ B2S blocks the VPS IP at its WAF (HTTP 418 even for curl). Owner decision: The Mall + B2S = ONE local skill on the owner's Mac (Thai IP), run by hand; OTP (email for both) typed by the owner in the browser, "remember device" ticked.
-- ⏳ Local tool: `~/.local/retail-feed/` (playwright 1.66.1, `login.mjs` opens both portals in Chrome profile `./profile`, CDP port 9334). The Mall login = AWS Cognito hosted UI (mauthen.themall.co.th). Next: owner logs in → explore both portals' reports via CDP → write export + POST to /api/bot/retail-feed (chain themall / b2s; needs AMGO_API_KEY locally — use a dedicated key or memo/bot-keys.env AMGO_JARVIS_KEY) → add brand code maps to retailBrands.ts + set live → skill `/retail-feed` that runs both.
+- ⏳ Local tool: `~/.local/retail-feed/` (playwright 1.66.1, `login.mjs` opens both portals in Chrome profile `./profile`, CDP port 9334). The Mall login = AWS Cognito hosted UI (mauthen.themall.co.th). Next: owner logs in → explore both portals' reports via CDP → write export + POST to /api/bot/retail-feed (chain themall / b2s; needs AMGO_API_KEY locally — use a dedicated key or memo/bot-keys.env AMGO_JARVIS_KEY) → add brand code maps to retailBrands.ts + set live → skill `/agd-department-pull-report` (renamed from /retail-feed 26 Dec) that runs both.
 - VPS creds also saved (not needed now): /root/.b2s_connect, /root/.themall_connect.
 
 ## 25 Dec 2569 — The Mall + B2S (local Mac)
-- The Mall: `~/.local/retail-feed/feed.mjs` + skill `/retail-feed`. Dry run verified: 14 days ฿572,095 and full history 2025-01-01..today ฿18,330,447 (2,742 rows) = portal summary; stock 65 rows / 2,088 pcs. Commit c80e609 (themall live + brandNames). **First real post must wait for that deploy** (old prod skips every row as unknown brand) → after push: `node feed.mjs --all`.
+- The Mall: `~/.local/retail-feed/feed.mjs` + skill `/agd-department-pull-report` (renamed from /retail-feed 26 Dec). Dry run verified: 14 days ฿572,095 and full history 2025-01-01..today ฿18,330,447 (2,742 rows) = portal summary; stock 65 rows / 2,088 pcs. Commit c80e609 (themall live + brandNames). **First real post must wait for that deploy** (old prod skips every row as unknown brand) → after push: `node feed.mjs --all`.
 - The Mall "SKU" = GP article group per brand × GP rate (not real SKUs). GP report empty for our account; discounts fields mostly null.
 - B2S: AG Dragon (company 8399) has no data at all (0 PO/GR/files, all Superset dashboards empty) → stays live:false. Odoo unfiltered queries expose other vendors' records — always filter company_id=8399.
+
+## 26 Dec 2569 — bills (฿ per bill) from Central receipt lines
+- Source: Central Connect **DS_Discount By Group** = one row per receipt line, `Ref Ticket` = bill no. (unique per store + day). Date slicer keeps ~1 year (26/12/2025 → latest). Columns: Store Name/Number, Date, Sub Dept, Sales Type, Ref Ticket, Brand ID, Brand Name, Catalogs, Barcode, Item Number, Item Name, QTY, Unit Price, Gross Sales, (The1/Buyer/MKT/Visitor/Ontop/Staff) Discount Amount + Share Amount, Sum Discount (+Share), Tender (+Share), Net Sales After Discount. Checked 24/12: qty 139 and gross 64,858 = retail_sales exactly; 93 bills, 32 with >1 line. DS_Sales Information has no bill count; DS_Installment empty.
+- Table `retail_ticket_lines` (migration 20261226100000, owner runs) · API kind `tickets` {from,to} replaces lines in range · VPS: export job `tickets` / `tickets:MM/YYYY`; central_connect.py posts tickets daily (side job, log only) + `--backfill-tickets` (13 months). Backups `*.bak-20261226`.
+- Page: `billStats` (lib/retail/plan.ts) → sales KPI "ยอดต่อบิล" + bills in "จำนวนที่ขาย"; overview adds บิล / ยอดต่อบิล per brand; bill spanning brands counts once in the overview. Hidden when no lines.
+- Order to go live: owner runs SQL → push (API kind tickets) → `python3 /root/central_connect.py --backfill-tickets`.

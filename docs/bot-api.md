@@ -503,5 +503,6 @@ Hermes VPS `/root/central_connect.py` (cron 07:30 + 10:30 TH) exports Central Su
 | `stock` | `date`, `part`, `last`, `rows[{storeNo, storeName, brandCode, sku, name, barcode, model, color, size, price, qty}]` | part 0 clears the chain's latest stock · last part writes per-store totals for `date` (`retail_stock_daily`) |
 | `sales` | `last`, `rows[{date, storeNo, storeName, brandCode, sku, name, barcode, price, qty, gross, discount}]` | upsert by (date, store, sku); same key in one call is summed |
 | `billing` | `periodFrom`, `periodTo`, `part`, `last`, `rows[{storeNo, storeName, brandCode, upc, name, reference, gpRegularPct, gpSpecialPct, qty, gross, discPromotion, discVip, discCoupon, gpAmount, shareDisc, netPayment, tradeDisc}]` | part 0 clears that period, rows inserted |
+| `tickets` | `from`, `to`, `part`, `last`, `rows[{date, storeNo, ticket, brandCode, sku, barcode, name, salesType, qty, unitPrice, gross, discount, discountShare, tender, net, discounts}]` | receipt lines (`retail_ticket_lines`, 26 Dec 2569): part 0 clears every line from `from` to `to`, rows inserted · Central source = DS_Discount By Group (Ref Ticket) |
 
 Response `{ ok, saved, skipped }`. Every run (and every failure) is logged in `retail_feed_runs`.

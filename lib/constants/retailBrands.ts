@@ -33,7 +33,7 @@ export const RETAIL_CHAINS: RetailChainInfo[] = [
       '28405': 'jadore',
       '90569': 'taftoys',
     },
-    brandNames: { HAPE: 'hape', TOMMEE: 'tommeetippee', GOODBABY: 'gb', GB: 'gb', STOKKE: 'stokke', JADORE: 'jadore', TAF: 'taftoys' },
+    brandNames: { HAPE: 'hape', TOMMEE: 'tommeetippee', GOODBA: 'gb', GB: 'gb', STOKKE: 'stokke', JADORE: 'jadore', TAF: 'taftoys' },
   },
   { key: 'themall', label: 'The Mall', logo: '/customers/themall.svg', live: false, brandCodes: {} },
   { key: 'b2s', label: 'B2S', logo: '/customers/b2s.png', live: false, brandCodes: {} },

@@ -10,6 +10,7 @@ export default function SectionCard({
   description,
   children,
   className = '',
+  flushMobile = false,
 }: {
   /** หัวข้อของกล่อง (ไม่ใส่ = ไม่มีแถวหัว) */
   title?: ReactNode
@@ -17,9 +18,15 @@ export default function SectionCard({
   description?: ReactNode
   children: ReactNode
   className?: string
+  /** No frame on phones (< md): use when the content is a DataGrid/list that turns into its own
+   *  cards on mobile, so phones never show a card inside a card (owner 25 Dec 2569). */
+  flushMobile?: boolean
 }) {
+  const frame = flushMobile
+    ? 'md:rounded-xl md:border md:border-gray-100 md:bg-white md:p-5 md:shadow-sm'
+    : 'rounded-xl border border-gray-100 bg-white p-5 shadow-sm'
   return (
-    <section className={`rounded-xl border border-gray-100 bg-white p-5 shadow-sm ${className}`}>
+    <section className={`${frame} ${className}`}>
       {/* เป็น div ไม่ใช่ p — หลายหน้าส่งแถวหัวข้อที่มีปุ่ม/ป้ายเข้ามา ถ้าเป็น p
           แล้วมี div ซ้อนข้างในจะเป็น HTML ที่ไม่ถูกต้อง (React ฟ้อง hydration error) */}
       {title && (

@@ -15,16 +15,14 @@ import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
 import { buildPlan, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
+import { baht, isoDaysAgo, n0, n1, pct, thDate } from '@/lib/retail/format'
+import RetailOverview from './RetailOverview'
 
 type Resp = RetailBrandData & { access: RetailAccess; from: string }
 type View = 'plan' | 'products' | 'sales' | 'stock' | 'gp'
 
-const n0 = (v: number) => Math.round(v).toLocaleString('th-TH')
-const n1 = (v: number) => v.toLocaleString('th-TH', { maximumFractionDigits: 1 })
-const baht = (v: number) => `${Math.round(v).toLocaleString('th-TH')} ฿`
-const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : '-')
-const isoDaysAgo = (d: number) => new Date(Date.now() + 7 * 3600e3 - d * 864e5).toISOString().slice(0, 10)
-const thDate = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }) : '-')
+/** brand tab value for the all-brands overview (owner 26 Dec 2569) */
+const ALL = 'all'
 // default range = this month so far (owner 25 Dec 2569) · DateRangePicker shortcuts cover 7/30 days, last month …
 const monthStart = () => `${isoDaysAgo(0).slice(0, 8)}01`
 const NDAYS = [7, 14, 21, 30].map((n) => ({ value: String(n), label: `เติมให้พอ ${n} วัน` }))
@@ -40,17 +38,31 @@ export default function RetailPage() {
   const [q, setQ] = useState('')
   const [view, setView] = useState<View>('sales')
   const [data, setData] = useState<Resp | null>(null)
+  const [all, setAll] = useState<RetailBrandData[] | null>(null)
   const [access, setAccess] = useState<RetailAccess | null>(null)
   // loading = the last finished request is not for the current tab/range (no setState inside the effect body)
   const [done, setDone] = useState<{ key: string; error: string | null } | null>(null)
   const live = RETAIL_CHAINS.find((c) => c.key === chain)?.live
 
+  const brandsKey = access?.brands.join(',') ?? ''
   useEffect(() => {
     if (!userData || !live) return
     const from = range?.since ?? monthStart()
     const ctl = new AbortController()
     const k = `${chain}|${brand}|${from}`
     let err: string | null = null
+    if (brand === ALL) {
+      // overview = one request per brand, in parallel (each is the same call a brand tab makes)
+      Promise.all(brandsKey.split(',').filter(Boolean).map((b) =>
+        fetch(`/api/retail?chain=${chain}&from=${from}&brand=${b}`, { signal: ctl.signal }).then(async (r) => {
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText)
+          return r.json() as Promise<Resp>
+        })))
+        .then((list) => setAll(list))
+        .catch((e) => { if (e.name !== 'AbortError') err = e.message })
+        .finally(() => { if (!ctl.signal.aborted) setDone({ key: k, error: err }) })
+      return () => ctl.abort()
+    }
     fetch(`/api/retail?chain=${chain}&from=${from}${brand ? `&brand=${brand}` : ''}`, { signal: ctl.signal })
       .then(async (r) => {
         if (r.status === 401 || r.status === 403) {
@@ -65,27 +77,36 @@ export default function RetailPage() {
         if (!j) return
         setData(j)
         setAccess(j.access)
-        if (!brand) setBrand(j.brand)
+        if (!brand) setBrand(j.access.brands.length > 1 ? ALL : j.brand)
       })
       .catch((e) => { if (e.name !== 'AbortError') err = e.message })
       .finally(() => { if (!ctl.signal.aborted) setDone({ key: k, error: err }) })
     return () => ctl.abort()
-  }, [userData, chain, brand, range?.since, live, router])
+  }, [userData, chain, brand, range?.since, live, router, brandsKey])
 
   const from = range?.since ?? monthStart()
-  const loading = done?.key !== `${chain}|${brand}|${from}` && done?.key !== `${chain}|null|${from}`
+  const loading = brand === ALL ? done?.key !== `${chain}|${ALL}|${from}` : done?.key !== `${chain}|${brand}|${from}` && done?.key !== `${chain}|null|${from}`
   const error = loading ? null : done?.error ?? null
   const today = isoDaysAgo(0)
   const until = range?.until && range.until < today ? range.until : today
   // the API returns sales from `from` to today → cut at the picked end date here
   const shown = useMemo(() => (data ? { ...data, sales: data.sales.filter((r) => r.sale_date <= until) } : null), [data, until])
+  const allShown = useMemo(() => (all ? all.map((d) => ({ ...d, sales: d.sales.filter((r) => r.sale_date <= until) })) : null), [all, until])
+  const isAll = brand === ALL
   const plan = useMemo(() => (shown ? buildPlan(shown, from, until, Number(nDays), { store, q }) : null), [shown, from, until, nDays, store, q])
-  const storeOptions = useMemo(
-    () => (data?.stores ?? []).filter((s) => data?.stock.some((x) => x.store_no === s.store_no && x.qty !== 0) || data?.sales.some((x) => x.store_no === s.store_no))
-      .sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.store_no, label: s.name, hint: s.store_no })),
-    [data],
-  )
+  const storeOptions = useMemo(() => {
+    const src = isAll ? all ?? [] : data ? [data] : []
+    const used = (no: string) => src.some((d) => d.stock.some((x) => x.store_no === no && x.qty !== 0) || d.sales.some((x) => x.store_no === no))
+    return (src[0]?.stores ?? []).filter((s) => used(s.store_no))
+      .sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.store_no, label: s.name, hint: s.store_no }))
+  }, [data, all, isAll])
   const seeGp = !!(access && brand && access.gpBrands.includes(brand))
+  const pickBrand = (v: string) => {
+    setBrand(v)
+    setStore(null)
+    if (v === ALL && view === 'products') setView('plan')
+    if (v !== ALL && view === 'gp' && !access?.gpBrands.includes(v)) setView('sales')
+  }
 
   return (
     <>
@@ -113,8 +134,8 @@ export default function RetailPage() {
                 logoOnly
                 ariaLabel="แบรนด์"
                 value={brand ?? ''}
-                onChange={(v) => { setBrand(v); setStore(null); if (view === 'gp' && !access.gpBrands.includes(v)) setView('sales') }}
-                tabs={access.brands.map((b) => ({ value: b, icon: <BrandLogo brand={b} size="lg" />, label: brandLabel(b) }))}
+                onChange={pickBrand}
+                tabs={[{ value: ALL, label: 'ทุกแบรนด์' }, ...access.brands.map((b) => ({ value: b, icon: <BrandLogo brand={b} size="lg" />, label: brandLabel(b) }))]}
               />
             )}
             {/* one view at a time (owner 25 Dec 2569): view tabs first, then only the filters that view uses */}
@@ -122,7 +143,12 @@ export default function RetailPage() {
               ariaLabel="มุมมอง"
               value={view}
               onChange={(v) => setView(v as View)}
-              tabs={[
+              tabs={isAll ? [
+                { value: 'sales', label: 'ยอดขาย' },
+                { value: 'plan', label: 'เติมสต็อก' },
+                { value: 'stock', label: 'สต็อก' },
+                ...(access?.gpBrands.length ? [{ value: 'gp', label: 'GP และส่วนลด' }] : []),
+              ] : [
                 { value: 'sales', label: 'ยอดขาย' },
                 { value: 'products', label: 'เติมรายสินค้า', count: plan ? plan.products.filter((p) => p.status === 'urgent' || p.status === 'refill').length || undefined : undefined },
                 { value: 'plan', label: 'เติมรายสาขา', count: plan ? plan.count('urgent') + plan.count('refill') || undefined : undefined },
@@ -141,7 +167,11 @@ export default function RetailPage() {
               )}
             </div>
             {error && <EmptyState icon={<AlertTriangle />} title="โหลดข้อมูลไม่สำเร็จ" body={error} />}
-            {loading && !data ? (
+            {isAll ? (
+              loading && !all ? <TechLoader /> : allShown ? (
+                <RetailOverview list={allShown} view={view === 'products' ? 'plan' : view} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onPick={(b) => pickBrand(b)} />
+              ) : null
+            ) : loading && !data ? (
               <TechLoader />
             ) : data && plan ? (
               data.stock.length === 0 && data.sales.length === 0 ? (

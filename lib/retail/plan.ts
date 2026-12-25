@@ -1,5 +1,6 @@
 // Refill plan for one brand at one chain (owner 25 Dec 2569) — ported from the local J'adore monitor (report.js).
-// stockEff = sum of positive SKU qty per store · a negative SKU flags "check receiving first" (never "refill now")
+// stockEff = sum of positive SKU qty per store · store total below 0 = "check receiving first" (never "refill now");
+// a few negative SKUs in a healthy store are only counted (negSkus) — big ranges (GB, Stokke) always have some
 // avg/day = sold ÷ days in range · days left = stockEff ÷ avg · refill N = ceil(avg×N − stockEff), ≥ 0
 // status: check (negative) · none (no sales) · urgent (< 3 days) · refill (> 0) · ok
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
@@ -26,6 +27,8 @@ export interface StorePlan {
   refill: number
   skus: number
   out: number
+  /** SKUs below 0 (sold more than the chain's books show received) */
+  negSkus: number
   status: PlanStatus
 }
 
@@ -73,17 +76,16 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
   const getStore = (no: string) => {
     let s = stores.get(no)
     if (!s) {
-      s = { store_no: no, name: storeName.get(no) ?? no, sold: 0, net: 0, avg: 0, stock: 0, stockRaw: 0, daysLeft: Infinity, refill: 0, skus: 0, out: 0, status: 'none' }
+      s = { store_no: no, name: storeName.get(no) ?? no, sold: 0, net: 0, avg: 0, stock: 0, stockRaw: 0, daysLeft: Infinity, refill: 0, skus: 0, out: 0, negSkus: 0, status: 'none' }
       stores.set(no, s)
     }
     return s
   }
-  const neg = new Set<string>()
   for (const r of stock) {
     const s = getStore(r.store_no)
     s.stockRaw += r.qty
     if (r.qty > 0) s.stock += r.qty
-    if (r.qty < 0) neg.add(r.store_no)
+    if (r.qty < 0) s.negSkus++
     s.skus++
     if (r.qty <= 0) s.out++
   }
@@ -96,7 +98,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     s.avg = s.sold / nDays
     s.daysLeft = s.avg > 0 ? s.stock / s.avg : Infinity
     s.refill = Math.max(0, Math.ceil(s.avg * n - s.stock))
-    s.status = neg.has(s.store_no) ? 'check' : s.sold === 0 ? 'none' : s.daysLeft < 3 ? 'urgent' : s.refill > 0 ? 'refill' : 'ok'
+    s.status = s.stockRaw < 0 ? 'check' : s.sold === 0 ? 'none' : s.daysLeft < 3 ? 'urgent' : s.refill > 0 ? 'refill' : 'ok'
   }
 
   const products = new Map<string, ProductRow>()

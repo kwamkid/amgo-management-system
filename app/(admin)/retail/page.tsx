@@ -145,6 +145,7 @@ type Plan = ReturnType<typeof buildPlan>
 function BrandBody({ data, plan, view, setView, seeGp, store, q, nDays }: { data: Resp; plan: Plan; view: View; setView: (v: View) => void; seeGp: boolean; store: string | null; q: string; nDays: number }) {
   const urgent = plan.stores.filter((s) => s.status === 'urgent')
   const check = plan.stores.filter((s) => s.status === 'check')
+  const negOnly = plan.stores.filter((s) => s.status !== 'check' && s.negSkus > 0)
   const lastRun = data.lastRuns.find((r) => r.kind === 'stock')
   return (
     <>
@@ -158,10 +159,11 @@ function BrandBody({ data, plan, view, setView, seeGp, store, q, nDays }: { data
         <StatCard label="สาขาเติมด่วน" value={plan.count('urgent')} unit="สาขา" icon={AlertTriangle} tone="danger" hint={`ควรเติม ${plan.count('refill')} · เช็กของ ${plan.count('check')} · พอขาย ${plan.count('ok')}`} />
         <StatCard label={`ต้องเติมให้พอ ${nDays} วัน`} value={n0(plan.tot.refill)} unit="ชิ้น" icon={Store} tone="warning" hint="ไม่รวมสาขาที่ต้องเช็กการรับของ" />
       </StatGrid>
-      {(urgent.length > 0 || check.length > 0) && (
+      {(urgent.length > 0 || check.length > 0 || negOnly.length > 0) && (
         <div className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 text-sm">
           {urgent.length > 0 && <p>🚨 ของจะหมดใน 3 วัน: <b>{urgent.map((s) => s.name).join(', ')}</b></p>}
-          {check.length > 0 && <p>🟣 สต็อกติดลบ ให้เช็กการรับของก่อนส่งเพิ่ม: <b>{check.map((s) => `${s.name} (${n0(s.stockRaw)})`).join(', ')}</b></p>}
+          {check.length > 0 && <p>🟣 สต็อกรวมติดลบ ให้เช็กการรับของก่อนส่งเพิ่ม: <b>{check.map((s) => `${s.name} (${n0(s.stockRaw)})`).join(', ')}</b></p>}
+          {negOnly.length > 0 && <p>มีบาง SKU ติดลบ (ขายเกินยอดรับในระบบห้าง) ดูในแท็บสต็อก › ติดลบ: {negOnly.map((s) => `${s.name} ${s.negSkus} SKU`).join(' · ')}</p>}
         </div>
       )}
       <UnderlineTabs

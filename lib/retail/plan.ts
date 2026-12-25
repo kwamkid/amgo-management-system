@@ -193,6 +193,13 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     // product status = its most urgent store (one empty store matters even when the chain total looks fine)
     if (c.status !== 'none' && (p.status === 'none' || PLAN_STATUS[c.status].rank < PLAN_STATUS[p.status].rank)) p.status = c.status
   }
+  // store refill = sum of its own SKU gaps (same basis as the product tab and the ฿ card — a spare unit of one SKU does
+  // not replace another SKU that sold out) · status re-read with that refill
+  for (const st of stores.values()) {
+    if (st.status === 'check') continue
+    st.refill = [...cells.values()].filter((c) => c.store_no === st.store_no && c.status !== 'check').reduce((a, c) => a + c.refill, 0)
+    st.status = st.sold === 0 ? 'none' : st.daysLeft < 3 ? 'urgent' : st.refill > 0 ? 'refill' : 'ok'
+  }
   for (const p of products.values()) {
     p.avg = p.sold / nDays
     p.daysLeft = p.avg > 0 ? p.stock / p.avg : Infinity

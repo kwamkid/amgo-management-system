@@ -11,6 +11,7 @@ export default function SectionCard({
   children,
   className = '',
   flushMobile = false,
+  flush = false,
 }: {
   /** หัวข้อของกล่อง (ไม่ใส่ = ไม่มีแถวหัว) */
   title?: ReactNode
@@ -21,8 +22,13 @@ export default function SectionCard({
   /** No frame on phones (< md): use when the content is a DataGrid/list that turns into its own
    *  cards on mobile, so phones never show a card inside a card (owner 25 Dec 2569). */
   flushMobile?: boolean
+  /** No frame at any width: heading + content sit on the page. Use when the content (a DataGrid) already
+   *  has its own frame and header band, so desktop does not show a frame inside a frame (owner 25 Dec 2569). */
+  flush?: boolean
 }) {
-  const frame = flushMobile
+  const frame = flush
+    ? ''
+    : flushMobile
     ? 'md:rounded-xl md:border md:border-gray-100 md:bg-white md:p-5 md:shadow-sm'
     : 'rounded-xl border border-gray-100 bg-white p-5 shadow-sm'
   return (

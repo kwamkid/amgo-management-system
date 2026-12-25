@@ -200,13 +200,30 @@ function PlanView({ plan, nDays }: { plan: Plan; nDays: number }) {
     { key: 'status', label: 'สถานะ', render: (s) => <Pill tone={PLAN_STATUS[s.status].tone}>{PLAN_STATUS[s.status].label}</Pill>, sortValue: (s) => PLAN_STATUS[s.status].rank },
   ]
   return (
-    <SectionCard flushMobile title="แผนเติมรายสาขา" description="สต็อกตอนนี้ ÷ ขายเฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน · เรียงสาขาขายดีก่อน">
+    <SectionCard flush title="แผนเติมรายสาขา" description={`${basis(plan)} · สต็อก ÷ เฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน`}>
       <DataGrid storageKey="retail-plan" columns={cols} data={plan.stores} getRowId={(s) => s.store_no} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
     </SectionCard>
   )
 }
 
+/** which sales the daily average comes from — the date range picked above */
+const basis = (plan: Plan) => `เฉลี่ยจากยอดขาย ${thDate(plan.first)} – ${thDate(plan.last)} (${plan.nDays} วัน ตามช่วงวันที่ด้านบน)`
+
 const daysCell = (avg: number, daysLeft: number, status: string) => (avg > 0 && status !== 'check' ? n1(daysLeft) : '-')
+
+/** stores that need this product, most urgent first: "CENTRAL WORLD +3" · urgent = red, refill = amber */
+function WhereChips({ cells }: { cells: CellRow[] }) {
+  const need = cells.filter((c) => c.refill > 0 && (c.status === 'urgent' || c.status === 'refill'))
+    .sort((a, b) => PLAN_STATUS[a.status].rank - PLAN_STATUS[b.status].rank || b.refill - a.refill)
+  if (!need.length) return <span className="text-xs text-[var(--fg-3)]">-</span>
+  const shown = need.slice(0, 4)
+  return (
+    <span className="aoo-chips">
+      {shown.map((c) => <Pill key={c.store_no} tone={PLAN_STATUS[c.status].tone}>{c.name} +{n0(c.refill)}</Pill>)}
+      {need.length > shown.length && <span className="text-xs text-[var(--fg-3)]">+{need.length - shown.length} สาขา</span>}
+    </span>
+  )
+}
 
 function ProductsView({ plan, nDays }: { plan: Plan; nDays: number }) {
   const [sel, setSel] = useState<string | null>(null)
@@ -220,7 +237,7 @@ function ProductsView({ plan, nDays }: { plan: Plan; nDays: number }) {
     { key: 'stock', label: 'สต็อกรวม', align: 'right', render: (p) => (p.stockRaw < 0 && p.stock === 0 ? <Pill tone="grape">{n0(p.stockRaw)}</Pill> : n0(p.stock)), sortValue: (p) => p.stock },
     { key: 'left', label: 'พอขาย (วัน)', align: 'right', render: (p) => daysCell(p.avg, p.daysLeft, p.status), sortValue: (p) => (Number.isFinite(p.daysLeft) ? p.daysLeft : 9999) },
     { key: 'refill', label: `ต้องเติม (พอ ${nDays} วัน)`, align: 'right', render: (p) => <span><b>{n0(p.refill)}</b> <span className="text-xs text-[var(--fg-3)]">{p.refillValue ? baht(p.refillValue) : ''}</span></span>, sortValue: (p) => p.refill },
-    { key: 'stores', label: 'สาขาที่ต้องเติม', align: 'right', render: (p) => `${p.refillStores}/${p.stores}`, sortValue: (p) => p.refillStores },
+    { key: 'where', label: 'เติมที่สาขา', grow: true, render: (p) => <WhereChips cells={plan.cellsOf(p.sku)} />, sortValue: (p) => p.refillStores },
     { key: 'net', label: 'ยอดสุทธิ', align: 'right', hideMobile: true, render: (p) => baht(p.net), sortValue: (p) => p.net },
   ]
   const cellCols: DataGridColumn<CellRow>[] = [
@@ -242,7 +259,7 @@ function ProductsView({ plan, nDays }: { plan: Plan; nDays: number }) {
           <DataGrid storageKey="retail-product-stores" columns={cellCols} data={plan.cellsOf(picked.sku)} getRowId={(c) => c.store_no} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขา" />
         </SectionCard>
       )}
-      <SectionCard flushMobile title="แผนเติมรายสินค้า" description="เติม = รวมของที่แต่ละสาขาขาด (ของสาขาหนึ่งไม่ช่วยอีกสาขา) · สถานะ = สาขาที่ด่วนที่สุดของสินค้านั้น · กดที่สินค้าเพื่อดูรายสาขา">
+      <SectionCard flush title="แผนเติมรายสินค้า" description={`${basis(plan)} · เติมที่ไหนเท่าไหร่ดูช่อง "เติมที่สาขา" · กดที่สินค้าเพื่อดูทุกสาขา`}>
         <DataGrid
           storageKey="retail-product-plan"
           columns={cols}
@@ -288,7 +305,7 @@ function SalesView({ plan }: { plan: Plan }) {
       <SectionCard title="ยอดขายรายสาขา" description={`${storesSold.length} สาขาที่มียอดขายในช่วงนี้ · ตัวเลขเล็ก = ชิ้น และสัดส่วนของยอดรวม`}>
         <BarList tone="success" empty="ยังไม่มียอดขายในช่วงนี้" rows={storesSold.map((s) => ({ label: s.name, value: s.net, display: baht(s.net), hint: `${n0(s.sold)} ชิ้น · ${pct(s.net, plan.tot.net)} · สต็อก ${baht(s.stockValue)}` }))} />
       </SectionCard>
-      <SectionCard flushMobile title="ยอดขายรายสินค้า" description="เรียงยอดขายมากไปน้อย · รูปจาก aoo">
+      <SectionCard flush title="ยอดขายรายสินค้า" description="เรียงยอดขายมากไปน้อย · รูปจาก aoo">
         <DataGrid storageKey="retail-products" columns={cols} data={[...selling].sort((a, b) => b.net - a.net)} getRowId={(p) => p.sku} defaultRecordsPerPage={50} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
       </SectionCard>
     </>
@@ -319,7 +336,7 @@ function StockView({ data, plan }: { data: Resp; plan: Plan }) {
           <TrendChart points={[...byDay.entries()].sort().map(([date, value]) => ({ date, value }))} tone="sky" format={(v) => n0(v)} />
         </SectionCard>
       )}
-      <SectionCard flushMobile title="สต็อกรายสาขา × สินค้า" description="0 = หมด · ติดลบ = ขายเกินสต็อกในระบบ ให้เช็กการรับของ">
+      <SectionCard flush title="สต็อกรายสาขา × สินค้า" description="0 = หมด · ติดลบ = ขายเกินสต็อกในระบบ ให้เช็กการรับของ">
         <div className="aoo-chips mb-3">
           {([['all', 'ทั้งหมด'], ['out', 'หมด (0)'], ['neg', 'ติดลบ']] as const).map(([k, l]) => (
             <button key={k} type="button" className="aoo-chip" aria-pressed={only === k} onClick={() => setOnly(k)}>{l}</button>
@@ -358,7 +375,7 @@ function GpView({ rows, store, q }: { rows: BillingRow[]; store: string | null; 
           <StatCard label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross)} ของยอดขาย`} />
         </StatGrid>
       )}
-      <SectionCard flushMobile title="สรุปรายรอบบิล" description="ห้างตัดรอบทุกครึ่งเดือน · ตัวเลขจากรายงานการขายประจำเดือนของห้าง">
+      <SectionCard flush title="สรุปรายรอบบิล" description="ห้างตัดรอบทุกครึ่งเดือน · ตัวเลขจากรายงานการขายประจำเดือนของห้าง">
         <DataGrid storageKey="retail-gp-periods" columns={cols} data={periods} getRowId={(s) => s.key} emptyMessage="ไม่มีข้อมูลตามตัวกรอง" />
       </SectionCard>
       <SectionCard title="GP รายสาขา">

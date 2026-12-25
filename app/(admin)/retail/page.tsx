@@ -182,7 +182,7 @@ function BrandBody({ data, plan, view, setView, seeGp, store, q, nDays }: { data
       {view === 'products' && <ProductsView plan={plan} nDays={nDays} />}
       {view === 'sales' && <SalesView plan={plan} />}
       {view === 'stock' && <StockView data={data} plan={plan} />}
-      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} />}
+      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} />}
     </>
   )
 }
@@ -348,7 +348,9 @@ function StockView({ data, plan }: { data: Resp; plan: Plan }) {
   )
 }
 
-function GpView({ rows, store, q }: { rows: BillingRow[]; store: string | null; q: string }) {
+function GpView({ rows, store, q, cost }: { rows: BillingRow[]; store: string | null; q: string; cost: Resp['cost'] }) {
+  // admin only (server sends `cost` to admins): profit ≈ what the chain pays us − list price × brand average cost share
+  const profit = (s: BillingSum) => (cost ? s.net - s.gross * cost.pct : 0)
   const list = rows.filter((r) => (!store || r.store_no === store) && matchProduct({ sku: r.upc ?? '', name: r.product_name, barcode: r.upc }, q))
   if (!rows.length) return <EmptyState icon={<Wallet />} title="ยังไม่มีข้อมูล GP" body="ดึงจากรายงานรอบบิลของห้าง (ทุกครึ่งเดือน) ตั้งแต่ ก.ย. 2569" />
   const periods = sumBilling(list, (r) => [r.period_from, `${thDate(r.period_from)} – ${thDate(r.period_to)}`]).sort((a, b) => b.key.localeCompare(a.key))
@@ -368,16 +370,29 @@ function GpView({ rows, store, q }: { rows: BillingRow[]; store: string | null; 
     { key: 'gp', label: 'GP ห้าง (คิดจากราคาป้าย)', align: 'right', render: (s) => <span>{baht(s.gp)} <span className="text-xs text-[var(--fg-3)]">{pct(s.gp, s.gross)}</span></span>, sortValue: (s) => s.gp },
     { key: 'share', label: 'ส่วนลดที่เราออก', align: 'right', render: (s) => <span>{baht(s.share)} <span className="text-xs text-[var(--fg-3)]">{pct(s.share, s.disc)} ของส่วนลด</span></span>, sortValue: (s) => s.share },
     { key: 'net', label: 'ห้างจ่ายเรา', align: 'right', render: (s) => <span><b>{baht(s.net)}</b> <span className="text-xs text-[var(--fg-3)]">{pct(s.net, paid(s))} ของที่ลูกค้าจ่าย</span></span>, sortValue: (s) => s.net },
+    ...(cost ? [{
+      key: 'profit', label: 'กำไรโดยประมาณ', align: 'right' as const,
+      render: (s: BillingSum) => <span><b>{baht(profit(s))}</b> <span className="text-xs text-[var(--fg-3)]">{pct(profit(s), s.gross)} ของราคาป้าย</span></span>,
+      sortValue: (s: BillingSum) => profit(s),
+    }] : []),
     { key: 'trade', label: 'Trade Disc. (GP พิเศษ + ส่วนลดที่เราออก)', align: 'right', hideMobile: true, defaultVisible: false, render: (s) => baht(s.trade), sortValue: (s) => s.trade },
   ]
   return (
     <>
       {t && (
-        <StatGrid cols={4}>
+        <StatGrid cols={cost ? 5 : 4}>
           <StatCard label="ยอดขายราคาป้าย" value={baht(t.gross)} tone="success" hint={`${n0(t.qty)} ชิ้น · ${periods.length} รอบบิล`} />
           <StatCard label="ลูกค้าจ่ายจริง" value={baht(t.gross - t.disc)} tone="warning" hint={`ส่วนลดให้ลูกค้า ${baht(t.disc)} (${pct(t.disc, t.gross)})`} />
           <StatCard label="ห้างหัก (GP + ส่วนลดที่เราออก)" value={baht(t.gp + t.share)} tone="danger" hint={`GP ${baht(t.gp)} (${pct(t.gp, t.gross)} ของราคาป้าย) · ส่วนลดที่เราออก ${baht(t.share)}`} />
           <StatCard label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross - t.disc)} ของที่ลูกค้าจ่าย · ${pct(t.net, t.gross)} ของราคาป้าย`} />
+          {cost && (
+            <StatCard
+              label="กำไรโดยประมาณ (แอดมิน)"
+              value={baht(profit(t))}
+              tone={profit(t) > 0 ? 'success' : 'danger'}
+              hint={`${pct(profit(t), t.gross)} ของราคาป้าย · ต้นทุนเฉลี่ย ${(cost.pct * 100).toFixed(1)}% จาก SRP ${cost.products} รายการ · ยังไม่หักค่า PC`}
+            />
+          )}
         </StatGrid>
       )}
       <SectionCard flush title="สรุปรายรอบบิล" description="ห้างจ่ายเรา = ยอดขายราคาป้าย − GP − ส่วนลดที่เราออก · ห้างตัดรอบทุกครึ่งเดือน">

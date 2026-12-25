@@ -7,12 +7,15 @@ import { createServerSupabase, verifiedUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { BRANDS, brandLabel } from '@/lib/constants/brands'
 import { aooMcp } from '@/lib/aoo/mcp'
+import { calculateProduct, type SrpBrand, type SrpProduct } from '@/lib/services/srp/calculator'
 import { RETAIL_SRP_NAME, type RetailChain } from '@/lib/constants/retailBrands'
 import { selectAll } from './retailFeed'
 
 export interface RetailAccess {
   brands: string[]
   gpBrands: string[]
+  /** estimated profit (cost data) — admin only, owner 25 Dec 2569 */
+  profit: boolean
 }
 
 const ALL = BRANDS.map((b) => b.slug).filter((s) => RETAIL_SRP_NAME[s])
@@ -23,9 +26,9 @@ export async function retailGuard(): Promise<RetailAccess | NextResponse> {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { data: mine } = await sb.rpc('import_my_brands')
   const own = ALL.filter((s) => ((mine as string[] | null) ?? []).includes(RETAIL_SRP_NAME[s]))
-  if (user.role === 'admin') return { brands: ALL, gpBrands: ALL }
-  if (user.role === 'manager') return { brands: ALL, gpBrands: own }
-  if (own.length) return { brands: own, gpBrands: own }
+  if (user.role === 'admin') return { brands: ALL, gpBrands: ALL, profit: true }
+  if (user.role === 'manager') return { brands: ALL, gpBrands: own, profit: false }
+  if (own.length) return { brands: own, gpBrands: own, profit: false }
   return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 }
 
@@ -42,6 +45,8 @@ export interface RetailBrandData {
   sales: { sale_date: string; store_no: string; sku: string; qty: number; gross: number; discount: number }[]
   billing: Record<string, unknown>[] | null
   lastRuns: { kind: string; ran_at: string; ok: boolean; note: string | null }[]
+  /** admin only: brand average landed cost ÷ selling price from the SRP calculator (null = hidden / no data) */
+  cost: { pct: number; products: number } | null
 }
 
 // aoo product photo + retail price by barcode (owner 25 Dec 2569: product lists show the picture).
@@ -68,9 +73,37 @@ async function aooInfo(brand: string): Promise<Map<string, AooInfo>> {
   return map
 }
 
-export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean): Promise<RetailBrandData> {
+// Average cost share of a brand = Σ landed cost ÷ Σ selling price over its active SRP products, using the SRP calculator's
+// own formula (calculateProduct). SRP products carry no barcode yet, so this is a brand average, not per item.
+async function srpCostPct(sb: SupabaseClient, brand: string): Promise<RetailBrandData['cost']> {
+  const name = RETAIL_SRP_NAME[brand]
+  const { data: brands } = await sb.from('srp_brands').select('*')
+  const b = (brands ?? []).find((x: { name: string }) => x.name.toLowerCase() === name)
+  if (!b) return null
+  const { data: rows } = await sb.from('srp_products').select('*').eq('brand_id', b.id).eq('is_active', true).limit(5000)
+  const sb2: SrpBrand = {
+    id: b.id, name: b.name, logoUrl: b.logo_url, usdToThb: Number(b.usd_to_thb), eurToThb: Number(b.eur_to_thb), sgdToThb: Number(b.sgd_to_thb),
+    vat: Number(b.vat), defaultMultiplier: Number(b.default_multiplier), platformMarkupPct: Number(b.platform_markup_pct), isActive: b.is_active,
+  }
+  let cost = 0, price = 0, count = 0
+  for (const r of rows ?? []) {
+    const p = calculateProduct({
+      id: r.id, brandId: r.brand_id, name: r.name, category: r.category, sku: r.sku, imageUrl: r.image_url,
+      fobUsd: Number(r.fob_usd), fobEur: Number(r.fob_eur), freightDo: Number(r.freight_do), importTaxPct: Number(r.import_tax_pct),
+      shippingCost: Number(r.shipping_cost), srpUsd: Number(r.srp_usd), srpEur: Number(r.srp_eur), srpSgd: Number(r.srp_sgd),
+      multiplier: Number(r.multiplier), ourPriceThb: Number(r.our_price_thb), platformPriceThb: Number(r.platform_price_thb),
+      platformMarkupPct: Number(r.platform_markup_pct), notes: r.notes, sortOrder: r.sort_order, isActive: r.is_active,
+      lastEditedBy: r.last_edited_by, lastEditedAt: r.last_edited_at,
+    } as SrpProduct, sb2)
+    if (p.totalImportCost > 0 && p.effectivePrice > 0) { cost += p.totalImportCost; price += p.effectivePrice; count++ }
+  }
+  return price > 0 ? { pct: cost / price, products: count } : null
+}
+
+export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [aoo, stores, products, stock, stockDaily, sales, billing, runs] = await Promise.all([
+  const [cost, aoo, stores, products, stock, stockDaily, sales, billing, runs] = await Promise.all([
+    seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
     selectAll<{ store_no: string; name: string }>((f, t) => sb.from('retail_stores').select('store_no, name').eq('chain', chain).range(f, t)),
     selectAll<Omit<RetailBrandData['products'][number], 'image'>>((f, t) =>
@@ -103,5 +136,6 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     sales: num(sales, ['qty', 'gross', 'discount']),
     billing: billing ? billing.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && !/_no$|upc/.test(k) ? Number(v) : v]))) : null,
     lastRuns: (runs.data ?? []) as RetailBrandData['lastRuns'],
+    cost,
   }
 }

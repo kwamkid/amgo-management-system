@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   if (!acc.brands.includes(brand)) return NextResponse.json({ error: 'Forbidden', access: acc }, { status: 403 })
   const from = /^\d{4}-\d{2}-\d{2}$/.test(p.get('from') ?? '') ? (p.get('from') as string) : new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10)
   try {
-    const data = await loadRetailBrand(chain, brand, from, acc.gpBrands.includes(brand))
+    const data = await loadRetailBrand(chain, brand, from, acc.gpBrands.includes(brand), acc.profit)
     return NextResponse.json({ access: acc, from, ...data })
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 })

@@ -354,28 +354,33 @@ function GpView({ rows, store, q }: { rows: BillingRow[]; store: string | null; 
   const periods = sumBilling(list, (r) => [r.period_from, `${thDate(r.period_from)} – ${thDate(r.period_to)}`]).sort((a, b) => b.key.localeCompare(a.key))
   const stores = sumBilling(list, (r) => [r.store_no ?? '-', r.store_name ?? r.store_no ?? '-']).sort((a, b) => b.gross - a.gross)
   const t = sumBilling(list, () => ['all', 'รวม'])[0]
+  // Central billing (checked on every row, 25 Dec 2569): GP = list price × (regular + special GP %) · share = our part of
+  // the promotion discount · ห้างจ่ายเรา = list price − GP − share · Trade Disc. = special GP + share (a subtotal, not a 2nd deduction)
+  const paid = (s: BillingSum) => s.gross - s.disc
+  const anyVip = list.some((r) => Number(r.disc_vip)), anyCoupon = list.some((r) => Number(r.disc_coupon))
   const cols: DataGridColumn<BillingSum>[] = [
     { key: 'label', label: 'รอบบิล', mobilePrimary: true, render: (s) => s.label, sortValue: (s) => s.key },
-    { key: 'gross', label: 'ยอดขาย (หักคืน)', align: 'right', render: (s) => baht(s.gross), sortValue: (s) => s.gross },
-    { key: 'promo', label: 'ส่วนลดโปรฯ', align: 'right', render: (s) => baht(s.discPromotion), sortValue: (s) => s.discPromotion },
-    { key: 'vip', label: 'ส่วนลด VIP', align: 'right', render: (s) => baht(s.discVip), sortValue: (s) => s.discVip },
-    { key: 'coupon', label: 'ส่วนลดคูปอง', align: 'right', render: (s) => baht(s.discCoupon), sortValue: (s) => s.discCoupon },
-    { key: 'gp', label: 'GP', align: 'right', render: (s) => <span>{baht(s.gp)} <span className="text-xs text-[var(--fg-3)]">{pct(s.gp, s.gross)}</span></span>, sortValue: (s) => s.gp },
-    { key: 'share', label: 'แชร์ส่วนลด', align: 'right', render: (s) => baht(s.share), sortValue: (s) => s.share },
-    { key: 'trade', label: 'Trade Disc.', align: 'right', hideMobile: true, render: (s) => baht(s.trade), sortValue: (s) => s.trade },
-    { key: 'net', label: 'ห้างจ่ายเรา', align: 'right', render: (s) => <b>{baht(s.net)}</b>, sortValue: (s) => s.net },
+    { key: 'gross', label: 'ยอดขายราคาป้าย', align: 'right', render: (s) => baht(s.gross), sortValue: (s) => s.gross },
+    { key: 'promo', label: 'ส่วนลดให้ลูกค้า', align: 'right', render: (s) => baht(s.disc), sortValue: (s) => s.disc },
+    ...(anyVip ? [{ key: 'vip', label: 'ส่วนลด VIP', align: 'right' as const, hideMobile: true, render: (s: BillingSum) => baht(s.discVip), sortValue: (s: BillingSum) => s.discVip }] : []),
+    ...(anyCoupon ? [{ key: 'coupon', label: 'ส่วนลดคูปอง', align: 'right' as const, hideMobile: true, render: (s: BillingSum) => baht(s.discCoupon), sortValue: (s: BillingSum) => s.discCoupon }] : []),
+    { key: 'paid', label: 'ลูกค้าจ่ายจริง', align: 'right', render: (s) => baht(paid(s)), sortValue: (s) => paid(s) },
+    { key: 'gp', label: 'GP ห้าง (คิดจากราคาป้าย)', align: 'right', render: (s) => <span>{baht(s.gp)} <span className="text-xs text-[var(--fg-3)]">{pct(s.gp, s.gross)}</span></span>, sortValue: (s) => s.gp },
+    { key: 'share', label: 'ส่วนลดที่เราออก', align: 'right', render: (s) => <span>{baht(s.share)} <span className="text-xs text-[var(--fg-3)]">{pct(s.share, s.disc)} ของส่วนลด</span></span>, sortValue: (s) => s.share },
+    { key: 'net', label: 'ห้างจ่ายเรา', align: 'right', render: (s) => <span><b>{baht(s.net)}</b> <span className="text-xs text-[var(--fg-3)]">{pct(s.net, paid(s))} ของที่ลูกค้าจ่าย</span></span>, sortValue: (s) => s.net },
+    { key: 'trade', label: 'Trade Disc. (GP พิเศษ + ส่วนลดที่เราออก)', align: 'right', hideMobile: true, defaultVisible: false, render: (s) => baht(s.trade), sortValue: (s) => s.trade },
   ]
   return (
     <>
       {t && (
         <StatGrid cols={4}>
-          <StatCard label="ยอดขาย (หักคืน)" value={baht(t.gross)} tone="success" hint={`${n0(t.qty)} ชิ้น · ${periods.length} รอบบิล`} />
-          <StatCard label="ส่วนลดรวม" value={baht(t.disc)} tone="warning" hint={`โปรฯ ${baht(t.discPromotion)} · VIP ${baht(t.discVip)} · คูปอง ${baht(t.discCoupon)}`} />
-          <StatCard label="GP ที่ห้างหัก" value={baht(t.gp)} tone="danger" hint={`เฉลี่ย ${pct(t.gp, t.gross)} ของยอดขาย · แชร์ส่วนลด ${baht(t.share)}`} />
-          <StatCard label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross)} ของยอดขาย`} />
+          <StatCard label="ยอดขายราคาป้าย" value={baht(t.gross)} tone="success" hint={`${n0(t.qty)} ชิ้น · ${periods.length} รอบบิล`} />
+          <StatCard label="ลูกค้าจ่ายจริง" value={baht(t.gross - t.disc)} tone="warning" hint={`ส่วนลดให้ลูกค้า ${baht(t.disc)} (${pct(t.disc, t.gross)})`} />
+          <StatCard label="ห้างหัก (GP + ส่วนลดที่เราออก)" value={baht(t.gp + t.share)} tone="danger" hint={`GP ${baht(t.gp)} (${pct(t.gp, t.gross)} ของราคาป้าย) · ส่วนลดที่เราออก ${baht(t.share)}`} />
+          <StatCard label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross - t.disc)} ของที่ลูกค้าจ่าย · ${pct(t.net, t.gross)} ของราคาป้าย`} />
         </StatGrid>
       )}
-      <SectionCard flush title="สรุปรายรอบบิล" description="ห้างตัดรอบทุกครึ่งเดือน · ตัวเลขจากรายงานการขายประจำเดือนของห้าง">
+      <SectionCard flush title="สรุปรายรอบบิล" description="ห้างจ่ายเรา = ยอดขายราคาป้าย − GP − ส่วนลดที่เราออก · ห้างตัดรอบทุกครึ่งเดือน">
         <DataGrid storageKey="retail-gp-periods" columns={cols} data={periods} getRowId={(s) => s.key} emptyMessage="ไม่มีข้อมูลตามตัวกรอง" />
       </SectionCard>
       <SectionCard title="GP รายสาขา">

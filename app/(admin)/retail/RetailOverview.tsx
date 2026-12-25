@@ -41,13 +41,13 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
     [list, from, until, nDays, store, q],
   )
   if (!lines.length) return <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูล" body="ระบบดึงข้อมูลทุกเช้า 7:30" />
-  if (view === 'sales') return <Sales lines={lines} onPick={onPick} />
+  if (view === 'sales') return <Sales lines={lines} store={store} onPick={onPick} />
   if (view === 'plan') return <Refill lines={lines} nDays={nDays} onPick={onPick} />
   if (view === 'stock') return <Stock lines={lines} onPick={onPick} />
   return <Gp lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
 }
 
-function Sales({ lines, onPick }: { lines: Line[]; onPick: (b: string) => void }) {
+function Sales({ lines, store, onPick }: { lines: Line[]; store: string | null; onPick: (b: string) => void }) {
   const net = lines.reduce((a, l) => a + l.plan.tot.net, 0)
   const sold = lines.reduce((a, l) => a + l.plan.tot.sold, 0)
   const byBrand = [...lines].sort((a, b) => b.plan.tot.net - a.plan.tot.net)
@@ -76,7 +76,7 @@ function Sales({ lines, onPick }: { lines: Line[]; onPick: (b: string) => void }
     { key: 'share', label: 'สัดส่วน', align: 'right', render: (l) => pct(l.plan.tot.net, net), sortValue: (l) => l.plan.tot.net },
     { key: 'sold', label: 'ชิ้น', align: 'right', render: (l) => n0(l.plan.tot.sold), sortValue: (l) => l.plan.tot.sold },
     { key: 'stores', label: 'สาขาที่มีขาย', align: 'right', render: (l) => n0(l.plan.stores.filter((s) => s.sold > 0).length), sortValue: (l) => l.plan.stores.filter((s) => s.sold > 0).length },
-    { key: 'stock', label: 'สต็อกที่สาขา', align: 'right', hideMobile: true, render: (l) => baht(l.plan.tot.stockValue), sortValue: (l) => l.plan.tot.stockValue },
+    { key: 'stock', label: 'มูลค่าสต็อกที่ห้าง', align: 'right', hideMobile: true, render: (l) => baht(l.plan.tot.stockValue), sortValue: (l) => l.plan.tot.stockValue },
   ]
   return (
     <>
@@ -90,7 +90,7 @@ function Sales({ lines, onPick }: { lines: Line[]; onPick: (b: string) => void }
       <SectionCard title="ยอดขายรายวัน ทุกแบรนด์ (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
         <TrendChart points={points} tone="success" format={(v) => baht(v)} bucket={points.length > 120 ? 'week' : 'day'} />
       </SectionCard>
-      <SectionCard flush title="ยอดขายแยกแบรนด์" description="กดแบรนด์เพื่อดูรายสินค้าและรายสาขาของแบรนด์นั้น">
+      <SectionCard flush title="ยอดขายแยกแบรนด์" description={`มูลค่าสต็อกที่ห้าง = สต็อกล่าสุดของทุกสาขา${store ? ' (เฉพาะสาขาที่เลือก)' : ''} คิดราคาป้าย ไม่ขึ้นกับช่วงวันที่ · กดแบรนด์เพื่อดูรายสินค้าและรายสาขา`}>
         <DataGrid storageKey="retail-all-sales" columns={cols} data={byBrand} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} emptyMessage="ยังไม่มียอดขาย" />
       </SectionCard>
       <SectionCard title="ยอดขายรายสาขา (รวมทุกแบรนด์)" description="ตัวเลขเล็ก = ชิ้น · จำนวนแบรนด์ที่ขายในสาขานั้น">

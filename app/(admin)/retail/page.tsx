@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { AlertTriangle, Boxes, Package, PackageSearch, Search, ShoppingBag, Store, Wallet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { Button, DataGrid, EmptyState, Input, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
+import { Button, DataGrid, DateRangePicker, type DateRangeValue, EmptyState, Input, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
 import { BarList, PageHeader, SectionCard, StatCard, StatGrid, TechLoader, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
@@ -25,16 +25,8 @@ const baht = (v: number) => `${Math.round(v).toLocaleString('th-TH')} ฿`
 const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : '-')
 const isoDaysAgo = (d: number) => new Date(Date.now() + 7 * 3600e3 - d * 864e5).toISOString().slice(0, 10)
 const thDate = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }) : '-')
-// 'month' = from the 1st of this month (default, owner 25 Dec 2569) · numbers = last N days
-const RANGES = [
-  { value: 'month', label: 'เดือนนี้' },
-  { value: '30', label: '30 วันล่าสุด' },
-  { value: '90', label: '90 วันล่าสุด' },
-  { value: '180', label: '6 เดือน' },
-  { value: '365', label: '1 ปี' },
-  { value: '540', label: 'ทั้งหมด (ตั้งแต่ ต.ค. 68)' },
-]
-const rangeFrom = (r: string) => (r === 'month' ? `${isoDaysAgo(0).slice(0, 8)}01` : isoDaysAgo(Number(r)))
+// default range = this month so far (owner 25 Dec 2569) · DateRangePicker shortcuts cover 7/30 days, last month …
+const monthStart = () => `${isoDaysAgo(0).slice(0, 8)}01`
 const NDAYS = [7, 14, 21, 30].map((n) => ({ value: String(n), label: `เติมให้พอ ${n} วัน` }))
 
 export default function RetailPage() {
@@ -42,7 +34,7 @@ export default function RetailPage() {
   const { userData } = useAuth()
   const [chain, setChain] = useState<RetailChain>('central')
   const [brand, setBrand] = useState<string | null>(null)
-  const [range, setRange] = useState('month')
+  const [range, setRange] = useState<DateRangeValue>(() => ({ since: monthStart(), until: isoDaysAgo(0) }))
   const [nDays, setNDays] = useState('14')
   const [store, setStore] = useState<string | null>(null)
   const [q, setQ] = useState('')
@@ -55,9 +47,9 @@ export default function RetailPage() {
 
   useEffect(() => {
     if (!userData || !live) return
-    const from = rangeFrom(range)
+    const from = range?.since ?? monthStart()
     const ctl = new AbortController()
-    const k = `${chain}|${brand}|${range}`
+    const k = `${chain}|${brand}|${from}`
     let err: string | null = null
     fetch(`/api/retail?chain=${chain}&from=${from}${brand ? `&brand=${brand}` : ''}`, { signal: ctl.signal })
       .then(async (r) => {
@@ -78,13 +70,16 @@ export default function RetailPage() {
       .catch((e) => { if (e.name !== 'AbortError') err = e.message })
       .finally(() => { if (!ctl.signal.aborted) setDone({ key: k, error: err }) })
     return () => ctl.abort()
-  }, [userData, chain, brand, range, live, router])
+  }, [userData, chain, brand, range?.since, live, router])
 
-  const loading = done?.key !== `${chain}|${brand}|${range}` && done?.key !== `${chain}|null|${range}`
+  const from = range?.since ?? monthStart()
+  const loading = done?.key !== `${chain}|${brand}|${from}` && done?.key !== `${chain}|null|${from}`
   const error = loading ? null : done?.error ?? null
-  const from = rangeFrom(range)
   const today = isoDaysAgo(0)
-  const plan = useMemo(() => (data ? buildPlan(data, from, today, Number(nDays), { store, q }) : null), [data, from, today, nDays, store, q])
+  const until = range?.until && range.until < today ? range.until : today
+  // the API returns sales from `from` to today → cut at the picked end date here
+  const shown = useMemo(() => (data ? { ...data, sales: data.sales.filter((r) => r.sale_date <= until) } : null), [data, until])
+  const plan = useMemo(() => (shown ? buildPlan(shown, from, until, Number(nDays), { store, q }) : null), [shown, from, until, nDays, store, q])
   const storeOptions = useMemo(
     () => (data?.stores ?? []).filter((s) => data?.stock.some((x) => x.store_no === s.store_no && x.qty !== 0) || data?.sales.some((x) => x.store_no === s.store_no))
       .sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.store_no, label: s.name, hint: s.store_no })),
@@ -123,7 +118,7 @@ export default function RetailPage() {
               />
             )}
             <div className="aoo-retail-filters">
-              <SelectMenu value={range} options={RANGES} onChange={(v) => setRange(v ?? 'month')} ariaLabel="ช่วงเวลา" />
+              <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: isoDaysAgo(0) })} showShortcuts maxDate={new Date()} aria-label="ช่วงวันที่" />
               <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า: ชื่อ รหัส บาร์โค้ด" prefix={<Search size={16} />} />
               <SelectMenu value={nDays} options={NDAYS} onChange={(v) => setNDays(v ?? '14')} ariaLabel="เติมให้พอกี่วัน" />

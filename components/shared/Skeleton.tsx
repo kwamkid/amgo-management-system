@@ -9,17 +9,25 @@ export default function Skeleton({
   rows = 5,
   /** true = แถบล้วน ไม่มีการ์ดหุ้ม — ใช้ในพื้นที่ที่มีกรอบของตัวเองอยู่แล้ว (modal/การ์ด) */
   bare = false,
-  /** 'field' = one 40px bar shaped like Input/SelectMenu — for a control whose options are still loading */
+  /** 'field' = one 40px bar shaped like Input/SelectMenu — for a control whose options are still loading
+   *  'stats' = a row of StatCard-sized blocks (2 per row on phones, `rows` on md+) — a KPI row being reloaded */
   shape = 'rows',
   className = '',
 }: {
   rows?: number
   bare?: boolean
-  shape?: 'rows' | 'field'
+  shape?: 'rows' | 'field' | 'stats'
   className?: string
 }) {
   if (shape === 'field') {
     return <div aria-hidden className={`h-10 w-full animate-pulse rounded-lg bg-gray-100 ${className}`} />
+  }
+  if (shape === 'stats') {
+    return (
+      <div aria-hidden className={`grid grid-cols-2 gap-3 ${rows >= 5 ? 'md:grid-cols-5' : rows === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'} ${className}`}>
+        {Array.from({ length: rows }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-gray-100" />)}
+      </div>
+    )
   }
   const lines = (
     <>

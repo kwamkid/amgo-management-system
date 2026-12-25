@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation'
 import { AlertTriangle, Boxes, Package, PackageSearch, Search, ShoppingBag, Store, Wallet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button, DataGrid, DateRangePicker, type DateRangeValue, EmptyState, Input, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
-import { BarList, PageHeader, SectionCard, StatCard, StatGrid, TechLoader, TrendChart } from '@/components/shared'
+import { BarList, PageHeader, SectionCard, Skeleton, StatCard, StatGrid, TechLoader, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
@@ -168,11 +168,11 @@ export default function RetailPage() {
             </div>
             {error && <EmptyState icon={<AlertTriangle />} title="โหลดข้อมูลไม่สำเร็จ" body={error} />}
             {isAll ? (
-              loading && !all ? <TechLoader /> : allShown ? (
+              loading ? (all ? <Reloading /> : <TechLoader />) : allShown ? (
                 <RetailOverview list={allShown} view={view === 'products' ? 'plan' : view} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onPick={(b) => pickBrand(b)} />
               ) : null
-            ) : loading && !data ? (
-              <TechLoader />
+            ) : loading ? (
+              data ? <Reloading /> : <TechLoader />
             ) : data && plan ? (
               data.stock.length === 0 && data.sales.length === 0 ? (
                 <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูลของแบรนด์นี้" body="ระบบดึงข้อมูลทุกเช้า 7:30 — ถ้าเพิ่งเริ่มเชื่อม รอรอบถัดไป" />
@@ -188,6 +188,14 @@ export default function RetailPage() {
 }
 
 type Plan = ReturnType<typeof buildPlan>
+
+/** a filter/brand change is fetching: skeleton in the shape of the KPI row + table (first open = TechLoader) */
+const Reloading = () => (
+  <div className="flex flex-col gap-4" aria-busy="true" aria-label="กำลังโหลด">
+    <Skeleton shape="stats" rows={4} />
+    <Skeleton rows={8} />
+  </div>
+)
 
 function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until }: { data: Resp; plan: Plan; view: View; seeGp: boolean; store: string | null; q: string; nDays: number; from: string; until: string }) {
   const urgent = plan.stores.filter((s) => s.status === 'urgent')

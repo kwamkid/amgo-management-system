@@ -30,7 +30,7 @@
 | File | KB | Sections | About |
 |---|---|---|---|
 | [bugs.md](bugs/bugs.md) | 1 | 0 | One entry: `## YYYY-MM-DD · area · symptom` + what is known. Fixed → move it to `bugs_fixed.md` with root caus |
-| [bugs_fixed.md](bugs/bugs_fixed.md) | 102 | 33 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
+| [bugs_fixed.md](bugs/bugs_fixed.md) | 103 | 34 | Traps we keep re-hitting: symptom → root cause → fix → file links, |
 
 ### business/
 | File | KB | Sections | About |
@@ -65,6 +65,7 @@
 | [hermes-bots.md](jobs/doing/hermes-bots.md) | 4 | 5 | - [ ] SEO/AEO accuracy: owner says amgo ranks don't match the adayfresh website project — ask what to compare  |
 | [jadore-launch.md](jobs/doing/jadore-launch.md) | 14 | 4 | AGD notes: `01-AGD/02-hape/.ai/jadore.md` (media, clip language check) · `02-hape/.ai/3-marketing/social-plan. |
 | [marketing-plan.md](jobs/doing/marketing-plan.md) | 8 | 3 | Design: [project/jobs/plans/marketing-plan.md](../plans/marketing-plan.md) |
+| [retail-stock-feed.md](jobs/doing/retail-stock-feed.md) | 10 | 8 | Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ th |
 | [stokke-order.md](jobs/doing/stokke-order.md) | 6 | 2 | - [x] STK #5 draft round built from legacy dump + aoo live and pushed to amgo /import as `STK5-stokke` (16 lin |
 | [tasks-edith.md](jobs/doing/tasks-edith.md) | 5 | 1 | Plan: [tasks-edith.md](../plans/tasks-edith.md). This file = open items only. |
 | [tommee-tippee-ads.md](jobs/doing/tommee-tippee-ads.md) | 1 | 2 | - [x] Like & Share contest post "Daddy Feeding Moment" advertised: campaign "Tommee Tippee – กิจกรรม Like & Sh |

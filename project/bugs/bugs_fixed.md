@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (33)
+**Contents** (34)
+- 2026-12-25 — cron-job.org "AMGO — web" Timeout mail every 3 h (and rare aoocommerce "Chat") · fixed `9c2cd04` · aoocomme
 - 2026-12-16 — Brand Book / Marketing Plan: clicking a TOC item hung on loading · fixed `305a0a4`
 - 2026-12-13 — Deck slides blank on phones; thumbnail strip snapped back while scrolling · fixed `ba38d3a`
 - 2026-12-01 — Space in the task description wiped the space and threw the caret to the start · fixed `d71f597`
@@ -40,6 +41,11 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-12-25 — cron-job.org "AMGO — web" Timeout mail every 3 h (and rare aoocommerce "Chat") · fixed `9c2cd04` · aoocommerce `3614308ff`
+- Symptom: failed/successful mails alternating; jobs themselves all ok (cron_runs ok=true).
+- Cause: web-uptime takes 25–32 s; [lib/cron/dispatch.ts](../../lib/cron/dispatch.ts) waited a fixed 25 s + claim + record + cold start → past cron-job.org's 30 s. aoocommerce `app/api/cron/[group]/route.ts`: 20 s per-target wait + awaited heartbeat write.
+- Fix: settle budget counted from request start (amgo 20 s, aoocommerce 15 s) · aoocommerce heartbeats moved into after(). Long jobs keep running in after().
 
 ## 2026-12-16 — Brand Book / Marketing Plan: clicking a TOC item hung on loading · fixed `305a0a4`
 - Cause: doc shown in a sandboxed `srcdoc` iframe; `#hash` links resolve against the parent URL, so the iframe navigated to the app itself.

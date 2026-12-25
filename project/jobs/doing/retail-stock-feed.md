@@ -1,5 +1,17 @@
 # Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
 
+<!-- toc -->
+**Contents** (8)
+- Already live (25 Dec 2569)
+- Findings that shape the design
+- Plan
+- Owner add-on 25 Dec 2569: filters + GP / deductions
+- Owner decisions 25 Dec 2569
+- History available in Central Connect (probed 25 Dec 2569)
+- B2S (OfficeMate supplier portal) — owner logged in 25 Dec 2569
+- Status 25 Dec 2569 (evening)
+<!-- /toc -->
+
 Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".
 
 ## Already live (25 Dec 2569)
@@ -57,3 +69,8 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - ❌ B2S blocks the VPS IP at its WAF (HTTP 418 even for curl). Owner decision: The Mall + B2S = ONE local skill on the owner's Mac (Thai IP), run by hand; OTP (email for both) typed by the owner in the browser, "remember device" ticked.
 - ⏳ Local tool: `~/.local/retail-feed/` (playwright 1.66.1, `login.mjs` opens both portals in Chrome profile `./profile`, CDP port 9334). The Mall login = AWS Cognito hosted UI (mauthen.themall.co.th). Next: owner logs in → explore both portals' reports via CDP → write export + POST to /api/bot/retail-feed (chain themall / b2s; needs AMGO_API_KEY locally — use a dedicated key or memo/bot-keys.env AMGO_JARVIS_KEY) → add brand code maps to retailBrands.ts + set live → skill `/retail-feed` that runs both.
 - VPS creds also saved (not needed now): /root/.b2s_connect, /root/.themall_connect.
+
+## 25 Dec 2569 — The Mall + B2S (local Mac)
+- The Mall: `~/.local/retail-feed/feed.mjs` + skill `/retail-feed`. Dry run verified: 14 days ฿572,095 and full history 2025-01-01..today ฿18,330,447 (2,742 rows) = portal summary; stock 65 rows / 2,088 pcs. Commit c80e609 (themall live + brandNames). **First real post must wait for that deploy** (old prod skips every row as unknown brand) → after push: `node feed.mjs --all`.
+- The Mall "SKU" = GP article group per brand × GP rate (not real SKUs). GP report empty for our account; discounts fields mostly null.
+- B2S: AG Dragon (company 8399) has no data at all (0 PO/GR/files, all Superset dashboards empty) → stays live:false. Odoo unfiltered queries expose other vendors' records — always filter company_id=8399.

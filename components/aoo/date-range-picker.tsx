@@ -15,7 +15,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DayPicker, type DateRange } from 'react-day-picker'
-import { addMonths, endOfMonth, format, isValid, startOfDay, startOfMonth, subDays, subMonths } from 'date-fns'
+import { addMonths, endOfMonth, endOfQuarter, endOfYear, format, isValid, startOfDay, startOfMonth, startOfQuarter, startOfYear, subDays, subMonths, subQuarters, subYears } from 'date-fns'
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react'
 
 export type DateRangeValue = { since: string; until: string } | null
@@ -64,9 +64,15 @@ const SHORTCUTS: Shortcut[] = [
   { label: 'วันนี้', range: () => ({ from: today(), to: today() }) },
   { label: 'เมื่อวาน', range: () => ({ from: subDays(today(), 1), to: subDays(today(), 1) }) },
   { label: '7 วัน', range: () => ({ from: subDays(today(), 6), to: today() }) },
+  { label: '14 วัน', range: () => ({ from: subDays(today(), 13), to: today() }) },
   { label: '30 วัน', range: () => ({ from: subDays(today(), 29), to: today() }) },
+  { label: '90 วัน', range: () => ({ from: subDays(today(), 89), to: today() }) },
   { label: 'เดือนนี้', range: () => ({ from: startOfMonth(today()), to: endOfMonth(today()) }) },
   { label: 'เดือนที่แล้ว', range: () => { const m = subMonths(today(), 1); return { from: startOfMonth(m), to: endOfMonth(m) } } },
+  { label: 'ไตรมาสนี้', range: () => ({ from: startOfQuarter(today()), to: endOfQuarter(today()) }) },
+  { label: 'ไตรมาสที่แล้ว', range: () => { const q = subQuarters(today(), 1); return { from: startOfQuarter(q), to: endOfQuarter(q) } } },
+  { label: 'ปีนี้', range: () => ({ from: startOfYear(today()), to: endOfYear(today()) }) },
+  { label: 'ปีที่แล้ว', range: () => { const y = subYears(today(), 1); return { from: startOfYear(y), to: endOfYear(y) } } },
 ]
 
 // classNames ของ react-day-picker v9 — ซ่อน caption/nav ของมัน ใช้หัวปฏิทินของเราแทน
@@ -88,9 +94,9 @@ const RANGE_CLASSES = {
   selected: '!bg-red-500 !text-white [&>button:hover]:!bg-black/10',
   range_start: '!bg-red-500 !text-white !rounded-l-full [&>button:hover]:!bg-black/10',
   range_end: '!bg-red-500 !text-white !rounded-r-full [&>button:hover]:!bg-black/10',
-  // days between start and end = soft brand tint + dark text (owner 25 Dec 2569: the solid red-300 band
-  // with white text looked heavy/odd) · [&&] doubles specificity so it beats `selected` regardless of CSS order
-  range_middle: '!rounded-none [&&]:!bg-red-50 [&&]:!text-gray-900 [&>button:hover]:!bg-red-100',
+  // whole range = one solid brand colour + white text (owner 26 Dec 2569: start/end and the days between must match;
+  // the earlier red-300 band and the red-50 tint both looked like a different colour)
+  range_middle: '!rounded-none !bg-red-500 !text-white [&>button:hover]:!bg-black/10',
   outside: 'text-gray-300',
   disabled: 'cursor-not-allowed text-gray-300',
 }
@@ -302,20 +308,26 @@ export function DateRangePicker({
 
   const shortcuts = showShortcuts && (
     <div className={isNarrow ? 'mb-2 flex flex-wrap gap-1.5' : 'flex w-32 flex-col border-r border-gray-100 py-2'}>
-      {SHORTCUTS.map((s) => (
-        <button
-          key={s.label}
-          type="button"
-          onClick={() => handleShortcut(s)}
-          className={
-            isNarrow
-              ? 'rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700 hover:bg-red-50'
-              : 'px-3 py-1.5 text-left text-sm text-gray-600 hover:bg-red-50 hover:text-red-700'
-          }
-        >
-          {s.label}
-        </button>
-      ))}
+      {SHORTCUTS.map((s) => {
+        // the preset that matches the picked range is shown solid, same colour as the calendar range
+        const r = s.range()
+        const on = !!value && value.since === iso(r.from) && value.until === iso(r.to)
+        return (
+          <button
+            key={s.label}
+            type="button"
+            aria-pressed={on}
+            onClick={() => handleShortcut(s)}
+            className={
+              isNarrow
+                ? `rounded-md border px-3 py-1 text-sm ${on ? 'border-red-500 bg-red-500 text-white' : 'border-gray-200 text-gray-700 hover:bg-red-50'}`
+                : `px-3 py-1.5 text-left text-sm ${on ? 'bg-red-500 text-white' : 'text-gray-600 hover:bg-red-50 hover:text-red-700'}`
+            }
+          >
+            {s.label}
+          </button>
+        )
+      })}
     </div>
   )
 

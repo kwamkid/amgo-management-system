@@ -25,6 +25,8 @@ type View = 'plan' | 'products' | 'sales' | 'stock' | 'gp'
 const ALL = 'all'
 // default range = this month so far (owner 25 Dec 2569) · DateRangePicker shortcuts cover 7/30 days, last month …
 const monthStart = () => `${isoDaysAgo(0).slice(0, 8)}01`
+/** last day of this month — the default range equals the picker's "เดือนนี้" preset so it shows as picked; data stops at today anyway */
+const monthEnd = () => { const t = isoDaysAgo(0); return new Date(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0)).toISOString().slice(0, 10) }
 const NDAYS = [7, 14, 21, 30].map((n) => ({ value: String(n), label: `เติมให้พอ ${n} วัน` }))
 
 export default function RetailPage() {
@@ -32,7 +34,7 @@ export default function RetailPage() {
   const { userData } = useAuth()
   const [chain, setChain] = useState<RetailChain>('central')
   const [brand, setBrand] = useState<string | null>(null)
-  const [range, setRange] = useState<DateRangeValue>(() => ({ since: monthStart(), until: isoDaysAgo(0) }))
+  const [range, setRange] = useState<DateRangeValue>(() => ({ since: monthStart(), until: monthEnd() }))
   const [nDays, setNDays] = useState('14')
   const [store, setStore] = useState<string | null>(null)
   const [q, setQ] = useState('')
@@ -89,9 +91,9 @@ export default function RetailPage() {
   const error = loading ? null : done?.error ?? null
   const today = isoDaysAgo(0)
   const until = range?.until && range.until < today ? range.until : today
-  // the API returns sales from `from` to today → cut at the picked end date here
-  const shown = useMemo(() => (data ? { ...data, sales: data.sales.filter((r) => r.sale_date <= until) } : null), [data, until])
-  const allShown = useMemo(() => (all ? all.map((d) => ({ ...d, sales: d.sales.filter((r) => r.sale_date <= until) })) : null), [all, until])
+  // the API returns sales from `from` to today → keep only the picked range (also guards against data from the previous range)
+  const shown = useMemo(() => (data ? { ...data, sales: data.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) } : null), [data, from, until])
+  const allShown = useMemo(() => (all ? all.map((d) => ({ ...d, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) })) : null), [all, from, until])
   const isAll = brand === ALL
   const plan = useMemo(() => (shown ? buildPlan(shown, from, until, Number(nDays), { store, q }) : null), [shown, from, until, nDays, store, q])
   const storeOptions = useMemo(() => {
@@ -158,7 +160,7 @@ export default function RetailPage() {
             />
             <div className="aoo-retail-filters">
               {view !== 'stock' && (
-                <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: isoDaysAgo(0) })} showShortcuts maxDate={new Date()} aria-label="ช่วงวันที่" />
+                <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: monthEnd() })} showShortcuts maxDate={new Date()} aria-label="ช่วงวันที่" />
               )}
               <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า: ชื่อ รหัส บาร์โค้ด" prefix={<Search size={16} />} />

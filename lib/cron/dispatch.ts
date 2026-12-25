@@ -2,7 +2,8 @@
 //
 // Shared handler of /api/cron/<group> and /api/cron/tick (= every group).
 // Same contract as aoocommerce app/api/cron/[group]: claim due jobs (cron_runs lock), start them,
-// wait ≤ 25 s (cron-job.org waits 30 s). A job that finished failed → 502 so cron-job.org e-mails
+// answer within ~20 s of the request (cron-job.org times out at 30 s; claim + record + cold start
+// eat the rest — a fixed 25 s wait timed out every 3 h when web-uptime ran 25–32 s, 25 Dec 2569). A job that finished failed → 502 so cron-job.org e-mails
 // ("Notify on failure" on every group). Jobs still running finish in after() and record their own
 // heartbeat + cron_runs row. ?dry=1[&at=<ISO>] = show due jobs without claiming.
 
@@ -11,9 +12,11 @@ import { isAuthorizedCron } from '@/lib/cron-auth'
 import { CRON_JOBS, currentSlots, type CronGroup } from './schedule'
 import { claimDue, pruneRuns, recordDispatch, settleWithin, startClaimed } from './runner'
 
-const WAIT_MS = 25_000
+/** Budget from request start to settle; jobs still running continue in after(). */
+const RESPOND_WITHIN_MS = 20_000
 
 export async function handleCron(request: NextRequest, group: CronGroup | 'tick') {
+  const t0 = Date.now()
   if (!isAuthorizedCron(request)) {
     return NextResponse.json({ error: 'Unauthorized', hint: 'ต้องส่ง Authorization: Bearer <CRON_SECRET>' }, { status: 401 })
   }
@@ -29,7 +32,7 @@ export async function handleCron(request: NextRequest, group: CronGroup | 'tick'
 
   const claimed = await claimDue(new Date(), only)
   const started = startClaimed(claimed, request.nextUrl.origin)
-  const settled = await settleWithin(started, WAIT_MS)
+  const settled = await settleWithin(started, Math.max(0, RESPOND_WITHIN_MS - (Date.now() - t0)))
   const failed = await recordDispatch(group, settled)
   after(async () => {
     await Promise.allSettled(started.map((s) => s.done))

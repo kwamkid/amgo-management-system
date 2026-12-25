@@ -210,6 +210,16 @@ export const PRICE_LISTS: PriceListLink[] = [
   },
   {
     brands: ['jadore'],
+    title: "แผนเติมของ J'adore (ภายใน)",
+    description: 'ยอดขาย ของที่ส่งไปแล้ว ของที่คาดว่าเหลือ และจำนวนที่ควรเติมรายสาขา เฉพาะสาขาเร่งด่วน พร้อมใบจัดของ',
+    customers: ['central'],
+    audience: 'ทีมภายใน · ไม่ส่งให้ห้าง',
+    href: '/hape/central/jadore-refill.html',
+    xlsx: '/hape/central/jadore-refill.xlsx',
+    kind: 'plan',
+  },
+  {
+    brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก",
     description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ ให้ห้างกรอกยืนยันได้',
     customers: ['central'],

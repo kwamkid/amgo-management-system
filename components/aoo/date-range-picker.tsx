@@ -236,7 +236,10 @@ export function DateRangePicker({
     else commit(draft.from, day)                  // คลิกสอง — สลับให้เองถ้ากดย้อน
   }, [draft, commit])
 
-  const handleShortcut = (s: Shortcut) => { const r = s.range(); commit(r.from, r.to) }
+  // presets respect maxDate (owner 26 Dec 2569: data ends yesterday → "เดือนนี้" = 1st..yesterday, "วันนี้" hidden)
+  const clip = (s: Shortcut) => { const r = s.range(); return maxDate && r.to > startOfDay(maxDate) ? { from: r.from, to: startOfDay(maxDate) } : r }
+  const handleShortcut = (s: Shortcut) => { const r = clip(s); commit(r.from, r.to) }
+  const shown = SHORTCUTS.filter((s) => !maxDate || s.range().from <= startOfDay(maxDate))
 
   const handleClear = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -308,9 +311,9 @@ export function DateRangePicker({
 
   const shortcuts = showShortcuts && (
     <div className={isNarrow ? 'mb-2 flex flex-wrap gap-1.5' : 'flex w-32 flex-col border-r border-gray-100 py-2'}>
-      {SHORTCUTS.map((s) => {
+      {shown.map((s) => {
         // the preset that matches the picked range is shown solid, same colour as the calendar range
-        const r = s.range()
+        const r = clip(s)
         const on = !!value && value.since === iso(r.from) && value.until === iso(r.to)
         return (
           <button

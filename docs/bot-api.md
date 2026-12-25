@@ -493,3 +493,15 @@ Nightly summaries of each person's chats with Jarvis / Friday / Edith (one row p
   - `superadmin` key (Jarvis): `X-Discord-User-Id` when sent (owner or Golf), else the key's `acts_as` user.
   - → `{ person, days, memories: [{ bot, day, summary, open_items[] }] }`
 - `POST /memory` — **superadmin only** (`/root/hermes_memory.py` on the Hermes VPS, nightly). Body `{ memories: [{ bot, discord_user_id, display_name, day, summary, open_items[] }] }` (1–500 rows). Same bot × person × day = replaced; rows older than 90 days are deleted on every write. Never put cost or salary in a summary.
+
+## 13. Retail chain feed — `POST /retail-feed` (superadmin · 25 Dec 2569)
+
+Hermes VPS `/root/central_connect.py` (cron 07:30 + 10:30 TH) exports Central Supplier Connect Detail tables for every AG Dragon brand and sends them here. Page: `/retail` (admin · manager · brand managers own brands; GP tab = admin + own-brand managers). ≤ 3,000 rows per call; brand code (or brand name prefix for billing) → our slug in `lib/constants/retailBrands.ts`, unknown brands are skipped and counted.
+
+| kind | body | what happens |
+|---|---|---|
+| `stock` | `date`, `part`, `last`, `rows[{storeNo, storeName, brandCode, sku, name, barcode, model, color, size, price, qty}]` | part 0 clears the chain's latest stock · last part writes per-store totals for `date` (`retail_stock_daily`) |
+| `sales` | `last`, `rows[{date, storeNo, storeName, brandCode, sku, name, barcode, price, qty, gross, discount}]` | upsert by (date, store, sku); same key in one call is summed |
+| `billing` | `periodFrom`, `periodTo`, `part`, `last`, `rows[{storeNo, storeName, brandCode, upc, name, reference, gpRegularPct, gpSpecialPct, qty, gross, discPromotion, discVip, discCoupon, gpAmount, shareDisc, netPayment, tradeDisc}]` | part 0 clears that period, rows inserted |
+
+Response `{ ok, saved, skipped }`. Every run (and every failure) is logged in `retail_feed_runs`.

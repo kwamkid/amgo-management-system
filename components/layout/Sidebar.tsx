@@ -70,6 +70,7 @@ import {
   UserCog,
   ArrowLeft,
   ChevronRight,
+  Warehouse,
 } from 'lucide-react'
 import { UserData } from '@/hooks/useAuth'
 import type { StatTone } from '@/components/shared'
@@ -313,6 +314,8 @@ const navSections: NavSection[] = [
       // แผนการตลาดรายแบรนด์ (21 พ.ย. 69)
       { label: 'แผนการตลาด', href: '/marketing', icon: icon(Megaphone), tone: 'pink', roles: ['admin', 'srp'] },
       // สื่อการขาย: ใบราคา · แคตตาล็อก · Presentation · แผน รวมที่เดียว (2 ธ.ค. 69 · ขยาย 14 ธ.ค. 69)
+      // สต็อก + ยอดขายที่ห้าง (Central · The Mall · B2S) ทุกแบรนด์ — ข้อมูลจาก Hermes VPS ทุกเช้า (25 ธ.ค. 69)
+      { label: 'สต็อกที่ห้าง', href: '/retail', icon: icon(Warehouse), tone: 'success', roles: ['admin', 'manager', 'srp'] },
       { label: 'สื่อการขาย', href: '/materials', icon: icon(FolderOpen), tone: 'grape', roles: ['admin', 'manager', 'srp'] },
       // แผนสั่งของนำเข้าตามตู้ — ต้องมีชื่อใน import_access
       { label: 'แพลนสั่งของ', href: '/import', icon: icon(Ship), tone: 'sky', roles: ['import'] },

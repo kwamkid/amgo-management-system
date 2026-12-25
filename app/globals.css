@@ -2517,6 +2517,10 @@ button:disabled,
 .aoo-mcard__sep { width: 1px; height: 28px; margin: 0 4px; background: var(--border-1); }
 /* customer chain logo (Central, B2S …) — wide marks, fixed height */
 .aoo-cust-logo { height: 44px; width: auto; max-width: 120px; object-fit: contain; padding: 6px 10px; border-radius: var(--r-md); border: 1px solid var(--border-1); background: #fff; }
+/* small chain logo inside a tab (/retail chain tabs) */
+.aoo-cust-logo--tab { height: 20px; max-width: 72px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+/* /retail toolbar — filters in one wrapping row */
+.aoo-retail-filters { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .aoo-mcard__title { font-size: var(--fs-h4); font-weight: 600; color: var(--fg-1); line-height: 1.35; }
 .aoo-mcard__audience { font-size: var(--fs-caption); color: var(--fg-3); }
 .aoo-mcard__desc { font-size: var(--fs-body); color: var(--fg-2); line-height: 1.55; flex: 1; }

@@ -1,0 +1,305 @@
+'use client'
+
+// สต็อกและยอดขายที่ห้าง (owner 25 Dec 2569) — every brand in one page, tabs per chain (Central now; The Mall, B2S later)
+// and per brand, filters for store + product on every tab. Data = Hermes VPS → POST /api/bot/retail-feed every morning.
+// Access (lib/services/retail/retailRead.ts): admin · manager · brand manager (own brands) · GP tab = admin + own-brand managers.
+
+import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { AlertTriangle, Boxes, PackageSearch, Search, ShoppingBag, Store, Wallet } from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
+import { DataGrid, EmptyState, Input, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
+import { BarList, PageHeader, SectionCard, StatCard, StatGrid, TechLoader, TrendChart } from '@/components/shared'
+import { BrandLogo } from '@/components/shared/BrandBadge'
+import { brandLabel } from '@/lib/constants/brands'
+import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
+import { buildPlan, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type ProductRow, type StorePlan } from '@/lib/retail/plan'
+import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
+
+type Resp = RetailBrandData & { access: RetailAccess; from: string }
+type View = 'plan' | 'sales' | 'stock' | 'gp'
+
+const n0 = (v: number) => Math.round(v).toLocaleString('th-TH')
+const n1 = (v: number) => v.toLocaleString('th-TH', { maximumFractionDigits: 1 })
+const baht = (v: number) => `${Math.round(v).toLocaleString('th-TH')} ฿`
+const pct = (a: number, b: number) => (b ? `${((a / b) * 100).toFixed(1)}%` : '-')
+const isoDaysAgo = (d: number) => new Date(Date.now() + 7 * 3600e3 - d * 864e5).toISOString().slice(0, 10)
+const thDate = (d: string | null) => (d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }) : '-')
+const RANGES = [
+  { value: '30', label: '30 วันล่าสุด' },
+  { value: '90', label: '90 วันล่าสุด' },
+  { value: '180', label: '6 เดือน' },
+  { value: '365', label: '1 ปี' },
+  { value: '540', label: 'ทั้งหมด (ตั้งแต่ ต.ค. 68)' },
+]
+const NDAYS = [7, 14, 21, 30].map((n) => ({ value: String(n), label: `เติมให้พอ ${n} วัน` }))
+
+export default function RetailPage() {
+  const router = useRouter()
+  const { userData } = useAuth()
+  const [chain, setChain] = useState<RetailChain>('central')
+  const [brand, setBrand] = useState<string | null>(null)
+  const [range, setRange] = useState('90')
+  const [nDays, setNDays] = useState('14')
+  const [store, setStore] = useState<string | null>(null)
+  const [q, setQ] = useState('')
+  const [view, setView] = useState<View>('plan')
+  const [data, setData] = useState<Resp | null>(null)
+  const [access, setAccess] = useState<RetailAccess | null>(null)
+  // loading = the last finished request is not for the current tab/range (no setState inside the effect body)
+  const [done, setDone] = useState<{ key: string; error: string | null } | null>(null)
+  const live = RETAIL_CHAINS.find((c) => c.key === chain)?.live
+
+  useEffect(() => {
+    if (!userData || !live) return
+    const from = isoDaysAgo(Number(range))
+    const ctl = new AbortController()
+    const k = `${chain}|${brand}|${range}`
+    let err: string | null = null
+    fetch(`/api/retail?chain=${chain}&from=${from}${brand ? `&brand=${brand}` : ''}`, { signal: ctl.signal })
+      .then(async (r) => {
+        if (r.status === 401 || r.status === 403) {
+          const j = await r.json().catch(() => ({}))
+          if (!j.access) router.push('/unauthorized')
+          return null
+        }
+        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText)
+        return r.json() as Promise<Resp>
+      })
+      .then((j) => {
+        if (!j) return
+        setData(j)
+        setAccess(j.access)
+        if (!brand) setBrand(j.brand)
+      })
+      .catch((e) => { if (e.name !== 'AbortError') err = e.message })
+      .finally(() => { if (!ctl.signal.aborted) setDone({ key: k, error: err }) })
+    return () => ctl.abort()
+  }, [userData, chain, brand, range, live, router])
+
+  const loading = done?.key !== `${chain}|${brand}|${range}` && done?.key !== `${chain}|null|${range}`
+  const error = loading ? null : done?.error ?? null
+  const from = isoDaysAgo(Number(range))
+  const today = isoDaysAgo(0)
+  const plan = useMemo(() => (data ? buildPlan(data, from, today, Number(nDays), { store, q }) : null), [data, from, today, nDays, store, q])
+  const storeOptions = useMemo(
+    () => (data?.stores ?? []).filter((s) => data?.stock.some((x) => x.store_no === s.store_no) || data?.sales.some((x) => x.store_no === s.store_no))
+      .sort((a, b) => a.name.localeCompare(b.name)).map((s) => ({ value: s.store_no, label: s.name, hint: s.store_no })),
+    [data],
+  )
+  const seeGp = !!(access && brand && access.gpBrands.includes(brand))
+
+  return (
+    <>
+      <PageHeader title="สต็อกและยอดขายที่ห้าง" icon={Store} description="ยอดขายรายวัน สต็อกคงเหลือทุกสาขา และแผนเติมของ แยกห้างและแบรนด์ · อัปเดตอัตโนมัติทุกเช้า 7:30" />
+      <div className="flex flex-col gap-4">
+        <UnderlineTabs
+          ariaLabel="ห้าง"
+          value={chain}
+          onChange={(v) => { setChain(v as RetailChain); setStore(null) }}
+          tabs={RETAIL_CHAINS.map((c) => ({
+            value: c.key,
+            // eslint-disable-next-line @next/next/no-img-element -- small svg/png in public
+            icon: <img src={c.logo} alt="" className="aoo-cust-logo aoo-cust-logo--tab" />,
+            label: c.label,
+            count: c.live ? undefined : 'เร็ว ๆ นี้',
+          }))}
+        />
+        {!live ? (
+          <EmptyState icon={<Store />} title="ยังไม่ได้เชื่อมข้อมูลห้างนี้" body="กำลังต่อระบบดึงข้อมูลอัตโนมัติ — Central ใช้ได้แล้ว" />
+        ) : (
+          <>
+            {access && access.brands.length > 1 && (
+              <UnderlineTabs
+                ariaLabel="แบรนด์"
+                value={brand ?? ''}
+                onChange={(v) => { setBrand(v); setStore(null); if (view === 'gp' && !access.gpBrands.includes(v)) setView('plan') }}
+                tabs={access.brands.map((b) => ({ value: b, icon: <BrandLogo brand={b} />, label: brandLabel(b) }))}
+              />
+            )}
+            <div className="aoo-retail-filters">
+              <SelectMenu value={range} options={RANGES} onChange={(v) => setRange(v ?? '90')} ariaLabel="ช่วงเวลา" />
+              <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า: ชื่อ รหัส บาร์โค้ด" prefix={<Search size={16} />} />
+              <SelectMenu value={nDays} options={NDAYS} onChange={(v) => setNDays(v ?? '14')} ariaLabel="เติมให้พอกี่วัน" />
+            </div>
+            {error && <EmptyState icon={<AlertTriangle />} title="โหลดข้อมูลไม่สำเร็จ" body={error} />}
+            {loading && !data ? (
+              <TechLoader />
+            ) : data && plan ? (
+              data.stock.length === 0 && data.sales.length === 0 ? (
+                <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูลของแบรนด์นี้" body="ระบบดึงข้อมูลทุกเช้า 7:30 — ถ้าเพิ่งเริ่มเชื่อม รอรอบถัดไป" />
+              ) : (
+                <BrandBody data={data} plan={plan} view={view} setView={setView} seeGp={seeGp} store={store} q={q} nDays={Number(nDays)} />
+              )
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
+type Plan = ReturnType<typeof buildPlan>
+
+function BrandBody({ data, plan, view, setView, seeGp, store, q, nDays }: { data: Resp; plan: Plan; view: View; setView: (v: View) => void; seeGp: boolean; store: string | null; q: string; nDays: number }) {
+  const urgent = plan.stores.filter((s) => s.status === 'urgent')
+  const check = plan.stores.filter((s) => s.status === 'check')
+  const lastRun = data.lastRuns.find((r) => r.kind === 'stock')
+  return (
+    <>
+      <p className="text-sm text-[var(--fg-3)]">
+        ยอดขาย {thDate(plan.first)} – {thDate(plan.last)} ({plan.nDays} วัน) · สต็อก ณ {thDate(data.stockDate)}
+        {lastRun && ` · ดึงล่าสุด ${new Date(lastRun.ran_at).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' })}`}
+      </p>
+      <StatGrid cols={4}>
+        <StatCard label="ขายในช่วงนี้" value={n0(plan.tot.sold)} unit="ชิ้น" icon={ShoppingBag} tone="success" hint={`สุทธิ ${baht(plan.tot.net)} · เฉลี่ย ${n1(plan.tot.sold / plan.nDays)} ชิ้น/วัน`} />
+        <StatCard label="สต็อกเหลือที่สาขา" value={n0(plan.tot.stock)} unit="ชิ้น" icon={Boxes} tone="sky" hint={plan.tot.sold ? `พอขายทั้งเครือ ~${n0(plan.tot.stock / (plan.tot.sold / plan.nDays))} วัน` : 'ยังไม่มียอดขาย'} />
+        <StatCard label="สาขาเติมด่วน" value={plan.count('urgent')} unit="สาขา" icon={AlertTriangle} tone="danger" hint={`ควรเติม ${plan.count('refill')} · เช็กของ ${plan.count('check')} · พอขาย ${plan.count('ok')}`} />
+        <StatCard label={`ต้องเติมให้พอ ${nDays} วัน`} value={n0(plan.tot.refill)} unit="ชิ้น" icon={Store} tone="warning" hint="ไม่รวมสาขาที่ต้องเช็กการรับของ" />
+      </StatGrid>
+      {(urgent.length > 0 || check.length > 0) && (
+        <div className="flex flex-col gap-2 rounded-xl bg-gray-50 p-3 text-sm">
+          {urgent.length > 0 && <p>🚨 ของจะหมดใน 3 วัน: <b>{urgent.map((s) => s.name).join(', ')}</b></p>}
+          {check.length > 0 && <p>🟣 สต็อกติดลบ ให้เช็กการรับของก่อนส่งเพิ่ม: <b>{check.map((s) => `${s.name} (${n0(s.stockRaw)})`).join(', ')}</b></p>}
+        </div>
+      )}
+      <UnderlineTabs
+        ariaLabel="มุมมอง"
+        value={view}
+        onChange={(v) => setView(v as View)}
+        tabs={[
+          { value: 'plan', label: 'แผนเติมสาขา', count: plan.count('urgent') + plan.count('refill') || undefined },
+          { value: 'sales', label: 'ยอดขาย' },
+          { value: 'stock', label: 'สต็อก' },
+          ...(seeGp ? [{ value: 'gp', label: 'GP และส่วนลด' }] : []),
+        ]}
+      />
+      {view === 'plan' && <PlanView plan={plan} nDays={nDays} />}
+      {view === 'sales' && <SalesView plan={plan} />}
+      {view === 'stock' && <StockView data={data} plan={plan} />}
+      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} />}
+    </>
+  )
+}
+
+function PlanView({ plan, nDays }: { plan: Plan; nDays: number }) {
+  const cols: DataGridColumn<StorePlan>[] = [
+    { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (s) => <span>{s.name} <span className="text-xs text-[var(--fg-3)]">{s.store_no}</span></span>, sortValue: (s) => s.name },
+    { key: 'sold', label: 'ขายแล้ว', align: 'right', render: (s) => n0(s.sold), sortValue: (s) => s.sold },
+    { key: 'avg', label: 'เฉลี่ย/วัน', align: 'right', render: (s) => n1(s.avg), sortValue: (s) => s.avg },
+    { key: 'stock', label: 'สต็อก', align: 'right', render: (s) => (s.stockRaw < 0 ? <Pill tone="grape">{n0(s.stockRaw)}</Pill> : n0(s.stock)), sortValue: (s) => s.stock },
+    { key: 'left', label: 'เหลือขายได้ (วัน)', align: 'right', render: (s) => (s.avg > 0 && s.status !== 'check' ? n1(s.daysLeft) : '-'), sortValue: (s) => (Number.isFinite(s.daysLeft) ? s.daysLeft : 9999) },
+    { key: 'refill', label: `เติมให้พอ ${nDays} วัน`, align: 'right', render: (s) => (s.status === 'check' ? 'เช็กก่อน' : <b>{n0(s.refill)}</b>), sortValue: (s) => s.refill },
+    { key: 'out', label: 'SKU หมด', align: 'right', hideMobile: true, render: (s) => `${s.out}/${s.skus}`, sortValue: (s) => s.out },
+    { key: 'net', label: 'ยอดสุทธิ', align: 'right', hideMobile: true, render: (s) => baht(s.net), sortValue: (s) => s.net },
+    { key: 'status', label: 'สถานะ', render: (s) => <Pill tone={PLAN_STATUS[s.status].tone}>{PLAN_STATUS[s.status].label}</Pill>, sortValue: (s) => PLAN_STATUS[s.status].rank },
+  ]
+  return (
+    <SectionCard title="แผนเติมรายสาขา" description="สต็อกตอนนี้ ÷ ขายเฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน · เรียงสาขาขายดีก่อน">
+      <DataGrid storageKey="retail-plan" columns={cols} data={plan.stores} getRowId={(s) => s.store_no} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+    </SectionCard>
+  )
+}
+
+function SalesView({ plan }: { plan: Plan }) {
+  const cols: DataGridColumn<ProductRow>[] = [
+    { key: 'name', label: 'สินค้า', alwaysVisible: true, mobilePrimary: true, grow: true, render: (p) => <span>{p.name} <span className="text-xs text-[var(--fg-3)]">{p.sku}</span></span>, sortValue: (p) => p.name },
+    { key: 'sold', label: 'ขาย (ชิ้น)', align: 'right', render: (p) => n0(p.sold), sortValue: (p) => p.sold },
+    { key: 'net', label: 'ยอดสุทธิ', align: 'right', render: (p) => baht(p.net), sortValue: (p) => p.net },
+    { key: 'stock', label: 'สต็อกรวม', align: 'right', render: (p) => n0(p.stock), sortValue: (p) => p.stock },
+    { key: 'out', label: 'สาขาที่หมด', align: 'right', render: (p) => `${p.out}/${p.stores}`, sortValue: (p) => p.out },
+    { key: 'price', label: 'ราคา', align: 'right', hideMobile: true, render: (p) => (p.price ? baht(p.price) : '-'), sortValue: (p) => p.price ?? 0 },
+  ]
+  return (
+    <>
+      <SectionCard title="ยอดขายรายวัน (ชิ้น)" description="แท่ง = ชิ้นที่ขายแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
+        <TrendChart points={plan.daily.map((d) => ({ date: d.date, value: d.qty }))} tone="success" format={(v) => n0(v)} bucket={plan.daily.length > 120 ? 'week' : 'day'} />
+      </SectionCard>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <SectionCard title="สาขาขายดี">
+          <BarList tone="success" rows={plan.stores.filter((s) => s.sold > 0).slice(0, 10).map((s) => ({ label: s.name, value: s.sold, display: `${n0(s.sold)} ชิ้น`, hint: baht(s.net) }))} />
+        </SectionCard>
+        <SectionCard title="สินค้าขายดี">
+          <BarList tone="grape" rows={plan.products.filter((p) => p.sold > 0).slice(0, 10).map((p) => ({ label: p.name, value: p.sold, display: `${n0(p.sold)} ชิ้น`, hint: baht(p.net) }))} />
+        </SectionCard>
+      </div>
+      <SectionCard title="ยอดขายรายสินค้า">
+        <DataGrid storageKey="retail-products" columns={cols} data={plan.products} getRowId={(p) => p.sku} defaultRecordsPerPage={50} emptyMessage="ไม่มีสินค้าตามตัวกรอง" />
+      </SectionCard>
+    </>
+  )
+}
+
+type StockLine = { id: string; store: string; storeNo: string; sku: string; name: string; barcode: string | null; qty: number }
+
+function StockView({ data, plan }: { data: Resp; plan: Plan }) {
+  const [only, setOnly] = useState<'all' | 'out' | 'neg'>('all')
+  const prod = useMemo(() => new Map(data.products.map((p) => [p.sku, p])), [data.products])
+  const storeName = useMemo(() => new Map(data.stores.map((s) => [s.store_no, s.name])), [data.stores])
+  const rows: StockLine[] = plan.stockRows
+    .filter((r) => (only === 'out' ? r.qty === 0 : only === 'neg' ? r.qty < 0 : true))
+    .map((r) => ({ id: `${r.store_no}|${r.sku}`, store: storeName.get(r.store_no) ?? r.store_no, storeNo: r.store_no, sku: r.sku, name: prod.get(r.sku)?.name ?? r.sku, barcode: prod.get(r.sku)?.barcode ?? null, qty: r.qty }))
+  const byDay = new Map<string, number>()
+  for (const r of data.stockDaily) if (plan.stores.some((s) => s.store_no === r.store_no)) byDay.set(r.snapshot_date, (byDay.get(r.snapshot_date) ?? 0) + r.qty)
+  const cols: DataGridColumn<StockLine>[] = [
+    { key: 'store', label: 'สาขา', mobilePrimary: true, render: (r) => r.store, sortValue: (r) => r.store },
+    { key: 'name', label: 'สินค้า', grow: true, render: (r) => <span>{r.name} <span className="text-xs text-[var(--fg-3)]">{r.sku}</span></span>, sortValue: (r) => r.name },
+    { key: 'barcode', label: 'บาร์โค้ด', hideMobile: true, defaultVisible: false, render: (r) => r.barcode ?? '-' },
+    { key: 'qty', label: 'คงเหลือ', align: 'right', render: (r) => (r.qty < 0 ? <Pill tone="grape">{n0(r.qty)}</Pill> : r.qty === 0 ? <Pill tone="danger">0</Pill> : n0(r.qty)), sortValue: (r) => r.qty },
+  ]
+  return (
+    <>
+      {byDay.size > 1 && (
+        <SectionCard title="สต็อกรวมรายวัน (ชิ้น)" description="เก็บสะสมทุกเช้าตั้งแต่เริ่มเชื่อมระบบ">
+          <TrendChart points={[...byDay.entries()].sort().map(([date, value]) => ({ date, value }))} tone="sky" format={(v) => n0(v)} />
+        </SectionCard>
+      )}
+      <SectionCard title="สต็อกรายสาขา × สินค้า" description="0 = หมด · ติดลบ = ขายเกินสต็อกในระบบ ให้เช็กการรับของ">
+        <div className="aoo-chips mb-3">
+          {([['all', 'ทั้งหมด'], ['out', 'หมด (0)'], ['neg', 'ติดลบ']] as const).map(([k, l]) => (
+            <button key={k} type="button" className="aoo-chip" aria-pressed={only === k} onClick={() => setOnly(k)}>{l}</button>
+          ))}
+        </div>
+        <DataGrid storageKey="retail-stock" columns={cols} data={rows} getRowId={(r) => r.id} defaultRecordsPerPage={50} pageResetKey={only} emptyMessage="ไม่มีรายการตามตัวกรอง" />
+      </SectionCard>
+    </>
+  )
+}
+
+function GpView({ rows, store, q }: { rows: BillingRow[]; store: string | null; q: string }) {
+  const list = rows.filter((r) => (!store || r.store_no === store) && matchProduct({ sku: r.upc ?? '', name: r.product_name, barcode: r.upc }, q))
+  if (!rows.length) return <EmptyState icon={<Wallet />} title="ยังไม่มีข้อมูล GP" body="ดึงจากรายงานรอบบิลของห้าง (ทุกครึ่งเดือน) ตั้งแต่ ก.ย. 2569" />
+  const periods = sumBilling(list, (r) => [r.period_from, `${thDate(r.period_from)} – ${thDate(r.period_to)}`]).sort((a, b) => b.key.localeCompare(a.key))
+  const stores = sumBilling(list, (r) => [r.store_no ?? '-', r.store_name ?? r.store_no ?? '-']).sort((a, b) => b.gross - a.gross)
+  const t = sumBilling(list, () => ['all', 'รวม'])[0]
+  const cols: DataGridColumn<BillingSum>[] = [
+    { key: 'label', label: 'รอบบิล', mobilePrimary: true, render: (s) => s.label, sortValue: (s) => s.key },
+    { key: 'gross', label: 'ยอดขาย (หักคืน)', align: 'right', render: (s) => baht(s.gross), sortValue: (s) => s.gross },
+    { key: 'promo', label: 'ส่วนลดโปรฯ', align: 'right', render: (s) => baht(s.discPromotion), sortValue: (s) => s.discPromotion },
+    { key: 'vip', label: 'ส่วนลด VIP', align: 'right', render: (s) => baht(s.discVip), sortValue: (s) => s.discVip },
+    { key: 'coupon', label: 'ส่วนลดคูปอง', align: 'right', render: (s) => baht(s.discCoupon), sortValue: (s) => s.discCoupon },
+    { key: 'gp', label: 'GP', align: 'right', render: (s) => <span>{baht(s.gp)} <span className="text-xs text-[var(--fg-3)]">{pct(s.gp, s.gross)}</span></span>, sortValue: (s) => s.gp },
+    { key: 'share', label: 'แชร์ส่วนลด', align: 'right', render: (s) => baht(s.share), sortValue: (s) => s.share },
+    { key: 'trade', label: 'Trade Disc.', align: 'right', hideMobile: true, render: (s) => baht(s.trade), sortValue: (s) => s.trade },
+    { key: 'net', label: 'ห้างจ่ายเรา', align: 'right', render: (s) => <b>{baht(s.net)}</b>, sortValue: (s) => s.net },
+  ]
+  return (
+    <>
+      {t && (
+        <StatGrid cols={4}>
+          <StatCard label="ยอดขาย (หักคืน)" value={baht(t.gross)} tone="success" hint={`${n0(t.qty)} ชิ้น · ${periods.length} รอบบิล`} />
+          <StatCard label="ส่วนลดรวม" value={baht(t.disc)} tone="warning" hint={`โปรฯ ${baht(t.discPromotion)} · VIP ${baht(t.discVip)} · คูปอง ${baht(t.discCoupon)}`} />
+          <StatCard label="GP ที่ห้างหัก" value={baht(t.gp)} tone="danger" hint={`เฉลี่ย ${pct(t.gp, t.gross)} ของยอดขาย · แชร์ส่วนลด ${baht(t.share)}`} />
+          <StatCard label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, t.gross)} ของยอดขาย`} />
+        </StatGrid>
+      )}
+      <SectionCard title="สรุปรายรอบบิล" description="ห้างตัดรอบทุกครึ่งเดือน · ตัวเลขจากรายงานการขายประจำเดือนของห้าง">
+        <DataGrid storageKey="retail-gp-periods" columns={cols} data={periods} getRowId={(s) => s.key} emptyMessage="ไม่มีข้อมูลตามตัวกรอง" />
+      </SectionCard>
+      <SectionCard title="GP รายสาขา">
+        <BarList tone="danger" rows={stores.slice(0, 15).map((s) => ({ label: s.label, value: s.gp, display: baht(s.gp), hint: `ยอดขาย ${baht(s.gross)} · GP ${pct(s.gp, s.gross)} · ห้างจ่าย ${baht(s.net)}` }))} />
+      </SectionCard>
+    </>
+  )
+}

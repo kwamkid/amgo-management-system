@@ -1,0 +1,52 @@
+# Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
+
+Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".
+
+## Already live (25 Dec 2569)
+- VPS feed for J'adore only: `/root/central_connect.py` (cron 00:30 UTC `--quiet-fail`, 03:30 UTC `--again`) + `/opt/central-connect/export.mjs` (Playwright in Docker `mcr.microsoft.com/playwright:v1.66.1-noble`). Copies: `Dropbox/99.1-CoWork-Project/00-Hermes/tools/central_connect.py`, `central_export.mjs`. Jarvis DMs the owner. Full notes + Power BI gotchas: `01-AGD/20-accounts/central/central.md`.
+- Local J'adore page (Mac only): `01-AGD/02-hape/2026/07-partner-plans/central-jadore-stock/` (index.html, report.js = refill logic to port, build.py = 3 checks).
+- Credentials `/root/.central_connect` (owner-typed). Owner should change the Central password (it was pasted into chat once) and re-run the umask/read command.
+
+## Findings that shape the design
+- Our brands in Central Brand slicer (vendor = AG Dragon): 17035-TOMMEE TIPPEE · 20242-GOODBABY · 21541-HAPE · 26123-STOKKE · 26598-STOKKE YOYO · 26789-STOKKE NORMAL · 26790-STOKKE YOYO PRO1 · 28405-JADORE SQUISHY · 90569-TAFTOYS (Stokke ×4 codes → one Stokke tab).
+- Detail tables carry everything → export only these two, brand slicer = Select all (check "Please select any vendor" behaviour; split per brand if a file nears the 30,000-row CSV cap):
+  - DS_Stock Information → "Stock Information Detail - Daily": Store Name (TH) · Store Number · Dept · Sub Dept · Brand Name · Barcode · SKU No. · SKU Name · SKU Status · SKU Type · Size · Model · Color · Current Retail Price · Stock on Hand (Qty). (No Stock on Order column here; by-store table has it, all 0 so far.)
+  - DS_Sales Information → "Daily Sale Information - Daily": Store Name · Store Number · Dept · Sub Dept · Brand ID · Brand No. · Brand Name · Barcode · SKU · SKU Name · SKU Status · SKU Type · Catalogue No. · Sales Date · Current Retail Price · Sales Quantity · Gross Sales · Total Discount (maybe more columns to the right).
+- Sales: export Latest Date daily (incremental, upsert); one-off backfill by date range. Keep the by-store/by-SKU totals check idea (sum of detail = page totals) as the data check.
+
+## Plan
+1. DB (amgo Supabase, migration): chain-agnostic tables, e.g. `retail_stock_snapshots` (chain, snapshot_date, brand_code, brand_name, store_no, store_name, sku, sku_name, barcode, model, color, price, qty) unique(chain, snapshot_date, store_no, sku); `retail_sales_daily` (chain, sale_date, brand…, store_no, sku, qty, gross, discount) unique(chain, sale_date, store_no, sku); `retail_feed_runs` (chain, ran_at, ok, checks jsonb, error). Chain = adapter registry (aoo-techstack CONNECTIONS pattern): central now, themall / b2s later = one adapter each.
+2. API: `POST /api/bot/retail-feed` with the Jarvis bot key (same auth as `/api/bot/brief`), body {chain, snapshotDate, stock[], sales[]} → upsert + run row.
+3. VPS: export.mjs → export the 2 Detail tables for all brands; central_connect.py → POST to amgo instead of Dropbox/build.py; DM summary per brand (urgent/refill/check) + amgo link.
+4. Page in amgo (central design system, SelectMenu, underline tabs, logos not text, charts): chain tabs (Central | The Mall | B2S) × brand tabs (logos); per brand: KPIs, plan table per store (avg/day, stock, days left, refill N editable, status), daily sales chart, SKU table, store×SKU matrix. Port refill logic from report.js (stockEff = positive SKU qty, negative → "เช็กการรับของ", status thresholds, N default 14). J'adore starter-set refill stays brand-specific (optional).
+5. Access: ASK owner (admin + manager? brand managers see own brands?). No cost/margin on the page.
+6. Retire the local J'adore page + Dropbox upload once amgo page is live (keep build.py checks logic).
+
+## Owner add-on 25 Dec 2569: filters + GP / deductions
+- Page filters on both stock and sales: brand, product search (SKU/name/barcode), store.
+- GP / deductions exist in Central Connect (probed 25 Dec, column lists below) — **monthly**, not daily:
+  - Web Billing → "DS_Monthly Sales Consignment Detail – Goods" (slicers: Vendor · BU=CDS · Report Period · Legal/Merch store · S-Dept · Brand ID): Report Period · Legal Store · Merch. Store · Sub-Dept · Brand ID · UPC · Product Name · Reference · %Regular GP · %Special GP · QTY · Gross Sales – Cust Return · Disc. Amount – Promotion · Disc. Amount - VIP · Disc. Amount – Coupon · GP Amount · Share Disc Amount · Net Payment · Trade Disc. (also a "– Services" variant; BU slicer: CDS, probably Robinson too).
+  - "DS_Credit Share Discount": per invoice/payment type — Gross · Disc Promotion · Disc VIP · Disc Coupon · Share Disc. Amount (credit-card/bank share).
+  - "DS_Promotion Rebate Credit": Reference · Promotion Name · From/To · store · Brand · UPC · SKU · Gross · %Promotion Rebate · Promotion Rebate Amt.
+  - "DS_Discount By Group" (daily, transaction level): Store · Date · Sub Dept · Sales Type · Ref Ticket · Brand · Barcode · Item · QTY · Unit Price · Gross Sales … (more columns to the right not seen yet — check for discount split).
+  - Unverified: whether "VIP" = The1 discount; confirm against one real monthly bill before labelling.
+- GP/net payment = cost-like data → owner rule "no margin/cost to brands": GP section admin-only (ask owner), never on brand-manager views.
+- Feed: monthly job (after Central closes the period) exporting Monthly Sales Consignment Detail + Credit Share + Promotion Rebate → tables e.g. `retail_billing_monthly`.
+
+## Owner decisions 25 Dec 2569
+- Access: sales + stock → admin, manager, brand managers (own brands only). **GP / deductions / net payment → admin + brand managers** (owner overrode the admin-only suggestion; brand managers are AGD staff, still never shown to the brands themselves).
+- Owner wants history ("คำนวนย้อนหลังได้มั้ย จะได้รู้ว่าเท่าไหร่") → do a one-off backfill.
+
+## History available in Central Connect (probed 25 Dec 2569)
+- Monthly Sales Consignment Detail (GP): billing periods are **half-months**; only 7 periods kept: 01/09/2026–15/09/2026 … 01/12/2026–15/12/2026 (BU slicer = CDS only). → backfill these 7 periods now; then a job after each period closes (~1st and ~16th).
+- DS_Sales Information daily Date slicer: ≥ 249 dates back to at least 06/10/2025 (list may go further; scroll stopped at 25 wheel steps). → backfill sales detail month by month (CSV cap 30,000 rows per export).
+- Stock: only Latest Date matters (no need to backfill; daily snapshots build history from now).
+- GP before Sep 2026: not in Central Connect. Option: estimate = older sales × latest %GP per product/store, clearly labelled "ประมาณ"; real numbers only from the owner's old billing PDFs/emails if he has them.
+- Owner 25 Dec 2569 (final): **no GP before Sep 2026** — GP section starts at the 01/09/2026 period (no estimate).
+
+## B2S (OfficeMate supplier portal) — owner logged in 25 Dec 2569
+- URL `https://supplier-portal.ofm.co.th/web` — Odoo (`/web`). Login has email 2FA: 6-digit code sent to yuttana@agdragon.co.th, with a "Don't ask again on this device" checkbox.
+- Plan: VPS browser logs in once, owner gets the code and types it himself on the VPS (read -s into /root/.b2s_otp, script waits for that file) — Claude never handles the code. Tick "Don't ask again" → trusted-device cookie kept in the VPS state file (Odoo default ~90 days, verify the cookie expiry) → daily runs need no code; when it expires Jarvis DMs the owner to enter a new code.
+- Being Odoo, data may be pulled via JSON-RPC (`/web/dataset/call_kw`, `search_read`, export) with the session cookie instead of clicking the UI — check which models/menus the supplier user can read.
+- Rejected for now: TOTP secret or Gmail auto-read on the VPS (puts both factors on one server; owner can choose later).
+- Credentials: /root/.b2s_connect (B2S_USER / B2S_PASS, owner-typed 25 Dec 2569, mode 600). Login user = yuttana@agdragon.co.th.

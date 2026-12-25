@@ -23,11 +23,13 @@ export interface UnderlineTabsProps {
   right?: ReactNode
   /** underline (default) · boxed = each tab its own tinted box, active one solid (owner 9 Dec, plan pages) */
   variant?: 'underline' | 'boxed'
+  /** logos only: each tab shows its icon (bigger), the label stays for screen readers + hover title (owner 25 Dec 2569) */
+  logoOnly?: boolean
 }
 
-export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right, variant = 'underline' }: UnderlineTabsProps) {
+export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right, variant = 'underline', logoOnly = false }: UnderlineTabsProps) {
   return (
-    <div className="aoo-utabs" data-variant={variant}>
+    <div className="aoo-utabs" data-variant={variant} data-logo-only={logoOnly || undefined}>
       <div className="aoo-utabs__list" role="tablist" aria-label={ariaLabel}>
         {tabs.map(t => (
           <button
@@ -37,9 +39,10 @@ export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right, variant
             aria-selected={t.value === value}
             className="aoo-utabs__tab"
             onClick={() => onChange(t.value)}
+            title={logoOnly && typeof t.label === 'string' ? t.label : undefined}
           >
             {t.icon}
-            <span>{t.label}</span>
+            <span className={logoOnly && t.icon ? 'sr-only' : undefined}>{t.label}</span>
             {t.count != null && <span className="aoo-utabs__count">({t.count})</span>}
           </button>
         ))}

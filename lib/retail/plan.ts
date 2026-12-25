@@ -30,11 +30,19 @@ export interface StorePlan {
   /** SKUs below 0 (sold more than the chain's books show received) */
   negSkus: number
   status: PlanStatus
+  /** ฿ at shelf price (product price, else its average selling price) */
+  stockValue: number
+  refillValue: number
 }
 
 export interface ProductRow {
   sku: string
   name: string
+  image: string | null
+  /** shelf price used for ฿ values (product price, else average selling price) */
+  unit: number
+  stockValue: number
+  refillValue: number
   barcode: string | null
   price: number | null
   sold: number
@@ -93,13 +101,17 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
   const last = dates[dates.length - 1] ?? to
   const first = dates[0] && dates[0] > from ? dates[0] : from
   const nDays = Math.max(1, daysBetween(first, last))
+  // ฿ per piece: the chain/aoo price, else what it really sold for (The Mall rows are article groups with no price)
+  const sold = new Map<string, { q: number; v: number }>()
+  for (const r of d.sales) { const x = sold.get(r.sku) ?? { q: 0, v: 0 }; x.q += r.qty; x.v += r.gross; sold.set(r.sku, x) }
+  const unit = (sku: string) => { const p = prod.get(sku)?.price; if (p) return p; const x = sold.get(sku); return x && x.q > 0 ? x.v / x.q : 0 }
 
   const storeName = new Map(d.stores.map((s) => [s.store_no, s.name]))
   const stores = new Map<string, StorePlan>()
   const getStore = (no: string) => {
     let s = stores.get(no)
     if (!s) {
-      s = { store_no: no, name: storeName.get(no) ?? no, sold: 0, net: 0, avg: 0, stock: 0, stockRaw: 0, daysLeft: Infinity, refill: 0, skus: 0, out: 0, negSkus: 0, status: 'none' }
+      s = { store_no: no, name: storeName.get(no) ?? no, sold: 0, net: 0, avg: 0, stock: 0, stockRaw: 0, daysLeft: Infinity, refill: 0, skus: 0, out: 0, negSkus: 0, status: 'none', stockValue: 0, refillValue: 0 }
       stores.set(no, s)
     }
     return s
@@ -107,7 +119,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
   for (const r of stock) {
     const s = getStore(r.store_no)
     s.stockRaw += r.qty
-    if (r.qty > 0) s.stock += r.qty
+    if (r.qty > 0) { s.stock += r.qty; s.stockValue += r.qty * unit(r.sku) }
     if (r.qty < 0) s.negSkus++
     s.skus++
     if (r.qty <= 0) s.out++
@@ -129,7 +141,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     let p = products.get(sku)
     if (!p) {
       const m = prod.get(sku)
-      p = { sku, name: m?.name ?? sku, barcode: m?.barcode ?? null, price: m?.price ?? null, sold: 0, net: 0, stock: 0, stores: 0, out: 0, stockRaw: 0, avg: 0, daysLeft: Infinity, refill: 0, refillStores: 0, status: 'none' }
+      p = { sku, name: m?.name ?? sku, image: m?.image ?? null, unit: unit(sku), stockValue: 0, refillValue: 0, barcode: m?.barcode ?? null, price: m?.price ?? null, sold: 0, net: 0, stock: 0, stores: 0, out: 0, stockRaw: 0, avg: 0, daysLeft: Infinity, refill: 0, refillStores: 0, status: 'none' }
       products.set(sku, p)
     }
     return p
@@ -137,6 +149,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
   for (const r of stock) {
     const p = getProd(r.sku)
     p.stock += Math.max(0, r.qty)
+    p.stockValue += Math.max(0, r.qty) * p.unit
     p.stockRaw += r.qty
     p.stores++
     if (r.qty <= 0) p.out++
@@ -173,7 +186,9 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     c.refill = Math.max(0, Math.ceil(c.avg * n - have))
     c.status = statusOf(c.qty ?? 0, c.sold, c.daysLeft, c.refill)
     const p = getProd(c.sku)
-    if (c.status !== 'check') p.refill += c.refill
+    if (c.status !== 'check') { p.refill += c.refill; p.refillValue += c.refill * p.unit }
+    const st = stores.get(c.store_no)
+    if (st && st.status !== 'check') st.refillValue += c.refill * p.unit
     if (c.refill > 0 && c.status !== 'check') p.refillStores++
     // product status = its most urgent store (one empty store matters even when the chain total looks fine)
     if (c.status !== 'none' && (p.status === 'none' || PLAN_STATUS[c.status].rank < PLAN_STATUS[p.status].rank)) p.status = c.status
@@ -196,10 +211,14 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     daily.push({ date: iso, ...(byDay.get(iso) ?? { qty: 0, net: 0 }) })
   }
 
-  const storeRows = [...stores.values()].sort((a, b) => b.sold - a.sold || PLAN_STATUS[a.status].rank - PLAN_STATUS[b.status].rank)
+  // a brand is not in every store (GB sits in a few): drop stores with no sale and no stock (only 0 rows)
+  const storeRows = [...stores.values()].filter((s) => s.sold > 0 || s.stockRaw !== 0).sort((a, b) => b.sold - a.sold || PLAN_STATUS[a.status].rank - PLAN_STATUS[b.status].rank)
   const tot = storeRows.reduce(
-    (a, s) => ({ sold: a.sold + s.sold, net: a.net + s.net, stock: a.stock + s.stock, refill: a.refill + (s.status === 'check' ? 0 : s.refill) }),
-    { sold: 0, net: 0, stock: 0, refill: 0 },
+    (a, s) => ({
+      sold: a.sold + s.sold, net: a.net + s.net, stock: a.stock + s.stock, stockValue: a.stockValue + s.stockValue,
+      refill: a.refill + (s.status === 'check' ? 0 : s.refill), refillValue: a.refillValue + (s.status === 'check' ? 0 : s.refillValue),
+    }),
+    { sold: 0, net: 0, stock: 0, stockValue: 0, refill: 0, refillValue: 0 },
   )
   return {
     first, last, nDays, tot,

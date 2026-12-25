@@ -35,7 +35,16 @@ export const RETAIL_CHAINS: RetailChainInfo[] = [
     },
     brandNames: { HAPE: 'hape', TOMMEE: 'tommeetippee', GOODBA: 'gb', GB: 'gb', STOKKE: 'stokke', JADORE: 'jadore', TAF: 'taftoys' },
   },
-  { key: 'themall', label: 'The Mall', logo: '/customers/themall.svg', live: false, brandCodes: {} },
+  {
+    // The Mall (M-SIS, local exporter ~/.local/retail-feed — email OTP): reports carry the brand name
+    // ("TOMMEE TIPPEE", "taf toys™", "GOOD BABY", "HAPE", "STOKKE®"); "SKU" = The Mall GP article group
+    key: 'themall',
+    label: 'The Mall',
+    logo: '/customers/themall.svg',
+    live: true,
+    brandCodes: {},
+    brandNames: { TOMMEE: 'tommeetippee', TAF: 'taftoys', GOODBABY: 'gb', HAPE: 'hape', STOKKE: 'stokke', JADORE: 'jadore' },
+  },
   { key: 'b2s', label: 'B2S', logo: '/customers/b2s.png', live: false, brandCodes: {} },
 ]
 

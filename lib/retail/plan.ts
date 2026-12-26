@@ -321,3 +321,11 @@ export function billStats(
   // days = dates that have receipt data (less than the range when bills start later than the picked range)
   return { bills: sold.length, net, qty, perBill: net / sold.length, qtyPerBill: qty / sold.length, multi: sold.filter((b) => b.qty > 1).length, days: days.size }
 }
+
+/** VAT in what the chain pays us — we remit it, so it is not ours */
+export const RETAIL_VAT = 0.07
+
+/** Estimated profit, admin only (owner 26 Dec 2569): what the chain pays us without VAT − landed cost.
+ *  Landed cost = list price × brand average cost share from the SRP calculator ((FOB × fx + freight/DO) × (1 + import
+ *  tax) + shipping) ÷ SRP price; SRP prices include VAT like the chain's list price, and import VAT is claimed back. */
+export const estProfit = (net: number, gross: number, costPct: number) => net / (1 + RETAIL_VAT) - gross * costPct

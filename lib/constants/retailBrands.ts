@@ -3,6 +3,8 @@
 // its exporter on the Hermes VPS (/root/central_connect.py has a BRANDS/CHAIN registry too).
 // srpName = srp_brands.name (lower-cased) → brand managers see only their brands (srp_brand_access).
 
+import articles from './retailArticles.json'
+
 export type RetailChain = 'central' | 'themall' | 'b2s'
 
 export interface RetailChainInfo {
@@ -61,10 +63,15 @@ export const RETAIL_SRP_NAME: Record<string, string> = {
 export const retailChain = (key: string) => RETAIL_CHAINS.find((c) => c.key === key)
 export const isRetailChain = (key: string): key is RetailChain => RETAIL_CHAINS.some((c) => c.key === key)
 
-/** "21541-HAPE" / "21541" / "HAPE   HA" → our slug, or null */
-export function retailBrandFromCode(chain: RetailChain, code: string): string | null {
+/** chain articles known up front (The Mall group barcodes: one per brand × price step) — lib/constants/retailArticles.json */
+export const RETAIL_ARTICLES = articles.articles as { chain: RetailChain; sku: string; barcode: string; brand: string; name: string; since: string }[]
+
+/** "21541-HAPE" / "21541" / "HAPE   HA" → our slug, or null · a known article (sku) wins over the brand name */
+export function retailBrandFromCode(chain: RetailChain, code: string, sku?: string): string | null {
   const c = retailChain(chain)
   if (!c) return null
+  const art = sku ? RETAIL_ARTICLES.find((a) => a.chain === chain && a.sku === sku.trim()) : undefined
+  if (art) return art.brand
   const m = /^\s*(\d+)/.exec(code)
   if (m) return c.brandCodes[m[1]] ?? null
   const key = code.toUpperCase().replace(/[^A-Z]/g, '')

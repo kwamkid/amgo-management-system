@@ -1,0 +1,15 @@
+{
+  "_note": "Chain articles we know before they show up in the chain's reports (owner 26 Dec 2569). The Mall uses GROUP barcodes: one article per brand x price step, not per product. Matched by sku first, so J'adore never lands in Hape. Source: The Mall barcode sheet AJD01_BARCODE 09122026 (01-AGD/02-hape/2026/07-partner-plans/themall/). Also feeds scripts/retail-barcodes.mjs (01-AGD/20-accounts/store-barcodes.xlsx).",
+  "articles": [
+    { "chain": "themall", "sku": "5000053625", "barcode": "205001044236", "brand": "jadore", "name": "J'ADORE_TOYS_NORMAL", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053645", "barcode": "205001044264", "brand": "jadore", "name": "J'ADORE_TOYS_10", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053646", "barcode": "205001044265", "brand": "jadore", "name": "J'ADORE_TOYS_15", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053647", "barcode": "205001044266", "brand": "jadore", "name": "J'ADORE_TOYS_20", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053648", "barcode": "205001044267", "brand": "jadore", "name": "J'ADORE_TOYS_30", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053624", "barcode": "205001044235", "brand": "flower-monaco", "name": "FLOWERMONACO_TOYS_NORMAL", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053649", "barcode": "205001044268", "brand": "flower-monaco", "name": "FLOWERMONACO_TOYS_10", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053660", "barcode": "205001044269", "brand": "flower-monaco", "name": "FLOWERMONACO_TOYS_15", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053661", "barcode": "205001044270", "brand": "flower-monaco", "name": "FLOWERMONACO_TOYS_20", "since": "2026-12-09" },
+    { "chain": "themall", "sku": "5000053662", "barcode": "205001044271", "brand": "flower-monaco", "name": "FLOWERMONACO_TOYS_30", "since": "2026-12-09" }
+  ]
+}

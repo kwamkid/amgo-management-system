@@ -12,4 +12,4 @@ paths:
 - Refill logic lives only in lib/retail/plan.ts buildPlan; status `check` (stock < 0 in the chain's books) never gets a refill number, `stop` (ticked เลิกนำเข้า, retail_product_flags key = barcode else chain sku) never refills.
 - Cost/profit/PC (srpCostPct, pcShare) are sent by the server to admins only; never to brands. Profit = net/1.07 − gross × costPct − PC share.
 - Ranges end at the chain's newest sales date (latestSale); chains publish yesterday's sales in the morning.
-- The Mall barcodes are GROUP barcodes (one article per brand × price step NORMAL/10/15/20/30, e.g. J'adore 205001044236 for every item) — no per-product sales/stock; J'adore articles 5000053625 · 5000053645–48 (list: 01-AGD/02-hape/2026/07-partner-plans/themall/README.md).
+- The Mall barcodes are GROUP barcodes (one article per brand × price step NORMAL/10/15/20/30, e.g. J'adore 205001044236 for every item) — no per-product sales/stock; known articles = lib/constants/retailArticles.json (feed maps sku first; add new ones there) · barcode book 01-AGD/20-accounts/store-barcodes.xlsx = `node scripts/retail-barcodes.mjs`. Central = real product barcodes.

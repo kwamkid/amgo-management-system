@@ -39,7 +39,7 @@ function mapBrand(chain: RetailChain, rows: Row[]) {
   const known: (Row & { brand: string })[] = []
   let skipped = 0
   for (const r of rows) {
-    const brand = retailBrandFromCode(chain, String(r.brandCode ?? ''))
+    const brand = retailBrandFromCode(chain, String(r.brandCode ?? ''), r.sku == null ? undefined : String(r.sku))
     if (brand) known.push({ ...r, brand })
     else skipped++
   }

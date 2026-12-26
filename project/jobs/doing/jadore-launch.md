@@ -56,7 +56,7 @@ Done this session (files in `01-AGD/02-hape/media/jadore/_brand/social/`): logo 
 ## 🟣 J'adore Central 26 · influencer deck · web images — 2026-12-11…18, commits 509455d 06f5150 a3fe1e7 52b4b69 0ab084e 671a0d8 cc7dd87 1b8c873 28b4e1a
 - [x] Central plan = 26 branches (tiers 5/10/11) 509455d; New SKU form filled (Buyer 161856, Brand ID JADORE provisional, GP 37%) 06f5150 a3fe1e7 → `01-AGD/20-accounts/central/forms/2026-12-11-JADORE-New-SKU-form-filled.xlsm`; ASN/SCON applications done by owner 2026-12-12.
 - [x] Influencer deck `public/hape/influencer/jadore.html` (TH/EN, clips, platform prices ฿249 / 3PK ฿649, affiliate slide Shopee 8% preliminary) 52b4b69…28b4e1a, pushed. Later moved to the central deck engine by another chat (73fab4e).
-- [x] Web product images, all 8 models → `01-AGD/02-hape/media/jadore/<code> <name>/photos/web/` (SEO names + Thai `alt-text.csv`); notes in `02-hape/.ai/jadore.md`.
+- [x] Web product images, all 8 models → `01-AGD/02-hape/media/jadore/02-products/<code> <name>/photos/web/` (SEO names + Thai `alt-text.csv`); notes in `02-hape/.ai/jadore.md`.
 - [ ] รอคุณแอม: Shopee store link + final affiliate rate + contact channels after the J'adore Shopee store opens → update the affiliate slide in `public/hape/influencer/jadore.html` and drop the "อัตราเบื้องต้น" note.
 - [ ] รอคุณแอม: tell K. Natnaree (Central) that GIC/SCON onboarding is done, if not yet (offered to draft).
 - [ ] รอคุณแอม: update `import_distributions` (C1-hape) + Central packing sheet from 20 to 26 Central branches (~276 more pcs) — asked, no answer yet.

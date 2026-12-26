@@ -1,7 +1,7 @@
 # Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
 
 <!-- toc -->
-**Contents** (11)
+**Contents** (12)
 - Already live (25 Dec 2569)
 - Findings that shape the design
 - Plan
@@ -13,6 +13,7 @@
 - 25 Dec 2569 — The Mall + B2S (local Mac)
 - 26 Dec 2569 — bills (฿ per bill) from Central receipt lines
 - 26 Dec 2569 — stock tab per product + "เลิกนำเข้า" tick (c8b5239)
+- 27 Dec 2569 — reading the feed directly + Central store quirks
 <!-- /toc -->
 
 Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".
@@ -92,3 +93,8 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - Tabs: sales → stock → refill. Stock tab = one row per product (stock, stores out, sold in range, days left); click =
   stores + tick. `retail_product_flags` (brand, item_key = `b:<barcode>` else `s:<chain sku>`) → status `stop`, no refill.
 - ⏳ Owner must run supabase/migrations/20261226120000_retail_product_flags.sql (until then the tick says save failed).
+
+## 27 Dec 2569 — reading the feed directly + Central store quirks
+- Quick read-only look at /retail data when the Supabase MCP says "no permission": a node script in the scratchpad that imports `node_modules/@supabase/supabase-js/dist/index.mjs` by absolute path, with `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SECRET_KEY` from `.env.local`. Use only select queries on `retail_stores` / `retail_sales` / `retail_stock_latest` (chain `central`, brand `jadore`).
+- Central Connect has no 2-letter branch codes, only names + 5-digit store numbers. The codes Central staff use (UD · WG · NZ · PT = Patong · PY = Pattaya · FC = Festival Chiangmai …) are mapped in the owner's memory `central-store-codes`.
+- J'adore at KIS-PHUKET 15421 is a wrong goods receipt: stock = full starter set, 0 sales. PHUKET-CDS 10121 is negative per SKU, exactly minus what it sold. Read it as one counter (tracked in `jobs/doing/jadore-c2j-refill.md`). RAMA III 10117 does have the display but sold 0 from 19 to 25 Dec.

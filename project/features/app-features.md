@@ -3,7 +3,7 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (18)
+**Contents** (19)
 - Correct past check-in times (แก้เวลาเข้า-ออก) — since 2026-12-26
 - Website fleet: aoosite sites — since 2026-12-09
 - OCPB labels: price line, brand filter, extra staff — 2026-12-03
@@ -22,6 +22,7 @@
 - Internal forecast pages share saved settings — since 2026-12-04
 - Brand book + marketing plan pages per brand — since 2026-12-05
 - Bot memory per person (ความจำของบอท) — since 2026-12-04
+- Department store stock & sales (/retail) — since 2026-12-25
 <!-- /toc -->
 
 ---
@@ -124,3 +125,10 @@ HR/admin fix the in/out time of any past day from the attendance report (daily t
 - Every night (00:45) each person's chats with Jarvis / Friday / Edith are summarised per day (topic, outcome, open items). When someone says "ต่อเรื่องเมื่อวาน" the bot pulls that person's own summaries — never anyone else's (amgo checks the Discord id).
 - Admins read every summary at `/bot-memory` (filter by bot, person, 7/30/90 days).
 - Uses: Hermes VPS `/root/hermes_memory.py` (Claude Haiku) → `/api/bot/memory` + table `bot_memories`. Limits: kept 90 days; today's chat appears after midnight; cost/salary words and amounts are stripped.
+
+## Department store stock & sales (/retail) — since 2026-12-25
+- **What it does:** one page per chain (Central, The Mall; B2S waiting for data) × brand (or all brands): daily sales, ฿ per bill (Central), stock per product and per store, refill plan per product / per store (days left, refill for N days), GP and discounts, estimated profit (admin). A product can be ticked "เลิกนำเข้า" so it never asks for a refill.
+- **Uses:** retail_* tables fed every morning by the Hermes VPS (Central Supplier Connect Power BI exports) and by the owner's Mac (The Mall M-SIS, email OTP) · aoo product photos/prices by barcode · SRP calculator costs.
+- **Limits:** sales up to yesterday; Central bills from 26 Dec 2025; The Mall rows are GP article groups, not real SKUs, and have no bills; stock below 0 = chain has not booked the goods received.
+- **Package:** internal, not sold. Access: admin, manager, brand managers (own brands); GP for admin + own-brand managers.
+

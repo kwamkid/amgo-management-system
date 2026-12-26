@@ -51,3 +51,6 @@ Keep admin@agdragon.co.th (1 licence) as a shared sender; staff send-as through 
 
 ## 2026-12-04 — Bot chat logs into the amgo database
 Full daily chat logs now go to Dropbox `00-Hermes/chat-logs/*.md` (hermes_chatlog.py) with no retention. Idea: store the full transcript beside each `bot_memories` row (90 days), read it on /bot-memory, stop the Dropbox export; Jarvis transcripts owner-only (cost/salary). Owner (4 Dec): not needed now — bots never read those files, so no speed gain.
+
+## 2026-12-26 — More department stores on /retail (Asia Books, B-Trend …)
+- Owner wants room for other chains later. Pattern: one RETAIL_CHAINS row (lib/constants/retailBrands.ts) + an exporter posting to /api/bot/retail-feed; page needs no change. See project/knowledge/retail-feed.md.

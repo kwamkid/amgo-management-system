@@ -29,3 +29,4 @@
 - sidebar (9 Dec, a93f596 · never seen running — dev server was not allowed): open https://app.amgovenger.com/dashboard on desktop and phone → menus with › open their own panel with a back row; gear at the bottom opens settings; collapse to icon rail still works.
 - hape-c5 decks (13 Dec, ba38d3a): open https://app.amgovenger.com/hape/hotel/family-room.html on a phone (landscape) → slides fill the screen; on desktop open the strip (T) → "บันทึกเป็น PDF" in Chrome → 16:9 pages, all slides, no controls.
 - hr-edit-time (26 Dec, 418d1c3): ask หน่อย to fix one wrong checkout at https://app.amgovenger.com/reports/checkin (รายวัน → แก้เวลา) → hours in the report change; also have her pick a job function for Fah (Arisa) at /employees so schedule + pay cycle follow.
+- retail-feed (26 Dec, c8b5239): open https://app.amgovenger.com/retail → GB → สต็อก: one row per product, click one → stores + "เลิกนำเข้าแล้ว"; tick → refill tab count drops; "กลับมานำเข้า" puts it back.

@@ -1,7 +1,7 @@
 # Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
 
 <!-- toc -->
-**Contents** (9)
+**Contents** (11)
 - Already live (25 Dec 2569)
 - Findings that shape the design
 - Plan
@@ -11,6 +11,8 @@
 - B2S (OfficeMate supplier portal) — owner logged in 25 Dec 2569
 - Status 25 Dec 2569 (evening)
 - 25 Dec 2569 — The Mall + B2S (local Mac)
+- 26 Dec 2569 — bills (฿ per bill) from Central receipt lines
+- 26 Dec 2569 — stock tab per product + "เลิกนำเข้า" tick (c8b5239)
 <!-- /toc -->
 
 Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".

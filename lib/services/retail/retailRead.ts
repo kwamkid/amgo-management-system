@@ -8,7 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { BRANDS, brandLabel } from '@/lib/constants/brands'
 import { aooMcp } from '@/lib/aoo/mcp'
 import { calculateProduct, type SrpBrand, type SrpProduct } from '@/lib/services/srp/calculator'
-import { RETAIL_SRP_NAME, type RetailChain } from '@/lib/constants/retailBrands'
+import { RETAIL_CHAINS, RETAIL_SRP_NAME, type RetailChain } from '@/lib/constants/retailBrands'
 import { selectAll } from './retailFeed'
 
 export interface RetailAccess {
@@ -46,6 +46,8 @@ export interface RetailBrandData {
   /** receipt lines (bill = sale_date + store_no + ticket) — empty when the chain sends none (Central only, ~1 year back) */
   tickets: { sale_date: string; store_no: string; ticket: string; sku: string | null; qty: number; gross: number; discount: number }[]
   billing: Record<string, unknown>[] | null
+  /** newest sales date per chain (any brand) — chain tabs say "ถึง <date>", the picker stops there */
+  latestSale: Partial<Record<RetailChain, string>>
   lastRuns: { kind: string; ran_at: string; ok: boolean; note: string | null }[]
   /** admin only: brand average landed cost ÷ selling price from the SRP calculator (null = hidden / no data) */
   cost: { pct: number; products: number } | null
@@ -104,7 +106,7 @@ async function srpCostPct(sb: SupabaseClient, brand: string): Promise<RetailBran
 
 export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets] = await Promise.all([
+  const [cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest] = await Promise.all([
     seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
     selectAll<{ store_no: string; name: string }>((f, t) => sb.from('retail_stores').select('store_no, name').eq('chain', chain).range(f, t)),
@@ -126,6 +128,10 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     selectAll<RetailBrandData['tickets'][number]>((f, t) =>
       sb.from('retail_ticket_lines').select('sale_date, store_no, ticket, sku, qty, gross, discount').eq('chain', chain).eq('brand', brand).gte('sale_date', from).order('sale_date').range(f, t))
       .catch(() => [] as RetailBrandData['tickets']),
+    Promise.all(RETAIL_CHAINS.filter((c) => c.live).map(async (c) => {
+      const { data } = await sb.from('retail_sales').select('sale_date').eq('chain', c.key).order('sale_date', { ascending: false }).limit(1)
+      return [c.key, (data?.[0] as { sale_date: string } | undefined)?.sale_date] as const
+    })),
   ])
   const num = <T extends Record<string, unknown>>(rows: T[], keys: (keyof T)[]) =>
     rows.map((r) => { const o = { ...r }; for (const k of keys) (o as Record<string, unknown>)[k as string] = Number(r[k] ?? 0); return o })
@@ -143,6 +149,7 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     tickets: num(tickets, ['qty', 'gross', 'discount']),
     billing: billing ? billing.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v) && !/_no$|upc/.test(k) ? Number(v) : v]))) : null,
     lastRuns: (runs.data ?? []) as RetailBrandData['lastRuns'],
+    latestSale: Object.fromEntries(latest.filter(([, d]) => d)),
     cost,
   }
 }

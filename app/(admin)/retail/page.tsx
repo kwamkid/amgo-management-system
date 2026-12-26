@@ -36,6 +36,9 @@ export default function RetailPage() {
   const [chain, setChain] = useState<RetailChain>('central')
   const [brand, setBrand] = useState<string | null>(null)
   const [maxDay] = useState(() => new Date(Date.now() - 864e5))
+  // newest sales date per chain (from the API): dates after it are not pickable, so a picked day never shows 0
+  // only because the chain has not published it yet (owner 26 Dec 2569)
+  const [latest, setLatest] = useState<Partial<Record<RetailChain, string>>>({})
   const [range, setRange] = useState<DateRangeValue>(() => ({ since: monthStart(), until: monthEnd() }))
   const [nDays, setNDays] = useState('14')
   const [store, setStore] = useState<string | null>(null)
@@ -51,6 +54,12 @@ export default function RetailPage() {
   const brandsKey = access?.brands.join(',') ?? ''
   useEffect(() => {
     if (!userData || !live) return
+    /** remember each chain's newest sales date and pull the picked range back to it if it runs past */
+    const gotLatest = (m: Partial<Record<RetailChain, string>>) => {
+      setLatest(m)
+      const d = m[chain]
+      if (d) setRange((r) => (r && r.until > d ? { since: r.since > d ? `${d.slice(0, 8)}01` : r.since, until: d } : r))
+    }
     const from = range?.since ?? monthStart()
     const ctl = new AbortController()
     const k = `${chain}|${brand}|${from}`
@@ -62,7 +71,7 @@ export default function RetailPage() {
           if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText)
           return r.json() as Promise<Resp>
         })))
-        .then((list) => setAll(list))
+        .then((list) => { setAll(list); if (list[0]) gotLatest(list[0].latestSale) })
         .catch((e) => { if (e.name !== 'AbortError') err = e.message })
         .finally(() => { if (!ctl.signal.aborted) setDone({ key: k, error: err }) })
       return () => ctl.abort()
@@ -80,6 +89,7 @@ export default function RetailPage() {
       .then((j) => {
         if (!j) return
         setData(j)
+        gotLatest(j.latestSale)
         setAccess(j.access)
         if (!brand) setBrand(j.access.brands.length > 1 ? ALL : j.brand)
       })
@@ -91,8 +101,9 @@ export default function RetailPage() {
   const from = range?.since ?? monthStart()
   const loading = brand === ALL ? done?.key !== `${chain}|${ALL}|${from}` : done?.key !== `${chain}|${brand}|${from}` && done?.key !== `${chain}|null|${from}`
   const error = loading ? null : done?.error ?? null
-  const today = isoDaysAgo(0)
-  const until = range?.until && range.until < today ? range.until : today
+  const lastDay = latest[chain] ?? isoDaysAgo(0)
+  const until = range?.until && range.until < lastDay ? range.until : lastDay
+  const maxPick = useMemo(() => (latest[chain] ? new Date(`${latest[chain]}T00:00:00`) : maxDay), [latest, chain, maxDay])
   // the API returns sales from `from` to today → keep only the picked range (also guards against data from the previous range)
   const shown = useMemo(() => (data ? { ...data, sales: data.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) } : null), [data, from, until])
   const allShown = useMemo(() => (all ? all.map((d) => ({ ...d, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) })) : null), [all, from, until])
@@ -126,7 +137,8 @@ export default function RetailPage() {
             // eslint-disable-next-line @next/next/no-img-element -- small svg/png in public
             icon: <img src={c.logo} alt="" className="aoo-cust-logo aoo-cust-logo--tab" />,
             label: c.label,
-            count: c.live ? undefined : 'เร็ว ๆ นี้',
+            // live chain: how far its sales go ("ถึง 25 ธ.ค. 69") — owner 26 Dec 2569
+            count: c.live ? (latest[c.key] ? `ถึง ${thDate(latest[c.key] ?? null)}` : undefined) : 'เร็ว ๆ นี้',
           }))}
         />
         {!live ? (
@@ -162,7 +174,7 @@ export default function RetailPage() {
             />
             <div className="aoo-retail-filters">
               {view !== 'stock' && (
-                <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: monthEnd() })} showShortcuts maxDate={maxDay} aria-label="ช่วงวันที่" />
+                <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: monthEnd() })} showShortcuts maxDate={maxPick} aria-label="ช่วงวันที่" />
               )}
               <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า: ชื่อ รหัส บาร์โค้ด" prefix={<Search size={16} />} />

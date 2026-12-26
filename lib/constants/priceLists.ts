@@ -221,7 +221,7 @@ export const PRICE_LISTS: PriceListLink[] = [
   {
     brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก",
-    description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ ให้ห้างกรอกยืนยันได้',
+    description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ พร้อมไฟล์ Excel ให้ห้างลงทะเบียนสินค้าครบทุกรายการ',
     customers: ['central'],
     audience: 'Central · 26 สาขา',
     href: '/p/hape/central/jadore-plan',
@@ -240,7 +240,7 @@ export const PRICE_LISTS: PriceListLink[] = [
   {
     brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก",
-    description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ ให้ห้างกรอกยืนยันได้',
+    description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ พร้อมไฟล์ Excel ให้ห้างลงทะเบียนสินค้าครบทุกรายการ',
     customers: ['b2s'],
     audience: 'B2S · 20 สาขา',
     href: '/p/hape/b2s/jadore-plan',

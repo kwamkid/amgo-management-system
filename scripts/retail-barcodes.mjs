@@ -5,6 +5,7 @@
 // Read-only on the DB (service key from .env.local). Re-run after new articles or products appear.
 import fs from 'node:fs'
 import ExcelJS from 'exceljs'
+import { articleStep as step } from '../lib/retail/barcodes.mjs'
 
 const OUT_DEFAULT = '/Users/ampstark/Dropbox/99.1-CoWork-Project/01-AGD/20-accounts/store-barcodes.xlsx'
 const out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : OUT_DEFAULT
@@ -26,18 +27,6 @@ async function all(q) {
 const LABEL = { gb: 'GB', hape: 'Hape', jadore: "J'adore", 'flower-monaco': 'Flower Monaco', stokke: 'Stokke', taftoys: 'Taf Toys', tommeetippee: 'Tommee Tippee' }
 const products = await all('retail_products?select=chain,brand,sku,barcode,name,model,color,size,price&order=chain,brand,sku')
 const known = JSON.parse(fs.readFileSync('lib/constants/retailArticles.json', 'utf8')).articles
-
-/** price step of a The Mall article name: _NOR / _N / _NORMAL = ปกติ · _10 / _10% = ลด 10% · _P110 = promotion code */
-const step = (name) => {
-  const n = String(name ?? '').toUpperCase()
-  if (/(_N|_NOR|_NORMAL|0NORMAL|EQUIPMENT_N)$/.test(n) || /_NORMAL/.test(n)) return 'ราคาปกติ'
-  const d = /_(\d{2})%?$/.exec(n)
-  if (d) return `ลด ${d[1]}%`
-  // _P110 / _P140-50 / _SPECIAL_P1 = The Mall promotion codes, meaning not published → show the code as is
-  const p = /_(?:SPECIAL_)?(P\d+(?:-\d+)?)$/.exec(n)
-  if (p) return `โปร ${p[1]}${/SPECIAL/.test(n) ? ' (พิเศษ)' : ''}`
-  return ''
-}
 
 const mall = new Map()
 for (const p of products.filter((x) => x.chain === 'themall')) mall.set(p.sku, { brand: p.brand, sku: p.sku, barcode: p.barcode, name: p.name, seen: 'มี' , since: '' })

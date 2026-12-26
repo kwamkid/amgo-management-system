@@ -17,9 +17,10 @@ import { billStats, buildPlan, estProfit, flagKey, pcCost, matchProduct, PLAN_ST
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
 import { baht, isoDaysAgo, n0, n1, pct, thDate } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
+import BarcodeView from './BarcodeView'
 
 type Resp = RetailBrandData & { access: RetailAccess; from: string }
-type View = 'plan' | 'products' | 'sales' | 'stock' | 'gp'
+type View = 'plan' | 'products' | 'sales' | 'stock' | 'gp' | 'barcodes'
 
 /** brand tab value for the all-brands overview (owner 26 Dec 2569) */
 const ALL = 'all'
@@ -177,17 +178,23 @@ export default function RetailPage() {
                 { value: 'stock', label: 'สต็อก' },
                 { value: 'plan', label: 'เติมสต็อก' },
                 ...(access?.gpBrands.length ? [{ value: 'gp', label: 'GP และส่วนลด' }] : []),
+                { value: 'barcodes', label: 'บาร์โค้ด' },
               ] : [
                 { value: 'sales', label: 'ยอดขาย' },
                 { value: 'stock', label: 'สต็อก' },
                 { value: 'products', label: 'เติมรายสินค้า', count: plan ? plan.products.filter((p) => p.status === 'urgent' || p.status === 'refill').length || undefined : undefined },
                 { value: 'plan', label: 'เติมรายสาขา', count: plan ? plan.count('urgent') + plan.count('refill') || undefined : undefined },
                 ...(seeGp ? [{ value: 'gp', label: 'GP และส่วนลด' }] : []),
+                { value: 'barcodes', label: 'บาร์โค้ด' },
               ]}
             />
             <div className="aoo-retail-filters">
-              <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: monthEnd() })} showShortcuts maxDate={maxPick} aria-label="ช่วงวันที่" />
-              <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
+              {view !== 'barcodes' && (
+                <>
+                  <DateRangePicker value={range} onChange={(v) => setRange(v ?? { since: monthStart(), until: monthEnd() })} showShortcuts maxDate={maxPick} aria-label="ช่วงวันที่" />
+                  <SelectMenu value={store} options={storeOptions} onChange={setStore} placeholder="ทุกสาขา" clearable="ทุกสาขา" ariaLabel="สาขา" />
+                </>
+              )}
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาสินค้า: ชื่อ รหัส บาร์โค้ด" prefix={<Search size={16} />} />
               {(view === 'products' || view === 'plan') && (
                 <SelectMenu value={nDays} options={NDAYS} onChange={(v) => setNDays(v ?? '14')} ariaLabel="เติมให้พอกี่วัน" />
@@ -195,7 +202,9 @@ export default function RetailPage() {
             </div>
             {error && <EmptyState icon={<AlertTriangle />} title="โหลดข้อมูลไม่สำเร็จ" body={error} />}
             {flagError && <p className="rounded-xl bg-gray-50 p-3 text-sm">⚠️ {flagError}</p>}
-            {isAll ? (
+            {view === 'barcodes' ? (
+              loading ? <Reloading /> : (isAll ? allShown : shown) ? <BarcodeView chain={chain} list={(isAll ? allShown : shown ? [shown] : []) ?? []} q={q} showBrand={isAll} /> : null
+            ) : isAll ? (
               loading ? (all ? <Reloading /> : <TechLoader />) : allShown ? (
                 <RetailOverview list={allShown} view={view === 'products' ? 'plan' : view} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onPick={(b) => pickBrand(b)} />
               ) : null

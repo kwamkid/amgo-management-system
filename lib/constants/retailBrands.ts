@@ -16,6 +16,8 @@ export interface RetailChainInfo {
   brandCodes: Record<string, string>
   /** some chain reports carry a brand name/id instead of the code ("HAPE   HA", "TOMMEETI") — prefix → slug */
   brandNames?: Record<string, string>
+  /** product = real barcode per item (Central) · group = one barcode per brand × price step (The Mall) */
+  barcodes?: 'product' | 'group'
 }
 
 export const RETAIL_CHAINS: RetailChainInfo[] = [
@@ -24,6 +26,7 @@ export const RETAIL_CHAINS: RetailChainInfo[] = [
     label: 'Central',
     logo: '/customers/central.svg',
     live: true,
+    barcodes: 'product',
     brandCodes: {
       '17035': 'tommeetippee',
       '20242': 'gb',
@@ -44,6 +47,7 @@ export const RETAIL_CHAINS: RetailChainInfo[] = [
     label: 'The Mall',
     logo: '/customers/themall.svg',
     live: true,
+    barcodes: 'group',
     brandCodes: {},
     brandNames: { TOMMEE: 'tommeetippee', TAF: 'taftoys', GOODBABY: 'gb', HAPE: 'hape', STOKKE: 'stokke', JADORE: 'jadore' },
   },

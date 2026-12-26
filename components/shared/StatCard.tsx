@@ -85,7 +85,8 @@ export function StatGrid({
     2: 'sm:grid-cols-2',
     3: 'sm:grid-cols-2 lg:grid-cols-3',
     4: 'sm:grid-cols-2 lg:grid-cols-4',
-    5: 'sm:grid-cols-2 lg:grid-cols-5',
+    // 5 across only from xl: at lg the sidebar leaves ~800px and 5 cards cut their labels (retail, 26 Dec 2569)
+    5: 'sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5',
   }
   return (
     <div className={`aoo-stat-grid mb-6 grid grid-cols-1 gap-3 ${map[cols]}`} data-compact={compact || undefined}>

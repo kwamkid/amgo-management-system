@@ -50,6 +50,7 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
 function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store: string | null; q: string; from: string; until: string; onPick: (b: string) => void }) {
   // bills across brands: lines of every brand together, so a bill with two of our brands counts once
   const prod = new Map(lines.flatMap((l) => l.data.products.map((p) => [p.sku, p] as const)))
+  const billDays = new Set(lines.flatMap((l) => l.plan.daily.filter((d) => d.qty !== 0 || d.net !== 0).map((d) => d.date))).size
   const bill = billStats(lines.flatMap((l) => l.data.tickets ?? []), from, until, { store, q }, prod)
   const billOf = (l: Line) => billStats(l.data.tickets ?? [], from, until, { store, q }, prod)
   const net = lines.reduce((a, l) => a + l.plan.tot.net, 0)
@@ -90,7 +91,7 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
       <StatGrid cols={bill ? 5 : 4}>
         <StatCard variant="soft" label="ยอดขายสุทธิ" value={baht(net)} icon={ShoppingBag} tone="success" hint={`${lines.length} แบรนด์`} />
         <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`${bill ? `${n0(bill.bills)} บิล · ` : ''}เฉลี่ยชิ้นละ ${sold ? baht(net / sold) : '-'}`} />
-        {bill && <StatCard variant="soft" label="ยอดต่อบิล" value={baht(bill.perBill)} icon={Wallet} tone="danger" hint={`${n1(bill.qtyPerBill)} ชิ้นต่อบิล · ซื้อหลายชิ้น ${pct(bill.multi, bill.bills)}`} />}
+        {bill && <StatCard variant="soft" label="ยอดต่อบิล" value={baht(bill.perBill)} icon={Wallet} tone="danger" hint={bill.days < billDays ? `${n1(bill.qtyPerBill)} ชิ้น/บิล · มีข้อมูลบิล ${bill.days} วัน` : `${n1(bill.qtyPerBill)} ชิ้น/บิล · หลายชิ้น ${pct(bill.multi, bill.bills)}`} />}
         <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(storeRows.length)} unit="สาขา" icon={Store} tone="grape" hint={storeRows[0] ? `ขายดีสุด ${storeRows[0].name}` : 'ยังไม่มียอดขาย'} />
         <StatCard variant="soft" label="แบรนด์ขายดี" value={byBrand[0]?.plan.tot.net ? baht(byBrand[0].plan.tot.net) : '-'} icon={PackageSearch} tone="warning" hint={byBrand[0]?.plan.tot.net ? brandLabel(byBrand[0].brand) : 'ยังไม่มียอดขาย'} />
       </StatGrid>

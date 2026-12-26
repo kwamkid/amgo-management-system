@@ -210,6 +210,8 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until }: { 
   const top = plan.products.filter((p) => p.net > 0).sort((a, b) => b.net - a.net)[0]
   const outCells = plan.stockRows.filter((r) => r.qty === 0).length
   const negCells = plan.stockRows.filter((r) => r.qty < 0).length
+  // days with sales vs days with receipt data → say when ฿/bill covers only part of the range
+  const billDays = plan.daily.filter((d) => d.qty !== 0 || d.net !== 0).length
   const bill = useMemo(() => billStats(data.tickets ?? [], from, until, { store, q }, new Map(data.products.map((p) => [p.sku, p]))), [data, from, until, store, q])
   return (
     <>
@@ -219,7 +221,7 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until }: { 
           <StatGrid cols={bill ? 5 : 4}>
             <StatCard variant="soft" label="ยอดขายสุทธิ" value={baht(plan.tot.net)} icon={ShoppingBag} tone="success" hint={`เฉลี่ยวันละ ${baht(plan.tot.net / plan.nDays)}`} />
             <StatCard variant="soft" label="จำนวนที่ขาย" value={n0(plan.tot.sold)} unit="ชิ้น" icon={Boxes} tone="sky" hint={`${bill ? `${n0(bill.bills)} บิล · ` : ''}เฉลี่ยชิ้นละ ${plan.tot.sold ? baht(plan.tot.net / plan.tot.sold) : '-'}`} />
-            {bill && <StatCard variant="soft" label="ยอดต่อบิล" value={baht(bill.perBill)} icon={Wallet} tone="danger" hint={`${n1(bill.qtyPerBill)} ชิ้นต่อบิล · ซื้อหลายชิ้น ${pct(bill.multi, bill.bills)}`} />}
+            {bill && <StatCard variant="soft" label="ยอดต่อบิล" value={baht(bill.perBill)} icon={Wallet} tone="danger" hint={bill.days < billDays ? `${n1(bill.qtyPerBill)} ชิ้น/บิล · มีข้อมูลบิล ${bill.days} วัน` : `${n1(bill.qtyPerBill)} ชิ้น/บิล · หลายชิ้น ${pct(bill.multi, bill.bills)}`} />}
             <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(plan.stores.filter((s) => s.sold > 0).length)} unit="สาขา" icon={Store} tone="grape" hint={plan.stores[0]?.net > 0 ? `ขายดีสุด ${plan.stores[0].name}` : 'ยังไม่มียอดขาย'} />
             <StatCard variant="soft" label="สินค้าขายดี" value={top ? baht(top.net) : '-'} icon={PackageSearch} tone="warning" hint={top ? top.name : 'ยังไม่มียอดขาย'} />
           </StatGrid>

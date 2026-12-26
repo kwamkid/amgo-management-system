@@ -4,13 +4,14 @@
 // Click a brand row → that brand's own tab on the same view. GP rows only for brands the viewer may see GP of
 // (the API sends billing = null otherwise); estimated profit only when the API sent `cost` (admin).
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AlertTriangle, Boxes, PackageSearch, ShoppingBag, Store, Wallet } from 'lucide-react'
-import { DataGrid, EmptyState, type DataGridColumn } from '@/components/aoo'
+import { DataGrid, EmptyState, Pill, type DataGridColumn } from '@/components/aoo'
 import { BarList, SectionCard, StatCard, StatGrid, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
-import { billStats, buildPlan, estProfit, pcCost, matchProduct, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
+import { billStats, buildPlan, estProfit, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
+import { FilterChips, StorePickList, storeTotals, type StoreTotal } from './parts'
 import { baht, n0, n1, pct, thDate } from '@/lib/retail/format'
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
 
@@ -25,7 +26,7 @@ const brandCell = (b: string) => (
   </span>
 )
 
-export default function RetailOverview({ list, view, store, q, nDays, from, until, onPick }: {
+export default function RetailOverview({ list, view, store, q, nDays, from, until, onPick, focus, onFocus }: {
   list: RetailBrandData[]
   view: OverviewView
   store: string | null
@@ -34,6 +35,9 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
   from: string
   until: string
   onPick: (brand: string) => void
+  /** store picked in the refill tab → its all-brands picking list */
+  focus: string | null
+  onFocus: (storeNo: string) => void
 }) {
   const lines: Line[] = useMemo(
     () => list.map((d) => ({ brand: d.brand, data: d, plan: buildPlan(d, from, until, nDays, { store, q }) }))
@@ -42,7 +46,8 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
   )
   if (!lines.length) return <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูล" body="ระบบดึงข้อมูลทุกเช้า 7:30" />
   if (view === 'sales') return <Sales lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
-  if (view === 'plan') return <Refill lines={lines} nDays={nDays} onPick={onPick} />
+  if (view === 'plan' && focus) return <StorePickList storeNo={focus} lines={lines} nDays={nDays} />
+  if (view === 'plan') return <Refill lines={lines} nDays={nDays} onPick={onPick} onFocus={onFocus} />
   if (view === 'stock') return <Stock lines={lines} onPick={onPick} />
   return <Gp lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
 }
@@ -108,7 +113,9 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
   )
 }
 
-function Refill({ lines, nDays, onPick }: { lines: Line[]; nDays: number; onPick: (b: string) => void }) {
+function Refill({ lines, nDays, onPick, onFocus }: { lines: Line[]; nDays: number; onPick: (b: string) => void; onFocus: (storeNo: string) => void }) {
+  // per store across brands = the picking list view (owner 26 Dec 2569) · per brand = the old summary
+  const [by, setBy] = useState<'store' | 'brand'>('store')
   const sum = (f: (l: Line) => number) => lines.reduce((a, l) => a + f(l), 0)
   const urgent = lines.map((l) => ({ brand: l.brand, stores: l.plan.stores.filter((s) => s.status === 'urgent') })).filter((x) => x.stores.length)
   const rows = [...lines].sort((a, b) => b.plan.tot.refillValue - a.plan.tot.refillValue)
@@ -133,12 +140,31 @@ function Refill({ lines, nDays, onPick }: { lines: Line[]; nDays: number; onPick
           {urgent.map((x) => <p key={x.brand}>🚨 {brandLabel(x.brand)}: <b>{x.stores.map((s) => s.name).join(', ')}</b></p>)}
         </div>
       )}
-      <SectionCard flush title="ต้องเติมแยกแบรนด์" description="นับเป็นสาขา · กดแบรนด์เพื่อดูว่าต้องเติมสินค้าอะไร สาขาไหน">
-        <DataGrid storageKey="retail-all-refill" columns={cols} data={rows} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} />
+      <SectionCard
+        flush
+        title={by === 'store' ? 'ต้องเติมแยกสาขา (ทุกแบรนด์)' : 'ต้องเติมแยกแบรนด์'}
+        description={by === 'store' ? 'กดที่สาขาเพื่อเปิดใบจัดของรวมทุกแบรนด์' : 'นับเป็นสาขา · กดแบรนด์เพื่อดูว่าต้องเติมสินค้าอะไร สาขาไหน'}
+      >
+        <FilterChips value={by} onChange={setBy} items={[['store', 'แยกสาขา'], ['brand', 'แยกแบรนด์']]} />
+        {by === 'store' ? (
+          <DataGrid storageKey="retail-all-refill-stores" columns={storeCols(nDays)} data={storeTotals(lines)} getRowId={(t) => t.store_no} onRowClick={(t) => onFocus(t.store_no)} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+        ) : (
+          <DataGrid storageKey="retail-all-refill" columns={cols} data={rows} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} />
+        )}
       </SectionCard>
     </>
   )
 }
+
+const storeCols = (nDays: number): DataGridColumn<StoreTotal>[] => [
+  { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (t) => <span>{t.name} <span className="text-xs text-[var(--fg-3)]">{t.store_no}</span></span>, sortValue: (t) => t.name },
+  { key: 'brands', label: 'แบรนด์ที่ต้องเติม', render: (t) => (t.brands.length ? <span className="aoo-chips">{t.brands.map((b) => <BrandLogo key={b} brand={b} />)}</span> : '-'), sortValue: (t) => t.brands.length },
+  { key: 'items', label: 'รายการ', align: 'right', render: (t) => (t.items ? <b>{n0(t.items)}</b> : '-'), sortValue: (t) => t.items },
+  { key: 'pcs', label: `ชิ้น (พอ ${nDays} วัน)`, align: 'right', render: (t) => (t.pcs ? n0(t.pcs) : '-'), sortValue: (t) => t.pcs },
+  { key: 'value', label: 'มูลค่าราคาป้าย', align: 'right', render: (t) => (t.value ? baht(t.value) : '-'), sortValue: (t) => t.value },
+  { key: 'check', label: 'เช็กการรับของ', hideMobile: true, render: (t) => (t.check.length ? <span className="aoo-chips">{t.check.map((b) => <BrandLogo key={b} brand={b} />)}</span> : '-'), sortValue: (t) => t.check.length },
+  { key: 'status', label: 'สถานะ', render: (t) => <Pill tone={PLAN_STATUS[t.status].tone}>{PLAN_STATUS[t.status].label}</Pill>, sortValue: (t) => PLAN_STATUS[t.status].rank },
+]
 
 function Stock({ lines, onPick }: { lines: Line[]; onPick: (b: string) => void }) {
   const out = (l: Line) => l.plan.stockRows.filter((r) => r.qty === 0).length

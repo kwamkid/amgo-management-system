@@ -2531,6 +2531,15 @@ button:disabled,
 .aoo-thumb { width: 44px; height: 44px; flex: none; border-radius: var(--r-md); border: 1px solid var(--border-1); background: #fff; object-fit: contain; }
 .aoo-thumb--empty { display: inline-flex; align-items: center; justify-content: center; color: var(--fg-3); background: var(--bg-sunken); }
 .aoo-thumb-row { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
+/* Breadcrumb (components/shared, 26 Dec 2569): back button + clickable steps, last step = current, bold */
+.aoo-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--fs-caption); color: var(--fg-3); }
+.aoo-breadcrumb__back { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: var(--r-md); border: 1px solid var(--border-1); background: var(--bg-surface); color: var(--fg-2); }
+.aoo-breadcrumb__back:hover { color: var(--fg-1); filter: brightness(.97); }
+.aoo-breadcrumb__item { display: inline-flex; align-items: center; gap: var(--s-1); color: inherit; }
+button.aoo-breadcrumb__item { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--border-1); }
+button.aoo-breadcrumb__item:hover { color: var(--accent); }
+.aoo-breadcrumb__item[aria-current="page"] { color: var(--fg-1); font-weight: 600; }
+.aoo-breadcrumb__sep { color: var(--fg-4); flex: none; }
 .aoo-retail-filters { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .aoo-mcard__title { font-size: var(--fs-h4); font-weight: 600; color: var(--fg-1); line-height: 1.35; }
 .aoo-mcard__audience { font-size: var(--fs-caption); color: var(--fg-3); }

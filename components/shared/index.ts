@@ -6,6 +6,8 @@
 // เรียกทีเดียว: import { PageHeader, StatCard, StatGrid, DataTable } from '@/components/shared'
 
 export { default as PageHeader } from './PageHeader'
+export { default as Breadcrumb } from './Breadcrumb'
+export type { Crumb } from './Breadcrumb'
 export { StatCard, StatGrid } from './StatCard'
 export type { StatTone } from './StatCard'
 export { default as StatusBadge, statusLabel, statusTone } from './StatusBadge'

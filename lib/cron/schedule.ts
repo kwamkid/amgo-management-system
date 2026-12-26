@@ -58,6 +58,8 @@ export const CRON_JOBS: CronJob[] = [
   // แผนการตลาด — ยอดขาย aoo + โพสต์ + ผู้ติดตาม/reach 7 วันล่าสุด → marketing_metric_daily
   // 06:30 = หลัง aoosocial เก็บ snapshot ของเมื่อวาน (06:00)
   { key: 'marketing-sales', label: 'ดึงยอดขาย aoo เข้าแผนการตลาด', group: 'data', when: { daily: '06:30', until: '12:00' }, run: { http: '/api/cron/marketing-sales' } },
+  // ห้าง: push แจ้งเตือนสต็อก (หมด·ยังขายได้ + ใกล้หมด) — หลัง Central ฟีด 07:30 · ลงคิวห้างละงาน
+  { key: 'retail-alerts', label: 'แจ้งเตือนสต็อกห้าง (push)', group: 'data', when: { daily: '08:00', until: '12:00' }, run: { http: '/api/cron/retail-alerts' } },
   // SEO
   { key: 'seo-daily', label: 'SEO รายวัน: GSC + อันดับ + AEO + Bing', group: 'data', when: { daily: '04:00', until: '08:00' }, run: { http: '/api/cron/seo/gsc-daily' } },
 ]

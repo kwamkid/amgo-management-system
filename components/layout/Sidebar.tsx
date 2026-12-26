@@ -71,6 +71,10 @@ import {
   ArrowLeft,
   ChevronRight,
   Warehouse,
+  BellRing,
+  Package,
+  Percent,
+  Barcode,
 } from 'lucide-react'
 import { UserData } from '@/hooks/useAuth'
 import type { StatTone } from '@/components/shared'
@@ -82,6 +86,7 @@ type SetKey =
   | 'leaves'
   | 'expenses'
   | 'delivery'
+  | 'retail'
   | 'websites'
   | 'reports'
   | 'settings'
@@ -182,6 +187,25 @@ const navSets: Record<SetKey, NavSet> = {
         items: [
           { label: 'ใบเบิกของฉัน', href: '/expenses', icon: icon(Receipt) },
           { label: 'อนุมัติ / โอนจ่าย', href: '/expenses/manage', icon: icon(Wallet), roles: ['hr', 'admin', 'finance'] },
+        ],
+      },
+    ],
+  },
+  retail: {
+    // สต็อกที่ห้าง (owner 26 Dec 2569): views as a set instead of tab rows · one shell (app/(admin)/retail/layout.tsx)
+    title: 'ห้างสรรพสินค้า',
+    icon: icon(Warehouse),
+    roles: ['admin', 'manager', 'srp'],
+    blocks: [
+      {
+        items: [
+          { label: 'แจ้งเตือน', href: '/retail', icon: icon(BellRing) },
+          { label: 'ยอดขาย', href: '/retail/sales', icon: icon(TrendingUp) },
+          { label: 'สต็อก', href: '/retail/stock', icon: icon(Package) },
+          { label: 'เติมของ', href: '/retail/refill', icon: icon(Truck) },
+          // GP = admin + brand managers of their own brands (the page says so when a brand is not theirs)
+          { label: 'GP และส่วนลด', href: '/retail/gp', icon: icon(Percent), roles: ['admin', 'manager'] },
+          { label: 'บาร์โค้ด', href: '/retail/barcodes', icon: icon(Barcode) },
         ],
       },
     ],
@@ -315,7 +339,7 @@ const navSections: NavSection[] = [
       { label: 'แผนการตลาด', href: '/marketing', icon: icon(Megaphone), tone: 'pink', roles: ['admin', 'srp'] },
       // สื่อการขาย: ใบราคา · แคตตาล็อก · Presentation · แผน รวมที่เดียว (2 ธ.ค. 69 · ขยาย 14 ธ.ค. 69)
       // สต็อก + ยอดขายที่ห้าง (Central · The Mall · B2S) ทุกแบรนด์ — ข้อมูลจาก Hermes VPS ทุกเช้า (25 ธ.ค. 69)
-      { label: 'สต็อกที่ห้าง', href: '/retail', icon: icon(Warehouse), tone: 'success', roles: ['admin', 'manager', 'srp'] },
+      { label: 'ห้างสรรพสินค้า', set: 'retail', icon: icon(Warehouse), tone: 'success', roles: ['admin', 'manager', 'srp'] },
       { label: 'สื่อการขาย', href: '/materials', icon: icon(FolderOpen), tone: 'grape', roles: ['admin', 'manager', 'srp'] },
       // แผนสั่งของนำเข้าตามตู้ — ต้องมีชื่อใน import_access
       { label: 'แพลนสั่งของ', href: '/import', icon: icon(Ship), tone: 'sky', roles: ['import'] },

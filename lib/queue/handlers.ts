@@ -16,10 +16,15 @@ import { VOICE_HANDLERS } from '@/lib/voice/pipeline'
 import { AOO_SALES_KIND, runAooSalesJob } from '@/lib/marketing/aooSales'
 import { SOCIAL_POSTS_KIND, syncBrandPosts } from '@/lib/marketing/socialPosts'
 import { SOCIAL_INSIGHTS_KIND, syncBrandInsights } from '@/lib/marketing/socialInsights'
+import { RETAIL_ALERTS_KIND, sendRetailAlerts } from '@/lib/services/retail/retailAlerts'
+import type { RetailChain } from '@/lib/constants/retailBrands'
 
 const p = <T,>(job: QueueJob, key: string) => job.payload[key] as T
 
 export const QUEUE_HANDLERS: Record<string, QueueHandler> = {
+  /** morning stock-alert push for one chain (lib/services/retail/retailAlerts.ts) */
+  [RETAIL_ALERTS_KIND]: async (sb, job) => ({ result: await sendRetailAlerts(sb, p<RetailChain>(job, 'chain')) }),
+
   /** ดึง Search Console 1 เว็บ (ช่วงล่าสุด + backfill ต่อเท่าที่ทัน) */
   'seo.gsc': async (sb, job) => {
     const r = await syncGsc(sb, { siteId: p<string>(job, 'siteId'), budgetMs: 35_000 })

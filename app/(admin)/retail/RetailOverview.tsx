@@ -142,14 +142,14 @@ function Refill({ lines, nDays, onPick, onFocus }: { lines: Line[]; nDays: numbe
       )}
       <SectionCard
         flush
-        title={by === 'store' ? 'ต้องเติมแยกสาขา (ทุกแบรนด์)' : 'ต้องเติมแยกแบรนด์'}
-        description={by === 'store' ? 'กดที่สาขาเพื่อเปิดใบจัดของรวมทุกแบรนด์' : 'นับเป็นสาขา · กดแบรนด์เพื่อดูว่าต้องเติมสินค้าอะไร สาขาไหน'}
+        title={by === 'store' ? 'ต้องเติมรายสาขา (รวมทุกแบรนด์)' : 'ต้องเติมรายแบรนด์'}
+        description={by === 'store' ? 'กดที่สาขาเพื่อเปิดใบจัดของรวมทุกแบรนด์' : 'แต่ละแบรนด์ต้องเติมรวมเท่าไร และกี่สาขา · กดแบรนด์เพื่อเข้าไปดูของแบรนด์นั้น'}
+        actions={<FilterChips inline value={by} onChange={setBy} items={[['store', 'รายสาขา'], ['brand', 'รายแบรนด์']]} />}
       >
-        <FilterChips value={by} onChange={setBy} items={[['store', 'แยกสาขา'], ['brand', 'แยกแบรนด์']]} />
         {by === 'store' ? (
-          <DataGrid storageKey="retail-all-refill-stores" columns={storeCols(nDays)} data={storeTotals(lines)} getRowId={(t) => t.store_no} onRowClick={(t) => onFocus(t.store_no)} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+          <DataGrid key="stores" storageKey="retail-all-refill-stores" columns={storeCols(nDays)} data={storeTotals(lines)} getRowId={(t) => t.store_no} onRowClick={(t) => onFocus(t.store_no)} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
         ) : (
-          <DataGrid storageKey="retail-all-refill" columns={cols} data={rows} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} />
+          <DataGrid key="brands" storageKey="retail-all-refill" columns={cols} data={rows} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} />
         )}
       </SectionCard>
     </>

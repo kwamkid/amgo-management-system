@@ -2726,6 +2726,11 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   border: 2px dashed var(--accent); color: var(--accent); background: var(--bg-surface);
 }
 
+/* SectionCard head (components/shared): title 18 + controls on the right, description readable (owner 26 Dec 2569: "ขยายฟอนต์") */
+.aoo-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.aoo-card-title { font-size: var(--fs-h4); font-weight: 600; color: var(--fg-1); min-width: 0; flex: 1 1 auto; }
+.aoo-card-actions { display: flex; align-items: center; gap: var(--s-2); flex: none; }
+.aoo-card-desc { font-size: var(--fs-caption); color: var(--fg-3); }
 /* ชิปกดเลือก (รออะไร · +วัน) — กดซ้ำได้ ไม่ใช่ segmented เพราะมี "พิมพ์เอง" */
 .aoo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .aoo-chip {
@@ -2739,6 +2744,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-chip[aria-pressed="true"]:hover:not(:disabled) { filter: brightness(0.95); }
 .aoo-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--fg-on-brand); font-weight: 600; }
 .aoo-chip:disabled { opacity: .5; cursor: not-allowed; }
+.aoo-chips--sm .aoo-chip { padding: 4px 10px; }
 
 /* การ์ดเลือก 1 ตัวมีไอคอน/โลโก้ (<ChoiceTiles>) — ตัวที่เลือก = กรอบแบรนด์ + พื้นอ่อน ตัวหนังสือไม่เปลี่ยนสี */
 .aoo-tiles { display: grid; gap: 8px; grid-template-columns: repeat(var(--tiles-cols-sm, 2), minmax(0, 1fr)); }

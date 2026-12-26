@@ -28,9 +28,10 @@ export const productCell = (p: { name: string; sku: string; image: string | null
 )
 
 /** chip row: pick-one filter with counts */
-export function FilterChips<K extends string>({ value, onChange, items }: { value: K; onChange: (k: K) => void; items: [K, string, number?][] }) {
+export function FilterChips<K extends string>({ value, onChange, items, inline }: { value: K; onChange: (k: K) => void; items: [K, string, number?][]; inline?: boolean }) {
+  // inline = small toggle in a SectionCard title row (actions)
   return (
-    <div className="aoo-chips mb-3">
+    <div className={inline ? 'aoo-chips aoo-chips--sm' : 'aoo-chips mb-3'}>
       {items.map(([k, l, n]) => (
         <button key={k} type="button" className="aoo-chip" aria-pressed={value === k} onClick={() => onChange(k)}>{l}{n != null ? ` ${n0(n)}` : ''}</button>
       ))}

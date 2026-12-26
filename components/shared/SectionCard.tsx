@@ -12,6 +12,7 @@ export default function SectionCard({
   className = '',
   flushMobile = false,
   flush = false,
+  actions,
 }: {
   /** หัวข้อของกล่อง (ไม่ใส่ = ไม่มีแถวหัว) */
   title?: ReactNode
@@ -25,6 +26,8 @@ export default function SectionCard({
   /** No frame at any width: heading + content sit on the page. Use when the content (a DataGrid) already
    *  has its own frame and header band, so desktop does not show a frame inside a frame (owner 25 Dec 2569). */
   flush?: boolean
+  /** small controls on the right of the title row (view toggle, button) — owner 26 Dec 2569 */
+  actions?: ReactNode
 }) {
   const frame = flush
     ? ''
@@ -35,10 +38,13 @@ export default function SectionCard({
     <section className={`${frame} ${className}`}>
       {/* เป็น div ไม่ใช่ p — หลายหน้าส่งแถวหัวข้อที่มีปุ่ม/ป้ายเข้ามา ถ้าเป็น p
           แล้วมี div ซ้อนข้างในจะเป็น HTML ที่ไม่ถูกต้อง (React ฟ้อง hydration error) */}
-      {title && (
-        <div className={`font-semibold text-gray-700 ${description ? 'mb-1' : 'mb-3'}`}>{title}</div>
+      {(title || actions) && (
+        <div className={`aoo-card-head ${description ? 'mb-1' : 'mb-3'}`}>
+          {title && <div className="aoo-card-title">{title}</div>}
+          {actions && <div className="aoo-card-actions">{actions}</div>}
+        </div>
       )}
-      {description && <p className="mb-3 text-xs text-gray-400">{description}</p>}
+      {description && <p className="aoo-card-desc mb-3">{description}</p>}
       {children}
     </section>
   )

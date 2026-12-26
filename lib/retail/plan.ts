@@ -5,7 +5,7 @@
 // status: check (negative) · none (no sales) · urgent (< 3 days) · refill (> 0) · ok
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
 
-export type PlanStatus = 'urgent' | 'refill' | 'check' | 'ok' | 'none'
+export type PlanStatus = 'urgent' | 'refill' | 'check' | 'ok' | 'none' | 'stop'
 
 export const PLAN_STATUS: Record<PlanStatus, { label: string; tone: 'danger' | 'warning' | 'grape' | 'success' | 'neutral'; rank: number }> = {
   urgent: { label: 'เติมด่วน', tone: 'danger', rank: 0 },
@@ -13,6 +13,14 @@ export const PLAN_STATUS: Record<PlanStatus, { label: string; tone: 'danger' | '
   check: { label: 'เช็กการรับของ', tone: 'grape', rank: 2 },
   ok: { label: 'พอขาย', tone: 'success', rank: 3 },
   none: { label: 'ยังไม่มีขาย', tone: 'neutral', rank: 4 },
+  /** ticked "we no longer import it" (owner 26 Dec 2569) — never asks for a refill */
+  stop: { label: 'เลิกนำเข้า', tone: 'neutral', rank: 5 },
+}
+
+/** key of the "เลิกนำเข้า" tick: barcode (same product in every chain), else the chain sku — retail_product_flags.item_key */
+export const flagKey = (p: { sku: string; barcode: string | null }) => {
+  const b = (p.barcode ?? '').trim().replace(/^0+/, '')
+  return b ? `b:${b}` : `s:${p.sku}`
 }
 
 export interface StorePlan {
@@ -59,6 +67,8 @@ export interface ProductRow {
   /** stores that need this product (refill > 0) */
   refillStores: number
   status: PlanStatus
+  /** ticked เลิกนำเข้า → no refill anywhere */
+  stopped: boolean
 }
 
 /** one product at one store */
@@ -90,6 +100,8 @@ export function matchProduct(p: { sku: string; name: string | null; barcode: str
 
 export function buildPlan(d: RetailBrandData, from: string, to: string, n: number, f: Filters) {
   const prod = new Map(d.products.map((p) => [p.sku, p]))
+  const stopSet = new Set(d.stopped ?? [])
+  const isStopped = (sku: string) => stopSet.size > 0 && stopSet.has(flagKey({ sku, barcode: prod.get(sku)?.barcode ?? null }))
   const okSku = (sku: string) => {
     const p = prod.get(sku)
     return matchProduct({ sku, name: p?.name ?? null, barcode: p?.barcode ?? null }, f.q)
@@ -141,7 +153,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     let p = products.get(sku)
     if (!p) {
       const m = prod.get(sku)
-      p = { sku, name: m?.name ?? sku, image: m?.image ?? null, unit: unit(sku), stockValue: 0, refillValue: 0, barcode: m?.barcode ?? null, price: m?.price ?? null, sold: 0, net: 0, stock: 0, stores: 0, out: 0, stockRaw: 0, avg: 0, daysLeft: Infinity, refill: 0, refillStores: 0, status: 'none' }
+      p = { sku, name: m?.name ?? sku, image: m?.image ?? null, unit: unit(sku), stockValue: 0, refillValue: 0, barcode: m?.barcode ?? null, price: m?.price ?? null, sold: 0, net: 0, stock: 0, stores: 0, out: 0, stockRaw: 0, avg: 0, daysLeft: Infinity, refill: 0, refillStores: 0, status: 'none', stopped: isStopped(sku) }
       products.set(sku, p)
     }
     return p
@@ -183,15 +195,15 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     const have = Math.max(0, c.qty ?? 0)
     c.avg = c.sold / nDays
     c.daysLeft = c.avg > 0 ? have / c.avg : Infinity
-    c.refill = Math.max(0, Math.ceil(c.avg * n - have))
-    c.status = statusOf(c.qty ?? 0, c.sold, c.daysLeft, c.refill)
     const p = getProd(c.sku)
+    c.refill = p.stopped ? 0 : Math.max(0, Math.ceil(c.avg * n - have))
+    c.status = p.stopped ? 'stop' : statusOf(c.qty ?? 0, c.sold, c.daysLeft, c.refill)
     if (c.status !== 'check') { p.refill += c.refill; p.refillValue += c.refill * p.unit }
     const st = stores.get(c.store_no)
     if (st && st.status !== 'check') st.refillValue += c.refill * p.unit
     if (c.refill > 0 && c.status !== 'check') p.refillStores++
     // product status = its most urgent store (one empty store matters even when the chain total looks fine)
-    if (c.status !== 'none' && (p.status === 'none' || PLAN_STATUS[c.status].rank < PLAN_STATUS[p.status].rank)) p.status = c.status
+    if (c.status !== 'none' && c.status !== 'stop' && (p.status === 'none' || PLAN_STATUS[c.status].rank < PLAN_STATUS[p.status].rank)) p.status = c.status
   }
   // store refill = sum of its own SKU gaps (same basis as the product tab and the ฿ card — a spare unit of one SKU does
   // not replace another SKU that sold out) · status re-read with that refill
@@ -201,6 +213,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     st.status = st.sold === 0 ? 'none' : st.daysLeft < 3 ? 'urgent' : st.refill > 0 ? 'refill' : 'ok'
   }
   for (const p of products.values()) {
+    if (p.stopped) p.status = 'stop'
     p.avg = p.sold / nDays
     p.daysLeft = p.avg > 0 ? p.stock / p.avg : Infinity
   }

@@ -53,6 +53,8 @@ export interface RetailBrandData {
   cost: { pct: number; products: number } | null
   /** admin only: this brand's part of our PC cost per billing period (period_from → ฿), null = no PC for the brand */
   pc: { byPeriod: Record<string, number>; monthly: number; brands: string[] } | null
+  /** retail_product_flags.item_key of products ticked เลิกนำเข้า (lib/retail/plan.ts flagKey) — no refill for them */
+  stopped: string[]
 }
 
 // aoo product photo + retail price by barcode (owner 25 Dec 2569: product lists show the picture).
@@ -124,7 +126,7 @@ async function pcShare(sb: SupabaseClient, chain: RetailChain, brand: string): P
 
 export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest] = await Promise.all([
+  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest, flags] = await Promise.all([
     seeProfit && seeGp ? pcShare(sb, chain, brand) : Promise.resolve(null),
     seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
@@ -151,6 +153,9 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
       const { data } = await sb.from('retail_sales').select('sale_date').eq('chain', c.key).order('sale_date', { ascending: false }).limit(1)
       return [c.key, (data?.[0] as { sale_date: string } | undefined)?.sale_date] as const
     })),
+    // table may not exist before its migration runs → nothing ticked
+    selectAll<{ item_key: string }>((f, t) => sb.from('retail_product_flags').select('item_key').eq('brand', brand).eq('discontinued', true).range(f, t))
+      .catch(() => [] as { item_key: string }[]),
   ])
   const num = <T extends Record<string, unknown>>(rows: T[], keys: (keyof T)[]) =>
     rows.map((r) => { const o = { ...r }; for (const k of keys) (o as Record<string, unknown>)[k as string] = Number(r[k] ?? 0); return o })
@@ -171,5 +176,6 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     latestSale: Object.fromEntries(latest.filter(([, d]) => d)),
     cost,
     pc,
+    stopped: flags.map((r) => r.item_key),
   }
 }

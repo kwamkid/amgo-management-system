@@ -33,6 +33,26 @@ const viewOf = (path: string, by: string | null): View => {
   if (seg === 'refill') return by === 'product' ? 'products' : 'plan'
   return (['sales', 'stock', 'gp', 'barcodes'] as const).find((v) => v === seg) ?? 'alerts'
 }
+/** loaded brand data per chain|brand|from, kept for the browser session (owner 26 Dec 2569: "ข้อมูลย้อนหลัง ไม่ต้อง
+ *  real time") — chains publish once a day, so switching brand/chain/view back is instant; refreshed after 10 min */
+const respCache = new Map<string, { at: number; resp: Resp }>()
+const CACHE_MS = 10 * 60_000
+const cacheKey = (chain: string, brand: string, from: string) => `${chain}|${brand}|${from}`
+function loadBrand(chain: string, brand: string, from: string, signal: AbortSignal): Promise<Resp> {
+  const hit = respCache.get(cacheKey(chain, brand, from))
+  if (hit && Date.now() - hit.at < CACHE_MS) return Promise.resolve(hit.resp)
+  return fetch(`/api/retail?chain=${chain}&from=${from}&brand=${brand}`, { signal }).then(async (r) => {
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText)
+    const resp = (await r.json()) as Resp
+    respCache.set(cacheKey(chain, brand, from), { at: Date.now(), resp })
+    return resp
+  })
+}
+/** keep a tick (เลิกนำเข้า / ส่งของแล้ว) in the cached copies too, or switching back shows the old state */
+const patchCached = (chain: string, brand: string, f: (d: Resp) => Resp) => {
+  for (const [k, v] of respCache) if (k.startsWith(`${chain}|${brand}|`)) respCache.set(k, { ...v, resp: f(v.resp) })
+}
+
 /** sales are loaded at least this far back so the alert tabs can tell "no sales for 60 days" */
 const ALERT_REACH = 62
 
@@ -91,17 +111,14 @@ export default function RetailShell() {
     let err: string | null = null
     if (brand === ALL) {
       // overview = one request per brand, in parallel (each is the same call a brand tab makes)
-      Promise.all(brandsKey.split(',').filter(Boolean).map((b) =>
-        fetch(`/api/retail?chain=${chain}&from=${from}&brand=${b}`, { signal: ctl.signal }).then(async (r) => {
-          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText)
-          return r.json() as Promise<Resp>
-        })))
+      Promise.all(brandsKey.split(',').filter(Boolean).map((b) => loadBrand(chain, b, from, ctl.signal)))
         .then((list) => { setAll(list); if (list[0]) gotLatest(list[0].latestSale) })
         .catch((e) => { if (e.name !== 'AbortError') err = e.message })
         .finally(() => { if (!ctl.signal.aborted) setDone({ key: k, error: err }) })
       return () => ctl.abort()
     }
-    fetch(`/api/retail?chain=${chain}&from=${from}${brand ? `&brand=${brand}` : ''}`, { signal: ctl.signal })
+    const hit = brand ? respCache.get(cacheKey(chain, brand, from)) : undefined
+    ;(hit && Date.now() - hit.at < CACHE_MS ? Promise.resolve(new Response(JSON.stringify(hit.resp))) : fetch(`/api/retail?chain=${chain}&from=${from}${brand ? `&brand=${brand}` : ''}`, { signal: ctl.signal }))
       .then(async (r) => {
         if (r.status === 401 || r.status === 403) {
           const j = await r.json().catch(() => ({}))
@@ -113,6 +130,7 @@ export default function RetailShell() {
       })
       .then((j) => {
         if (!j) return
+        respCache.set(cacheKey(chain, j.brand, from), { at: hit?.at ?? Date.now(), resp: j })
         setData(j)
         gotLatest(j.latestSale)
         setAccess(j.access)
@@ -147,7 +165,8 @@ export default function RetailShell() {
     if (!data) return
     const key = flagKey({ sku, barcode: data.products.find((p) => p.sku === sku)?.barcode ?? null })
     const stopped = !data.stopped.includes(key)
-    const apply = (on: boolean) => setData((d) => (d ? { ...d, stopped: on ? [...d.stopped.filter((k) => k !== key), key] : d.stopped.filter((k) => k !== key) } : d))
+    const flip = <T extends { stopped: string[] }>(d: T, on: boolean): T => ({ ...d, stopped: on ? [...d.stopped.filter((k) => k !== key), key] : d.stopped.filter((k) => k !== key) })
+    const apply = (on: boolean) => { setData((d) => (d ? flip(d, on) : d)); patchCached(chain, data.brand, (d) => flip(d, on)) }
     apply(stopped)
     setFlagError(null)
     fetch('/api/retail/flags', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brand: data.brand, key, stopped }) })
@@ -181,6 +200,7 @@ export default function RetailShell() {
       return { ...d, acks: on ? [...rest, ...mine.map((i) => ({ store_no: i.store_no, sku: i.sku, kind: i.kind, qty: i.qty, acked_name: me, acked_at: at }))] : rest }
     }
     const set = (on: boolean) => {
+      for (const b of new Set(items.map((i) => i.brand))) patchCached(chain, b, (d) => ({ ...d, ...apply(d, on) }))
       setAll((l) => (l ? l.map((d) => apply(d, on)) : l))
       setData((d) => (d ? { ...d, ...apply(d, on) } : d))
     }

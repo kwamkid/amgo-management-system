@@ -2,6 +2,7 @@
 // Access: admin = every brand + GP · manager = every brand, no GP · brand manager (srp_brand_access) = own brands + their GP.
 // Tables have RLS with no policies → read with the service role after this check.
 import { NextResponse } from 'next/server'
+import { unstable_cache } from 'next/cache'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createServerSupabase, verifiedUser } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -128,9 +129,29 @@ async function pcShare(sb: SupabaseClient, chain: RetailChain, brand: string): P
   return { byPeriod, monthly: g.monthly, brands: g.brands }
 }
 
+/** cache tag of one chain's /retail data — the feed (POST /api/bot/retail-feed) clears it after each ingest */
+export const retailTag = (chain: RetailChain) => `retail:${chain}`
+
+/** one brand for /retail: the feed data is cached on the server per chain|brand|from|access (chains publish once a day,
+ *  owner 26 Dec 2569 "ไม่ต้อง real time") and cleared by the feed; ticks (เลิกนำเข้า · ส่งของแล้ว) are read live. */
 export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest, flags, acks] = await Promise.all([
+  const cached = unstable_cache(loadFeedData, ['retail-brand-v1'], { tags: [retailTag(chain)], revalidate: 6 * 3600 })
+  const [feed, flags, acks] = await Promise.all([
+    cached(chain, brand, from, seeGp, seeProfit),
+    // table may not exist before its migration runs → nothing ticked
+    selectAll<{ item_key: string }>((f, t) => sb.from('retail_product_flags').select('item_key').eq('brand', brand).eq('discontinued', true).range(f, t))
+      .catch(() => [] as { item_key: string }[]),
+    selectAll<AlertAck>((f, t) => sb.from('retail_alert_acks').select('store_no, sku, kind, qty, acked_name, acked_at').eq('chain', chain).eq('brand', brand)
+      .gte('acked_at', new Date(Date.now() - 7 * 864e5).toISOString()).range(f, t))
+      .catch(() => [] as AlertAck[]),
+  ])
+  return { ...feed, stopped: flags.map((r) => r.item_key), acks: acks.map((a) => ({ ...a, qty: Number(a.qty) })) }
+}
+
+async function loadFeedData(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit: boolean): Promise<Omit<RetailBrandData, 'stopped' | 'acks'>> {
+  const sb = db()
+  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest] = await Promise.all([
     seeProfit && seeGp ? pcShare(sb, chain, brand) : Promise.resolve(null),
     seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
@@ -157,13 +178,6 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
       const { data } = await sb.from('retail_sales').select('sale_date').eq('chain', c.key).order('sale_date', { ascending: false }).limit(1)
       return [c.key, (data?.[0] as { sale_date: string } | undefined)?.sale_date] as const
     })),
-    // table may not exist before its migration runs → nothing ticked
-    selectAll<{ item_key: string }>((f, t) => sb.from('retail_product_flags').select('item_key').eq('brand', brand).eq('discontinued', true).range(f, t))
-      .catch(() => [] as { item_key: string }[]),
-    // table may not exist before its migration runs → no ticks
-    selectAll<AlertAck>((f, t) => sb.from('retail_alert_acks').select('store_no, sku, kind, qty, acked_name, acked_at').eq('chain', chain).eq('brand', brand)
-      .gte('acked_at', new Date(Date.now() - 7 * 864e5).toISOString()).range(f, t))
-      .catch(() => [] as AlertAck[]),
   ])
   const num = <T extends Record<string, unknown>>(rows: T[], keys: (keyof T)[]) =>
     rows.map((r) => { const o = { ...r }; for (const k of keys) (o as Record<string, unknown>)[k as string] = Number(r[k] ?? 0); return o })
@@ -184,7 +198,5 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     latestSale: Object.fromEntries(latest.filter(([, d]) => d)),
     cost,
     pc,
-    stopped: flags.map((r) => r.item_key),
-    acks: num(acks as unknown as Record<string, unknown>[], ['qty']) as unknown as AlertAck[],
   }
 }

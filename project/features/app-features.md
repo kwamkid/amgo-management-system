@@ -3,7 +3,8 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (17)
+**Contents** (18)
+- Correct past check-in times (แก้เวลาเข้า-ออก) — since 2026-12-26
 - Website fleet: aoosite sites — since 2026-12-09
 - OCPB labels: price line, brand filter, extra staff — 2026-12-03
 - Morning brief page (สรุปเช้า) — since 2026-12-02
@@ -24,6 +25,9 @@
 <!-- /toc -->
 
 ---
+
+## Correct past check-in times (แก้เวลาเข้า-ออก) — since 2026-12-26
+HR/admin fix the in/out time of any past day from the attendance report (daily tab, "แก้เวลา"). Hours, OT and lateness are recalculated; OT past the location's closing time only when ticked; reason required and every change logged (who, old → new). Complements "fill a missed day" and "close a forgotten checkout".
 
 ## Website fleet: aoosite sites — since 2026-12-09
 - **What it does:** a site in the fleet can be marked WordPress or aoosite (our Next.js sites on Vercel). aoosite sites stay on the list with an aoosite tag and keep uptime, domain and SSL expiry checks, but get no plugin update, malware scan or backup jobs and drop out of the fleet counts.

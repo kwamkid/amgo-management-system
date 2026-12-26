@@ -33,3 +33,4 @@ paths:
 - `.aoo-chip` = rounded rectangle (`--r-md`), not a pill — owner 27 Nov, applies everywhere chips are used.
 - `CompanySelect` + `companyOptions()` (components/shared/CompanySelect.tsx, 27 Nov): company dropdown = logo + code + Thai name hint (owner). Use it wherever a company is picked from a dropdown; few-option forms may still use `ChoiceTiles` with logos.
 - Sidebar (owner 9 Dec): aoocommerce pattern in components/layout/Sidebar.tsx — bare tone icons (`.aoo-nav-item`), multi-page menu = a drill-down set in the `navSets` registry (no accordions), settings = footer gear set; a new menu with several pages = add a set, not sub-items.
+- `Breadcrumb` (components/shared, 26 Dec): any in-place drill-down (click a row → deeper level) shows it with a back button; push a history entry per step so the browser/phone Back goes up one level (/retail pattern). Owner could not find the way back without it.

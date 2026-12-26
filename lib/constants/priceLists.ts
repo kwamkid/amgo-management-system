@@ -240,7 +240,7 @@ export const PRICE_LISTS: PriceListLink[] = [
   {
     brands: ['jadore'],
     title: "แผนวางสินค้า J'adore ล็อตแรก",
-    description: 'จำนวนที่วางในแต่ละสาขา แยกเทียร์ พร้อมไฟล์ Excel ให้ห้างลงทะเบียนสินค้าครบทุกรายการ',
+    description: '25 สาขาในห้างที่ขายดี สาขาละ 2 กล่อง PDQ + 3PK จัดรุ่นตามยอดขายจริงที่ Central พร้อมไฟล์ Excel ให้ห้างลงทะเบียนสินค้าครบทุกรายการ',
     customers: ['b2s'],
     audience: 'B2S · 25 สาขา',
     href: '/p/hape/b2s/jadore-plan',

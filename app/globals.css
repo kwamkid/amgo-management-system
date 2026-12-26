@@ -2728,6 +2728,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 
 /* SectionCard head (components/shared): title 18 + controls on the right, description readable (owner 26 Dec 2569: "ขยายฟอนต์") */
 .aoo-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.aoo-card-head:has(.aoo-card-actions) { min-height: 40px; } /* a button appearing in actions (ticked rows) must not push the table down */
 .aoo-card-title { font-size: var(--fs-h4); font-weight: 600; color: var(--fg-1); min-width: 0; flex: 1 1 auto; }
 .aoo-card-actions { display: flex; align-items: center; gap: var(--s-2); flex: none; }
 .aoo-card-desc { font-size: var(--fs-caption); color: var(--fg-3); }

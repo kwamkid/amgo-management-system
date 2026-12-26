@@ -14,7 +14,7 @@ import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
 import { billStats, buildPlan, estProfit, flagKey, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
-import { basis, daysCell, FilterChips, needsRefill, productCell, StorePickList, type Plan } from './parts'
+import { basis, daysCell, FilterChips, needsRefill, PickSelected, productCell, STORE_SEP, StorePickList, type Plan } from './parts'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
 import { baht, isoDaysAgo, n0, n1, pct, thDate } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
@@ -166,7 +166,12 @@ export default function RetailPage() {
   // breadcrumb: ทุกแบรนด์ › brand › view › store/product — every step but the last goes back
   const viewLabel: Record<View, string> = { sales: 'ยอดขาย', stock: 'สต็อก', products: 'เติมรายสินค้า', plan: isAll ? 'เติมสต็อก' : 'เติมรายสาขา', gp: 'GP และส่วนลด', barcodes: 'บาร์โค้ด' }
   const focusName = !focus ? null
-    : view === 'plan' ? ((isAll ? all?.[0]?.stores : data?.stores) ?? []).find((s) => s.store_no === focus)?.name ?? focus
+    : view === 'plan' ? (() => {
+      const nos = focus.split(STORE_SEP)
+      if (nos.length > 2) return `${nos.length} สาขา`
+      const list = (isAll ? all?.[0]?.stores : data?.stores) ?? []
+      return nos.map((no) => list.find((s) => s.store_no === no)?.name ?? no).join(', ')
+    })()
       : data?.products.find((p) => p.sku === focus)?.name ?? focus
   const crumbs: Crumb[] = [
     ...(access && access.brands.length > 1 ? [{ label: 'ทุกแบรนด์', onClick: !isAll || focus ? () => pickBrand(ALL) : undefined }] : []),
@@ -284,7 +289,7 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onSt
   const billDays = plan.daily.filter((d) => d.qty !== 0 || d.net !== 0).length
   const bill = useMemo(() => billStats(data.tickets ?? [], from, until, { store, q }, new Map(data.products.map((p) => [p.sku, p]))), [data, from, until, store, q])
   // drilled in (breadcrumb shows the way back): only the picked store / product
-  if (focus && view === 'plan') return <StorePickList storeNo={focus} lines={[{ brand: data.brand, plan }]} nDays={nDays} />
+  if (focus && view === 'plan') return <StorePickList storeNos={focus.split(STORE_SEP)} lines={[{ brand: data.brand, plan }]} nDays={nDays} />
   const focusProduct = focus && (view === 'products' || view === 'stock') ? plan.products.find((p) => p.sku === focus) : null
   if (focusProduct) return <ProductDetail p={focusProduct} plan={plan} nDays={nDays} onStop={onStop} />
   return (
@@ -347,6 +352,7 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onSt
 }
 
 function PlanView({ plan, nDays, onFocus }: { plan: Plan; nDays: number; onFocus: (storeNo: string) => void }) {
+  const [picked, setPicked] = useState<Set<string>>(() => new Set())
   const cols: DataGridColumn<StorePlan>[] = [
     { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (s) => <span>{s.name} <span className="text-xs text-[var(--fg-3)]">{s.store_no}</span></span>, sortValue: (s) => s.name },
     { key: 'sold', label: 'ขายแล้ว', align: 'right', render: (s) => n0(s.sold), sortValue: (s) => s.sold },
@@ -360,8 +366,13 @@ function PlanView({ plan, nDays, onFocus }: { plan: Plan; nDays: number; onFocus
     { key: 'status', label: 'สถานะ', render: (s) => <Pill tone={PLAN_STATUS[s.status].tone}>{PLAN_STATUS[s.status].label}</Pill>, sortValue: (s) => PLAN_STATUS[s.status].rank },
   ]
   return (
-    <SectionCard flush title="แผนเติมรายสาขา" description={`${basis(plan)} · สต็อก ÷ เฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน · กดที่สาขาเพื่อเปิดใบจัดของ`}>
-      <DataGrid storageKey="retail-plan" columns={cols} data={plan.stores} getRowId={(s) => s.store_no} onRowClick={(s) => onFocus(s.store_no)} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+    <SectionCard
+      flush
+      title="แผนเติมรายสาขา"
+      description={`${basis(plan)} · สต็อก ÷ เฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน · กดที่สาขาเพื่อเปิดใบจัดของ หรือติ๊กหลายสาขาแล้วกด "เปิดใบจัดของ"`}
+      actions={<PickSelected ids={picked} onOpen={(nos) => onFocus(nos.join(STORE_SEP))} onClear={() => setPicked(new Set())} />}
+    >
+      <DataGrid storageKey="retail-plan" columns={cols} data={plan.stores} getRowId={(s) => s.store_no} onRowClick={(s) => onFocus(s.store_no)} selectedIds={picked} onSelectionChange={setPicked} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
     </SectionCard>
   )
 }

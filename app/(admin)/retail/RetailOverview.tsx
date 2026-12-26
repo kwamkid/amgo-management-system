@@ -11,7 +11,7 @@ import { BarList, SectionCard, StatCard, StatGrid, TrendChart } from '@/componen
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { billStats, buildPlan, estProfit, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
-import { FilterChips, StorePickList, storeTotals, type StoreTotal } from './parts'
+import { FilterChips, PickSelected, STORE_SEP, StorePickList, storeTotals, type StoreTotal } from './parts'
 import { baht, n0, n1, pct, thDate } from '@/lib/retail/format'
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
 
@@ -46,7 +46,7 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
   )
   if (!lines.length) return <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูล" body="ระบบดึงข้อมูลทุกเช้า 7:30" />
   if (view === 'sales') return <Sales lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
-  if (view === 'plan' && focus) return <StorePickList storeNo={focus} lines={lines} nDays={nDays} />
+  if (view === 'plan' && focus) return <StorePickList storeNos={focus.split(STORE_SEP)} lines={lines} nDays={nDays} />
   if (view === 'plan') return <Refill lines={lines} nDays={nDays} onPick={onPick} onFocus={onFocus} />
   if (view === 'stock') return <Stock lines={lines} onPick={onPick} />
   return <Gp lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
@@ -116,6 +116,7 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
 function Refill({ lines, nDays, onPick, onFocus }: { lines: Line[]; nDays: number; onPick: (b: string) => void; onFocus: (storeNo: string) => void }) {
   // per store across brands = the picking list view (owner 26 Dec 2569) · per brand = the old summary
   const [by, setBy] = useState<'store' | 'brand'>('store')
+  const [picked, setPicked] = useState<Set<string>>(() => new Set())
   const sum = (f: (l: Line) => number) => lines.reduce((a, l) => a + f(l), 0)
   const urgent = lines.map((l) => ({ brand: l.brand, stores: l.plan.stores.filter((s) => s.status === 'urgent') })).filter((x) => x.stores.length)
   const rows = [...lines].sort((a, b) => b.plan.tot.refillValue - a.plan.tot.refillValue)
@@ -143,11 +144,16 @@ function Refill({ lines, nDays, onPick, onFocus }: { lines: Line[]; nDays: numbe
       <SectionCard
         flush
         title={by === 'store' ? 'ต้องเติมรายสาขา (รวมทุกแบรนด์)' : 'ต้องเติมรายแบรนด์'}
-        description={by === 'store' ? 'กดที่สาขาเพื่อเปิดใบจัดของรวมทุกแบรนด์' : 'แต่ละแบรนด์ต้องเติมรวมเท่าไร และกี่สาขา · กดแบรนด์เพื่อเข้าไปดูของแบรนด์นั้น'}
-        actions={<FilterChips inline value={by} onChange={setBy} items={[['store', 'รายสาขา'], ['brand', 'รายแบรนด์']]} />}
+        description={by === 'store' ? 'กดที่สาขาเพื่อเปิดใบจัดของรวมทุกแบรนด์ · หรือติ๊กหลายสาขาแล้วกด "เปิดใบจัดของ"' : 'แต่ละแบรนด์ต้องเติมรวมเท่าไร และกี่สาขา · กดแบรนด์เพื่อเข้าไปดูของแบรนด์นั้น'}
+        actions={(
+          <>
+            {by === 'store' && <PickSelected ids={picked} onOpen={(nos) => onFocus(nos.join(STORE_SEP))} onClear={() => setPicked(new Set())} />}
+            <FilterChips inline value={by} onChange={setBy} items={[['store', 'รายสาขา'], ['brand', 'รายแบรนด์']]} />
+          </>
+        )}
       >
         {by === 'store' ? (
-          <DataGrid key="stores" storageKey="retail-all-refill-stores" columns={storeCols(nDays)} data={storeTotals(lines)} getRowId={(t) => t.store_no} onRowClick={(t) => onFocus(t.store_no)} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+          <DataGrid key="stores" storageKey="retail-all-refill-stores" columns={storeCols(nDays)} data={storeTotals(lines)} getRowId={(t) => t.store_no} onRowClick={(t) => onFocus(t.store_no)} selectedIds={picked} onSelectionChange={setPicked} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
         ) : (
           <DataGrid key="brands" storageKey="retail-all-refill" columns={cols} data={rows} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} />
         )}

@@ -5,7 +5,7 @@
 
 import { useState } from 'react'
 import { Package } from 'lucide-react'
-import { DataGrid, Pill, type DataGridColumn } from '@/components/aoo'
+import { Button, DataGrid, Pill, type DataGridColumn } from '@/components/aoo'
 import { SectionCard } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
@@ -84,22 +84,33 @@ export function storeTotals(lines: BrandPlan[]): StoreTotal[] {
   return [...m.values()].sort((a, b) => rankOf(a.status) - rankOf(b.status) || b.value - a.value)
 }
 
-type PickRow = { id: string; brand: string; c: CellRow; p: ProductRow | undefined }
+type PickRow = { id: string; brand: string; store: string; storeNo: string; c: CellRow; p: ProductRow | undefined }
 
-/** one store's products, from one brand or every brand: what to send and how many (owner 26 Dec 2569) */
-export function StorePickList({ storeNo, lines, nDays }: { storeNo: string; lines: BrandPlan[]; nDays: number }) {
+/** focus value for several stores (breadcrumb + history keep one string) */
+export const STORE_SEP = ','
+
+/** picking list for one or several stores, from one brand or every brand: what to send where and how many.
+ *  Several stores = tick rows in the store table, then "เปิดใบจัดของ" (owner 26 Dec 2569) */
+export function StorePickList({ storeNos, lines, nDays }: { storeNos: string[]; lines: BrandPlan[]; nDays: number }) {
   const [only, setOnly] = useState<'need' | 'all'>('need')
   const many = lines.length > 1
-  const store: StorePlan | undefined = lines.map((l) => l.plan.stores.find((s) => s.store_no === storeNo)).find(Boolean)
-  const all: PickRow[] = lines.flatMap(({ brand, plan }) => {
-    const prod = new Map(plan.products.map((p) => [p.sku, p]))
-    return plan.cellsAt(storeNo).filter((c) => c.status !== 'stop').map((c) => ({ id: `${brand}|${c.sku}`, brand, c, p: prod.get(c.sku) }))
-  }).sort((a, b) => rankOf(a.c.status) - rankOf(b.c.status) || b.c.refill - a.c.refill || b.c.sold - a.c.sold)
+  const multi = storeNos.length > 1
+  const storeOf = (no: string): StorePlan | undefined => lines.map((l) => l.plan.stores.find((s) => s.store_no === no)).find(Boolean)
+  const order = new Map(storeNos.map((no, i) => [no, i]))
+  const all: PickRow[] = storeNos.flatMap((no) => {
+    const name = storeOf(no)?.name ?? no
+    return lines.flatMap(({ brand, plan }) => {
+      const prod = new Map(plan.products.map((p) => [p.sku, p]))
+      return plan.cellsAt(no).filter((c) => c.status !== 'stop').map((c) => ({ id: `${no}|${brand}|${c.sku}`, brand, store: name, storeNo: no, c, p: prod.get(c.sku) }))
+    })
+  }).sort((a, b) => (order.get(a.storeNo) ?? 0) - (order.get(b.storeNo) ?? 0) || rankOf(a.c.status) - rankOf(b.c.status) || b.c.refill - a.c.refill || b.c.sold - a.c.sold)
   const need = all.filter((r) => needsRefill(r.c))
   const pcs = need.reduce((a, r) => a + r.c.refill, 0)
   const value = need.reduce((a, r) => a + r.c.refill * (r.p?.unit ?? 0), 0)
-  const checks = lines.filter((l) => l.plan.stores.find((s) => s.store_no === storeNo)?.status === 'check')
+  const checks = storeNos.flatMap((no) => lines.filter((l) => l.plan.stores.find((s) => s.store_no === no)?.status === 'check')
+    .map((l) => `${multi ? `${storeOf(no)?.name ?? no} ` : ''}${brandLabel(l.brand)}`))
   const cols: DataGridColumn<PickRow>[] = [
+    ...(multi ? [{ key: 'store', label: 'สาขา', render: (r: PickRow) => r.store, sortValue: (r: PickRow) => r.store }] : []),
     ...(many ? [{ key: 'brand', label: 'แบรนด์', render: (r: PickRow) => <BrandLogo brand={r.brand} />, sortValue: (r: PickRow) => brandLabel(r.brand) }] : []),
     { key: 'name', label: 'สินค้า', alwaysVisible: true, mobilePrimary: true, grow: true, render: (r) => productCell({ name: r.p?.name ?? r.c.sku, sku: r.c.sku, image: r.p?.image ?? null }), sortValue: (r) => r.p?.name ?? r.c.sku },
     { key: 'barcode', label: 'บาร์โค้ด', hideMobile: true, defaultVisible: false, render: (r) => r.p?.barcode ?? '-' },
@@ -110,13 +121,29 @@ export function StorePickList({ storeNo, lines, nDays }: { storeNo: string; line
     { key: 'status', label: 'สถานะ', render: (r) => <Pill tone={PLAN_STATUS[r.c.status].tone}>{PLAN_STATUS[r.c.status].label}</Pill>, sortValue: (r) => rankOf(r.c.status) },
   ]
   const head = need.length
-    ? `ต้องเติม ${need.length} รายการ รวม ${n0(pcs)} ชิ้น (${baht(value)} ราคาป้าย) ให้พอขาย ${nDays} วัน${many ? ` · ${new Set(need.map((r) => r.brand)).size} แบรนด์` : ''}`
+    ? `ต้องเติม ${need.length} รายการ รวม ${n0(pcs)} ชิ้น (${baht(value)} ราคาป้าย) ให้พอขาย ${nDays} วัน${multi ? ` · ${new Set(need.map((r) => r.storeNo)).size} สาขา` : ''}${many ? ` · ${new Set(need.map((r) => r.brand)).size} แบรนด์` : ''}`
     : 'ยังไม่มีสินค้าที่ต้องเติม'
-  const check = checks.length ? ` · สต็อกติดลบในระบบห้าง ให้เช็กการรับของก่อน: ${checks.map((l) => brandLabel(l.brand)).join(', ')}` : ''
+  const check = checks.length ? ` · สต็อกติดลบในระบบห้าง ให้เช็กการรับของก่อน: ${checks.join(', ')}` : ''
+  const title = multi ? `ใบจัดของ · ${storeNos.length} สาขา` : `ใบจัดของ · ${storeOf(storeNos[0])?.name ?? storeNos[0]}`
   return (
-    <SectionCard flushMobile title={`ใบจัดของ · ${store?.name ?? storeNo}`} description={`${head}${check} · ${lines[0] ? basis(lines[0].plan) : ''}`}>
-      <FilterChips value={only} onChange={setOnly} items={[['need', 'ต้องเติม', need.length], ['all', 'ทุกสินค้าในสาขา', all.length]]} />
-      <DataGrid storageKey={many ? 'retail-store-pick-all' : 'retail-store-products'} columns={cols} data={only === 'need' ? need : all} getRowId={(r) => r.id} defaultRecordsPerPage={100} pageResetKey={`${storeNo}|${only}`} emptyMessage={only === 'need' ? 'สาขานี้ยังไม่มีสินค้าที่ต้องเติม' : 'ไม่มีสินค้า'} />
+    <SectionCard
+      flushMobile
+      title={title}
+      description={`${head}${check} · ${lines[0] ? basis(lines[0].plan) : ''}`}
+      actions={<FilterChips inline value={only} onChange={setOnly} items={[['need', 'ต้องเติม', need.length], ['all', multi ? 'ทุกสินค้า' : 'ทุกสินค้าในสาขา', all.length]]} />}
+    >
+      <DataGrid storageKey={`retail-pick${multi ? '-stores' : ''}${many ? '-all' : ''}`} columns={cols} data={only === 'need' ? need : all} getRowId={(r) => r.id} defaultRecordsPerPage={100} pageResetKey={`${storeNos.join()}|${only}`} emptyMessage={only === 'need' ? 'ยังไม่มีสินค้าที่ต้องเติม' : 'ไม่มีสินค้า'} />
     </SectionCard>
+  )
+}
+
+/** "เปิดใบจัดของ" for the ticked store rows — sits in the store table's title row */
+export function PickSelected({ ids, onOpen, onClear }: { ids: Set<string>; onOpen: (storeNos: string[]) => void; onClear: () => void }) {
+  if (!ids.size) return null
+  return (
+    <>
+      <Button variant="ghost" onClick={onClear}>ล้าง</Button>
+      <Button variant="primary" onClick={() => onOpen([...ids])}>เปิดใบจัดของ {ids.size} สาขา</Button>
+    </>
   )
 }

@@ -2524,6 +2524,9 @@ button:disabled,
 .aoo-utabs[data-logo-only] .aoo-utabs__tab img { height: 32px; width: auto; max-width: 120px; object-fit: contain; }
 .aoo-utabs[data-logo-only] .aoo-utabs__tab:not([aria-selected="true"]) img { opacity: .55; }
 .aoo-utabs[data-logo-only] .aoo-utabs__tab:hover img { opacity: 1; }
+/* logo tabs: count/date on its own line under the logo (retail "ถึง 25 ธ.ค. 69", owner 26 Dec 2569) */
+.aoo-utabs[data-logo-only] .aoo-utabs__tab { flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.aoo-utabs[data-logo-only] .aoo-utabs__count { line-height: 1.2; white-space: nowrap; }
 /* /retail toolbar — filters in one wrapping row */
 .aoo-thumb { width: 44px; height: 44px; flex: none; border-radius: var(--r-md); border: 1px solid var(--border-1); background: #fff; object-fit: contain; }
 .aoo-thumb--empty { display: inline-flex; align-items: center; justify-content: center; color: var(--fg-3); background: var(--bg-sunken); }

@@ -43,7 +43,8 @@ export function UnderlineTabs({ tabs, value, onChange, ariaLabel, right, variant
           >
             {t.icon}
             <span className={logoOnly && t.icon ? 'sr-only' : undefined}>{t.label}</span>
-            {t.count != null && <span className="aoo-utabs__count">({t.count})</span>}
+            {/* logo tabs put the count on its own line under the logo, without brackets */}
+            {t.count != null && <span className="aoo-utabs__count">{logoOnly ? t.count : `(${t.count})`}</span>}
           </button>
         ))}
       </div>

@@ -1,7 +1,7 @@
 'use client'
 
 // /retail แจ้งเตือน (owner 26 Dec 2569): store × product alerts in six tabs (lib/retail/alerts.ts) for one brand or all.
-// Tick rows → "เปิดใบจัดของ" for their stores · row click → that store's picking list.
+// Tick rows → "เปิดใบจัดของ" for their stores or "ส่งของแล้ว" (hidden until the stock moves, max 7 days) · row click → that store's picking list.
 
 import { useMemo, useState } from 'react'
 import { BellRing } from 'lucide-react'
@@ -9,15 +9,18 @@ import { Button, DataGrid, EmptyState, Pill, SelectMenu, StatusTabs, type DataGr
 import { SectionCard } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
-import { ALERT_KINDS, ALERT_ORDER, buildAlerts, type AlertKind, type AlertRow } from '@/lib/retail/alerts'
+import { ackLabel, ALERT_KINDS, ALERT_ORDER, buildAlerts, type AlertKind, type AlertRow } from '@/lib/retail/alerts'
 import { buildPlan } from '@/lib/retail/plan'
 import { n0, thDate } from '@/lib/retail/format'
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
-import { daysCell, productCell } from './parts'
+import { daysCell, FilterChips, productCell } from './parts'
 
 const DEAD = [14, 30, 60].map((n) => ({ value: String(n), label: `ไม่มีขายนาน = ${n} วัน` }))
 
-export default function AlertsView({ list, from, until, nDays, store, q, latest, onOpenStores }: {
+/** one tick for the server: which alert, and the stock it was ticked at */
+export type AckItem = { brand: string; store_no: string; sku: string; kind: AlertKind; qty: number }
+
+export default function AlertsView({ list, from, until, nDays, store, q, latest, onOpenStores, onAck }: {
   /** raw brand data (sales reach back ≥ 62 days) */
   list: RetailBrandData[]
   from: string
@@ -28,7 +31,10 @@ export default function AlertsView({ list, from, until, nDays, store, q, latest,
   /** chain's newest sales date */
   latest: string
   onOpenStores: (storeNos: string[]) => void
+  /** save / undo "ส่งของแล้ว" (the shell updates its data at once and reverts on failure) */
+  onAck: (items: AckItem[], done: boolean) => void
 }) {
+  const [done, setDone] = useState<'todo' | 'done'>('todo')
   const [kind, setKind] = useState<AlertKind>('out')
   const [dead, setDead] = useState('30')
   const [picked, setPicked] = useState<Set<string>>(() => new Set())
@@ -40,12 +46,15 @@ export default function AlertsView({ list, from, until, nDays, store, q, latest,
       const shown = { ...d, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) }
       const plan = buildPlan(shown, from, until, nDays, { store, q })
       for (const p of plan.products) prod.set(`${d.brand}|${p.sku}`, { name: p.name, image: p.image, barcode: p.barcode })
-      rows.push(...buildAlerts(d.brand, plan, d.sales, latest, Number(dead)))
+      rows.push(...buildAlerts(d.brand, plan, d.sales, latest, Number(dead), d.acks))
     }
     return { rows, prod }
   }, [list, from, until, nDays, store, q, latest, dead])
-  const count = (k: AlertKind) => rows.filter((r) => r.kind === k).length
-  const shown = rows.filter((r) => r.kind === kind)
+  // tab counts = still to do; ticked ones wait under "ทำแล้ว" until the stock moves
+  const count = (k: AlertKind) => rows.filter((r) => r.kind === k && !r.ack).length
+  const inKind = rows.filter((r) => r.kind === kind)
+  const doneCount = inKind.filter((r) => r.ack).length
+  const shown = inKind.filter((r) => (done === 'done' ? !!r.ack : !r.ack))
     .sort((a, b) => a.daysLeft - b.daysLeft || b.sold - a.sold || b.refill - a.refill || a.store.localeCompare(b.store))
   const info = (r: AlertRow) => prod.get(`${r.brand}|${r.sku}`)
   const lastCell = (r: AlertRow) => (r.lastSale ? thDate(r.lastSale) : 'ยังไม่เคยขาย')
@@ -62,7 +71,21 @@ export default function AlertsView({ list, from, until, nDays, store, q, latest,
     ]),
     ...(kind === 'out' || kind === 'soon' || kind === 'refill' ? [{ key: 'refill', label: `ต้องเติม (พอ ${nDays} วัน)`, align: 'right' as const, render: (r: AlertRow) => <b>{n0(r.refill)}</b>, sortValue: (r: AlertRow) => r.refill }] : []),
     { key: 'last', label: 'ขายล่าสุด', align: 'right', render: lastCell, sortValue: (r) => r.lastSale ?? '' },
+    ...(done === 'done' ? [{ key: 'by', label: 'ทำแล้วโดย', render: (r: AlertRow) => <span>{r.ack?.name ?? '-'} <span className="text-xs text-[var(--fg-3)]">{r.ack ? thDate(r.ack.at.slice(0, 10)) : ''}</span></span>, sortValue: (r: AlertRow) => r.ack?.at ?? '' }] : []),
+    {
+      key: 'act', label: '', alwaysVisible: true,
+      render: (r) => (
+        <span onClick={(e) => e.stopPropagation()}>
+          <Button variant={done === 'done' ? 'ghost' : 'secondary'} size="sm" onClick={() => ack([r], done === 'todo')}>{done === 'done' ? 'ยกเลิก' : ackLabel(r.kind)}</Button>
+        </span>
+      ),
+    },
   ]
+  const ack = (list: AlertRow[], on: boolean) => {
+    onAck(list.map((r) => ({ brand: r.brand, store_no: r.store_no, sku: r.sku, kind: r.kind, qty: r.qty })), on)
+    setPicked(new Set())
+  }
+  const sel = shown.filter((r) => picked.has(r.id))
   return (
     <div className="flex flex-col gap-4">
       <StatusTabs
@@ -75,24 +98,30 @@ export default function AlertsView({ list, from, until, nDays, store, q, latest,
       <SectionCard
         flush
         title={`${ALERT_KINDS[kind].label} · ${n0(shown.length)} รายการ`}
-        description={`${ALERT_KINDS[kind].hint} · นับรายสาขา × สินค้า · ไม่รวมสินค้าที่ติ๊กเลิกนำเข้า · ข้อมูลขายถึง ${thDate(latest)}`}
+        description={done === 'done'
+          ? `กด${ackLabel(kind)}แล้ว — ซ่อนไว้จนกว่าสต็อกสาขานั้นจะเปลี่ยน (ของเข้า) หรือครบ 7 วัน แล้วระบบจะเช็กใหม่`
+          : `${ALERT_KINDS[kind].hint} · นับรายสาขา × สินค้า · ไม่รวมสินค้าที่ติ๊กเลิกนำเข้า · ข้อมูลขายถึง ${thDate(latest)}`}
         actions={(
           <>
-            {picked.size > 0 && (
+            {sel.length > 0 && (
               <>
                 <Button variant="ghost" onClick={() => setPicked(new Set())}>ล้าง</Button>
-                <Button variant="primary" onClick={() => onOpenStores([...new Set(shown.filter((r) => picked.has(r.id)).map((r) => r.store_no))])}>
-                  เปิดใบจัดของ {new Set(shown.filter((r) => picked.has(r.id)).map((r) => r.store_no)).size} สาขา
+                {done === 'todo'
+                  ? <Button variant="secondary" onClick={() => ack(sel, true)}>{ackLabel(kind)} {sel.length} รายการ</Button>
+                  : <Button variant="secondary" onClick={() => ack(sel, false)}>ยกเลิก {sel.length} รายการ</Button>}
+                <Button variant="primary" onClick={() => onOpenStores([...new Set(sel.map((r) => r.store_no))])}>
+                  เปิดใบจัดของ {new Set(sel.map((r) => r.store_no)).size} สาขา
                 </Button>
               </>
             )}
+            <FilterChips inline value={done} onChange={(v) => { setDone(v); setPicked(new Set()) }} items={[['todo', 'ต้องทำ', inKind.length - doneCount], ['done', 'ทำแล้ว', doneCount]]} />
             {dead_ && <SelectMenu size="sm" value={dead} options={DEAD} onChange={(v) => setDead(v ?? '30')} ariaLabel="ไม่มีขายนานกี่วัน" />}
           </>
         )}
       >
         {shown.length ? (
           <DataGrid
-            key={kind}
+            key={`${kind}-${done}`}
             storageKey={`retail-alerts-${dead_ ? 'dead' : kind === 'neg' ? 'neg' : 'refill'}${many ? '-all' : ''}`}
             columns={cols}
             data={shown}
@@ -101,10 +130,10 @@ export default function AlertsView({ list, from, until, nDays, store, q, latest,
             selectedIds={picked}
             onSelectionChange={setPicked}
             defaultRecordsPerPage={50}
-            pageResetKey={kind}
+            pageResetKey={`${kind}|${done}`}
           />
         ) : (
-          <EmptyState icon={<BellRing />} title="ไม่มีรายการในแท็บนี้" body="ดีมาก — ไม่มีอะไรต้องทำในหมวดนี้" />
+          <EmptyState icon={<BellRing />} title={done === 'done' ? 'ยังไม่มีรายการที่ทำแล้ว' : 'ไม่มีรายการในแท็บนี้'} body={done === 'done' ? `กด "${ackLabel(kind)}" ที่แถวในแท็บต้องทำ` : 'ดีมาก — ไม่มีอะไรต้องทำในหมวดนี้'} />
         )}
       </SectionCard>
     </div>

@@ -34,12 +34,20 @@ export interface AlertRow {
   refill: number
   /** newest sale of this item at this store in the loaded data (null = none) */
   lastSale: string | null
+  /** ticked "ส่งของแล้ว" and the stock has not moved since → out of the to-do list (owner 26 Dec 2569) */
+  ack: { name: string | null; at: string } | null
 }
+
+/** label of the tick button per kind */
+export const ackLabel = (k: AlertKind) => (k === 'neg' ? 'แจ้งห้างแล้ว' : k === 'dead_out' || k === 'dead_stock' ? 'รับทราบ' : 'ส่งของแล้ว')
 
 const dayBefore = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10)
 
 /** sales must reach back `deadDays` before `latest` for the dead kinds to be right (the page loads ≥ 62 days) */
-export function buildAlerts(brand: string, plan: Plan, sales: { sale_date: string; store_no: string; sku: string; qty: number }[], latest: string, deadDays: number): AlertRow[] {
+/** `acks` = retail_alert_acks of the last 7 days; one applies only while the stock is still the qty seen when ticked */
+export function buildAlerts(brand: string, plan: Plan, sales: { sale_date: string; store_no: string; sku: string; qty: number }[], latest: string, deadDays: number,
+  acks: { store_no: string; sku: string; qty: number; acked_name: string | null; acked_at: string }[] = []): AlertRow[] {
+  const ackOf = new Map(acks.map((a) => [`${a.store_no}|${a.sku}`, a]))
   const last = new Map<string, string>()
   let first: string | null = null
   for (const r of sales) {
@@ -64,7 +72,9 @@ export function buildAlerts(brand: string, plan: Plan, sales: { sale_date: strin
             : c.status === 'refill' ? 'refill'
               : !recent && !tooNew ? 'dead_stock' : null
       if (!kind) continue
-      rows.push({ id: `${brand}|${c.store_no}|${c.sku}`, kind, brand, store_no: c.store_no, store: st.name, sku: c.sku, qty: c.qty, sold: c.sold, avg: c.avg, daysLeft: c.daysLeft, refill: c.refill, lastSale })
+      const a = ackOf.get(`${c.store_no}|${c.sku}`)
+      const ack = a && Number(a.qty) === c.qty ? { name: a.acked_name, at: a.acked_at } : null
+      rows.push({ id: `${brand}|${c.store_no}|${c.sku}`, kind, brand, store_no: c.store_no, store: st.name, sku: c.sku, qty: c.qty, sold: c.sold, avg: c.avg, daysLeft: c.daysLeft, refill: c.refill, lastSale, ack })
     }
   }
   return rows

@@ -28,7 +28,7 @@ export async function sendRetailAlerts(sb: SupabaseClient, chain: RetailChain): 
   for (const d of list) {
     if (!d.stock.length) continue
     const plan = buildPlan({ ...d, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= latest) }, from, latest, 14, { store: null, q: '' })
-    const rows = buildAlerts(d.brand, plan, d.sales, latest, 30).filter((r) => ALERT_ACTION.includes(r.kind))
+    const rows = buildAlerts(d.brand, plan, d.sales, latest, 30, d.acks).filter((r) => ALERT_ACTION.includes(r.kind) && !r.ack)
     const c = { out: rows.filter((r) => r.kind === 'out').length, soon: rows.filter((r) => r.kind === 'soon').length }
     if (c.out + c.soon) counts[d.brand] = c
   }

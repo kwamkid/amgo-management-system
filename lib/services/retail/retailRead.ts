@@ -55,7 +55,11 @@ export interface RetailBrandData {
   pc: { byPeriod: Record<string, number>; monthly: number; brands: string[] } | null
   /** retail_product_flags.item_key of products ticked เลิกนำเข้า (lib/retail/plan.ts flagKey) — no refill for them */
   stopped: string[]
+  /** alert ticks ("ส่งของแล้ว") of the last 7 days — lib/retail/alerts.ts decides if each still applies */
+  acks: AlertAck[]
 }
+
+export interface AlertAck { store_no: string; sku: string; kind: string; qty: number; acked_name: string | null; acked_at: string }
 
 // aoo product photo + retail price by barcode (owner 25 Dec 2569: product lists show the picture).
 // One aoo MCP stock call per brand (~0.5 s), kept 6 h per server instance; aoo down = no pictures, page still works.
@@ -126,7 +130,7 @@ async function pcShare(sb: SupabaseClient, chain: RetailChain, brand: string): P
 
 export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest, flags] = await Promise.all([
+  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest, flags, acks] = await Promise.all([
     seeProfit && seeGp ? pcShare(sb, chain, brand) : Promise.resolve(null),
     seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
@@ -156,6 +160,10 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     // table may not exist before its migration runs → nothing ticked
     selectAll<{ item_key: string }>((f, t) => sb.from('retail_product_flags').select('item_key').eq('brand', brand).eq('discontinued', true).range(f, t))
       .catch(() => [] as { item_key: string }[]),
+    // table may not exist before its migration runs → no ticks
+    selectAll<AlertAck>((f, t) => sb.from('retail_alert_acks').select('store_no, sku, kind, qty, acked_name, acked_at').eq('chain', chain).eq('brand', brand)
+      .gte('acked_at', new Date(Date.now() - 7 * 864e5).toISOString()).range(f, t))
+      .catch(() => [] as AlertAck[]),
   ])
   const num = <T extends Record<string, unknown>>(rows: T[], keys: (keyof T)[]) =>
     rows.map((r) => { const o = { ...r }; for (const k of keys) (o as Record<string, unknown>)[k as string] = Number(r[k] ?? 0); return o })
@@ -177,5 +185,6 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     cost,
     pc,
     stopped: flags.map((r) => r.item_key),
+    acks: num(acks as unknown as Record<string, unknown>[], ['qty']) as unknown as AlertAck[],
   }
 }

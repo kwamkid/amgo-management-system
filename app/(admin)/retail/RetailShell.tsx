@@ -21,7 +21,7 @@ import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retail
 import { baht, isoDaysAgo, n0, n1, pct, thDate } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
 import BarcodeView from './BarcodeView'
-import AlertsView from './AlertsView'
+import AlertsView, { type AckItem } from './AlertsView'
 
 type Resp = RetailBrandData & { access: RetailAccess; from: string }
 type View = 'alerts' | 'plan' | 'products' | 'sales' | 'stock' | 'gp' | 'barcodes'
@@ -169,6 +169,29 @@ export default function RetailShell() {
     setSticky({ chain: c, brand: b ?? undefined })
     router.push(`${VIEW_PATH[v]}${qs ? `?${qs}` : ''}`, { scroll: false })
   }
+  /** "ส่งของแล้ว" ticks — shown at once, saved per brand in the background (failure = put back + say so) */
+  const ackAlerts = (items: AckItem[], done: boolean) => {
+    const at = new Date().toISOString()
+    const me = userData?.displayName || userData?.fullName || null
+    const apply = (d: RetailBrandData, on: boolean): RetailBrandData => {
+      const mine = items.filter((i) => i.brand === d.brand)
+      if (!mine.length) return d
+      const keys = new Set(mine.map((i) => `${i.store_no}|${i.sku}`))
+      const rest = d.acks.filter((a) => !keys.has(`${a.store_no}|${a.sku}`))
+      return { ...d, acks: on ? [...rest, ...mine.map((i) => ({ store_no: i.store_no, sku: i.sku, kind: i.kind, qty: i.qty, acked_name: me, acked_at: at }))] : rest }
+    }
+    const set = (on: boolean) => {
+      setAll((l) => (l ? l.map((d) => apply(d, on)) : l))
+      setData((d) => (d ? { ...d, ...apply(d, on) } : d))
+    }
+    set(done)
+    setFlagError(null)
+    for (const b of [...new Set(items.map((i) => i.brand))]) {
+      fetch('/api/retail/alert-acks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chain, brand: b, done, items: items.filter((i) => i.brand === b) }) })
+        .then(async (r) => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error ?? r.statusText) })
+        .catch((e) => { set(!done); setFlagError(`บันทึกไม่สำเร็จ: ${e.message}`) })
+    }
+  }
   const pickBrand = (v: string) => {
     setStore(null)
     let nextView = view
@@ -243,7 +266,7 @@ export default function RetailShell() {
             {flagError && <p className="rounded-xl bg-gray-50 p-3 text-sm">⚠️ {flagError}</p>}
             {view === 'alerts' ? (
               loading ? (data || all ? <Reloading /> : <TechLoader />) : (isAll ? all : data ? [data] : null) ? (
-                <AlertsView list={(isAll ? all : data ? [data] : []) ?? []} from={from} until={until} nDays={Number(nDays)} store={store} q={q} latest={lastDay} onOpenStores={openStores} />
+                <AlertsView list={(isAll ? all : data ? [data] : []) ?? []} from={from} until={until} nDays={Number(nDays)} store={store} q={q} latest={lastDay} onOpenStores={openStores} onAck={ackAlerts} />
               ) : null
             ) : view === 'gp' && !(isAll ? access?.gpBrands.length : seeGp) ? (
               <EmptyState icon={<Wallet />} title="ไม่มีสิทธิ์ดู GP ของแบรนด์นี้" body="GP และส่วนลดเปิดให้แอดมินและ manager ของแบรนด์นั้น" />

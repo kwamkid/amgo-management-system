@@ -81,3 +81,12 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - Table `retail_ticket_lines` (migration 20261226100000, owner runs) · API kind `tickets` {from,to} replaces lines in range · VPS: export job `tickets` / `tickets:MM/YYYY`; central_connect.py posts tickets daily (side job, log only) + `--backfill-tickets` (13 months). Backups `*.bak-20261226`.
 - Page: `billStats` (lib/retail/plan.ts) → sales KPI "ยอดต่อบิล" + bills in "จำนวนที่ขาย"; overview adds บิล / ยอดต่อบิล per brand; bill spanning brands counts once in the overview. Hidden when no lines.
 - Order to go live: owner runs SQL → push (API kind tickets) → `python3 /root/central_connect.py --backfill-tickets`.
+- Backfill fixed 26 Dec: DS_Discount By Group's Date slicer has no search and no "Select all"; nothing ticked = All
+  (~1 year, 2,631 lines). `JOB=tickets:all` unticks the item named in the box ("Latest Date", aria-checked) and
+  exports once; python splits by month (`tickets_post_month`). Daily run uses the same export. Loaded 26/12/2025 →
+  24/12/2026; qty + gross per month equal retail_sales exactly (Jan–Nov 2026). Backups `*.bak-20261226b`.
+
+## 26 Dec 2569 — stock tab per product + "เลิกนำเข้า" tick (c8b5239)
+- Tabs: sales → stock → refill. Stock tab = one row per product (stock, stores out, sold in range, days left); click =
+  stores + tick. `retail_product_flags` (brand, item_key = `b:<barcode>` else `s:<chain sku>`) → status `stop`, no refill.
+- ⏳ Owner must run supabase/migrations/20261226120000_retail_product_flags.sql (until then the tick says save failed).

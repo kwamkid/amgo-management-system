@@ -71,3 +71,11 @@ export function retailBrandFromCode(chain: RetailChain, code: string): string | 
   const hit = Object.entries(c.brandNames ?? {}).sort((a, b) => b[0].length - a[0].length).find(([k]) => key.startsWith(k))
   return hit?.[1] ?? null
 }
+
+/** Our own PCs (sales staff in store) and the brands each one covers — estimated profit takes this cost out
+ *  (owner 26 Dec 2569). Split inside a group by each brand's billed list-price sales of the same billing period.
+ *  Brands without our PC (Hape · Taf Toys · J'adore) are charged Central's 7% PC fee at some stores instead —
+ *  that is already in the billing as special GP, so nothing is added for them here. */
+export const RETAIL_PC: { chain: RetailChain; monthly: number; brands: string[]; since: string }[] = [
+  { chain: 'central', monthly: 15000, brands: ['gb', 'stokke', 'tommeetippee'], since: '2026-01-01' },
+]

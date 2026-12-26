@@ -8,7 +8,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { BRANDS, brandLabel } from '@/lib/constants/brands'
 import { aooMcp } from '@/lib/aoo/mcp'
 import { calculateProduct, type SrpBrand, type SrpProduct } from '@/lib/services/srp/calculator'
-import { RETAIL_CHAINS, RETAIL_SRP_NAME, type RetailChain } from '@/lib/constants/retailBrands'
+import { RETAIL_CHAINS, RETAIL_PC, RETAIL_SRP_NAME, type RetailChain } from '@/lib/constants/retailBrands'
 import { selectAll } from './retailFeed'
 
 export interface RetailAccess {
@@ -51,6 +51,8 @@ export interface RetailBrandData {
   lastRuns: { kind: string; ran_at: string; ok: boolean; note: string | null }[]
   /** admin only: brand average landed cost ÷ selling price from the SRP calculator (null = hidden / no data) */
   cost: { pct: number; products: number } | null
+  /** admin only: this brand's part of our PC cost per billing period (period_from → ฿), null = no PC for the brand */
+  pc: { byPeriod: Record<string, number>; monthly: number; brands: string[] } | null
 }
 
 // aoo product photo + retail price by barcode (owner 25 Dec 2569: product lists show the picture).
@@ -104,9 +106,26 @@ async function srpCostPct(sb: SupabaseClient, brand: string): Promise<RetailBran
   return price > 0 ? { pct: cost / price, products: count } : null
 }
 
+// PC cost of one brand per half-month billing period: monthly ÷ 2 × brand gross ÷ group gross (same period).
+async function pcShare(sb: SupabaseClient, chain: RetailChain, brand: string): Promise<RetailBrandData['pc']> {
+  const g = RETAIL_PC.find((x) => x.chain === chain && x.brands.includes(brand))
+  if (!g) return null
+  const rows = await selectAll<{ period_from: string; brand: string; gross: number }>((f, t) =>
+    sb.from('retail_billing').select('period_from, brand, gross').eq('chain', chain).in('brand', g.brands).gte('period_from', g.since).range(f, t))
+  const group = new Map<string, number>(), own = new Map<string, number>()
+  for (const r of rows) {
+    group.set(r.period_from, (group.get(r.period_from) ?? 0) + Number(r.gross))
+    if (r.brand === brand) own.set(r.period_from, (own.get(r.period_from) ?? 0) + Number(r.gross))
+  }
+  const byPeriod: Record<string, number> = {}
+  for (const [p, tot] of group) if (tot > 0) byPeriod[p] = (g.monthly / 2) * ((own.get(p) ?? 0) / tot)
+  return { byPeriod, monthly: g.monthly, brands: g.brands }
+}
+
 export async function loadRetailBrand(chain: RetailChain, brand: string, from: string, seeGp: boolean, seeProfit = false): Promise<RetailBrandData> {
   const sb = db()
-  const [cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest] = await Promise.all([
+  const [pc, cost, aoo, stores, products, stock, stockDaily, sales, billing, runs, tickets, latest] = await Promise.all([
+    seeProfit && seeGp ? pcShare(sb, chain, brand) : Promise.resolve(null),
     seeProfit && seeGp ? srpCostPct(sb, brand) : Promise.resolve(null),
     aooInfo(brand),
     selectAll<{ store_no: string; name: string }>((f, t) => sb.from('retail_stores').select('store_no, name').eq('chain', chain).range(f, t)),
@@ -151,5 +170,6 @@ export async function loadRetailBrand(chain: RetailChain, brand: string, from: s
     lastRuns: (runs.data ?? []) as RetailBrandData['lastRuns'],
     latestSale: Object.fromEntries(latest.filter(([, d]) => d)),
     cost,
+    pc,
   }
 }

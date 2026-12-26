@@ -329,3 +329,10 @@ export const RETAIL_VAT = 0.07
  *  Landed cost = list price × brand average cost share from the SRP calculator ((FOB × fx + freight/DO) × (1 + import
  *  tax) + shipping) ÷ SRP price; SRP prices include VAT like the chain's list price, and import VAT is claimed back. */
 export const estProfit = (net: number, gross: number, costPct: number) => net / (1 + RETAIL_VAT) - gross * costPct
+
+/** PC cost for some billing sums (one per period, already filtered by store/product): each period's PC share of the
+ *  brand × the filtered part of that period's brand sales (a store filter keeps only that store's part of the cost). */
+export function pcCost(periods: BillingSum[], full: Map<string, number>, byPeriod: Record<string, number> | undefined) {
+  if (!byPeriod) return 0
+  return periods.reduce((a, s) => a + (byPeriod[s.key] ?? 0) * (full.get(s.key) ? s.gross / (full.get(s.key) as number) : 0), 0)
+}

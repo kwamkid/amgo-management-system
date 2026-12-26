@@ -10,7 +10,7 @@ import { DataGrid, EmptyState, type DataGridColumn } from '@/components/aoo'
 import { BarList, SectionCard, StatCard, StatGrid, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
-import { billStats, buildPlan, estProfit, matchProduct, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
+import { billStats, buildPlan, estProfit, pcCost, matchProduct, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
 import { baht, n0, n1, pct, thDate } from '@/lib/retail/format'
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
 
@@ -181,7 +181,12 @@ function Gp({ lines, store, q, from, until, onPick }: { lines: Line[]; store: st
       .filter((r) => r.period_to >= from && r.period_from <= until && (!store || r.store_no === store) && matchProduct({ sku: r.upc ?? '', name: r.product_name, barcode: r.upc }, q))
     const s = sumBilling(list, () => [l.brand, brandLabel(l.brand)])[0]
     if (!s) return null
-    return { ...s, profit: l.data.cost ? estProfit(s.net, s.gross, l.data.cost.pct) : null }
+    // PC share per billing period, scaled to the filtered part of each period (same rule as the brand tab)
+    const all = (l.data.billing ?? []) as unknown as BillingRow[]
+    const full = new Map<string, number>()
+    for (const r of all) full.set(r.period_from, (full.get(r.period_from) ?? 0) + Number(r.gross))
+    const pc = pcCost(sumBilling(list, (r) => [r.period_from, r.period_from]), full, l.data.pc?.byPeriod)
+    return { ...s, profit: l.data.cost ? estProfit(s.net, s.gross, l.data.cost.pct) - pc : null }
   }).filter((x): x is GpLine => !!x).sort((a, b) => b.gross - a.gross)
   if (!rows.length) return <EmptyState icon={<Wallet />} title="ยังไม่มีข้อมูล GP ในช่วงนี้" body="ดึงจากรายงานรอบบิลของห้าง (ทุกครึ่งเดือน) ตั้งแต่ ก.ย. 2569" />
   const t = rows.reduce((a, r) => ({ gross: a.gross + r.gross, disc: a.disc + r.disc, gp: a.gp + r.gp, share: a.share + r.share, net: a.net + r.net, profit: a.profit + (r.profit ?? 0) }), { gross: 0, disc: 0, gp: 0, share: 0, net: 0, profit: 0 })
@@ -206,9 +211,9 @@ function Gp({ lines, store, q, from, until, onPick }: { lines: Line[]; store: st
         <StatCard variant="soft" label="ลูกค้าจ่ายจริง" value={baht(paid(t))} tone="warning" hint={`ลดให้ลูกค้า ${pct(t.disc, t.gross)}`} />
         <StatCard variant="soft" label="ห้างหัก (GP + ส่วนลดที่เราออก)" value={baht(t.gp + t.share)} tone="danger" hint={`GP ${pct(t.gp, t.gross)} · เราออกส่วนลด ${pct(t.share, t.gross)}`} />
         <StatCard variant="soft" label="ห้างจ่ายเรา" value={baht(t.net)} tone="grape" hint={`${pct(t.net, paid(t))} ของที่ลูกค้าจ่าย`} />
-        {anyCost && <StatCard variant="soft" label="กำไรโดยประมาณ (แอดมิน)" value={baht(t.profit)} tone={t.profit > 0 ? 'success' : 'danger'} hint={`${pct(t.profit, t.gross)} ของราคาป้าย · ถอด VAT แล้ว · ยังไม่หัก PC`} />}
+        {anyCost && <StatCard variant="soft" label="กำไรโดยประมาณ (แอดมิน)" value={baht(t.profit)} tone={t.profit > 0 ? 'success' : 'danger'} hint={`${pct(t.profit, t.gross)} ของราคาป้าย · ถอด VAT · หักค่า PC แล้ว`} />}
       </StatGrid>
-      <SectionCard flush title="GP แยกแบรนด์" description="รอบบิลที่อยู่ในช่วงวันที่ที่เลือก · กำไร = ห้างจ่ายเรา ถอด VAT 7% − ต้นทุนนำเข้าเฉลี่ยของแบรนด์ (SRP) · กดแบรนด์เพื่อดูรายรอบบิล">
+      <SectionCard flush title="GP แยกแบรนด์" description="รอบบิลที่อยู่ในช่วงวันที่ที่เลือก · กำไร = ห้างจ่ายเรา ถอด VAT 7% − ต้นทุนนำเข้าเฉลี่ยของแบรนด์ (SRP) − ค่า PC ที่แชร์ · กดแบรนด์เพื่อดูรายรอบบิล">
         <DataGrid storageKey="retail-all-gp" columns={cols} data={rows} getRowId={(r) => r.key} onRowClick={(r) => onPick(r.key)} />
       </SectionCard>
     </>

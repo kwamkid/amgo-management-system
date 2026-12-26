@@ -13,7 +13,7 @@ import { BarList, PageHeader, SectionCard, Skeleton, StatCard, StatGrid, TechLoa
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
-import { billStats, buildPlan, estProfit, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
+import { billStats, buildPlan, estProfit, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
 import { baht, isoDaysAgo, n0, n1, pct, thDate } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
@@ -279,7 +279,7 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until }: { 
       {view === 'products' && <ProductsView plan={plan} nDays={nDays} />}
       {view === 'sales' && <SalesView plan={plan} />}
       {view === 'stock' && <StockView data={data} plan={plan} />}
-      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} from={from} until={until} />}
+      {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} pc={data.pc} from={from} until={until} />}
     </>
   )
 }
@@ -445,15 +445,23 @@ function StockView({ data, plan }: { data: Resp; plan: Plan }) {
   )
 }
 
-function GpView({ rows, store, q, cost, from, until }: { rows: BillingRow[]; store: string | null; q: string; cost: Resp['cost']; from: string; until: string }) {
+function GpView({ rows, store, q, cost, pc, from, until }: { rows: BillingRow[]; store: string | null; q: string; cost: Resp['cost']; pc: Resp['pc']; from: string; until: string }) {
   // admin only (server sends `cost` to admins): profit ≈ what the chain pays us − list price × brand average cost share
-  const profit = (s: BillingSum) => (cost ? estProfit(s.net, s.gross, cost.pct) : 0)
   // billing periods (half months) that overlap the picked date range
   const list = rows.filter((r) => r.period_to >= from && r.period_from <= until && (!store || r.store_no === store) && matchProduct({ sku: r.upc ?? '', name: r.product_name, barcode: r.upc }, q))
   if (!rows.length) return <EmptyState icon={<Wallet />} title="ยังไม่มีข้อมูล GP" body="ดึงจากรายงานรอบบิลของห้าง (ทุกครึ่งเดือน) ตั้งแต่ ก.ย. 2569" />
   const periods = sumBilling(list, (r) => [r.period_from, `${Number(r.period_from.slice(8))}–${thDate(r.period_to)}`]).sort((a, b) => b.key.localeCompare(a.key))
   const stores = sumBilling(list, (r) => [r.store_no ?? '-', r.store_name ?? r.store_no ?? '-']).sort((a, b) => b.gross - a.gross)
   const t = sumBilling(list, () => ['all', 'รวม'])[0]
+  // admin only: profit ≈ chain payment without VAT − landed cost − our PC's share (per billing period)
+  const full = new Map<string, number>()
+  for (const r of rows) full.set(r.period_from, (full.get(r.period_from) ?? 0) + Number(r.gross))
+  const profit = (s: BillingSum) => {
+    if (!cost) return 0
+    const ps = s.key === 'all' ? periods : periods.filter((x) => x.key === s.key)
+    return estProfit(s.net, s.gross, cost.pct) - pcCost(ps, full, pc?.byPeriod)
+  }
+  const pcTotal = pcCost(periods, full, pc?.byPeriod)
   // Central billing (checked on every row, 25 Dec 2569): GP = list price × (regular + special GP %) · share = our part of
   // the promotion discount · ห้างจ่ายเรา = list price − GP − share · Trade Disc. = special GP + share (a subtotal, not a 2nd deduction)
   const paid = (s: BillingSum) => s.gross - s.disc
@@ -489,12 +497,12 @@ function GpView({ rows, store, q, cost, from, until }: { rows: BillingRow[]; sto
               label="กำไรโดยประมาณ (แอดมิน)"
               value={baht(profit(t))}
               tone={profit(t) > 0 ? 'success' : 'danger'}
-              hint={`${pct(profit(t), t.gross)} ของราคาป้าย · ถอด VAT แล้ว · ยังไม่หัก PC`}
+              hint={`${pct(profit(t), t.gross)} ของราคาป้าย · ถอด VAT${pc ? ` · หัก PC ${baht(pcTotal)}` : ' · ไม่มี PC ของเรา'}`}
             />
           )}
         </StatGrid>
       )}
-      <SectionCard flush title="สรุปรายรอบบิล" description={`รอบบิลที่อยู่ในช่วงวันที่ที่เลือก (ห้างตัดรอบทุกครึ่งเดือน) · ห้างจ่ายเรา = ยอดขายราคาป้าย − GP − ส่วนลดที่เราออก${cost ? ` · กำไร = ห้างจ่ายเรา ถอด VAT 7% − ต้นทุนนำเข้าเฉลี่ย ${(cost.pct * 100).toFixed(1)}% ของราคาป้าย (FOB + Freight/DO + ภาษีนำเข้า + ค่าส่ง จาก SRP ${cost.products} รายการ)` : ''}`}>
+      <SectionCard flush title="สรุปรายรอบบิล" description={`รอบบิลที่อยู่ในช่วงวันที่ที่เลือก (ห้างตัดรอบทุกครึ่งเดือน) · ห้างจ่ายเรา = ยอดขายราคาป้าย − GP − ส่วนลดที่เราออก${cost ? ` · กำไร = ห้างจ่ายเรา ถอด VAT 7% − ต้นทุนนำเข้าเฉลี่ย ${(cost.pct * 100).toFixed(1)}% ของราคาป้าย (FOB + Freight/DO + ภาษีนำเข้า + ค่าส่ง จาก SRP ${cost.products} รายการ)${pc ? ` − ค่า PC ${n0(pc.monthly)} ฿/เดือน แชร์ ${pc.brands.map(brandLabel).join(' · ')} ตามยอดขาย` : ''}` : ''}`}>
         <DataGrid storageKey="retail-gp-periods" columns={cols} data={periods} getRowId={(s) => s.key} emptyMessage="ไม่มีข้อมูลตามตัวกรอง" />
       </SectionCard>
       <SectionCard title="GP รายสาขา">

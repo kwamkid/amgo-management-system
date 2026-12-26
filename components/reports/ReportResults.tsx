@@ -3,14 +3,14 @@
 'use client'
 
 import { Skeleton, DataTable } from '@/components/shared'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Clock, ChevronLeft, ChevronRight, ClipboardList, Inbox } from 'lucide-react'
 import { format } from 'date-fns'
-import { HelpTooltip, Textarea, Input, Pill, Card, CardContent, CardHeader, CardTitle, Button, SelectMenu, TabBar, TabItem, EmptyState, Alert, Modal, Field } from '@/components/aoo'
+import { HelpTooltip, Textarea, Input, Checkbox, Pill, Card, CardContent, CardHeader, CardTitle, Button, SelectMenu, TabBar, TabItem, EmptyState, Alert, Modal, Field } from '@/components/aoo'
 import { createClient } from '@/lib/supabase/client'
 import { th } from 'date-fns/locale'
 import { AttendanceReportData, AttendanceReportFilters, AttendanceReportResponse } from '@/lib/services/reportService'
-import { backfillWorkDay } from '@/lib/services/checkinService'
+import { backfillWorkDay, editCheckinTimes, getCheckinsForDay, type CheckinTimeRow } from '@/lib/services/checkinService'
 import UserScheduleDialog from '@/components/users/UserScheduleDialog'
 import PersonalReport from './PersonalReport'
 import { useAuth } from '@/hooks/useAuth'
@@ -49,6 +49,7 @@ export default function ReportResults({
   // เติมวันได้เฉพาะ HR/แอดมิน — RLS ฝั่งฐานข้อมูลกันซ้ำอีกชั้น
   const canBackfill = userData?.role === 'hr' || userData?.role === 'admin'
   const [backfillFor, setBackfillFor] = useState<AttendanceReportData | null>(null)
+  const [editFor, setEditFor] = useState<AttendanceReportData | null>(null)
   // กดชื่อพนักงาน → รายงานรายคนทั้งช่วง ลงรายวัน (เจ้าของสั่ง 18 ส.ค. 69)
   // ของเดิมกดชื่อแล้วเปิดแก้ตารางเลย — ย้ายไปเป็นปุ่มในรายงานรายคนแทน
   // เพราะดูของใครอยู่แล้วค่อยกดแก้ตารางเขา ต่อเนื่องกว่า
@@ -143,6 +144,7 @@ export default function ReportResults({
                   data={reportData}
                   canBackfill={canBackfill}
                   onBackfill={setBackfillFor}
+                  onEditTime={setEditFor}
                 />
                 <PaginationControls
                   pagination={pagination}
@@ -168,6 +170,17 @@ export default function ReportResults({
           onClose={() => setBackfillFor(null)}
           onSaved={() => {
             setBackfillFor(null)
+            onDataChanged?.()
+          }}
+        />
+      )}
+
+      {editFor && (
+        <EditTimeDialog
+          record={editFor}
+          onClose={() => setEditFor(null)}
+          onSaved={() => {
+            setEditFor(null)
             onDataChanged?.()
           }}
         />
@@ -285,6 +298,160 @@ function BackfillDayDialog({
   )
 }
 
+/**
+ * HR corrects in/out time of a day that already has check-ins (owner, 26 Dec 2569)
+ * — e.g. staff pressed check-out at the wrong time. Reason is required;
+ * every change is logged to checkin_edits.
+ */
+function EditTimeDialog({
+  record,
+  onClose,
+  onSaved,
+}: {
+  record: AttendanceReportData
+  onClose: () => void
+  onSaved: () => void
+}) {
+  const { showToast } = useToast()
+  const { userData } = useAuth()
+  const [rows, setRows] = useState<CheckinTimeRow[] | null>(null)
+  const [pickedId, setPickedId] = useState<string | null>(null)
+  const [inTime, setInTime] = useState('')
+  const [outTime, setOutTime] = useState('')
+  const [nextDay, setNextDay] = useState(false)
+  const [approveOt, setApproveOt] = useState(false)
+  const [reason, setReason] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const pick = (r: CheckinTimeRow) => {
+    setPickedId(r.id)
+    setInTime(format(r.checkinTime, 'HH:mm'))
+    setOutTime(r.checkoutTime ? format(r.checkoutTime, 'HH:mm') : '')
+    setNextDay(!!r.checkoutTime && format(r.checkoutTime, 'yyyy-MM-dd') !== format(r.checkinTime, 'yyyy-MM-dd'))
+    setApproveOt(r.overtimeApproved)
+  }
+
+  useEffect(() => {
+    getCheckinsForDay(record.userId, record.date)
+      .then((list) => {
+        setRows(list)
+        if (list[0]) pick(list[0])
+      })
+      .catch((e) => showToast((e as Error).message, 'error'))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [record.userId, record.date])
+
+  const picked = rows?.find((r) => r.id === pickedId) ?? null
+
+  const save = async () => {
+    if (!picked || !userData?.id) return
+    try {
+      setSaving(true)
+      const day = format(picked.checkinTime, 'yyyy-MM-dd')
+      const checkin = new Date(`${day}T${inTime}:00+07:00`)
+      const checkout = new Date(`${day}T${outTime}:00+07:00`)
+      if (nextDay) checkout.setDate(checkout.getDate() + 1)
+      await editCheckinTimes({
+        checkinId: picked.id,
+        checkinTime: checkin,
+        checkoutTime: checkout,
+        approveOvertime: approveOt,
+        editedBy: userData.id,
+        editedByName: userData.displayName || userData.fullName,
+        reason,
+      })
+      showToast('แก้เวลาแล้ว คิดชั่วโมงใหม่ให้แล้ว', 'success')
+      onSaved()
+    } catch (e) {
+      showToast((e as Error).message, 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      maxWidth={420}
+      title="แก้เวลาเข้า-ออกงาน"
+      description={`${record.userName} · ${format(new Date(record.date), 'dd MMM yyyy', { locale: th })}`}
+      footer={
+        <>
+          <Button variant="soft" size="sm" onClick={onClose} disabled={saving}>
+            ยกเลิก
+          </Button>
+          <Button size="sm" onClick={save} loading={saving} disabled={!picked || !inTime || !outTime || !reason.trim()}>
+            {saving ? 'กำลังบันทึก...' : 'บันทึกเวลาใหม่'}
+          </Button>
+        </>
+      }
+    >
+      {rows === null ? (
+        <Skeleton rows={3} />
+      ) : rows.length === 0 ? (
+        <EmptyState size="sm" icon={<Inbox size={28} />} title="ไม่พบเช็คอินของวันนี้" />
+      ) : (
+        <div className="space-y-4">
+          {/* Several shifts in one day — pick which one to fix */}
+          {rows.length > 1 && (
+            <Field label="เลือกกะที่จะแก้" asDiv>
+              <div className="aoo-chips">
+                {rows.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className="aoo-chip"
+                    aria-pressed={r.id === pickedId}
+                    onClick={() => pick(r)}
+                  >
+                    {format(r.checkinTime, 'HH:mm')}–{r.checkoutTime ? format(r.checkoutTime, 'HH:mm') : '…'}
+                  </button>
+                ))}
+              </div>
+            </Field>
+          )}
+
+          {picked && (
+            <p className="text-xs text-gray-500">
+              เดิม: เข้า {format(picked.checkinTime, 'HH:mm')} · ออก{' '}
+              {picked.checkoutTime ? format(picked.checkoutTime, 'dd/MM HH:mm') : 'ยังไม่เช็คเอาท์'}
+              {picked.locationName ? ` · ${picked.locationName}` : ''}
+            </p>
+          )}
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="เวลาเข้า">
+              <Input type="time" value={inTime} onChange={(e) => setInTime(e.target.value)} />
+            </Field>
+            <Field label="เวลาออก">
+              <Input type="time" value={outTime} onChange={(e) => setOutTime(e.target.value)} />
+            </Field>
+          </div>
+
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={nextDay} onChange={setNextDay} />
+            ออกงานวันถัดไป (กะข้ามคืน)
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={approveOt} onChange={setApproveOt} />
+            นับเวลาที่เกินเวลาปิดเป็นโอที
+          </label>
+
+          <Field label="เหตุผล (บังคับ)">
+            <Textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="เช่น กดเช็คเอาท์ผิดเวลา · ออกงานจริง 18:00 หัวหน้ายืนยัน"
+              rows={2}
+            />
+          </Field>
+        </div>
+      )}
+    </Modal>
+  )
+}
+
 // Pagination Controls Component
 function PaginationControls({
   pagination,
@@ -375,10 +542,12 @@ function DailyReportTable({
   data,
   canBackfill,
   onBackfill,
+  onEditTime,
 }: {
   data: AttendanceReportData[]
   canBackfill: boolean
   onBackfill: (r: AttendanceReportData) => void
+  onEditTime: (r: AttendanceReportData) => void
 }) {
   if (data.length === 0) {
     return (
@@ -404,6 +573,8 @@ function DailyReportTable({
                 cell: (record: (typeof data)[number]) =>
                   record.status === 'absent' ? (
                     <Button variant="soft" size="sm" onClick={() => onBackfill(record)}>เติมวัน</Button>
+                  ) : record.firstCheckIn !== '-' ? (
+                    <Button variant="soft" size="sm" icon="Pencil" onClick={() => onEditTime(record)}>แก้เวลา</Button>
                   ) : null,
               }]
             : []),

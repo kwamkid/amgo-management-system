@@ -614,6 +614,121 @@ export async function manualCheckout(
 }
 
 /* ------------------------------------------------------------------ *
+ *  HR corrects the in/out time of a check-in after the fact (owner, 26 Dec 2569)
+ *
+ *  For shifts that were already closed with the wrong time (staff pressed
+ *  check-out at the wrong moment). Recomputes hours the same way check-out
+ *  does; time past the location's closing time counts as OT only when HR
+ *  ticks approveOvertime. Every changed field gets a checkin_edits row.
+ *  RLS: checkins_manage lets only HR/admin write another person's row.
+ * ------------------------------------------------------------------ */
+export interface CheckinTimeRow {
+  id: string
+  workDate: string
+  checkinTime: Date
+  checkoutTime: Date | null
+  locationName: string | null
+  overtimeApproved: boolean
+}
+
+/** One person's check-ins on one work date — the edit dialog lists these */
+export async function getCheckinsForDay(userId: string, workDate: string): Promise<CheckinTimeRow[]> {
+  const { data, error } = await sb()
+    .from('checkins')
+    .select('id, work_date, checkin_time, checkout_time, overtime_approved, loc:locations!checkins_primary_location_id_fkey(name)')
+    .eq('user_id', userId)
+    .eq('work_date', workDate)
+    .order('checkin_time')
+  if (error) throw new Error(`ดึงเช็คอินไม่สำเร็จ: ${error.message}`)
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    workDate: r.work_date,
+    checkinTime: new Date(r.checkin_time!),
+    checkoutTime: r.checkout_time ? new Date(r.checkout_time) : null,
+    locationName: (r.loc as { name: string } | null)?.name ?? null,
+    overtimeApproved: !!r.overtime_approved,
+  }))
+}
+
+export async function editCheckinTimes(params: {
+  checkinId: string
+  checkinTime: Date
+  checkoutTime: Date
+  approveOvertime: boolean
+  editedBy: string
+  editedByName: string
+  reason: string
+}): Promise<void> {
+  const { checkinId, checkinTime, checkoutTime, approveOvertime, editedBy, editedByName } = params
+  const reason = params.reason.trim()
+  if (!reason) throw new Error('กรุณาระบุเหตุผลที่แก้เวลา')
+  if (checkoutTime <= checkinTime) throw new Error('เวลาออกต้องอยู่หลังเวลาเข้า')
+  if (checkoutTime.getTime() - checkinTime.getTime() > 24 * 3_600_000)
+    throw new Error('เวลาเข้า-ออกห่างกันเกิน 24 ชั่วโมง')
+
+  const client = sb()
+  const { data: rec, error: getErr } = await client.from('checkins').select('*').eq('id', checkinId).single()
+  if (getErr || !rec) throw new Error('ไม่พบข้อมูลการเช็คอิน')
+
+  const location = rec.primary_location_id ? await getLocation(rec.primary_location_id) : null
+  const shiftInfo =
+    rec.shift_start_time && rec.shift_end_time
+      ? { startTime: rec.shift_start_time, endTime: rec.shift_end_time, graceMinutes: 15 }
+      : undefined
+  const raw = calculateWorkingHours(
+    checkinTime,
+    checkoutTime,
+    location ?? OFFSITE_HOURS_RULES,
+    shiftInfo,
+    approveOvertime
+  )
+  // No shift to compare against → keep the late flag set at check-in
+  const calc = shiftInfo ? raw : { ...raw, isLate: !!rec.is_late, lateMinutes: rec.late_minutes ?? 0 }
+
+  const now = new Date().toISOString()
+  const { error } = await client
+    .from('checkins')
+    .update({
+      checkin_time: checkinTime.toISOString(),
+      checkout_time: checkoutTime.toISOString(),
+      regular_hours: calc.regularHours,
+      overtime_hours: calc.overtimeHours,
+      break_hours: calc.breakHours,
+      is_late: calc.isLate,
+      late_minutes: calc.lateMinutes,
+      is_overnight_shift: calc.isOvernightShift,
+      status: 'completed',
+      overtime_approved: approveOvertime,
+      needs_overtime_approval: false,
+      hours_status: 'original',
+      manual_checkout: true,
+      manual_checkout_by: editedBy,
+      manual_checkout_at: now,
+      manual_note: reason,
+    })
+    .eq('id', checkinId)
+  if (error) throw new Error(`แก้เวลาไม่สำเร็จ: ${error.message}`)
+
+  const edits: Database['public']['Tables']['checkin_edits']['Insert'][] = []
+  const push = (field: string, oldV: string | null, newV: string) =>
+    oldV !== newV &&
+    edits.push({
+      checkin_id: checkinId,
+      edited_at: now,
+      edited_by: editedBy,
+      edited_by_name: editedByName,
+      field,
+      old_value: oldV,
+      new_value: newV,
+      reason,
+    })
+  const iso = (v: string | null) => (v ? new Date(v).toISOString() : null)
+  push('checkinTime', iso(rec.checkin_time), checkinTime.toISOString())
+  push('checkoutTime', iso(rec.checkout_time), checkoutTime.toISOString())
+  if (edits.length) await client.from('checkin_edits').insert(edits)
+}
+
+/* ------------------------------------------------------------------ *
  *  พนักงานแจ้งเวลาเลิกงานจริงของใบที่ลืมเช็คเอาท์ (30 ก.ย. 69)
  *
  *  ระบบปิดกะที่เวลาเลิกงานปกติ ไม่มี OT — "เราจับได้แค่นี้" (เจ้าของ)

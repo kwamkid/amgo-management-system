@@ -305,7 +305,12 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onSt
   )
 }
 
+const needsRefill = (c: CellRow) => c.refill > 0 && (c.status === 'urgent' || c.status === 'refill')
+
 function PlanView({ plan, nDays }: { plan: Plan; nDays: number }) {
+  const [sel, setSel] = useState<string | null>(null)
+  // one store picked in the filter above = open its list straight away
+  const picked = plan.stores.find((s) => s.store_no === sel) ?? (plan.stores.length === 1 ? plan.stores[0] : null)
   const cols: DataGridColumn<StorePlan>[] = [
     { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (s) => <span>{s.name} <span className="text-xs text-[var(--fg-3)]">{s.store_no}</span></span>, sortValue: (s) => s.name },
     { key: 'sold', label: 'ขายแล้ว', align: 'right', render: (s) => n0(s.sold), sortValue: (s) => s.sold },
@@ -313,13 +318,55 @@ function PlanView({ plan, nDays }: { plan: Plan; nDays: number }) {
     { key: 'stock', label: 'สต็อก', align: 'right', render: (s) => (s.stockRaw < 0 ? <Pill tone="grape">{n0(s.stockRaw)}</Pill> : n0(s.stock)), sortValue: (s) => s.stock },
     { key: 'left', label: 'เหลือขายได้ (วัน)', align: 'right', render: (s) => (s.avg > 0 && s.status !== 'check' ? n1(s.daysLeft) : '-'), sortValue: (s) => (Number.isFinite(s.daysLeft) ? s.daysLeft : 9999) },
     { key: 'refill', label: `เติมให้พอ ${nDays} วัน`, align: 'right', render: (s) => (s.status === 'check' ? 'เช็กก่อน' : <b>{n0(s.refill)}</b>), sortValue: (s) => s.refill },
+    { key: 'need', label: 'สินค้าที่ต้องเติม', align: 'right', render: (s) => { const k = plan.cellsAt(s.store_no).filter(needsRefill).length; return k ? <b>{k} รายการ</b> : '-' }, sortValue: (s) => plan.cellsAt(s.store_no).filter(needsRefill).length },
     { key: 'out', label: 'SKU หมด', align: 'right', hideMobile: true, render: (s) => `${s.out}/${s.skus}`, sortValue: (s) => s.out },
     { key: 'net', label: 'ยอดสุทธิ', align: 'right', hideMobile: true, render: (s) => baht(s.net), sortValue: (s) => s.net },
     { key: 'status', label: 'สถานะ', render: (s) => <Pill tone={PLAN_STATUS[s.status].tone}>{PLAN_STATUS[s.status].label}</Pill>, sortValue: (s) => PLAN_STATUS[s.status].rank },
   ]
   return (
-    <SectionCard flush title="แผนเติมรายสาขา" description={`${basis(plan)} · สต็อก ÷ เฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน`}>
-      <DataGrid storageKey="retail-plan" columns={cols} data={plan.stores} getRowId={(s) => s.store_no} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+    <>
+      {picked && <StoreDetail s={picked} plan={plan} nDays={nDays} onClose={plan.stores.length > 1 ? () => setSel(null) : undefined} />}
+      <SectionCard flush title="แผนเติมรายสาขา" description={`${basis(plan)} · สต็อก ÷ เฉลี่ยต่อวัน = เหลือขายได้กี่วัน · ไม่ถึง 3 วัน = เติมด่วน · กดที่สาขาเพื่อดูว่าต้องเติมสินค้าอะไรบ้าง`}>
+        <DataGrid storageKey="retail-plan" columns={cols} data={plan.stores} getRowId={(s) => s.store_no} onRowClick={(s) => { setSel(s.store_no); window.scrollTo({ top: 0, behavior: 'smooth' }) }} defaultRecordsPerPage={50} emptyMessage="ไม่มีสาขาตามตัวกรอง" />
+      </SectionCard>
+    </>
+  )
+}
+
+/** one store's products: what to send there and how many (owner 26 Dec 2569 — "แต่ละสาขาต้องเติมอะไรบ้าง") */
+function StoreDetail({ s, plan, nDays, onClose }: { s: StorePlan; plan: Plan; nDays: number; onClose?: () => void }) {
+  const [only, setOnly] = useState<'need' | 'all'>('need')
+  const prod = new Map(plan.products.map((p) => [p.sku, p]))
+  const all = plan.cellsAt(s.store_no).filter((c) => c.status !== 'stop')
+  const need = all.filter(needsRefill)
+  const pcs = need.reduce((a, c) => a + c.refill, 0)
+  const value = need.reduce((a, c) => a + c.refill * (prod.get(c.sku)?.unit ?? 0), 0)
+  const cols: DataGridColumn<CellRow>[] = [
+    { key: 'name', label: 'สินค้า', alwaysVisible: true, mobilePrimary: true, grow: true, render: (c) => productCell({ name: prod.get(c.sku)?.name ?? c.sku, sku: c.sku, image: prod.get(c.sku)?.image ?? null }), sortValue: (c) => prod.get(c.sku)?.name ?? c.sku },
+    { key: 'barcode', label: 'บาร์โค้ด', hideMobile: true, defaultVisible: false, render: (c) => prod.get(c.sku)?.barcode ?? '-' },
+    { key: 'refill', label: `ต้องเติม (พอ ${nDays} วัน)`, align: 'right', render: (c) => (c.status === 'check' ? 'เช็กก่อน' : c.refill ? <b>{n0(c.refill)}</b> : '-'), sortValue: (c) => c.refill },
+    { key: 'qty', label: 'คงเหลือ', align: 'right', render: (c) => (c.qty == null ? '-' : c.qty < 0 ? <Pill tone="grape">{n0(c.qty)}</Pill> : c.qty === 0 ? <Pill tone="danger">0</Pill> : n0(c.qty)), sortValue: (c) => c.qty ?? -9999 },
+    { key: 'sold', label: 'ขายแล้ว', align: 'right', render: (c) => n0(c.sold), sortValue: (c) => c.sold },
+    { key: 'left', label: 'พอขาย (วัน)', align: 'right', render: (c) => daysCell(c.avg, c.daysLeft, c.status), sortValue: (c) => (Number.isFinite(c.daysLeft) ? c.daysLeft : 9999) },
+    { key: 'status', label: 'สถานะ', render: (c) => <Pill tone={PLAN_STATUS[c.status].tone}>{PLAN_STATUS[c.status].label}</Pill>, sortValue: (c) => PLAN_STATUS[c.status].rank },
+  ]
+  return (
+    <SectionCard
+      flushMobile
+      title={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>{s.name} · ต้องเติมอะไรบ้าง</span>
+          {onClose && <Button variant="ghost" onClick={onClose}>ปิด</Button>}
+        </div>
+      }
+      description={s.status === 'check'
+        ? `สต็อกรวมของสาขานี้ติดลบในระบบห้าง (${n0(s.stockRaw)}) — เช็กการรับของก่อนส่งเพิ่ม`
+        : need.length
+          ? `ต้องเติม ${need.length} รายการ รวม ${n0(pcs)} ชิ้น (${baht(value)} ราคาป้าย) ให้พอขาย ${nDays} วัน · ${basis(plan)}`
+          : `ยังไม่มีสินค้าที่ต้องเติม · ${basis(plan)}`}
+    >
+      <FilterChips value={only} onChange={setOnly} items={[['need', 'ต้องเติม', need.length], ['all', 'ทุกสินค้าในสาขา', all.length]]} />
+      <DataGrid storageKey="retail-store-products" columns={cols} data={only === 'need' ? need : all} getRowId={(c) => c.sku} defaultRecordsPerPage={50} pageResetKey={`${s.store_no}|${only}`} emptyMessage={only === 'need' ? 'สาขานี้ยังไม่มีสินค้าที่ต้องเติม' : 'ไม่มีสินค้า'} />
     </SectionCard>
   )
 }

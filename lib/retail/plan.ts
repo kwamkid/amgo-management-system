@@ -247,6 +247,9 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     stockRows: stock,
     /** stores of one product, most sold first */
     cellsOf: (sku: string) => [...cells.values()].filter((c) => c.sku === sku).sort((a, b) => b.sold - a.sold || (b.qty ?? 0) - (a.qty ?? 0)),
+    /** products of one store, most urgent refill first (picking list per store) */
+    cellsAt: (storeNo: string) => [...cells.values()].filter((c) => c.store_no === storeNo)
+      .sort((a, b) => PLAN_STATUS[a.status].rank - PLAN_STATUS[b.status].rank || b.refill - a.refill || b.sold - a.sold),
     daily,
     count: (st: PlanStatus) => storeRows.filter((s) => s.status === st).length,
   }

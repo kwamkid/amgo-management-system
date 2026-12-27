@@ -75,6 +75,8 @@ export default function RetailShell() {
   const [sticky, setSticky] = useState<{ chain?: RetailChain; brand?: string }>({})
   const chain = (RETAIL_CHAINS.find((c) => c.key === (sp.get('chain') ?? sticky.chain))?.key ?? 'central') as RetailChain
   const focus = sp.get('focus')
+  // sales sub-tab (รายวัน · รายสาขา · รายสินค้า / รายแบรนด์) lives in the URL so the breadcrumb can name it
+  const salesTab = sp.get('tab') ?? 'daily'
   // no ?brand= yet → the API's default (all brands when the viewer has more than one)
   const [defBrand, setDefBrand] = useState<string | null>(null)
   const brand = sp.get('brand') ?? sticky.brand ?? defBrand
@@ -219,6 +221,12 @@ export default function RetailShell() {
     if (v !== ALL && view === 'gp' && !access?.gpBrands.includes(v)) nextView = 'sales'
     nav({ brand: v, view: nextView, focus: null })
   }
+  const pickSalesTab = (t: string) => {
+    const p = new URLSearchParams(sp.toString())
+    if (t === 'daily') p.delete('tab'); else p.set('tab', t)
+    const qs = p.toString()
+    router.replace(`${VIEW_PATH[view]}${qs ? `?${qs}` : ''}`, { scroll: false })
+  }
   const pickFocus = (id: string) => { nav({ focus: id }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   /** open the picking list of these stores (from the alert tab) */
   const openStores = (nos: string[]) => { nav({ view: 'plan', focus: nos.join(STORE_SEP) }); window.scrollTo({ top: 0, behavior: 'smooth' }) }
@@ -232,10 +240,16 @@ export default function RetailShell() {
       return nos.map((no) => list.find((s) => s.store_no === no)?.name ?? no).join(', ')
     })()
       : data?.products.find((p) => p.sku === focus)?.name ?? focus
+  // first step = chain logo + "ทุกแบรนด์" (the logo already spells the chain name), so the trail reads chain › brand › view (owner 28 Dec 2569)
+  const chainInfo = RETAIL_CHAINS.find((c) => c.key === chain)
+  // eslint-disable-next-line @next/next/no-img-element -- small svg/png in public
+  const chainIcon = chainInfo ? <img src={chainInfo.logo} alt="" className="aoo-cust-logo aoo-cust-logo--tab" /> : undefined
+  const multiBrand = !!access && access.brands.length > 1
   const crumbs: Crumb[] = [
-    ...(access && access.brands.length > 1 ? [{ label: 'ทุกแบรนด์', onClick: !isAll || focus ? () => pickBrand(ALL) : undefined }] : []),
+    { label: multiBrand ? 'ทุกแบรนด์' : chainIcon ? <span className="sr-only">{chainInfo?.label}</span> : chainInfo?.label ?? '', icon: chainIcon, onClick: multiBrand && (!isAll || focus) ? () => pickBrand(ALL) : undefined },
     ...(!isAll && brand ? [{ label: brandLabel(brand), icon: <BrandLogo brand={brand} />, onClick: focus ? () => nav({ focus: null }) : undefined }] : []),
-    { label: viewLabel[view], onClick: focus ? () => nav({ focus: null }) : undefined },
+    { label: viewLabel[view], onClick: focus || (view === 'sales' && salesTab !== 'daily') ? () => (focus ? nav({ focus: null }) : pickSalesTab('daily')) : undefined },
+    ...(view === 'sales' && !focus ? [{ label: SALES_TAB_LABEL[salesTab] ?? SALES_TAB_LABEL.daily }] : []),
     ...(focusName ? [{ label: focusName }] : []),
   ]
 
@@ -294,7 +308,7 @@ export default function RetailShell() {
               loading ? <Reloading /> : (isAll ? allShown : shown) ? <BarcodeView chain={chain} list={(isAll ? allShown : shown ? [shown] : []) ?? []} q={q} showBrand={isAll} /> : null
             ) : isAll ? (
               loading ? (all ? <Reloading /> : <TechLoader />) : allShown ? (
-                <RetailOverview list={allShown} view={view === 'products' ? 'plan' : view} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onPick={(b) => pickBrand(b)} focus={focus} onFocus={pickFocus} />
+                <RetailOverview list={allShown} view={view === 'products' ? 'plan' : view} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onPick={(b) => pickBrand(b)} focus={focus} onFocus={pickFocus} salesTab={salesTab} onSalesTab={pickSalesTab} />
               ) : null
             ) : loading ? (
               data ? <Reloading /> : <TechLoader />
@@ -302,7 +316,7 @@ export default function RetailShell() {
               data.stock.length === 0 && data.sales.length === 0 ? (
                 <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูลของแบรนด์นี้" body="ระบบดึงข้อมูลทุกเช้า 7:30 — ถ้าเพิ่งเริ่มเชื่อม รอรอบถัดไป" />
               ) : (
-                <BrandBody data={data} plan={plan} view={view} seeGp={seeGp} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onStop={toggleStop} focus={focus} onFocus={pickFocus} onView={(v) => nav({ view: v, focus: null })} />
+                <BrandBody data={data} plan={plan} view={view} seeGp={seeGp} store={store} q={q} nDays={Number(nDays)} from={from} until={until} onStop={toggleStop} focus={focus} onFocus={pickFocus} onView={(v) => nav({ view: v, focus: null })} salesTab={salesTab} onSalesTab={pickSalesTab} />
               )
             ) : null}
           </>
@@ -320,7 +334,7 @@ const Reloading = () => (
   </div>
 )
 
-function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onStop, focus, onFocus, onView }: { data: Resp; plan: Plan; view: View; seeGp: boolean; store: string | null; q: string; nDays: number; from: string; until: string; onStop: (sku: string) => void; focus: string | null; onFocus: (id: string) => void; onView: (v: View) => void }) {
+function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onStop, focus, onFocus, onView, salesTab, onSalesTab }: { data: Resp; plan: Plan; view: View; seeGp: boolean; store: string | null; q: string; nDays: number; from: string; until: string; onStop: (sku: string) => void; focus: string | null; onFocus: (id: string) => void; onView: (v: View) => void; salesTab: string; onSalesTab: (t: string) => void }) {
   const urgent = plan.stores.filter((s) => s.status === 'urgent')
   const check = plan.stores.filter((s) => s.status === 'check')
   const negOnly = plan.stores.filter((s) => s.status !== 'check' && s.negSkus > 0)
@@ -388,7 +402,7 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onSt
       )}
       {view === 'plan' && <PlanView plan={plan} nDays={nDays} onFocus={onFocus} by={<RefillBy view={view} onView={onView} />} />}
       {view === 'products' && <ProductsView plan={plan} nDays={nDays} onFocus={onFocus} by={<RefillBy view={view} onView={onView} />} />}
-      {view === 'sales' && <SalesView plan={plan} />}
+      {view === 'sales' && <SalesView plan={plan} tab={salesTab === 'store' || salesTab === 'product' ? salesTab : 'daily'} onTab={onSalesTab} />}
       {view === 'stock' && <StockView data={data} plan={plan} onFocus={onFocus} />}
       {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} pc={data.pc} from={from} until={until} />}
     </>
@@ -508,10 +522,10 @@ function ProductsView({ plan, nDays, onFocus, by }: { plan: Plan; nDays: number;
 }
 
 type SalesTab = 'daily' | 'store' | 'product'
+const SALES_TAB_LABEL: Record<string, string> = { daily: 'รายวัน', store: 'รายสาขา', product: 'รายสินค้า', brand: 'รายแบรนด์' }
 
 /** ยอดขาย (owner 28 Dec 2569): tabs รายวัน · รายสาขา · รายสินค้า, each = heading on the page + one DataGrid (no card in card) */
-function SalesView({ plan }: { plan: Plan }) {
-  const [tab, setTab] = useState<SalesTab>('daily')
+function SalesView({ plan, tab, onTab }: { plan: Plan; tab: SalesTab; onTab: (t: string) => void }) {
   const selling = plan.products.filter((p) => p.sold !== 0 || p.net !== 0)
   const cols: DataGridColumn<ProductRow>[] = [
     { key: 'name', label: 'สินค้า', alwaysVisible: true, mobilePrimary: true, grow: true, render: productCell, sortValue: (p) => p.name },
@@ -531,7 +545,7 @@ function SalesView({ plan }: { plan: Plan }) {
   ]
   return (
     <>
-      <UnderlineTabs ariaLabel="มุมมองยอดขาย" value={tab} onChange={(v) => setTab(v as SalesTab)} tabs={[{ value: 'daily', label: 'รายวัน' }, { value: 'store', label: 'รายสาขา', count: storesSold.length }, { value: 'product', label: 'รายสินค้า', count: selling.length }]} />
+      <UnderlineTabs ariaLabel="มุมมองยอดขาย" value={tab} onChange={onTab} tabs={[{ value: 'daily', label: 'รายวัน' }, { value: 'store', label: 'รายสาขา', count: storesSold.length }, { value: 'product', label: 'รายสินค้า', count: selling.length }]} />
       {tab === 'daily' && (
         <>
           <SectionCard title="ยอดขายรายวัน (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">

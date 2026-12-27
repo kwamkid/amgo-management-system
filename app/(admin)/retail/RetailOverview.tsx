@@ -26,7 +26,7 @@ const brandCell = (b: string) => (
   </span>
 )
 
-export default function RetailOverview({ list, view, store, q, nDays, from, until, onPick, focus, onFocus }: {
+export default function RetailOverview({ list, view, store, q, nDays, from, until, onPick, focus, onFocus, salesTab, onSalesTab }: {
   list: RetailBrandData[]
   view: OverviewView
   store: string | null
@@ -38,6 +38,9 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
   /** store picked in the refill tab → its all-brands picking list */
   focus: string | null
   onFocus: (storeNo: string) => void
+  /** sales sub-tab from the URL (daily · brand · store) */
+  salesTab: string
+  onSalesTab: (t: string) => void
 }) {
   const lines: Line[] = useMemo(
     () => list.map((d) => ({ brand: d.brand, data: d, plan: buildPlan(d, from, until, nDays, { store, q }) }))
@@ -45,15 +48,14 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
     [list, from, until, nDays, store, q],
   )
   if (!lines.length) return <EmptyState icon={<PackageSearch />} title="ยังไม่มีข้อมูล" body="ระบบดึงข้อมูลทุกเช้า 7:30" />
-  if (view === 'sales') return <Sales lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
+  if (view === 'sales') return <Sales lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} tab={salesTab === 'brand' || salesTab === 'store' ? salesTab : 'daily'} onTab={onSalesTab} />
   if (view === 'plan' && focus) return <StorePickList storeNos={focus.split(STORE_SEP)} lines={lines} nDays={nDays} />
   if (view === 'plan') return <Refill lines={lines} nDays={nDays} onPick={onPick} onFocus={onFocus} />
   if (view === 'stock') return <Stock lines={lines} onPick={onPick} />
   return <Gp lines={lines} store={store} q={q} from={from} until={until} onPick={onPick} />
 }
 
-function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store: string | null; q: string; from: string; until: string; onPick: (b: string) => void }) {
-  const [tab, setTab] = useState<SalesTab>('daily')
+function Sales({ lines, store, q, from, until, onPick, tab, onTab }: { lines: Line[]; store: string | null; q: string; from: string; until: string; onPick: (b: string) => void; tab: SalesTab; onTab: (t: string) => void }) {
   // bills across brands: lines of every brand together, so a bill with two of our brands counts once
   const prod = new Map(lines.flatMap((l) => l.data.products.map((p) => [p.sku, p] as const)))
   const billDays = new Set(lines.flatMap((l) => l.plan.daily.filter((d) => d.qty !== 0 || d.net !== 0).map((d) => d.date))).size
@@ -109,7 +111,7 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
         <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(storeRows.length)} unit="สาขา" icon={Store} tone="grape" hint={storeRows[0] ? `ขายดีสุด ${storeRows[0].name}` : 'ยังไม่มียอดขาย'} />
         <StatCard variant="soft" label="แบรนด์ขายดี" value={byBrand[0]?.plan.tot.net ? baht(byBrand[0].plan.tot.net) : '-'} icon={PackageSearch} tone="warning" hint={byBrand[0]?.plan.tot.net ? brandLabel(byBrand[0].brand) : 'ยังไม่มียอดขาย'} />
       </StatGrid>
-      <UnderlineTabs ariaLabel="มุมมองยอดขาย" value={tab} onChange={(v) => setTab(v as SalesTab)} tabs={[{ value: 'daily', label: 'รายวัน' }, { value: 'brand', label: 'รายแบรนด์', count: byBrand.length }, { value: 'store', label: 'รายสาขา', count: storeRows.length }]} />
+      <UnderlineTabs ariaLabel="มุมมองยอดขาย" value={tab} onChange={onTab} tabs={[{ value: 'daily', label: 'รายวัน' }, { value: 'brand', label: 'รายแบรนด์', count: byBrand.length }, { value: 'store', label: 'รายสาขา', count: storeRows.length }]} />
       {tab === 'daily' && (
         <>
           <SectionCard title="ยอดขายรายวัน ทุกแบรนด์ (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">

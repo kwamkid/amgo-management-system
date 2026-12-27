@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Boxes, PackageSearch, Search, ShoppingBag, Store, Wallet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { Button, DataGrid, DateRangePicker, type DateRangeValue, EmptyState, Input, Pill, SelectMenu, type DataGridColumn } from '@/components/aoo'
+import { Button, DataGrid, DateRangePicker, type DateRangeValue, EmptyState, Input, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
 import { BarList, Breadcrumb, type Crumb, PageHeader, SectionCard, Skeleton, StatCard, StatGrid, TechLoader, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
@@ -507,7 +507,11 @@ function ProductsView({ plan, nDays, onFocus, by }: { plan: Plan; nDays: number;
   )
 }
 
+type SalesTab = 'daily' | 'store' | 'product'
+
+/** ยอดขาย (owner 28 Dec 2569): tabs รายวัน · รายสาขา · รายสินค้า, each = heading on the page + one DataGrid (no card in card) */
 function SalesView({ plan }: { plan: Plan }) {
+  const [tab, setTab] = useState<SalesTab>('daily')
   const selling = plan.products.filter((p) => p.sold !== 0 || p.net !== 0)
   const cols: DataGridColumn<ProductRow>[] = [
     { key: 'name', label: 'สินค้า', alwaysVisible: true, mobilePrimary: true, grow: true, render: productCell, sortValue: (p) => p.name },
@@ -518,18 +522,34 @@ function SalesView({ plan }: { plan: Plan }) {
     { key: 'price', label: 'ราคา', align: 'right', hideMobile: true, render: (p) => (p.unit ? baht(p.unit) : '-'), sortValue: (p) => p.unit },
   ]
   const storesSold = plan.stores.filter((s) => s.net !== 0 || s.sold !== 0).sort((a, b) => b.net - a.net)
+  const storeCols: DataGridColumn<StorePlan>[] = [
+    { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (s) => s.name, sortValue: (s) => s.name },
+    { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (s) => <b>{baht(s.net)}</b>, sortValue: (s) => s.net },
+    { key: 'share', label: 'สัดส่วน', align: 'right', render: (s) => pct(s.net, plan.tot.net), sortValue: (s) => s.net },
+    { key: 'sold', label: 'ชิ้น', align: 'right', render: (s) => n0(s.sold), sortValue: (s) => s.sold },
+    { key: 'stock', label: 'สต็อกที่สาขา', align: 'right', render: (s) => baht(s.stockValue), sortValue: (s) => s.stockValue },
+  ]
   return (
     <>
-      <SectionCard title="ยอดขายรายวัน (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
-        <TrendChart points={plan.daily.map((d) => ({ date: d.date, value: d.net }))} tone="success" format={(v) => baht(v)} bucket={plan.daily.length > 120 ? 'week' : 'day'} />
-      </SectionCard>
-      <DailyTable plan={plan} storesSold={storesSold} />
-      <SectionCard title="ยอดขายรายสาขา" description={`${storesSold.length} สาขาที่มียอดขายในช่วงนี้ · ตัวเลขเล็ก = ชิ้น และสัดส่วนของยอดรวม`}>
-        <BarList tone="success" empty="ยังไม่มียอดขายในช่วงนี้" rows={storesSold.map((s) => ({ label: s.name, value: s.net, display: baht(s.net), hint: `${n0(s.sold)} ชิ้น · ${pct(s.net, plan.tot.net)} · สต็อก ${baht(s.stockValue)}` }))} />
-      </SectionCard>
-      <SectionCard flush title="ยอดขายรายสินค้า" description="เรียงยอดขายมากไปน้อย · รูปจาก aoo">
-        <DataGrid storageKey="retail-products" columns={cols} data={[...selling].sort((a, b) => b.net - a.net)} getRowId={(p) => p.sku} defaultRecordsPerPage={50} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
-      </SectionCard>
+      <UnderlineTabs ariaLabel="มุมมองยอดขาย" value={tab} onChange={(v) => setTab(v as SalesTab)} tabs={[{ value: 'daily', label: 'รายวัน' }, { value: 'store', label: 'รายสาขา', count: storesSold.length }, { value: 'product', label: 'รายสินค้า', count: selling.length }]} />
+      {tab === 'daily' && (
+        <>
+          <SectionCard title="ยอดขายรายวัน (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
+            <TrendChart points={plan.daily.map((d) => ({ date: d.date, value: d.net }))} tone="success" format={(v) => baht(v)} bucket={plan.daily.length > 120 ? 'week' : 'day'} />
+          </SectionCard>
+          <DailyTable plan={plan} storesSold={storesSold} />
+        </>
+      )}
+      {tab === 'store' && (
+        <SectionCard flush title="ยอดขายรายสาขา" description={`${storesSold.length} สาขาที่มียอดขายในช่วงนี้ · เรียงยอดขายมากไปน้อย`}>
+          <DataGrid storageKey="retail-stores-sales" columns={storeCols} data={storesSold} getRowId={(s) => s.store_no} defaultRecordsPerPage={50} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
+        </SectionCard>
+      )}
+      {tab === 'product' && (
+        <SectionCard flush title="ยอดขายรายสินค้า" description="เรียงยอดขายมากไปน้อย · รูปจาก aoo">
+          <DataGrid storageKey="retail-products" columns={cols} data={[...selling].sort((a, b) => b.net - a.net)} getRowId={(p) => p.sku} defaultRecordsPerPage={50} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
+        </SectionCard>
+      )}
     </>
   )
 }

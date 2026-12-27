@@ -6,8 +6,8 @@
 
 import { useMemo, useState } from 'react'
 import { AlertTriangle, Boxes, PackageSearch, ShoppingBag, Store, Wallet } from 'lucide-react'
-import { DataGrid, EmptyState, Pill, type DataGridColumn } from '@/components/aoo'
-import { BarList, SectionCard, StatCard, StatGrid, TrendChart } from '@/components/shared'
+import { DataGrid, EmptyState, Pill, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
+import { SectionCard, StatCard, StatGrid, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { billStats, buildPlan, estProfit, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
@@ -53,6 +53,7 @@ export default function RetailOverview({ list, view, store, q, nDays, from, unti
 }
 
 function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store: string | null; q: string; from: string; until: string; onPick: (b: string) => void }) {
+  const [tab, setTab] = useState<SalesTab>('daily')
   // bills across brands: lines of every brand together, so a bill with two of our brands counts once
   const prod = new Map(lines.flatMap((l) => l.data.products.map((p) => [p.sku, p] as const)))
   const billDays = new Set(lines.flatMap((l) => l.plan.daily.filter((d) => d.qty !== 0 || d.net !== 0).map((d) => d.date))).size
@@ -90,6 +91,14 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
     { key: 'stores', label: 'สาขาที่มีขาย', align: 'right', render: (l) => n0(l.plan.stores.filter((s) => s.sold > 0).length), sortValue: (l) => l.plan.stores.filter((s) => s.sold > 0).length },
     { key: 'stock', label: 'มูลค่าสต็อกที่ห้าง', align: 'right', hideMobile: true, render: (l) => baht(l.plan.tot.stockValue), sortValue: (l) => l.plan.tot.stockValue },
   ]
+  type StoreSales = (typeof storeRows)[number]
+  const storeSalesCols: DataGridColumn<StoreSales>[] = [
+    { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (s) => s.name, sortValue: (s) => s.name },
+    { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (s) => <b>{baht(s.net)}</b>, sortValue: (s) => s.net },
+    { key: 'share', label: 'สัดส่วน', align: 'right', render: (s) => pct(s.net, net), sortValue: (s) => s.net },
+    { key: 'sold', label: 'ชิ้น', align: 'right', render: (s) => n0(s.sold), sortValue: (s) => s.sold },
+    { key: 'brands', label: 'แบรนด์ที่ขาย', align: 'right', render: (s) => n0(s.brands), sortValue: (s) => s.brands },
+  ]
   return (
     <>
       <p className="text-sm text-[var(--fg-3)]">ยอดขายทุกแบรนด์ {thDate(first)} – {thDate(last)}</p>
@@ -100,20 +109,30 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
         <StatCard variant="soft" label="สาขาที่มีขาย" value={n0(storeRows.length)} unit="สาขา" icon={Store} tone="grape" hint={storeRows[0] ? `ขายดีสุด ${storeRows[0].name}` : 'ยังไม่มียอดขาย'} />
         <StatCard variant="soft" label="แบรนด์ขายดี" value={byBrand[0]?.plan.tot.net ? baht(byBrand[0].plan.tot.net) : '-'} icon={PackageSearch} tone="warning" hint={byBrand[0]?.plan.tot.net ? brandLabel(byBrand[0].brand) : 'ยังไม่มียอดขาย'} />
       </StatGrid>
-      <SectionCard title="ยอดขายรายวัน ทุกแบรนด์ (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
-        <TrendChart points={points} tone="success" format={(v) => baht(v)} bucket={points.length > 120 ? 'week' : 'day'} />
-      </SectionCard>
-      <DailyByBrand lines={byBrand} dates={points.map((p) => p.date)} />
-      <SectionCard flush title="ยอดขายแยกแบรนด์" description={`มูลค่าสต็อกที่ห้าง = สต็อกล่าสุดของทุกสาขา${store ? ' (เฉพาะสาขาที่เลือก)' : ''} คิดราคาป้าย ไม่ขึ้นกับช่วงวันที่ · กดแบรนด์เพื่อดูรายสินค้าและรายสาขา`}>
-        <DataGrid storageKey="retail-all-sales" columns={cols} data={byBrand} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} emptyMessage="ยังไม่มียอดขาย" />
-      </SectionCard>
-      <SectionCard title="ยอดขายรายสาขา (รวมทุกแบรนด์)" description="ตัวเลขเล็ก = ชิ้น · จำนวนแบรนด์ที่ขายในสาขานั้น">
-        <BarList tone="success" empty="ยังไม่มียอดขายในช่วงนี้" rows={storeRows.map((s) => ({ label: s.name, value: s.net, display: baht(s.net), hint: `${n0(s.sold)} ชิ้น · ${pct(s.net, net)} · ${s.brands} แบรนด์` }))} />
-      </SectionCard>
+      <UnderlineTabs ariaLabel="มุมมองยอดขาย" value={tab} onChange={(v) => setTab(v as SalesTab)} tabs={[{ value: 'daily', label: 'รายวัน' }, { value: 'brand', label: 'รายแบรนด์', count: byBrand.length }, { value: 'store', label: 'รายสาขา', count: storeRows.length }]} />
+      {tab === 'daily' && (
+        <>
+          <SectionCard title="ยอดขายรายวัน ทุกแบรนด์ (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
+            <TrendChart points={points} tone="success" format={(v) => baht(v)} bucket={points.length > 120 ? 'week' : 'day'} />
+          </SectionCard>
+          <DailyByBrand lines={byBrand} dates={points.map((p) => p.date)} />
+        </>
+      )}
+      {tab === 'brand' && (
+        <SectionCard flush title="ยอดขายรายแบรนด์" description={`มูลค่าสต็อกที่ห้าง = สต็อกล่าสุดของทุกสาขา${store ? ' (เฉพาะสาขาที่เลือก)' : ''} คิดราคาป้าย ไม่ขึ้นกับช่วงวันที่ · กดแบรนด์เพื่อดูรายสินค้าและรายสาขา`}>
+          <DataGrid storageKey="retail-all-sales" columns={cols} data={byBrand} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} emptyMessage="ยังไม่มียอดขาย" />
+        </SectionCard>
+      )}
+      {tab === 'store' && (
+        <SectionCard flush title="ยอดขายรายสาขา (รวมทุกแบรนด์)" description="เรียงยอดขายมากไปน้อย · จำนวนแบรนด์ที่ขายในสาขานั้น">
+          <DataGrid storageKey="retail-all-sales-stores" columns={storeSalesCols} data={storeRows} getRowId={(s) => s.name} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
+        </SectionCard>
+      )}
     </>
   )
 }
 
+type SalesTab = 'daily' | 'brand' | 'store'
 type DayCell = { qty: number; net: number }
 type DayRow = { date: string; qty: number; net: number; brands: Record<string, DayCell> }
 

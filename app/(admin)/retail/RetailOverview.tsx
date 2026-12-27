@@ -12,7 +12,7 @@ import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { billStats, buildPlan, estProfit, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum } from '@/lib/retail/plan'
 import { FilterChips, PickSelected, STORE_SEP, StorePickList, storeTotals, type StoreTotal } from './parts'
-import { baht, n0, n1, pct, thDate } from '@/lib/retail/format'
+import { baht, n0, n1, pct, thDate, thWeekday } from '@/lib/retail/format'
 import type { RetailBrandData } from '@/lib/services/retail/retailRead'
 
 export type OverviewView = 'sales' | 'plan' | 'stock' | 'gp'
@@ -103,6 +103,7 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
       <SectionCard title="ยอดขายรายวัน ทุกแบรนด์ (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
         <TrendChart points={points} tone="success" format={(v) => baht(v)} bucket={points.length > 120 ? 'week' : 'day'} />
       </SectionCard>
+      <DailyByBrand lines={byBrand} dates={points.map((p) => p.date)} />
       <SectionCard flush title="ยอดขายแยกแบรนด์" description={`มูลค่าสต็อกที่ห้าง = สต็อกล่าสุดของทุกสาขา${store ? ' (เฉพาะสาขาที่เลือก)' : ''} คิดราคาป้าย ไม่ขึ้นกับช่วงวันที่ · กดแบรนด์เพื่อดูรายสินค้าและรายสาขา`}>
         <DataGrid storageKey="retail-all-sales" columns={cols} data={byBrand} getRowId={(l) => l.brand} onRowClick={(l) => onPick(l.brand)} emptyMessage="ยังไม่มียอดขาย" />
       </SectionCard>
@@ -110,6 +111,32 @@ function Sales({ lines, store, q, from, until, onPick }: { lines: Line[]; store:
         <BarList tone="success" empty="ยังไม่มียอดขายในช่วงนี้" rows={storeRows.map((s) => ({ label: s.name, value: s.net, display: baht(s.net), hint: `${n0(s.sold)} ชิ้น · ${pct(s.net, net)} · ${s.brands} แบรนด์` }))} />
       </SectionCard>
     </>
+  )
+}
+
+type DayCell = { qty: number; net: number }
+type DayRow = { date: string; qty: number; net: number; brands: Record<string, DayCell> }
+
+/** ตารางยอดขายรายวัน ทุกแบรนด์: one row per day (newest first) · total, pieces, then each brand (owner 28 Dec 2569) */
+function DailyByBrand({ lines, dates }: { lines: Line[]; dates: string[] }) {
+  const rows: DayRow[] = dates.map((date) => {
+    const brands: Record<string, DayCell> = {}
+    for (const l of lines) { const d = l.plan.daily.find((x) => x.date === date); if (d) brands[l.brand] = { qty: d.qty, net: d.net } }
+    const v = Object.values(brands)
+    return { date, brands, qty: v.reduce((a, c) => a + c.qty, 0), net: v.reduce((a, c) => a + c.net, 0) }
+  }).reverse()
+  const cell = (c?: DayCell) =>
+    c && (c.net !== 0 || c.qty !== 0) ? <span>{baht(c.net)}<span className="block text-xs text-[var(--fg-3)]">{n0(c.qty)} ชิ้น</span></span> : <span className="text-[var(--fg-3)]">-</span>
+  const cols: DataGridColumn<DayRow>[] = [
+    { key: 'date', label: 'วันที่', alwaysVisible: true, mobilePrimary: true, render: (d) => <span>{thDate(d.date)} <span className="text-[var(--fg-3)]">{thWeekday(d.date)}</span></span>, sortValue: (d) => d.date },
+    { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (d) => <b>{d.net || d.qty ? baht(d.net) : '-'}</b>, sortValue: (d) => d.net },
+    { key: 'qty', label: 'ชิ้น', align: 'right', render: (d) => (d.qty ? n0(d.qty) : '-'), sortValue: (d) => d.qty },
+    ...lines.map((l): DataGridColumn<DayRow> => ({ key: `b:${l.brand}`, label: brandLabel(l.brand), header: <BrandLogo brand={l.brand} />, align: 'right', hideMobile: true, render: (d) => cell(d.brands[l.brand]), sortValue: (d) => d.brands[l.brand]?.net ?? 0 })),
+  ]
+  return (
+    <SectionCard flush title="ตารางยอดขายรายวัน ทุกแบรนด์" description="วันละ 1 แถว ล่าสุดอยู่บน · ยอดสุทธิของแต่ละแบรนด์ ตัวเลขเล็ก = ชิ้น">
+      <DataGrid storageKey={`retail-all-daily:${lines.map((l) => l.brand).join(',')}`} columns={cols} data={rows} getRowId={(d) => d.date} defaultRecordsPerPage={31} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
+    </SectionCard>
   )
 }
 

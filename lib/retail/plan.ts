@@ -218,17 +218,22 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     p.daysLeft = p.avg > 0 ? p.stock / p.avg : Infinity
   }
 
-  const byDay = new Map<string, { qty: number; net: number }>()
+  // per day, and per store inside the day (daily table on the sales tab, owner 28 Dec 2569)
+  type DayCell = { qty: number; net: number }
+  const byDay = new Map<string, DayCell & { stores: Record<string, DayCell> }>()
   for (const r of sales) {
-    const x = byDay.get(r.sale_date) ?? { qty: 0, net: 0 }
+    const x = byDay.get(r.sale_date) ?? { qty: 0, net: 0, stores: {} }
+    const c = (x.stores[r.store_no] ??= { qty: 0, net: 0 })
     x.qty += r.qty
     x.net += r.gross - r.discount
+    c.qty += r.qty
+    c.net += r.gross - r.discount
     byDay.set(r.sale_date, x)
   }
-  const daily: { date: string; qty: number; net: number }[] = []
+  const daily: { date: string; qty: number; net: number; stores: Record<string, DayCell> }[] = []
   for (let t = Date.parse(first); t <= Date.parse(last); t += 864e5) {
     const iso = new Date(t).toISOString().slice(0, 10)
-    daily.push({ date: iso, ...(byDay.get(iso) ?? { qty: 0, net: 0 }) })
+    daily.push({ date: iso, ...(byDay.get(iso) ?? { qty: 0, net: 0, stores: {} }) })
   }
 
   // a brand is not in every store (GB sits in a few): drop stores with no sale and no stock (only 0 rows)

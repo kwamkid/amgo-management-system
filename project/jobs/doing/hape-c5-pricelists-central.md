@@ -78,11 +78,20 @@
 - [ ] รอคุณแอม: contact block for the Family Room last slide (phone / LINE / email / QR?) — asked several times, no answer
 - [ ] aoo-techstack `README.md` Slides row added but uncommitted (file holds other sessions' edits) — commit only that hunk once safe
 
+### 2026-12-14/27 — sales material messages · B2S J'adore plan from Central sales
+- [x] /materials cards: chat + email (TH/EN, Family Room 4 langs) for Family Room, J'adore deck, all price lists, forecast + plans; plan cards say "register items" — 6da9926 d61b463 7d98b03 6a0d3ee b65ed83 (pushed)
+- [x] B2S J'adore plan rebuilt from Central sales (owner 27 Dec): 25 mall stores all Tier 1, launch ≈10 Jan = max(46, 7 days of same-mall Central rate) → 21×46 + CW 172 · Chidlom 112 · Pattaya 56 · Samui 53 = 1,359 pcs; 21 SKUs (Spiky Orb, Cloud Dino/Unicorn, Fun Cube pink/blue, 3PK held back: out/low after 2 weeks of Central refills) — 8340216 f5347d5 583c647 a2bb2c5 dbbee20 (pushed). Detail: AGD `20-accounts/b2s/b2s.md` 2026-12-27 + `2026-12-27-b2s-jadore-stock-plan.csv`
+- [ ] รอ Alina (Hape they-owe H21, owner chat 27 Dec): can the next container land in Bangkok before 20 Jan? YES → B2S page to 20 stores (drop EastVille · Lardprao · Pinklao · Hadyai · Ramindra), add held-back SKUs back from the container, rebuild (`build.py` + copy JSON to `public/pricelist/data/hape/b2s/jadore-plan.json`), update card text in `lib/constants/priceLists.ts` · NO → B2S postponed: change "≈10 Jan" on the page + card chat/email. Live page now says 25 stores / 10 Jan — owner must not send it yet
+- [ ] รอคุณแอม: 4 B2S stores with no Central counter of ours (Korat · Chaengwattana · Rayong · Phitsanulok) were Claude's pick, rate = median guess — keep or swap?
+- [ ] รอคุณแอม: Family Room chat/email say "15,000 locations" (owner's figure, not in the deck) · J'adore influencer email promises samples · Flower Monaco email signed "AG Dragon" only (importer of FM too?) — confirm
+- [ ] Offered: new PDQ box layout pictures for the B2S colour mix (old box A/B photos removed from the plan page)
+- [ ] amgo Import (`import_distributions` + packing sheet) still shows the old B2S packing (20 stores × 3 PDQ) — update once B2S plan is final (another session's area; uncommitted import files in the tree)
+
 ## Resume note
-Resume at: owner answers (Family Room contact block, tier split, seasonality, lead time, J'adore reorder, tablet cards). Deck engine edits: change aoo-techstack/slides first, copy to amgo public/deck/.
+Resume at: Hape's answer to H21 (container before 20 Jan) → switch the B2S J'adore plan to 20 stores or postpone it (open item above). Other owner answers still pending (Family Room contact block, tier split, seasonality, lead time, reorder, tablet cards).
 ### State
-All pushed to b8f4a7d (live, checked 2026-12-06). Price-list source of truth = the list.json files in `02-hape/2026/05-our-pricelist/customer/` (the 2026-12 example script can't rerun: its snapshots were in a lost scratchpad). Rebuild order: hape_categories.py → aoo_images.py <aoo.json> hape (override folder wins) → hape_venue_items.py (needs venue-legacy.json + hl-lines.json, also lost: regenerate from `02-hape/.ai/data/2026/legacy-hape/so.json` + aoo MCP list_orders/get_order Harborland) → build.py.
+All this session's amgo commits pushed (dbbee20). AGD is not git. Price-list/plan source of truth = list.json in `01-AGD/02-hape/2026/05-our-pricelist/customer/`; build with `/usr/local/bin/python3 01-AGD/.ai/system/tools/pricelist/build.py <json>`.
 ### Gotchas
-Customer pages must never show customer names (Play Area tab is built from Harbor Land / hotel orders). aoo MCP via amgo `.env.local` AOO_MCP_KEY (direct Supabase secret key is blocked). Test phone widths in an iframe, never resize the owner's Chrome window. Forecast page gotchas: `merge()`/`norm()`, see file.
+/p/<path> plan pages render from `public/pricelist/data/<path>.json`, NOT the built HTML — copy the JSON after every build. A section that re-lists items needs `"repeat": true` or the item count doubles. aoo-live: brand name is "J'adore" (with apostrophe); `--since` early December hits the 1000-row cap, use ~a week. Central sales CSVs: `02-hape/2026/07-partner-plans/central-jadore-stock/data/<date>/`; Central was still ramping 19–24 Dec (use the last days). Customer pages: no customer names/costs. amgo dev = http://localhost:3002.
 ### Read first
-`01-AGD/.ai/system/tools/pricelist/build.py` (docstring) · `public/internal/hape/jadore-pocketmoney-forecast.html` for forecast items
+AGD `20-accounts/b2s/b2s.md` (2026-12-25/27 lines) · `02-hape/2026/05-our-pricelist/customer/b2s-jadore-plan.json`

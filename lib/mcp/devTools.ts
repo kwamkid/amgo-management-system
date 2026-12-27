@@ -18,6 +18,7 @@ import {
   signStepImages,
   toBotCase,
   uploadStepImage,
+  addBotUatResult,
   attachBugShots,
   BUG_COLS,
   bugDetail,
@@ -38,7 +39,7 @@ import {
   type ResultRow,
 } from '@/lib/services/bot/botDev'
 import { BUG_SEVERITIES, BUG_STATUSES, bugCode, parseBugNo, type BugStatus } from '@/lib/dev/bugs'
-import { STEP_IMAGE_MAX_BYTES, STEP_IMAGE_TYPES, uatCode, type UatStatus, type UatStep } from '@/lib/dev/uat'
+import { STEP_IMAGE_MAX_BYTES, STEP_IMAGE_TYPES, UAT_MAX_SHOTS, UAT_RESULTS, uatCode, type UatResultValue, type UatStatus, type UatStep } from '@/lib/dev/uat'
 
 type Json = Record<string, unknown>
 
@@ -278,6 +279,36 @@ export const DEV_TOOLS: DevTool[] = [
       const { error } = await untyped(caller.sb).from('dev_uat_cases').update(patch).eq('id', r.c.id)
       if (error) throw new DevToolError(error.message)
       return { ok: true, code: uatCode(r.c.no), ...patch }
+    },
+  },
+  {
+    name: 'uat_result',
+    description: `Record a test result for a case, as a tester (shown as tester_name, default "Claude"). Upload each screenshot first — POST /api/bot/dev/images?project=<slug> with the raw file as the body (Content-Type image/png|jpeg|webp) or uat_upload_image — and pass the returned paths in shots (1–${UAT_MAX_SHOTS}). failed/blocked need a note saying what was seen; failed_step = the step number that broke. The case status follows the result.`,
+    inputSchema: {
+      type: 'object',
+      required: ['no', 'result', 'shots'],
+      properties: {
+        no: { type: ['integer', 'string'] },
+        result: { type: 'string', enum: UAT_RESULTS },
+        note: { type: 'string', description: 'What was seen, plain Thai (required unless passed)' },
+        failed_step: { type: 'integer', description: 'Step number that failed (1 = first)' },
+        shots: { type: 'array', minItems: 1, maxItems: UAT_MAX_SHOTS, items: { type: 'string' } },
+        tester_name: { type: 'string', description: 'Name shown on the board, default "Claude"' },
+      },
+    },
+    readOnly: false,
+    async run(caller, args) {
+      const r = await unwrap(devCaseByNo(caller, caseNo(args)))
+      const step = args.failed_step
+      const out = await addBotUatResult(caller, r, {
+        result: args.result as UatResultValue,
+        note: str(args, 'note'),
+        failedStep: typeof step === 'number' && Number.isInteger(step) && step > 0 ? step : null,
+        shots: Array.isArray(args.shots) ? args.shots.filter((x): x is string => typeof x === 'string') : [],
+        testerName: str(args, 'tester_name') ?? 'Claude',
+      })
+      if ('error' in out) throw new DevToolError(out.error)
+      return { ok: true, code: uatCode(r.c.no), result: args.result, round: out.round }
     },
   },
   {

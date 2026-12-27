@@ -11,6 +11,8 @@ import {
   STAGED_STEP_IMAGE,
   STEP_IMAGE_MAX_BYTES,
   STEP_IMAGE_TYPES,
+  UAT_MAX_SHOTS,
+  UAT_RESULTS,
   uatCode,
   type UatResultValue,
   type UatStatus,
@@ -179,17 +181,69 @@ export async function uploadStepImage(
   base64: unknown,
   contentType: unknown
 ): Promise<{ path: string; url: string | null } | { error: string }> {
+  if (typeof base64 !== 'string' || !base64.trim()) return { error: 'ต้องส่ง data_base64' }
+  return stageImage(caller, project, Buffer.from(base64.replace(/^data:[^,]*,/, ''), 'base64'), contentType)
+}
+
+/** store picture bytes under `<project id>/<uuid>.<ext>` (staged) — step pictures and result shots both start here */
+export async function stageImage(
+  caller: BotCaller,
+  project: DevProjectRow,
+  bytes: Buffer,
+  contentType: unknown
+): Promise<{ path: string; url: string | null } | { error: string }> {
   const ext = typeof contentType === 'string' ? STEP_IMAGE_TYPES[contentType] : undefined
   if (!ext) return { error: `content_type ต้องเป็น ${Object.keys(STEP_IMAGE_TYPES).join(', ')}` }
-  if (typeof base64 !== 'string' || !base64.trim()) return { error: 'ต้องส่ง data_base64' }
-  const bytes = Buffer.from(base64.replace(/^data:[^,]*,/, ''), 'base64')
-  if (bytes.length === 0) return { error: 'data_base64 ว่างหรือไม่ใช่ base64' }
+  if (bytes.length === 0) return { error: 'รูปว่าง' }
   if (bytes.length > STEP_IMAGE_MAX_BYTES) return { error: `รูปใหญ่เกิน ${STEP_IMAGE_MAX_BYTES / 1_000_000} MB ย่อก่อนส่ง` }
   const path = `${project.id}/${randomUUID()}.${ext}`
   const { error } = await caller.sb.storage.from(SHOT_BUCKET).upload(path, bytes, { contentType: contentType as string })
   if (error) return { error: error.message }
   const [signed] = await signShots(caller, [path])
   return { path, url: signed.url }
+}
+
+/** record a test result as the bot (tester name shown = `testerName`): staged shots move under the case, then one dev_uat_results row */
+export async function addBotUatResult(
+  caller: BotCaller,
+  r: { c: CaseRow; project: DevProjectRow },
+  input: { result: UatResultValue; note: string | null; failedStep: number | null; shots: string[]; testerName: string }
+): Promise<{ error: string } | { id: string; round: number }> {
+  if (!UAT_RESULTS.includes(input.result)) return { error: `result ต้องเป็น ${UAT_RESULTS.join(', ')}` }
+  if (input.shots.length < 1) return { error: 'แนบรูปผลการเทสอย่างน้อย 1 รูป' }
+  if (input.shots.length > UAT_MAX_SHOTS) return { error: `แนบได้ไม่เกิน ${UAT_MAX_SHOTS} รูป` }
+  if (input.result !== 'passed' && !input.note) return { error: 'ผลที่ไม่ผ่านต้องมี note ว่าเจออะไร' }
+  for (const s of input.shots) {
+    const m = STAGED_STEP_IMAGE.exec(s)
+    if (!m || m[1] !== r.project.id) return { error: `รูป ${s} ไม่ได้อัปโหลดให้โปรเจกต์นี้` }
+  }
+  const moved: string[] = []
+  for (const s of input.shots) {
+    const m = STAGED_STEP_IMAGE.exec(s) as RegExpExecArray
+    const to = `${r.c.id}/${m[2]}.${m[3]}`
+    const { error } = await caller.sb.storage.from(SHOT_BUCKET).move(s, to)
+    if (error) return { error: `ย้ายรูป ${s} ไม่ได้: ${error.message}` }
+    moved.push(to)
+  }
+  const { data, error } = await untyped(caller.sb)
+    .from('dev_uat_results')
+    .insert({
+      case_id: r.c.id,
+      round: 0, // trigger fills the case's current round
+      tester_id: caller.user.id,
+      tester_name: input.testerName,
+      result: input.result,
+      failed_step: input.failedStep,
+      note: input.note,
+      shots: moved,
+    })
+    .select('id, round')
+    .single()
+  if (error) {
+    await caller.sb.storage.from(SHOT_BUCKET).remove(moved)
+    return { error: error.message }
+  }
+  return data as { id: string; round: number }
 }
 
 /** before insert: every staged picture must belong to this project and exist */

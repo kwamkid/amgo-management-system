@@ -14,7 +14,7 @@ const SERVER_INFO = { name: 'amgo-dev', title: 'amgo dev tracker (UAT)', version
 const INSTRUCTIONS =
   'UAT test cases of the owner\'s apps, one project per repo folder (slug). Testers record results with pictures on the amgo board; ' +
   'you write cases (uat_add) in plain Thai for a tester who never saw the feature, read results (uat_summary, uat_case), ' +
-  'send fixed cases back (uat_retest) and close finished ones (uat_close). Call uat_list before adding to avoid duplicates. ' +
+  'record your own test result with screenshots (uat_result), send fixed cases back (uat_retest) and close finished ones (uat_close). Call uat_list before adding to avoid duplicates. ' +
   'Case numbers (UAT-0001 …) are global across projects. A step can carry a reference picture of where to press: ' +
   'upload it with uat_upload_image, then put the returned path in steps[].image; uat_case returns steps[].image_url. ' +
   'Bug reports (bug_list, bug_get, bug_add, bug_update, bug_status) live in the same projects; bug numbers restart per ' +

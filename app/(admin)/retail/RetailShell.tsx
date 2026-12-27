@@ -18,7 +18,7 @@ import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
 import { billStats, buildPlan, estProfit, flagKey, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
 import { basis, daysCell, FilterChips, needsRefill, PickSelected, productCell, STORE_SEP, StorePickList, type Plan } from './parts'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
-import { baht, isoDaysAgo, n0, n1, pct, thDate, thWeekday } from '@/lib/retail/format'
+import { baht, isoDaysAgo, n0, n1, pct, thDate, thDay, thWeekday, shortStore } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
 import BarcodeView from './BarcodeView'
 import AlertsView, { type AckItem } from './AlertsView'
@@ -565,10 +565,10 @@ function DailyTable({ plan, storesSold }: { plan: Plan; storesSold: StorePlan[] 
     c && (c.net !== 0 || c.qty !== 0) ? <span>{baht(c.net)}<span className="block text-xs text-[var(--fg-3)]">{n0(c.qty)} ชิ้น</span></span> : <span className="text-[var(--fg-3)]">-</span>
   const restOf = (d: DayRow) => rest.reduce((a, no) => ({ qty: a.qty + (d.stores[no]?.qty ?? 0), net: a.net + (d.stores[no]?.net ?? 0) }), { qty: 0, net: 0 })
   const cols: DataGridColumn<DayRow>[] = [
-    { key: 'date', label: 'วันที่', alwaysVisible: true, mobilePrimary: true, render: (d) => <span>{thDate(d.date)} <span className="text-[var(--fg-3)]">{thWeekday(d.date)}</span></span>, sortValue: (d) => d.date },
+    { key: 'date', label: 'วันที่', alwaysVisible: true, mobilePrimary: true, render: (d) => <span className="whitespace-nowrap">{thDay(d.date)} <span className="text-[var(--fg-3)]">{thWeekday(d.date)}</span></span>, sortValue: (d) => d.date },
     { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (d) => <b>{d.net || d.qty ? baht(d.net) : '-'}</b>, sortValue: (d) => d.net },
     { key: 'qty', label: 'ชิ้น', align: 'right', render: (d) => (d.qty ? n0(d.qty) : '-'), sortValue: (d) => d.qty },
-    ...shown.map((s): DataGridColumn<DayRow> => ({ key: `s:${s.store_no}`, label: s.name, align: 'right', hideMobile: true, render: (d) => cell(d.stores[s.store_no]), sortValue: (d) => d.stores[s.store_no]?.net ?? 0 })),
+    ...shown.map((s): DataGridColumn<DayRow> => ({ key: `s:${s.store_no}`, label: shortStore(s.name), header: <span title={s.name}>{shortStore(s.name)}</span>, align: 'right', hideMobile: true, render: (d) => cell(d.stores[s.store_no]), sortValue: (d) => d.stores[s.store_no]?.net ?? 0 })),
     ...(rest.length ? [{ key: 's:rest', label: `สาขาอื่น (${rest.length})`, align: 'right', hideMobile: true, render: (d: DayRow) => cell(restOf(d)), sortValue: (d: DayRow) => restOf(d).net } as DataGridColumn<DayRow>] : []),
   ]
   return (

@@ -3058,6 +3058,9 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
  * ========================================================================== */
 @layer components {
   .data-table-wrap {
+    /* grow with a table wider than the screen, or its white ends at the screen edge and the page colour
+       shows under the right-hand columns (owner 28 Dec 2569, /retail daily table) */
+    width: max-content; min-width: 100%;
     background: var(--bg-surface);
     border: 1px solid var(--border-1);
     border-radius: var(--r-md);

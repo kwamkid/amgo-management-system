@@ -257,7 +257,6 @@ export function DateRangePicker({
       ? `${formatDayShort(committedFrom)} → ${formatDayShort(committedTo)}`
       : formatDayShort(committedFrom)
     : ''
-  const hint = draft && !draft.to ? `${formatDayShort(draft.from)} → เลือกวันสิ้นสุด` : null
 
   const monthYear = () => {
     const target = pickerSide === 'right' ? rightMonth : displayMonth
@@ -372,7 +371,7 @@ export function DateRangePicker({
             {!isNarrow && shortcuts}
             <div className={isNarrow ? '' : 'p-3'}>
               {isNarrow && shortcuts}
-              {hint && <p className="mb-1 text-xs text-red-600">{hint}</p>}
+              {/* no hint line above the calendar: it pushed the days down after the first click (owner 28 Dec 2569) · the footer says กดวันสิ้นสุด */}
 
               {isNarrow ? (
                 <>

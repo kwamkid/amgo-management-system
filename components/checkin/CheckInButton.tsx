@@ -12,7 +12,6 @@ import { useLocations } from '@/hooks/useLocations'
 import { useAuth } from '@/hooks/useAuth'
 import {
   MapPin,
-  AlertCircle,
   Home,
   Camera
 } from 'lucide-react'
@@ -26,7 +25,7 @@ import { Shift } from '@/types/location'
 import { uploadImage } from '@/lib/supabase/storage'
 import { usesLocationShifts } from '@/lib/services/fixedScheduleRules'
 import StorageImage from '@/components/shared/StorageImage'
-import { Textarea, Alert, Card, CardContent, Button, Pill } from '@/components/aoo'
+import { Textarea, Alert, Card, Button, Pill } from '@/components/aoo'
 // Dynamic import CheckInMap
 const CheckInMap = dynamic(
   () => import('./CheckInMap'),
@@ -190,100 +189,95 @@ export default function CheckInButton() {
       ? `${currentCheckIn.selectedShiftName} ${currentCheckIn.shiftStartTime}–${currentCheckIn.shiftEndTime}`
       : ''
 
+    // ต้องเช็คเอาท์ที่สาขาเดียวกับที่เช็คอิน
+    const mustBeAtBranch = currentCheckIn.checkinType === 'onsite' && !userData?.allowCheckInOutsideLocation
+    const branchName = currentCheckIn.primaryLocationName || 'สถานที่ทำงาน'
+    const atBranch = locationCheckResult?.locationsInRange.some(l => l.id === currentCheckIn.primaryLocationId)
+    const placeTone = currentCheckIn.checkinType === 'wfh' ? 'pink' : currentCheckIn.checkinType === 'offsite' ? 'grape' : 'success'
+
+    // Brand book v2 (owner 29 Dec 2569): same cards as check-in — stock photos first (owner 4 Sep),
+    // working time card, branch check + note, check-out button fixed at the bottom on phones. No map here.
     return (
-      <>
+      <div className="aoo-stack">
         {/* รูปสต็อก/หน้าร้านประจำวัน — เมนูอยู่หน้าเขาเลยว่าวันนี้ยังไม่ได้ถ่าย โผล่เฉพาะคนที่ถูกตั้งค่า */}
         {userData?.requiresStockPhotos && (
-          <div className="mb-3">
-            <StockPhotoCard
-              locationId={currentCheckIn.primaryLocationId ?? null}
-              locationName={currentCheckIn.primaryLocationName ?? ''}
-            />
-          </div>
+          <StockPhotoCard
+            locationId={currentCheckIn.primaryLocationId ?? null}
+            locationName={currentCheckIn.primaryLocationName ?? ''}
+          />
         )}
 
-        <Card padding={0}>
-          <CardContent className="p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                {currentCheckIn.checkinPhotoUrl ? (
-                  <StorageImage
-                    bucket="checkin-photos"
-                    path={currentCheckIn.checkinPhotoUrl}
-                    alt="รูปตอนเช็คอิน"
-                    className="h-11 w-11 shrink-0 rounded-full border-2 border-[var(--sky-300)] object-cover"
-                  />
-                ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sky-50)]">
-                    <div className="h-3 w-3 animate-pulse rounded-full bg-[var(--sky-500)]" />
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 truncate text-sm font-medium text-gray-900">
-                    {currentCheckIn.checkinType === 'wfh' ? (
-                      <Home className="h-4 w-4 shrink-0 text-[var(--pink-500)]" />
-                    ) : (
-                      <MapPin className={`h-4 w-4 shrink-0 ${currentCheckIn.checkinType === 'offsite' ? 'text-[var(--grape-500)]' : 'text-[var(--leaf-500)]'}`} />
-                    )}
-                    <span className="truncate">
-                      เช็คอิน {format(checkinTime, 'HH:mm')} · {place}
-                    </span>
-                  </p>
-                  <p className="truncate text-sm text-gray-500">
-                    ทำงานมา {workingTime.hours} ชม. {String(workingTime.minutes).padStart(2, '0')} นาที
-                    {shift && ` · ${shift}`}
-                  </p>
-                </div>
-              </div>
+        {/* เวลาทำงาน */}
+        <Card>
+          <div className="aoo-clock">
+            <div className="min-w-0">
+              <p className="aoo-clock__date">ทำงานมาแล้ว · {format(currentTime, 'EEEEที่ d MMMM', { locale: th })} {currentTime.getFullYear() + 543}</p>
+              <p className="aoo-clock__time">
+                {workingTime.hours}:{String(workingTime.minutes).padStart(2, '0')}
+                <span className="aoo-clock__sec">ชม.</span>
+              </p>
+            </div>
+            {currentCheckIn.checkinPhotoUrl && (
+              <StorageImage
+                bucket="checkin-photos"
+                path={currentCheckIn.checkinPhotoUrl}
+                alt="รูปตอนเช็คอิน"
+                className="aoo-clock__photo"
+              />
+            )}
+          </div>
+          <div className="aoo-row aoo-clock__place">
+            <span className="aoo-title-icon" data-tone={placeTone}>
+              {currentCheckIn.checkinType === 'wfh' ? <Home size={20} /> : <MapPin size={20} />}
+            </span>
+            <div className="aoo-row__body">
+              <div className="aoo-row__title">เช็คอิน {format(checkinTime, 'HH:mm')} · {place}</div>
+              {shift && <div className="aoo-row__meta">{shift}</div>}
+            </div>
+            {mustBeAtBranch && (
+              <Pill className="aoo-pill--status" tone={atBranch ? 'success' : !currentPosition ? 'warning' : 'danger'}>
+                {atBranch ? 'อยู่ที่สาขา' : !currentPosition ? 'กำลังหาตำแหน่ง' : 'นอกสาขา'}
+              </Pill>
+            )}
+          </div>
+          {mustBeAtBranch && currentPosition && !atBranch && (
+            <Alert compact tone="error" className="mt-3">ต้องเช็คเอาท์ที่ {branchName} เท่านั้น</Alert>
+          )}
+        </Card>
 
-              <Button onClick={handleCheckOut} loading={isCheckingOut} className="h-10 shrink-0 px-4 font-medium">
-                {isCheckingOut ? 'กำลังออก…' : 'เช็คเอาท์'}
+        {/* หมายเหตุ — ซ่อนไว้หลังลิงก์ เปิดเมื่อจะพิมพ์ */}
+        {showNote ? (
+          <Card>
+            <div className="aoo-stack-sm">
+              <Textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="หมายเหตุ เช่น ทำ OT, งาน Midnight Sale..."
+                rows={2}
+                autoFocus
+              />
+              <Button variant="ghost" size="sm" onClick={() => { setShowNote(false); setNote('') }}>
+                ยกเลิกหมายเหตุ
               </Button>
             </div>
+          </Card>
+        ) : (
+          <button type="button" className="aoo-help-link" onClick={() => setShowNote(true)}>
+            + หมายเหตุตอนเช็คเอาท์
+          </button>
+        )}
 
-            {/* ต้องเช็คเอาท์ที่สาขาเดียวกับที่เช็คอิน */}
-            {currentCheckIn.checkinType === 'onsite' && !userData?.allowCheckInOutsideLocation && (() => {
-              const checkInLocationName = currentCheckIn.primaryLocationName || 'สถานที่ทำงาน'
-              const inRange = locationCheckResult?.locationsInRange.some(
-                l => l.id === currentCheckIn.primaryLocationId
-              )
-              return (
-                <Alert
-                  compact
-                  className="mt-3"
-                  tone={inRange ? 'success' : !currentPosition ? 'warning' : 'error'}
-                >
-                    {!currentPosition
-                      ? `กำลังตรวจสอบตำแหน่ง (ต้องเช็คเอาท์ที่ ${checkInLocationName})`
-                      : inRange
-                      ? `อยู่ที่ ${checkInLocationName} — เช็คเอาท์ได้`
-                      : `ต้องเช็คเอาท์ที่ ${checkInLocationName} เท่านั้น`}
-                </Alert>
-              )
-            })()}
-
-            {/* หมายเหตุ — ซ่อนไว้หลังลิงก์ เปิดเมื่อจะพิมพ์ */}
-            {showNote ? (
-              <div className="mt-3 space-y-2">
-                <Textarea
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="หมายเหตุ เช่น ทำ OT, งาน Midnight Sale..."
-                  rows={2}
-                  className="text-sm"
-                  autoFocus
-                />
-                <Button variant="link" size="sm" onClick={() => { setShowNote(false); setNote('') }}>
-                  ยกเลิกหมายเหตุ
-                </Button>
-              </div>
-            ) : (
-              <Button variant="link" size="sm" className="mt-2" onClick={() => setShowNote(true)}>
-                + หมายเหตุตอนเช็คเอาท์
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+        {/* ปุ่มหลัก — มือถือติดล่างจอ */}
+        <div className="aoo-sticky-action">
+          <Button
+            onClick={handleCheckOut}
+            loading={isCheckingOut}
+            size="lg"
+            className="w-full"
+          >
+            {isCheckingOut ? 'กำลังเช็คเอาท์…' : 'เช็คเอาท์'}
+          </Button>
+        </div>
 
         {/* เช็คอินตรงวันหยุดตัวเอง — ถามวันหยุดชดเชยทันที ปิดไม่ได้
             ต้องอยู่ในกิ่งนี้ (เช็คอินอยู่) — เดิมวางไว้ท้ายไฟล์ซึ่งเป็นกิ่ง "ยังไม่เช็คอิน"
@@ -291,7 +285,7 @@ export default function CheckInButton() {
         {swapPromptDate && (
           <SwapDayPrompt workedDate={swapPromptDate} onDone={dismissSwapPrompt} />
         )}
-      </>
+      </div>
     )
   }
 

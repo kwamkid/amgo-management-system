@@ -95,7 +95,7 @@ export default function NewWebsitePage() {
             />
           </Field>
         </div>
-        <div className="mt-4 flex justify-end gap-2">
+        <div className="aoo-sticky-action aoo-sticky-action--row">
           <Button variant="secondary" onClick={() => router.push('/websites')}>
             ยกเลิก
           </Button>

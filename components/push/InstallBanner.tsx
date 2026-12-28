@@ -25,7 +25,9 @@ export default function InstallBanner() {
   const { canPrompt, prompt } = useInstallPrompt()
 
   useEffect(() => {
-    if (!isMobile() || isStandalone()) return
+    // Phones only (owner 29 Dec 2569): on a desktop/laptop the install entry lives in the profile menu.
+    // isMobile() alone let a touch-screen Mac through, so the screen must be phone/tablet-sized too.
+    if (!isMobile() || isStandalone() || !window.matchMedia('(max-width: 1023px)').matches) return
     let snoozedAt = 0
     try {
       snoozedAt = Number(localStorage.getItem(KEY) || 0)
@@ -50,7 +52,7 @@ export default function InstallBanner() {
   }
 
   return (
-    <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2.5">
+    <div className="flex items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-2.5 lg:hidden">
       <Image src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-lg" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-gray-900">ใช้ AMGO แบบแอปดีกว่า</p>

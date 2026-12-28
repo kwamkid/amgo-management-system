@@ -741,7 +741,7 @@ export default function UserEditForm({
       {/* Actions — แท็บไทม์ไลน์/โน้ตไม่มีอะไรให้ปุ่มนี้บันทึก */}
       <div
         hidden={tab === 'timeline' || tab === 'remarks'}
-        className="flex items-center justify-end gap-3"
+        className="aoo-sticky-action aoo-sticky-action--row"
       >
 
         <Button type="button" onClick={onCancel} variant="soft" icon="X" disabled={isLoading}>

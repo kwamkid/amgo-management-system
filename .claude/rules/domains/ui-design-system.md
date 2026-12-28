@@ -46,4 +46,8 @@ paths:
   - Phone primary action = `.aoo-sticky-action` (sticky bottom bar, full width, safe-area; plain block from 640px) placed after the page's cards — owner expects every main action button on mobile to stick to the bottom (29 Dec). Used on /checkin; roll out to other forms.
   - A `ListRows divided` straight inside a card runs edge to edge (hover fill + dividers reach the card sides, text at `--card-pad`).
   - Dashboard has no quick-action tiles any more (owner 29 Dec: remove the "เบิกค่าใช้จ่าย" button); `components/dashboard/QuickActions.tsx` is unused.
-  - Still to do: checked-in state of /checkin not restyled; sticky action on other form pages.
+  - `.aoo-sticky-action` is `position: fixed` on phones (sticky failed on short pages); `.aoo-main:has(...)` adds bottom room. `--row` = cancel + save as equal halves. Applied to every full-page form (leave request, delivery check-in, holiday/location/user/campaign/invite/influencer forms, websites/new). Modals need nothing: their footer already sits at the modal bottom.
+  - Check-in map always centres on the user at zoom 17 (fitting the far branch zoomed out to all Thailand).
+  - InstallBanner: phones only (isMobile + max-width 1023px + `lg:hidden`); desktop installs from the profile menu.
+  - Click log: `logUiEvent(name, source)` (lib/ui/logUiEvent.ts, allow-list `UI_EVENTS`) → /api/ui-events → table `ui_events` (migration 20261229100000). First event: `camera_help_click`; count with supabase/queries/camera_help_clicks.sql.
+  - Still to do: checked-in state of /checkin not restyled.

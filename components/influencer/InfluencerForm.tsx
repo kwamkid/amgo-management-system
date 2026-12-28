@@ -388,8 +388,8 @@ export default function InfluencerForm({
         </CardContent>
       </Card>
 
-      {/* Actions */}
-      <div className="flex gap-3 justify-end">
+      {/* Actions — phone: fixed bottom bar */}
+      <div className="aoo-sticky-action aoo-sticky-action--row">
         <Button type="button" variant="soft" onClick={() => router.push('/influencers')} disabled={isSubmitting}>
           ยกเลิก
         </Button>

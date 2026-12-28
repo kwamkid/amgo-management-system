@@ -360,8 +360,8 @@ export default function LeaveRequestForm({ onSuccess }: LeaveRequestFormProps) {
           </Alert>
         )}
 
-        <div className="flex gap-2">
-          <Button type="submit" disabled={loading || !canSubmit} className="flex-1">
+        <div className="aoo-sticky-action">
+          <Button type="submit" disabled={loading || !canSubmit} size="lg" className="w-full">
             {loading ? 'กำลังส่งคำขอ...' : 'ส่งคำขอลา'}
           </Button>
         </div>

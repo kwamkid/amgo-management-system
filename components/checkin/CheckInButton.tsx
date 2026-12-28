@@ -324,7 +324,7 @@ export default function CheckInButton() {
               userLat={currentPosition.coords.latitude}
               userLng={currentPosition.coords.longitude}
               locationCheckResult={locationCheckResult}
-              zoom={16}
+              zoom={17}
             />
           </Card>
         )}

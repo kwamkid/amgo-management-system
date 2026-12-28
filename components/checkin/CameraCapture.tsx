@@ -1,6 +1,7 @@
 // components/checkin/CameraCapture.tsx
 'use client'
 
+import { logUiEvent } from '@/lib/ui/logUiEvent'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Camera, RotateCcw, Check, X, Loader2, AlertCircle } from 'lucide-react'
 
@@ -152,7 +153,7 @@ export default function CameraCapture({ onCapture, onCancel, uploading = false }
         </div>
 
         {!uploading && (
-          <a href="/camera-help" className="block border-b bg-teal-50 px-4 py-3 text-center text-sm font-semibold text-teal-800 underline">
+          <a href="/camera-help" className="aoo-help-link aoo-help-link--bar" onClick={() => logUiEvent('camera_help_click', 'camera_modal')}>
             กล้องไม่ขึ้น? เปิด Chrome / ดูวิธีตั้งค่ากล้อง
           </a>
         )}

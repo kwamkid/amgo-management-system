@@ -422,8 +422,8 @@ export default function HolidayForm({
         </CardContent>
       </Card>
       
-      {/* Actions */}
-      <div className="flex gap-3 justify-end">
+      {/* Actions — phone: fixed bottom bar */}
+      <div className="aoo-sticky-action aoo-sticky-action--row">
         <Button type="button" variant="soft" icon="X" onClick={onCancel} disabled={loading}>
           ยกเลิก
         </Button>

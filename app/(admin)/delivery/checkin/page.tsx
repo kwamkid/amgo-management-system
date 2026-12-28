@@ -304,7 +304,8 @@ export default function DeliveryCheckInPage() {
           </CardContent>
         </Card>
 
-        {/* Submit Button */}
+        {/* Submit Button — phone: fixed bottom bar */}
+        <div className="aoo-sticky-action">
         <Button
           type="submit"
           loading={isSubmitting}
@@ -315,6 +316,7 @@ export default function DeliveryCheckInPage() {
         >
           {isSubmitting ? 'กำลังบันทึก...' : 'บันทึกการส่ง'}
         </Button>
+        </div>
       </form>
     </div>
   )

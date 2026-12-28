@@ -381,14 +381,23 @@
 /* Primary action bar — phone: sticks to the bottom of the screen, full width, white bar with a hairline on top;
    from 640px it is just a block under the content. Put it after the page's cards (owner 29 Dec 2569). */
 .aoo-sticky-action { display: flex; flex-direction: column; gap: var(--s-2); }
+/* --row = cancel + save side by side: right-aligned on desktop, equal halves on the phone bar */
+.aoo-sticky-action--row { flex-direction: row; justify-content: flex-end; align-items: center; }
+.aoo-sticky-action[hidden] { display: none; }
+/* phone: FIXED (not sticky) — sticky only pins when the page is taller than the screen, so on a short page
+   the button floated mid-screen and moved with scrolling (owner 29 Dec). Main gets room so nothing hides under it. */
 @media (max-width: 639px) {
   .aoo-sticky-action {
-    position: sticky; bottom: 0; z-index: 20;
-    margin-inline: calc(var(--page-x) * -1);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     padding: var(--s-2) var(--page-x) calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
     background: var(--bg-surface); border-top: 1px solid var(--border-1);
   }
+  .aoo-sticky-action--row > * { flex: 1 1 0; }
+  .aoo-main:has(.aoo-sticky-action) { padding-bottom: calc(var(--page-bottom) + 72px + env(safe-area-inset-bottom, 0px)); }
 }
+/* Small underlined help link under a form / bar inside a modal */
+.aoo-help-link { display: block; padding: var(--s-3) 0; text-align: center; font-size: var(--fs-caption); font-weight: 500; color: var(--fg-3); text-decoration: underline; }
+.aoo-help-link--bar { padding-inline: var(--s-4); background: var(--bg-sunken); border-bottom: 1px solid var(--border-1); }
 
 /* Clock card (check-in) — date on top, big time, small seconds */
 .aoo-clock__date { font-size: var(--fs-caption); color: var(--fg-3); }

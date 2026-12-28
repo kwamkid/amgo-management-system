@@ -66,29 +66,14 @@ export default function CheckInMap({
     lng: userLng
   }
 
+  // Always stay on the user at street level (owner 29 Dec 2569: fitting the far branch zoomed out to the
+  // whole country and nobody could tell where they were). Zoom 17 ≈ a few streets around.
   useEffect(() => {
-    if (map && locationCheckResult?.nearestLocation) {
-      // Only fit bounds if the nearest location is far away
-      const nearestLoc = locations.find(l => l.id === locationCheckResult.nearestLocation?.id)
-      if (nearestLoc) {
-        const distance = locationCheckResult.nearestLocation.distance
-        
-        // Only adjust view if location is more than 500 meters away
-        if (distance > 500) {
-          const bounds = new google.maps.LatLngBounds()
-          bounds.extend({ lat: userLat, lng: userLng })
-          bounds.extend({ lat: nearestLoc.lat, lng: nearestLoc.lng })
-          
-          map.fitBounds(bounds)
-          
-          // Add some padding
-          const padding = { top: 100, right: 50, bottom: 200, left: 50 }
-          map.fitBounds(bounds, padding)
-        }
-        // Otherwise keep the original zoom level
-      }
+    if (map) {
+      map.setCenter({ lat: userLat, lng: userLng })
+      map.setZoom(zoom)
     }
-  }, [map, locationCheckResult, userLat, userLng, locations])
+  }, [map, userLat, userLng, zoom])
 
   if (loadError) {
     return (

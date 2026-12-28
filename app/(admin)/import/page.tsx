@@ -126,10 +126,10 @@ export default function ImportPage() {
 
   // ลบ padding ของ <main> ให้กรอบชิดขอบ · สูงเต็มจอลบแถบบน (h-14) · หัวอยู่บน กรอบกินที่เหลือ
   return (
-    <div className="-mx-4 -mb-10 -mt-5 flex h-[calc(100dvh-3.5rem)] flex-col lg:-mx-7">
+    <div className="aoo-main-bleed">
       <div
         // หุบ/กางทันที ไม่มีแอนิเมชัน — แอนิเมชันทำให้กรอบตารางเปลี่ยนขนาดทุกเฟรม ตารางจัดหน้าใหม่ทุกเฟรม = กระตุก (เจ้าของ 17 พ.ย. 69)
-        className={`shrink-0 overflow-hidden px-4 lg:px-7 ${folded ? 'hidden' : 'pt-5'}`}
+        className={`shrink-0 overflow-hidden px-[var(--page-x)] ${folded ? 'hidden' : 'pt-[var(--page-top)]'}`}
       >
         <PageHeader
           title={title}

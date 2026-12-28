@@ -373,6 +373,11 @@
 .aoo-main > .flex-col[class*="gap-"],
 .aoo-main > div:only-child > .flex-col[class*="gap-"] { gap: var(--stack-gap) !important; }
 .aoo-page-header { margin-bottom: var(--stack-gap); }
+/* Full-bleed page (fills the screen under the top bar, e.g. /import): cancels .aoo-main padding */
+.aoo-main-bleed {
+  display: flex; flex-direction: column; height: calc(100dvh - var(--app-header-h));
+  margin: calc(var(--page-top) * -1) calc(var(--page-x) * -1) calc((var(--page-bottom) + env(safe-area-inset-bottom, 0px)) * -1);
+}
 /* Stacks inside a page / card — use instead of space-y-* so the rhythm follows the tokens */
 .aoo-stack    { display: flex; flex-direction: column; gap: var(--stack-gap); }
 .aoo-stack-sm { display: flex; flex-direction: column; gap: var(--s-3); }

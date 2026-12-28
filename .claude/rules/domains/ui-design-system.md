@@ -43,4 +43,7 @@ paths:
   - Page rhythm (owner 29 Dec: "เว้นบน ล่าง ซ้าย ขวา ให้ครบทุกหน้า"): `--page-top` 12/20 · `--page-bottom` 32/40 (+ safe area) · `--stack-gap` 10/16 between cards and after `PageHeader` (no own mb now). `.aoo-main` forces the page's outermost `space-y-*` / `flex-col gap-*` (and one wrapper below) to `--stack-gap`; new pages use `.aoo-stack` (cards) / `.aoo-stack-sm` (inside a card). Masonry gaps use it too.
   - Check-in (not yet checked in) = 3 cards: date (พ.ศ.) + big time `.aoo-clock__*` · map `.aoo-map-card` · place row + status dot + button with `.aoo-pulse`. PageHeader icon is bare (`.aoo-title-icon`).
   - Dev-server trap hit twice: new globals.css rules were not served until one more small edit of the file — check computed styles before judging a screenshot.
-  - Still to do: quick-action tiles still tinted (`.aoo-quick-card`); checked-in state of /checkin not restyled.
+  - Phone primary action = `.aoo-sticky-action` (sticky bottom bar, full width, safe-area; plain block from 640px) placed after the page's cards — owner expects every main action button on mobile to stick to the bottom (29 Dec). Used on /checkin; roll out to other forms.
+  - A `ListRows divided` straight inside a card runs edge to edge (hover fill + dividers reach the card sides, text at `--card-pad`).
+  - Dashboard has no quick-action tiles any more (owner 29 Dec: remove the "เบิกค่าใช้จ่าย" button); `components/dashboard/QuickActions.tsx` is unused.
+  - Still to do: checked-in state of /checkin not restyled; sticky action on other form pages.

@@ -373,46 +373,49 @@ export default function CheckInButton() {
               </p>
             )}
 
-            {/* Check-in Button(s) */}
-            {showWFHOption ? (
-              <div className="aoo-stack-sm">
-                <Button onClick={() => handleCheckInClick(false)}
-                  disabled={isCheckingIn || isUploadingPhoto}
-                  loading={isCheckingIn}
-                  className="aoo-pulse w-full"
-                  size="lg">
-                  {isCheckingIn ? 'กำลังเช็คอิน...' : 'เช็คอินนอกสถานที่'}
-                </Button>
-                <Button onClick={() => handleCheckInClick(true)}
-                  disabled={isCheckingIn || isUploadingPhoto}
-                  loading={isCheckingIn}
-                  variant="secondary"
-                  className="w-full"
-                  size="lg">
-                  {isCheckingIn ? 'กำลังเช็คอิน...' : (
-                    <span className="flex items-center justify-center gap-2">
-                      <Home size={16} />Work From Home (WFH)
-                    </span>
-                  )}
-                </Button>
-              </div>
-            ) : (
-              <Button onClick={() => handleCheckInClick(false)}
-                disabled={isCheckingIn || isUploadingPhoto || !locationCheckResult?.canCheckIn}
-                loading={isCheckingIn || isUploadingPhoto}
-                className={locationCheckResult?.canCheckIn && !isCheckingIn ? 'aoo-pulse w-full' : 'w-full'}
-                size="lg">
-                {isCheckingIn || isUploadingPhoto ? (
-                  isUploadingPhoto ? 'กำลังบันทึกรูป...' : 'กำลังเช็คอิน...'
-                ) : !currentPosition ? (
-                  'กำลังขอตำแหน่ง...'
-                ) : (
-                  'เช็คอินเข้างาน'
-                )}
-              </Button>
-            )}
           </div>
         </Card>
+
+        {/* ปุ่มหลัก — มือถือติดล่างจอ (brand book v2) · จอใหญ่อยู่ใต้การ์ดตามปกติ */}
+        <div className="aoo-sticky-action">
+        {showWFHOption ? (
+          <div className="aoo-stack-sm">
+            <Button onClick={() => handleCheckInClick(false)}
+              disabled={isCheckingIn || isUploadingPhoto}
+              loading={isCheckingIn}
+              className="aoo-pulse w-full"
+              size="lg">
+              {isCheckingIn ? 'กำลังเช็คอิน...' : 'เช็คอินนอกสถานที่'}
+            </Button>
+            <Button onClick={() => handleCheckInClick(true)}
+              disabled={isCheckingIn || isUploadingPhoto}
+              loading={isCheckingIn}
+              variant="secondary"
+              className="w-full"
+              size="lg">
+              {isCheckingIn ? 'กำลังเช็คอิน...' : (
+                <span className="flex items-center justify-center gap-2">
+                  <Home size={16} />Work From Home (WFH)
+                </span>
+              )}
+            </Button>
+          </div>
+        ) : (
+          <Button onClick={() => handleCheckInClick(false)}
+            disabled={isCheckingIn || isUploadingPhoto || !locationCheckResult?.canCheckIn}
+            loading={isCheckingIn || isUploadingPhoto}
+            className={locationCheckResult?.canCheckIn && !isCheckingIn ? 'aoo-pulse w-full' : 'w-full'}
+            size="lg">
+            {isCheckingIn || isUploadingPhoto ? (
+              isUploadingPhoto ? 'กำลังบันทึกรูป...' : 'กำลังเช็คอิน...'
+            ) : !currentPosition ? (
+              'กำลังขอตำแหน่ง...'
+            ) : (
+              'เช็คอินเข้างาน'
+            )}
+          </Button>
+        )}
+        </div>
       </div>
 
       {/* Shift Selector */}

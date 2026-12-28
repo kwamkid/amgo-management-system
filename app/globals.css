@@ -378,6 +378,18 @@
 .aoo-stack-sm { display: flex; flex-direction: column; gap: var(--s-3); }
 .aoo-hint-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-caption); color: var(--fg-3); }
 
+/* Primary action bar — phone: sticks to the bottom of the screen, full width, white bar with a hairline on top;
+   from 640px it is just a block under the content. Put it after the page's cards (owner 29 Dec 2569). */
+.aoo-sticky-action { display: flex; flex-direction: column; gap: var(--s-2); }
+@media (max-width: 639px) {
+  .aoo-sticky-action {
+    position: sticky; bottom: 0; z-index: 20;
+    margin-inline: calc(var(--page-x) * -1);
+    padding: var(--s-2) var(--page-x) calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-surface); border-top: 1px solid var(--border-1);
+  }
+}
+
 /* Clock card (check-in) — date on top, big time, small seconds */
 .aoo-clock__date { font-size: var(--fs-caption); color: var(--fg-3); }
 .aoo-clock__time { font-size: var(--fs-h1); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--fg-1); }
@@ -1263,6 +1275,10 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
 }
 button.aoo-row, a.aoo-row { cursor: pointer; text-decoration: none; transition: background var(--dur-fast) var(--ease-out); }
 button.aoo-row:hover, a.aoo-row:hover { background: var(--warm-100); }
+/* A list sitting straight in a card runs edge to edge: hover fill and dividers reach both card sides,
+   text stays at --card-pad (owner 29 Dec 2569: hover highlight did not fill the row) */
+.aoo-card > .aoo-list--divided > .aoo-row,
+.aoo-card-content > .aoo-list--divided > .aoo-row { width: auto; margin-inline: calc(var(--card-pad) * -1); padding-inline: var(--card-pad); }
 .aoo-row__body { flex: 1 1 9rem; min-width: 0; }
 .aoo-row__title { font-weight: 500; color: var(--fg-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aoo-row__meta { font-size: var(--fs-body); color: var(--fg-3); }
@@ -3447,7 +3463,8 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 /* Breathing ring round a call-to-action (check-in button when it is time) */
 .aoo-pulse { position: relative; overflow: visible; }
 .aoo-pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--accent); pointer-events: none; animation: aoo-pulse-ring 1.8s var(--ease-out) infinite; }
-@keyframes aoo-pulse-ring { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08, 1.45); } }
+/* grows by a fixed 6px (not scale) so a full-width button never pushes the page sideways */
+@keyframes aoo-pulse-ring { 0% { opacity: .7; inset: 0; } 100% { opacity: 0; inset: -6px; } }
 /* Pop in once (badge count, success tick) */
 .aoo-pop { animation: aoo-pop var(--dur-pop) var(--ease-spring) both; }
 @keyframes aoo-pop { from { transform: scale(0); } to { transform: scale(1); } }

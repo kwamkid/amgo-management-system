@@ -541,7 +541,12 @@ function SalesView({ plan, tab, onTab }: { plan: Plan; tab: SalesTab; onTab: (t:
     { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (s) => <b>{baht(s.net)}</b>, sortValue: (s) => s.net },
     { key: 'share', label: 'สัดส่วน', align: 'right', render: (s) => pct(s.net, plan.tot.net), sortValue: (s) => s.net },
     { key: 'sold', label: 'ชิ้น', align: 'right', render: (s) => n0(s.sold), sortValue: (s) => s.sold },
-    { key: 'stock', label: 'สต็อกที่สาขา', align: 'right', render: (s) => baht(s.stockValue), sortValue: (s) => s.stockValue },
+    // stock next to sales (owner 28 Dec 2569: "ยอดตกเพราะของหมดหรือเปล่า") — latest snapshot, not the date range
+    { key: 'stockQty', label: 'สต็อก (ชิ้น)', align: 'right', render: (s) => (s.stockRaw < 0 ? <Pill tone="grape">{n0(s.stockRaw)}</Pill> : n0(s.stock)), sortValue: (s) => s.stock },
+    { key: 'out', label: 'ของหมด', align: 'right', render: (s) => (s.skus ? <Pill tone={s.out / s.skus >= 0.5 ? 'danger' : s.out > 0 ? 'warning' : 'success'}>{n0(s.out)}/{n0(s.skus)}</Pill> : '-'), sortValue: (s) => (s.skus ? s.out / s.skus : 0) },
+    { key: 'days', label: 'พอขาย (วัน)', align: 'right', render: (s) => daysCell(s.avg, s.daysLeft, s.status), sortValue: (s) => (Number.isFinite(s.daysLeft) ? s.daysLeft : 9999) },
+    { key: 'status', label: 'สถานะ', hideMobile: true, render: (s) => <Pill tone={PLAN_STATUS[s.status].tone}>{PLAN_STATUS[s.status].label}</Pill>, sortValue: (s) => PLAN_STATUS[s.status].rank },
+    { key: 'stock', label: 'มูลค่าสต็อก', align: 'right', hideMobile: true, render: (s) => baht(s.stockValue), sortValue: (s) => s.stockValue },
   ]
   return (
     <>
@@ -555,7 +560,7 @@ function SalesView({ plan, tab, onTab }: { plan: Plan; tab: SalesTab; onTab: (t:
         </>
       )}
       {tab === 'store' && (
-        <SectionCard flush title="ยอดขายรายสาขา" description={`${storesSold.length} สาขาที่มียอดขายในช่วงนี้ · เรียงยอดขายมากไปน้อย`}>
+        <SectionCard flush title="ยอดขายรายสาขา" description={`${storesSold.length} สาขาที่มียอดขายในช่วงนี้ · เรียงยอดขายมากไปน้อย · สต็อก / ของหมด (รายการที่เหลือ 0 จากทั้งหมดในสาขา) / พอขาย = สต็อกล่าสุด`}>
           <DataGrid storageKey="retail-stores-sales" columns={storeCols} data={storesSold} getRowId={(s) => s.store_no} defaultRecordsPerPage={50} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
         </SectionCard>
       )}

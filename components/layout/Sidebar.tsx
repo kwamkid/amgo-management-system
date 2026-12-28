@@ -566,8 +566,8 @@ export default function Sidebar({ userData, onNavigate, collapsible = false }: S
             }}
             className="flex min-w-0 flex-1 items-center gap-2"
           >
-            <img src="/amgo-logo.svg" alt="AMGO" className="h-7 w-auto" />
-            <span className="truncate text-sm font-bold tracking-[0.12em] text-gray-700">AMGO HR</span>
+            <img src="/amgo-logo.svg" alt="amgo" className="h-7 w-auto" />
+            <span className="aoo-sidebar__name">amgo</span>
           </button>
         )}
         {/* ย่อ/ขยายเมนู — เฉพาะตัวบนเดสก์ท็อป */}

@@ -166,7 +166,7 @@ export default function StatusBadge({
 }) {
   const def = lookup(status, kind)
   return (
-    <Pill tone={tone ?? def?.tone ?? 'neutral'}>{label ?? def?.label ?? status}</Pill>
+    <Pill className="aoo-pill--status" tone={tone ?? def?.tone ?? 'neutral'}>{label ?? def?.label ?? status}</Pill>
   )
 }
 

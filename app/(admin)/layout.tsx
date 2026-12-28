@@ -93,7 +93,7 @@ export default function AdminLayout({
 
             {/* ชิดซ้ายเต็มความกว้าง ไม่บีบกลางจอ — หน้าหลังบ้านเป็นตารางหลายคอลัมน์
                 ถ้าตรึง max-width ไว้ ตารางจะโดนบีบทั้งที่จอยังเหลือที่ว่างอีกเยอะ */}
-            <main className="w-full min-w-0 flex-1 px-4 pb-10 pt-5 lg:px-7">
+            <main className="aoo-main">
               {children}
             </main>
           </div>

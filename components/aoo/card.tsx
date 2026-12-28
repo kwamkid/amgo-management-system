@@ -222,7 +222,7 @@ type PartProps = { children?: React.ReactNode; className?: string; style?: CSSPr
 const join = (...c: (string | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function CardHeader({ children, className, style }: PartProps) {
-  return <div className={join("flex flex-col gap-1 p-5 pb-0", className)} style={style}>{children}</div>;
+  return <div className={join("aoo-card-header", className)} style={style}>{children}</div>;
 }
 /** สีของชิปไอคอนหน้าหัวข้อ · สีจริงอยู่ที่ [data-tone] ใน globals.css */
 export type CardTone =
@@ -252,8 +252,8 @@ export function CardDescription({ children, className, style }: PartProps) {
   return <p className={join("text-sm text-gray-500", className)} style={style}>{children}</p>;
 }
 export function CardContent({ children, className, style }: PartProps) {
-  return <div className={join("p-5", className)} style={style}>{children}</div>;
+  return <div className={join("aoo-card-content", className)} style={style}>{children}</div>;
 }
 export function CardFooter({ children, className, style }: PartProps) {
-  return <div className={join("flex items-center p-5 pt-0", className)} style={style}>{children}</div>;
+  return <div className={join("aoo-card-footer", className)} style={style}>{children}</div>;
 }

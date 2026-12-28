@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>amgo — Brand Book v2 (ร่าง 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1) TOKENS — the single centre (values = current app globals.css)
+   ========================================================= */
+:root{
+  --c-red:#F03D0E;     --c-red-soft:#FFE7DF;     --c-red-strong:#BC2D08;
+  --c-green:#14532D;   --c-green-soft:#EDF6F0;
+  --c-purple:#7A1FA8;  --c-purple-soft:#F7ECFB;
+  --c-caramel:#C97A2E; --c-caramel-soft:#FBF1E6;
+  --c-yellow:#FFD000;  --c-yellow-soft:#FFFADD; --c-yellow-ink:#876C00; --c-yellow-on:#3D2E00;
+
+  --n-0:#FFFFFF; --n-50:#FBF8F5; --n-100:#F4EFEA; --n-150:#ECE6DF; --n-200:#DDD5CB; --n-300:#C2B7A8;
+  --n-400:#9C9082; --n-500:#7A6E60; --n-700:#3E3530; --n-900:#1A1411;
+
+  --brand:var(--c-red); --brand-ink:#FFFFFF; --brand-soft:var(--c-red-soft); --brand-strong:var(--c-red-strong);
+  --bg:var(--n-100); --surface:var(--n-0); --sunken:var(--n-50); --line:var(--n-150); --line-strong:var(--n-200);
+  --fg-1:var(--n-900); --fg-2:var(--n-700); --fg-3:var(--n-500); --fg-4:var(--n-400);
+
+  --font:"IBM Plex Sans Thai",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,monospace;
+  --fs-display:clamp(26px,1.8vw + 18px,36px);
+  --fs-h1:clamp(20px,.8vw + 17px,26px);
+  --fs-h2:clamp(17px,.4vw + 15px,20px);
+  --fs-h3:17px;
+  --fs-body:16px;
+  --fs-input:16px;
+  --fs-sm:14px;
+  --fs-xs:12px;
+  --lh-head:1.3; --lh-body:1.55;
+
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px; --s-16:64px;
+  --page-x:10px;      /* phone: gap between screen edge and card */
+  --card-pad:12px;    /* phone: text inside a card */
+  --sec-gap:8px;
+
+  --dur-fast:120ms; --dur:220ms; --dur-slow:420ms;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
+
+  --r-sm:6px; --r:8px; --r-lg:12px;
+  --tap:44px;
+
+  --sidebar-w:232px; --topbar-h:56px; --appbar-h:52px; --tabbar-h:58px;
+}
+@media (min-width:768px){ :root{ --page-x:24px; } }
+@media (min-width:1024px){ :root{ --page-x:32px; } }
+
+/* 2) BASE */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--n-50);color:var(--fg-1);font-family:var(--font);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{line-height:var(--lh-head);margin:0;font-weight:600}
+p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.i--sm{width:16px;height:16px}
+.i--lg{width:24px;height:24px}
+.mark{fill:currentColor}
+.ic-red{color:var(--c-red)} .ic-green{color:var(--c-green)} .ic-purple{color:var(--c-purple)}
+.ic-caramel{color:var(--c-caramel)} .ic-yellow{color:var(--c-yellow-ink)} .ic-muted{color:var(--fg-4)}
+
+/* 3) COMPONENTS */
+.t-display{font-size:var(--fs-display);font-weight:600;line-height:1.2;letter-spacing:-.01em}
+.t-h1{font-size:var(--fs-h1);font-weight:600}
+.t-h2{font-size:var(--fs-h2);font-weight:600}
+.t-h3{font-size:var(--fs-h3);font-weight:600}
+.t-body{font-size:var(--fs-body)}
+.t-sm{font-size:var(--fs-sm)}
+.t-xs{font-size:var(--fs-xs)}
+.t-2{color:var(--fg-2)} .t-3{color:var(--fg-3)} .t-4{color:var(--fg-4)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:40px;padding:0 var(--s-4);border-radius:var(--r);font:500 var(--fs-body)/1 var(--font);border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn--primary{background:var(--brand);color:var(--brand-ink)}
+.btn--primary:hover{background:var(--brand-strong)}
+.btn{transition:transform var(--dur-fast) var(--ease),background var(--dur) var(--ease)}
+.btn:active{transform:scale(.96)}
+.btn--secondary{background:var(--surface);color:var(--fg-1);border-color:var(--line-strong)}
+.btn--ghost{background:transparent;color:var(--fg-2)}
+.btn--danger{background:transparent;color:var(--c-red-strong)}
+.btn--block{width:100%}
+.btn--lg{min-height:48px;font-size:16px;font-weight:600}
+.btn--sm{min-height:34px;padding:0 var(--s-3);font-size:var(--fs-sm)}
+.btn--icon{width:40px;padding:0}
+
+.st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:500;white-space:nowrap}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.st--ok{color:var(--c-green)} .st--wait{color:var(--c-yellow-ink)} .st--doing{color:var(--c-caramel)}
+.st--late{color:var(--c-red-strong)} .st--wfh{color:var(--c-purple)} .st--off{color:var(--fg-4)}
+
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-4)}
+.sec__head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-2)}
+.sec__title{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-h3);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.stats--4{grid-template-columns:repeat(4,1fr)}
+.stat{padding:var(--s-4);display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stats:not(.stats--4) .stat:nth-child(odd){border-left:0}
+.stats:not(.stats--4) .stat:nth-child(n+3){border-top:1px solid var(--line)}
+.stat__label{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-sm);color:var(--fg-3)}
+.stat__value{font-size:28px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat__meta{font-size:var(--fs-xs);color:var(--fg-3)}
+.stat__meta b{font-weight:500;color:var(--c-green)}
+
+.tabs{display:flex;gap:var(--s-5);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs__item{padding:var(--s-3) 0;font:500 var(--fs-body)/1.2 var(--font);color:var(--fg-3);border:0;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;background:none;cursor:pointer;text-decoration:none}
+.tabs__item[aria-selected="true"]{color:var(--fg-1);border-bottom-color:var(--brand);font-weight:600}
+
+.seg{display:flex;background:var(--n-100);border-radius:var(--r);padding:3px;gap:3px}
+.seg__item{flex:1;min-height:36px;border:0;border-radius:var(--r-sm);background:transparent;font:500 var(--fs-sm)/1 var(--font);color:var(--fg-3);cursor:pointer}
+.seg__item[aria-pressed="true"]{background:var(--surface);color:var(--fg-1);font-weight:600}
+
+.field{display:flex;flex-direction:column;gap:6px}
+.field__label{font-size:var(--fs-sm);font-weight:500;color:var(--fg-2)}
+.input{min-height:var(--tap);padding:0 var(--s-3);border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);font:400 var(--fs-input)/1.3 var(--font);color:var(--fg-1);display:flex;align-items:center;gap:var(--s-2)}
+.input--focus{border-color:var(--brand)}
+.input--area{min-height:80px;align-items:flex-start;padding-top:var(--s-3)}
+.input--sm{min-height:36px;font-size:var(--fs-sm)}
+.input__ph{color:var(--fg-4)}
+.input .i:last-child{margin-left:auto;color:var(--fg-4)}
+
+.row{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row__main{flex:1;min-width:0}
+.row__title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row__sub{font-size:var(--fs-sm);color:var(--fg-3)}
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:var(--fs-xs);flex:none;background:var(--n-100);color:var(--fg-2)}
+
+.table{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+.table th{text-align:left;font-weight:500;color:var(--fg-3);font-size:var(--fs-xs);padding:var(--s-2) var(--s-3);border-bottom:1px solid var(--line);white-space:nowrap}
+.table td{padding:var(--s-3);border-bottom:1px solid var(--line);white-space:nowrap}
+.table tr:last-child td{border-bottom:0}
+.table .r{text-align:right}
+.who{display:flex;align-items:center;gap:var(--s-3)}
+
+/* 4) SIDEBAR — the app's current one (.aoo-sidebar / .aoo-nav-item) */
+.sb{width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.sb__head{display:flex;align-items:center;gap:var(--s-2);height:56px;padding:0 12px 0 16px}
+.sb__head > svg:first-child{width:28px;height:28px;color:var(--brand)}
+.sb__name{flex:1;font-size:20px;font-weight:700;letter-spacing:-.01em;color:var(--fg-1)}
+.sb__nav{flex:1;padding:4px 12px 16px}
+.sb__group + .sb__group{margin-top:18px}
+.sb__section{padding:0 12px 6px;font-size:14px;font-weight:600;letter-spacing:.04em;color:var(--fg-4)}
+.sb__item{display:flex;align-items:center;gap:14px;margin-bottom:2px;padding:9px 12px;border-radius:var(--r-lg);color:var(--fg-2);font-size:16px;font-weight:500;line-height:1.4}
+.sb__item--on{background:var(--brand);color:#fff;font-weight:600}
+.sb__label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb__arrow{color:var(--fg-4)}
+.sb__count{font-size:11px;font-weight:600;background:var(--brand);color:#fff;border-radius:var(--r-sm);padding:1px 6px}
+.sb__foot{display:flex;gap:4px;padding:8px 12px;border-top:1px solid var(--line)}
+.sb__foot span{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);color:var(--fg-2)}
+
+/* 5) BOOK LAYOUT */
+.bk-bar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bk-bar__in{max-width:1200px;margin:0 auto;padding:0 var(--page-x);display:flex;align-items:center;gap:var(--s-6)}
+.bk-brand{display:flex;align-items:center;gap:var(--s-2);font-weight:700;letter-spacing:-.01em;font-size:19px;color:var(--fg-1);flex:none;height:52px}
+.bk-brand svg{width:24px;height:24px;color:var(--brand)}
+.bk-bar .tabs{border-bottom:0;flex:1}
+.bk{max-width:1200px;margin:0 auto;padding:0 var(--page-x) var(--s-16)}
+.bk-hero{padding:var(--s-12) 0 var(--s-6);display:grid;gap:var(--s-4)}
+.bk-sec{padding:var(--s-12) 0 0;scroll-margin-top:70px}
+.bk-sec__head{display:flex;flex-direction:column;gap:var(--s-1);margin-bottom:var(--s-5)}
+.bk-sec__no{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--brand)}
+.bk-sub{margin:var(--s-10) 0 var(--s-4)}
+.bk-gap{margin-top:var(--s-4)}
+.bk-grid{display:grid;gap:var(--s-4)}
+@media (min-width:768px){ .bk-grid--2{grid-template-columns:1fr 1fr} .bk-grid--3{grid-template-columns:repeat(3,1fr)} .bk-grid--4{grid-template-columns:repeat(4,1fr)} }
+.bk-grid--5{grid-template-columns:repeat(2,1fr)}
+@media (min-width:768px){ .bk-grid--5{grid-template-columns:repeat(5,1fr)} }
+.bk-note{font-size:var(--fs-sm);color:var(--fg-3)}
+.bk-list{margin:0;padding-left:var(--s-5);display:grid;gap:var(--s-1);color:var(--fg-2);font-size:var(--fs-sm)}
+.bk-change{font-size:var(--fs-body);gap:var(--s-2);max-width:680px}
+.bk-pr{display:flex;flex-direction:column;gap:var(--s-1)}
+.bk-pr__no{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--brand)}
+.kit{display:flex;gap:var(--s-3);flex-wrap:wrap;align-items:center}
+
+.bk-logo{border-radius:var(--r-lg);min-height:160px;display:flex;align-items:center;justify-content:center;gap:var(--s-3);border:1px solid var(--line)}
+.bk-logo svg{width:56px;height:56px}
+.bk-logo__word{font-size:34px;font-weight:700;letter-spacing:-.01em}
+.bk-logo--light{background:var(--surface);color:var(--brand)}
+.bk-logo--light .bk-logo__word{color:var(--fg-2)}
+.bk-logo--brand{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bk-logo--dark{background:var(--n-900);color:var(--brand);border-color:var(--n-900)}
+.bk-logo--dark .bk-logo__word{color:#fff}
+
+.sw{display:grid;gap:var(--s-2)}
+.sw__chip{height:64px;border-radius:var(--r)}
+.sw__name{font-weight:500;font-size:var(--fs-sm)}
+.sw__hex{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--fg-3)}
+.bg-red{background:var(--c-red)} .bg-green{background:var(--c-green)} .bg-purple{background:var(--c-purple)} .bg-caramel{background:var(--c-caramel)} .bg-yellow{background:var(--c-yellow)}
+.neu{display:flex;border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line)}
+.neu div{flex:1;min-height:64px;padding:var(--s-2);font-family:var(--font-mono);font-size:11px;display:flex;align-items:flex-end;color:var(--fg-3)}
+.neu .d{color:#fff}
+.n0{background:var(--n-0)} .n50{background:var(--n-50)} .n100{background:var(--n-100)} .n150{background:var(--n-150)} .n200{background:var(--n-200)} .n400{background:var(--n-400)} .n700{background:var(--n-700)} .n900{background:var(--n-900)}
+.ratio{display:flex;height:24px;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--line)}
+.ratio span:nth-child(1){flex:55;background:var(--n-0)}
+.ratio span:nth-child(2){flex:30;background:var(--n-100)}
+.ratio span:nth-child(3){flex:12;background:var(--n-900)}
+.ratio span:nth-child(4){flex:3;background:var(--brand)}
+
+.ts{display:grid;grid-template-columns:110px 1fr;gap:var(--s-4);align-items:baseline;padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
+.ts:last-child{border-bottom:0}
+.ts__meta{font-family:var(--font-mono);font-size:11px;color:var(--fg-3);line-height:1.4}
+.ts__big{font-size:56px;font-weight:600;line-height:1.1}
+@media (max-width:600px){ .ts{grid-template-columns:1fr;gap:2px} .ts__big{font-size:40px} }
+
+.sp{display:grid;grid-template-columns:48px 56px 1fr;align-items:center;gap:var(--s-3);font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--fg-2);padding:3px 0}
+.sp__bar{height:10px;background:var(--brand);border-radius:2px}
+.w4{width:4px}.w8{width:8px}.w12{width:12px}.w16{width:16px}.w24{width:24px}.w32{width:32px}.w48{width:48px}.w64{width:64px}
+
+.gut{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4)}
+.gut__ph{border:6px solid var(--n-900);border-radius:24px;overflow:hidden;background:var(--bg);display:grid;gap:6px;align-content:start;height:240px;padding:10px 7px}
+.gut__ph .gut__card{border-radius:8px}
+.gut__ph--old{padding:14px 18px;gap:12px}
+.gut__ph--old .gut__card{border-radius:10px}
+.gut__card{background:var(--surface);height:62px;padding:10px 8px;display:grid;gap:6px;align-content:start}
+.gut__line{height:8px;border-radius:2px;background:var(--n-150)}
+.gut__line--s{width:55%}
+.gut__cap{font-size:var(--fs-sm);color:var(--fg-2);margin-top:var(--s-2)}
+
+.dd{border-radius:var(--r-lg);padding:var(--s-4);display:grid;gap:var(--s-2);background:var(--surface);border:1px solid var(--line)}
+.dd__h{display:flex;align-items:center;gap:var(--s-2);font-weight:600}
+
+/* 5b) MOTION — short, springy, only where it gives feedback */
+@property --num{syntax:"<integer>";inherits:false;initial-value:0}
+.mo-grid{display:grid;gap:var(--s-3);grid-template-columns:1fr}
+@media (min-width:640px){ .mo-grid{grid-template-columns:repeat(2,1fr)} }
+@media (min-width:1024px){ .mo-grid{grid-template-columns:repeat(3,1fr)} }
+.mo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3)}
+.mo__stage{height:120px;border-radius:var(--r);background:var(--sunken);display:flex;align-items:center;justify-content:center;gap:var(--s-3);position:relative;overflow:hidden}
+.mo__name{font-weight:600}
+.mo__use{font-size:var(--fs-sm);color:var(--fg-3)}
+
+/* pulse ring around the check-in button */
+.mo-pulse{position:relative;overflow:visible}
+.mo-pulse::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--brand);animation:mo-ring 1.8s var(--ease) infinite;pointer-events:none}
+@keyframes mo-ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.12,1.5)}}
+
+/* success check drawing itself */
+.mo-ok{width:64px;height:64px}
+.mo-ok circle{fill:none;stroke:var(--c-green);stroke-width:3;stroke-dasharray:176;stroke-dashoffset:176;animation:mo-draw 2.6s var(--ease) infinite}
+.mo-ok path{fill:none;stroke:var(--c-green);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:mo-tick 2.6s var(--ease) infinite}
+@keyframes mo-draw{0%{stroke-dashoffset:176}25%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes mo-tick{0%,22%{stroke-dashoffset:40}40%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+
+/* number counting up */
+.mo-count{font-size:44px;font-weight:600;font-variant-numeric:tabular-nums;counter-reset:n var(--num);animation:mo-count 3s var(--ease) infinite}
+.mo-count::before{content:counter(n)}
+@keyframes mo-count{0%{--num:0}45%,100%{--num:42}}
+
+/* toggle with spring */
+.mo-sw{position:relative;width:52px;height:30px;flex:none;cursor:pointer}
+.mo-sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.mo-sw span{position:absolute;inset:0;border-radius:15px;background:var(--n-200);transition:background var(--dur) var(--ease)}
+.mo-sw span::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform var(--dur-slow) var(--ease-spring)}
+.mo-sw input:checked + span{background:var(--c-green)}
+.mo-sw input:checked + span::after{transform:translateX(22px)}
+
+/* tabs: underline slides */
+.mo-tabs{display:grid;grid-template-columns:repeat(3,1fr);width:240px;position:relative;border-bottom:1px solid var(--line)}
+.mo-tabs label{padding:var(--s-2) 0;text-align:center;font-weight:500;color:var(--fg-3);cursor:pointer;transition:color var(--dur) var(--ease)}
+.mo-tabs input{display:none}
+.mo-tabs::after{content:"";position:absolute;bottom:-1px;left:0;width:33.333%;height:2px;background:var(--brand);transition:transform var(--dur-slow) var(--ease-spring)}
+.mo-tabs:has(#mt2:checked)::after{transform:translateX(100%)}
+.mo-tabs:has(#mt3:checked)::after{transform:translateX(200%)}
+.mo-tabs:has(#mt1:checked) label[for=mt1],.mo-tabs:has(#mt2:checked) label[for=mt2],.mo-tabs:has(#mt3:checked) label[for=mt3]{color:var(--fg-1);font-weight:600}
+
+/* badge pop */
+.mo-bell{position:relative;color:var(--fg-2)}
+.mo-bell .i{width:32px;height:32px;animation:mo-shake 2.4s var(--ease) infinite;transform-origin:50% 10%}
+.mo-badge{position:absolute;top:-6px;right:-10px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--brand);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;animation:mo-pop 2.4s var(--ease-spring) infinite}
+@keyframes mo-pop{0%,8%{transform:scale(0)}18%,100%{transform:scale(1)}}
+@keyframes mo-shake{0%,20%,40%,100%{transform:rotate(0)}24%{transform:rotate(14deg)}28%{transform:rotate(-12deg)}32%{transform:rotate(8deg)}36%{transform:rotate(-4deg)}}
+
+/* skeleton loading — opacity pulse, no gradient */
+.mo-skel{width:80%;display:grid;gap:8px}
+.mo-skel i{display:block;height:12px;border-radius:4px;background:var(--n-150);animation:mo-fade 1.2s ease-in-out infinite alternate}
+.mo-skel i:nth-child(2){width:70%;animation-delay:.15s}
+.mo-skel i:nth-child(3){width:45%;animation-delay:.3s}
+@keyframes mo-fade{from{opacity:1}to{opacity:.4}}
+
+/* toast slides up, then leaves */
+.mo-toast{position:absolute;bottom:14px;left:50%;display:flex;align-items:center;gap:var(--s-2);padding:10px 14px;border-radius:var(--r);background:var(--n-900);color:#fff;font-size:var(--fs-sm);white-space:nowrap;animation:mo-toast 3.2s var(--ease) infinite}
+@keyframes mo-toast{0%{transform:translate(-50%,140%);opacity:0}12%,75%{transform:translate(-50%,0);opacity:1}88%,100%{transform:translate(-50%,0);opacity:0}}
+
+/* confetti burst on approve (flat brand dots) */
+.mo-burst{position:relative;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.mo-burst > .i{width:40px;height:40px;color:var(--c-green);animation:mo-pop 2.4s var(--ease-spring) infinite}
+.mo-burst b{position:absolute;top:50%;left:50%;width:8px;height:8px;margin:-4px;border-radius:2px;animation:mo-fly 2.4s var(--ease) infinite}
+.mo-burst b:nth-of-type(1){background:var(--c-red);--x:-46px;--y:-30px}
+.mo-burst b:nth-of-type(2){background:var(--c-yellow);--x:44px;--y:-34px;border-radius:50%}
+.mo-burst b:nth-of-type(3){background:var(--c-purple);--x:-40px;--y:32px;border-radius:50%}
+.mo-burst b:nth-of-type(4){background:var(--c-green);--x:48px;--y:28px}
+.mo-burst b:nth-of-type(5){background:var(--c-caramel);--x:0;--y:-50px;border-radius:50%}
+.mo-burst b:nth-of-type(6){background:var(--c-red);--x:6px;--y:50px;border-radius:50%}
+@keyframes mo-fly{0%,12%{transform:translate(0,0) scale(0);opacity:0}16%{opacity:1;transform:translate(0,0) scale(1)}50%{transform:translate(var(--x),var(--y)) rotate(160deg) scale(1);opacity:1}70%,100%{transform:translate(var(--x),calc(var(--y) + 14px)) rotate(220deg) scale(.6);opacity:0}}
+
+/* streak — 7 days fill one by one */
+.mo-streak{display:flex;gap:6px;align-items:center}
+.mo-streak i{width:22px;height:22px;border-radius:50%;background:var(--n-150);animation:mo-day 3.5s var(--ease-spring) infinite}
+.mo-streak i:nth-child(2){animation-delay:.12s}.mo-streak i:nth-child(3){animation-delay:.24s}.mo-streak i:nth-child(4){animation-delay:.36s}.mo-streak i:nth-child(5){animation-delay:.48s}
+.mo-streak i:nth-child(6),.mo-streak i:nth-child(7){animation:none}
+.mo-streak em{font-style:normal;font-weight:600;color:var(--brand);margin-left:4px;font-size:var(--fs-sm)}
+@keyframes mo-day{0%,10%{background:var(--n-150);transform:scale(1)}20%{background:var(--brand);transform:scale(1.25)}28%,90%{background:var(--brand);transform:scale(1)}100%{background:var(--n-150)}}
+
+/* progress ring (leave balance) */
+.mo-ring{width:72px;height:72px;transform:rotate(-90deg)}
+.mo-ring circle{fill:none;stroke-width:7}
+.mo-ring .bg{stroke:var(--n-150)}
+.mo-ring .fg{stroke:var(--c-purple);stroke-linecap:round;stroke-dasharray:188;stroke-dashoffset:188;animation:mo-fill 3s var(--ease) infinite}
+@keyframes mo-fill{0%{stroke-dashoffset:188}45%,100%{stroke-dashoffset:66}}
+.mo-ringwrap{position:relative;display:flex;align-items:center;justify-content:center}
+.mo-ringwrap span{position:absolute;font-weight:600;font-size:18px}
+
+/* swipe to confirm — thumb slides across */
+.mo-swipe{width:85%;height:48px;border-radius:var(--r);background:var(--brand-soft);position:relative;display:flex;align-items:center;justify-content:center;color:var(--brand-strong);font-weight:600;font-size:var(--fs-sm)}
+.mo-swipe i{position:absolute;left:4px;top:4px;width:40px;height:40px;border-radius:6px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;animation:mo-slide 2.6s var(--ease) infinite}
+
+@keyframes mo-slide{0%,15%{left:4px}55%,80%{left:calc(100% - 44px)}100%{left:4px}}
+
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important;transition:none !important} }
+
+/* 6) PHONE MOCKS — full-width sections, 12px sides */
+.phones{display:flex;gap:var(--s-5);flex-wrap:wrap;justify-content:center}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:var(--s-3)}
+.phone{--page-x:10px;width:360px;max-width:100%;height:760px;border:10px solid var(--n-900);border-radius:44px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.ph-status{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 var(--s-6);font-size:var(--fs-xs);font-weight:600;background:var(--surface)}
+.ph-appbar{height:var(--appbar-h);flex:none;display:flex;align-items:center;gap:2px;padding:0 4px 0 var(--page-x);background:var(--surface);border-bottom:1px solid var(--line)}
+.ph-appbar--back{padding-left:2px}
+.ph-appbar__title{font-size:17px;font-weight:600;flex:1}
+.ph-body{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:var(--sec-gap);padding:var(--sec-gap) 0}
+.m-sec{background:var(--surface);margin:0 var(--page-x);border-radius:var(--r-lg);padding:var(--card-pad);overflow:hidden}
+.m-sec--flush{padding-left:0;padding-right:0}
+.m-sec--flush{padding-top:var(--s-2);padding-bottom:0}
+.m-sec__head{display:flex;justify-content:space-between;align-items:center;padding:0 var(--card-pad);margin-bottom:var(--s-1)}
+.m-sec .row{padding:10px 0}
+.m-sec--flush .row{padding-left:var(--card-pad);padding-right:var(--card-pad)}
+.ph-tabbar{height:var(--tabbar-h);flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:4px}
+.ph-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--fg-4);font-weight:500}
+.ph-tab--on{color:var(--brand)}
+.ph-sticky{flex:none;padding:var(--s-2) var(--page-x) var(--s-4);background:var(--surface);border-top:1px solid var(--line)}
+.clock{margin-bottom:var(--s-3)}
+.ci-time{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-2)}
+.clock__time{font-size:40px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.clock__meta{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-sm);color:var(--fg-3);margin-top:var(--s-2)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr)}
+.qa__item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--s-1) 0;font-size:var(--fs-xs);color:var(--fg-2)}
+.map{height:140px;background:var(--n-50);position:relative;flex:none;margin:0 var(--page-x);border-radius:var(--r-lg);overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.selfie{height:96px;border-radius:var(--r);border:1px dashed var(--line-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);color:var(--fg-3);font-size:var(--fs-sm)}
+.bal{display:grid;grid-template-columns:repeat(3,1fr)}
+.bal__item{padding:0 12px;border-left:1px solid var(--line)}
+.bal__item:first-child{border-left:0}
+.bal__n{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.form{display:grid;gap:var(--s-4)}
+.form-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+
+/* 7) DESKTOP MOCK */
+.desk-scroll{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--line-strong)}
+.desk{min-width:1120px}
+.desk-chrome{height:34px;background:var(--n-100);display:flex;align-items:center;gap:6px;padding:0 var(--s-3);border-bottom:1px solid var(--line)}
+.desk-chrome span{width:10px;height:10px;border-radius:50%;background:var(--n-200)}
+.desk-chrome__url{margin-left:var(--s-4);background:var(--surface);border-radius:var(--r-sm);padding:1px var(--s-3);font-size:11px;color:var(--fg-3);width:320px}
+.desk-app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:740px;background:var(--n-50)}
+.tb{height:var(--topbar-h);display:flex;align-items:center;gap:var(--s-2);padding:0 var(--s-8);background:var(--surface);border-bottom:1px solid var(--line)}
+.tb .input{width:340px}
+.tb__sp{flex:1}
+.main{padding:var(--s-6) var(--s-8);display:flex;flex-direction:column;gap:var(--s-5)}
+.crumb{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-sm);color:var(--fg-3)}
+.pg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-4)}
+.grid-main{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s-5)}
+.chart{width:100%;height:210px}
+.chart .bar{fill:var(--c-red)}
+.chart .bar2{fill:var(--n-150)}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart text{font-family:var(--font);font-size:11px;fill:var(--fg-4)}
+.legend{display:flex;gap:var(--s-4);font-size:var(--fs-xs);color:var(--fg-3)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.lg-a{background:var(--c-red)} .lg-b{background:var(--n-150)}
+.filters{display:flex;gap:var(--s-2);align-items:center;flex-wrap:wrap;margin:var(--s-4) 0 var(--s-2)}
+.filters .w-search{width:260px}
+.pair{display:grid;gap:var(--s-6);align-items:start}
+@media (min-width:1100px){ .pair{grid-template-columns:1fr 360px} }
+
+.foot{margin-top:var(--s-16);padding-top:var(--s-5);border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--fg-3)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" aria-hidden="true">
+  <symbol id="amgo-mark" viewBox="40 40 220 220"><path class="mark" d="M42.86,149.63c0-59.4,48.15-107.55,107.55-107.55s107.55,48.15,107.55,107.55c0,8.28-.94,16.56-2.83,24.62-3.03,12.94-8.5,25.28-16.03,36.24s-16.82,20.22-27.59,27.67c-10.93,7.56-23.25,13.06-36.18,16.13-6.68,1.59-13.52,2.52-20.38,2.81-8.1.34-16.44-.16-23.71-4.08-2.87-1.55-5.56-3.45-7.98-5.64,0,0,0,0-.01-.01-1.4-1.34-2.62-2.86-3.89-4.32s-2.49-3.04-3.51-4.71c-1.62-2.64-2.78-5.53-3.77-8.45-1.5-4.43-2.58-8.9-2.58-13.61,0-13.39,6.43-25.28,16.38-32.75,4.7,6.66,7.46,14.79,7.46,23.56,0,5.39-1.04,10.54-2.94,15.25,14.13-6.34,23.98-20.53,23.98-37.03,0-2.26-.19-4.47-.54-6.63,20.37-11.44,34.14-33.24,34.14-58.27,0-2.95-.19-5.86-.57-8.71-2.85-.37-5.76-.57-8.71-.57-25.03,0-46.84,13.77-58.28,34.15-2.15-.35-4.36-.54-6.61-.54-16.75,0-31.12,10.15-37.31,24.63,4.89-2.07,10.27-3.22,15.92-3.22,9.06,0,17.43,2.95,24.21,7.93-7.46,10-19.39,16.48-32.83,16.48-6.51,0-10.35-1.21-10.35-1.15-4.92-1.26-9.49-3.41-13.51-6.28-10.02-7.33-16.6-18.73-17.05-31.6,0,0-.02-1.82-.02-1.89Z"/><circle class="mark" cx="150.41" cy="149.15" r="9.69"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="m3 6 2 2 3-3M3 13l2 2 3-3M11 7h10M11 14h10M11 20h10"/></symbol>
+  <symbol id="i-approve" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13"/><path d="M7 21v-8h10v8M7 17h10"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 3v3M16 3v3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V11M11 20V5M17 20v-7M3 20h18"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7.5h3l2-2.5h6l2 2.5h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7"/></symbol>
+</svg>
+
+<header class="bk-bar">
+  <div class="bk-bar__in">
+    <div class="bk-brand"><svg><use href="#amgo-mark"/></svg>amgo</div>
+    <nav class="tabs">
+      <a class="tabs__item" href="#principles">หลักคิด</a>
+      <a class="tabs__item" href="#logo">โลโก้</a>
+      <a class="tabs__item" href="#color">สี</a>
+      <a class="tabs__item" href="#type">ตัวอักษร</a>
+      <a class="tabs__item" href="#space">ระยะ · ขอบมือถือ</a>
+      <a class="tabs__item" href="#kit">Components</a>
+      <a class="tabs__item" href="#motion">เคลื่อนไหว</a>
+      <a class="tabs__item" href="#mobile">มือถือ</a>
+      <a class="tabs__item" href="#desktop">Desktop</a>
+    </nav>
+  </div>
+</header>
+
+<main class="bk">
+
+  <section class="bk-hero">
+    <p class="bk-note">ร่าง 3 · 29 ธ.ค. 2569 · รออนุมัติ</p>
+    <h1 class="t-display">เรียบขึ้น ใช้พื้นที่มือถือคุ้มขึ้น<br>หน้าตาเดิมที่คุ้นเคย</h1>
+    <ul class="bk-list bk-change">
+      <li><b>เมนูข้างเหมือนเดิม</b> — พื้นขาว · ไอคอนสีตามหมวด · หน้าที่เปิดอยู่พื้นแดงตัวหนังสือขาว</li>
+      <li><b>ฟอนต์ IBM Plex Sans Thai เหมือนเดิม</b></li>
+      <li><b>มินิมอลขึ้น</b> — ตัวเลขสรุปไม่ทึบสี · สถานะเหลือจุด + ตัวหนังสือ · ไอคอนสีล้วนไม่มีกล่อง · แดงทึบเหลือแค่ปุ่มหลักกับเมนูที่เลือก</li>
+      <li><b>เนื้อหา 16px</b> — อ่านง่ายขึ้นบนมือถือ</li>
+      <li><b>มือถือ การ์ดลอยเว้นขอบ 10px</b> — จากเดิม 16–20px ได้พื้นที่คืน แต่ยังไม่ชิดจอ</li>
+      <li><b>หัวแอปเป็นโลโก้ + amgo</b> — เลิกใช้ AMGO HR</li>
+      <li><b>ลูกเล่นเคลื่อนไหว</b> — ปุ่มยุบตอนกด · เช็คอินสำเร็จ · ตัวเลขวิ่ง · ดูที่หัวข้อ 07</li>
+    </ul>
+  </section>
+
+  <section class="bk-sec" id="principles">
+    <div class="bk-sec__head"><span class="bk-sec__no">01</span><h2 class="t-h1">หลักคิด</h2></div>
+    <div class="bk-grid bk-grid--4">
+      <div class="sec bk-pr"><span class="bk-pr__no">1</span><h3 class="t-h3">เนื้อหาก่อน กรอบทีหลัง</h3><p class="t-sm t-3">ไม่ใส่กล่อง เส้น หรือสี ถ้าไม่ช่วยให้อ่านง่ายขึ้น</p></div>
+      <div class="sec bk-pr"><span class="bk-pr__no">2</span><h3 class="t-h3">แดงทึบ = จุดที่ต้องกด</h3><p class="t-sm t-3">ปุ่มหลัก 1 ปุ่มต่อจอ กับเมนูที่เลือกอยู่ เท่านั้น</p></div>
+      <div class="sec bk-pr"><span class="bk-pr__no">3</span><h3 class="t-h3">สีบอกความหมาย</h3><p class="t-sm t-3">ใช้กับไอคอน จุดสถานะ ตัวเลขขึ้น/ลง ไม่ใช้เป็นพื้นใหญ่</p></div>
+      <div class="sec bk-pr"><span class="bk-pr__no">4</span><h3 class="t-h3">มือถือใช้พื้นที่คุ้ม</h3><p class="t-sm t-3">การ์ดเว้นขอบ 10px · เนื้อหา 16px · ปุ่มหลักติดล่าง</p></div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="logo">
+    <div class="bk-sec__head"><span class="bk-sec__no">02</span><h2 class="t-h1">โลโก้ (เดิม)</h2><p class="bk-note">สัญลักษณ์เดิม + คำว่า amgo ตัวเล็กตัวหนา (เลิกใช้ AMGO HR)</p></div>
+    <div class="bk-grid bk-grid--3">
+      <div class="bk-logo bk-logo--light"><svg><use href="#amgo-mark"/></svg><span class="bk-logo__word">amgo</span></div>
+      <div class="bk-logo bk-logo--brand"><svg><use href="#amgo-mark"/></svg><span class="bk-logo__word">amgo</span></div>
+      <div class="bk-logo bk-logo--dark"><svg><use href="#amgo-mark"/></svg><span class="bk-logo__word">amgo</span></div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="color">
+    <div class="bk-sec__head"><span class="bk-sec__no">03</span><h2 class="t-h1">สี</h2><p class="bk-note">ค่าสีเดิมของแอปทุกตัว ที่เปลี่ยนคือ <b>ใช้น้อยลง</b></p></div>
+    <div class="bk-grid bk-grid--5">
+      <div class="sw"><div class="sw__chip bg-red"></div><span class="sw__name">แดง · แบรนด์</span><span class="sw__hex">#F03D0E · ปุ่มหลัก เมนูที่เลือก</span></div>
+      <div class="sw"><div class="sw__chip bg-green"></div><span class="sw__name">เขียว · เสร็จ</span><span class="sw__hex">#14532D · ตรงเวลา อนุมัติ</span></div>
+      <div class="sw"><div class="sw__chip bg-yellow"></div><span class="sw__name">เหลือง · รอ</span><span class="sw__hex">#FFD000 · ตัวหนังสือ #876C00</span></div>
+      <div class="sw"><div class="sw__chip bg-caramel"></div><span class="sw__name">คาราเมล · กำลังทำ</span><span class="sw__hex">#C97A2E · ระหว่างส่ง</span></div>
+      <div class="sw"><div class="sw__chip bg-purple"></div><span class="sw__name">ม่วง · พิเศษ</span><span class="sw__hex">#7A1FA8 · WFH การลา</span></div>
+    </div>
+    <div class="bk-grid bk-grid--2 bk-sub">
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">สีกลาง (โทนอุ่น)</span></div>
+        <div class="neu"><div class="n0">0</div><div class="n50">50</div><div class="n100">100</div><div class="n150">150</div><div class="n200">200</div><div class="n400 d">400</div><div class="n700 d">700</div><div class="n900 d">900</div></div>
+        <p class="t-xs t-3 bk-gap">การ์ด 0 · พื้นคอม 50 · พื้นมือถือ/แถบคั่น 100 · เส้น 150 · ตัวหนังสือรอง 400–700 · หลัก 900</p>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">สัดส่วนสีบนหนึ่งจอ</span></div>
+        <div class="ratio"><span></span><span></span><span></span><span></span></div>
+        <p class="t-xs t-3 bk-gap">ขาว 55% · เทาอุ่น 30% · ตัวหนังสือ 12% · แดง 3%</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="type">
+    <div class="bk-sec__head"><span class="bk-sec__no">04</span><h2 class="t-h1">ตัวอักษร — IBM Plex Sans Thai</h2><p class="bk-note">น้ำหนัก 3 ระดับพอ: 400 ปกติ · 500 เน้น · 600 หัวข้อ (700 ใช้แค่โลโก้)</p></div>
+    <div class="sec">
+      <div class="ts"><span class="ts__meta">ฟอนต์</span><span class="ts__big">กขค AMGO 0123</span></div>
+      <div class="ts"><span class="ts__meta">ชื่อหน้า<br>20→26 · 600</span><span class="t-h1">ภาพรวมการเข้างาน</span></div>
+      <div class="ts"><span class="ts__meta">หัวส่วน<br>17→20 · 600</span><span class="t-h2">พนักงานที่ยังไม่เช็คอิน</span></div>
+      <div class="ts"><span class="ts__meta">หัวการ์ด<br>16 · 600</span><span class="t-h3">ใบลารออนุมัติ</span></div>
+      <div class="ts"><span class="ts__meta">เนื้อหา<br>15 · 400</span><span class="t-body">พนักงานเช็คอินได้เมื่ออยู่ในรัศมีของสาขา ระบบบันทึกเวลาและรูปให้อัตโนมัติ</span></div>
+      <div class="ts"><span class="ts__meta">ช่องกรอก<br>16 · 400</span><span class="t-body">16px เสมอ (iPhone ไม่ซูมเอง)</span></div>
+      <div class="ts"><span class="ts__meta">รอง<br>13 · 400</span><span class="t-sm t-3">อัปเดต 08:42 น. · สำนักงานใหญ่</span></div>
+      <div class="ts"><span class="ts__meta">ตัวเลข<br>tabular · 600</span><span class="t-h1 num">฿1,284,500 · 08:30 · 98.4%</span></div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="space">
+    <div class="bk-sec__head"><span class="bk-sec__no">05</span><h2 class="t-h1">ระยะ · ขอบจอมือถือ</h2></div>
+    <div class="bk-grid bk-grid--2">
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">ขอบซ้ายขวา</span></div>
+        <div class="gut">
+          <div>
+            <div class="gut__ph gut__ph--old">
+              <div class="gut__card"><span class="gut__line"></span><span class="gut__line gut__line--s"></span></div>
+              <div class="gut__card"><span class="gut__line"></span><span class="gut__line gut__line--s"></span></div>
+              <div class="gut__card"><span class="gut__line"></span><span class="gut__line gut__line--s"></span></div>
+            </div>
+            <p class="gut__cap">แอปตอนนี้: การ์ดลอย เว้นขอบ 16–20px · เปลืองที่</p>
+          </div>
+          <div>
+            <div class="gut__ph">
+              <div class="gut__card"><span class="gut__line"></span><span class="gut__line gut__line--s"></span></div>
+              <div class="gut__card"><span class="gut__line"></span><span class="gut__line gut__line--s"></span></div>
+              <div class="gut__card"><span class="gut__line"></span><span class="gut__line gut__line--s"></span></div>
+            </div>
+            <p class="gut__cap"><b>ใหม่: การ์ดลอย เว้นขอบ 10px</b> · ตัวหนังสือในการ์ด 12px · คั่นการ์ด 8px</p>
+          </div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">ตารางระยะ (คูณ 4)</span></div>
+        <div class="sp"><span>s-1</span><span>4</span><span class="sp__bar w4"></span></div>
+        <div class="sp"><span>s-2</span><span>8</span><span class="sp__bar w8"></span></div>
+        <div class="sp"><span>s-3</span><span>12</span><span class="sp__bar w12"></span></div>
+        <div class="sp"><span>s-4</span><span>16</span><span class="sp__bar w16"></span></div>
+        <div class="sp"><span>s-6</span><span>24</span><span class="sp__bar w24"></span></div>
+        <div class="sp"><span>s-8</span><span>32</span><span class="sp__bar w32"></span></div>
+        <div class="sp"><span>s-12</span><span>48</span><span class="sp__bar w48"></span></div>
+        <div class="sp"><span>s-16</span><span>64</span><span class="sp__bar w64"></span></div>
+        <ul class="bk-list bk-gap">
+          <li>ขอบจอ: มือถือ <b>10</b> (ในการ์ด 12) · แท็บเล็ต 24 · คอม 32</li>
+          <li>การ์ดมุม 12 ทั้งมือถือและคอม · ตัวหนังสือเนื้อหา 16</li>
+          <li>ปุ่ม/ช่อง มุม 8 · สูงอย่างน้อย 44 บนมือถือ</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="kit">
+    <div class="bk-sec__head"><span class="bk-sec__no">06</span><h2 class="t-h1">Components</h2></div>
+    <div class="bk-grid bk-grid--2">
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">ปุ่ม 3 ระดับ</span></div>
+        <div class="kit"><button class="btn btn--primary"><svg class="i"><use href="#i-plus"/></svg>สร้างใบลา</button><button class="btn btn--secondary">ยกเลิก</button><button class="btn btn--ghost">ดูทั้งหมด</button><button class="btn btn--danger">ลบ</button></div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">สถานะ — จุด + ตัวหนังสือ</span></div>
+        <div class="kit"><span class="st st--ok">ตรงเวลา</span><span class="st st--wait">รออนุมัติ</span><span class="st st--doing">กำลังทำ</span><span class="st st--late">สาย</span><span class="st st--wfh">WFH</span><span class="st st--off">ยกเลิก</span></div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">ตัวเลขสรุป — กล่องเดียว เส้นคั่น</span></div>
+        <div class="stats">
+          <div class="stat"><span class="stat__label"><svg class="i i--sm ic-green"><use href="#i-check"/></svg>มาทำงาน</span><span class="stat__value">42</span><span class="stat__meta">จาก 48 คน</span></div>
+          <div class="stat"><span class="stat__label"><svg class="i i--sm ic-yellow"><use href="#i-approve"/></svg>รออนุมัติ</span><span class="stat__value">5</span><span class="stat__meta">ลา 3 · สลับกะ 2</span></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">แท็บ · ตัวเลือก</span></div>
+        <div class="tabs"><button class="tabs__item" aria-selected="true">วันนี้</button><button class="tabs__item" aria-selected="false">สัปดาห์นี้</button><button class="tabs__item" aria-selected="false">เดือนนี้</button></div>
+        <div class="seg bk-gap"><button class="seg__item" aria-pressed="true">ลาป่วย</button><button class="seg__item" aria-pressed="false">ลากิจ</button><button class="seg__item" aria-pressed="false">พักร้อน</button></div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">ช่องกรอก</span></div>
+        <div class="form">
+          <label class="field"><span class="field__label">ชื่อพนักงาน</span><span class="input"><span class="input__ph">พิมพ์ชื่อ…</span></span></label>
+          <label class="field"><span class="field__label">สาขา</span><span class="input input--focus">สำนักงานใหญ่<svg class="i i--sm"><use href="#i-down"/></svg></span></label>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">รายการ</span></div>
+        <div class="row"><svg class="i ic-purple"><use href="#i-cal"/></svg><div class="row__main"><p class="row__title">นภา · ลากิจ 2 วัน</p><p class="row__sub">4–5 ม.ค.</p></div><span class="st st--wait">รอ</span></div>
+        <div class="row"><svg class="i ic-caramel"><use href="#i-swap"/></svg><div class="row__main"><p class="row__title">ธนา · สลับกะ</p><p class="row__sub">30 ธ.ค.</p></div><span class="st st--ok">อนุมัติ</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="motion">
+    <div class="bk-sec__head"><span class="bk-sec__no">07</span><h2 class="t-h1">ลูกเล่นเคลื่อนไหว</h2><p class="bk-note">สั้น เด้งนิดๆ ไม่เกิน 0.4 วินาที · ใช้ตอนกด ตอนสำเร็จ ตอนมีของใหม่ · ไม่ขยับเล่นทั้งจอ · เครื่องที่ปิดภาพเคลื่อนไหวจะหยุดเอง · กดลองได้ที่ปุ่มสวิตช์และแท็บ</p></div>
+    <div class="mo-grid">
+      <div class="mo"><div class="mo__stage"><button class="btn btn--primary btn--lg mo-pulse"><svg class="i"><use href="#i-clock"/></svg>เช็คอินเข้างาน</button></div><p class="mo__name">ปุ่มหายใจ</p><p class="mo__use">วงแหวนรอบปุ่มเช็คอินตอนถึงเวลาเข้างาน · ทุกปุ่มยุบลงนิดตอนกด (ลองกดดู)</p></div>
+      <div class="mo"><div class="mo__stage"><svg class="mo-ok" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><path d="m20 33 8 8 16-17"/></svg></div><p class="mo__name">เช็คถูกวาดเอง</p><p class="mo__use">เช็คอินสำเร็จ · ส่งใบลาแล้ว · บันทึกแล้ว</p></div>
+      <div class="mo"><div class="mo__stage"><span class="mo-count"></span><span class="t-3">คน มาทำงาน</span></div><p class="mo__name">ตัวเลขวิ่ง</p><p class="mo__use">ตัวเลขสรุปบน Dashboard วิ่งจาก 0 ตอนเปิดหน้า</p></div>
+      <div class="mo"><div class="mo__stage"><label class="mo-sw"><input type="checkbox" checked><span></span></label><label class="mo-sw"><input type="checkbox"><span></span></label></div><p class="mo__name">สวิตช์เด้ง</p><p class="mo__use">เปิด/ปิดการแจ้งเตือน · ตั้งค่า (กดได้)</p></div>
+      <div class="mo"><div class="mo__stage"><div class="mo-tabs"><input type="radio" name="mt" id="mt1" checked><input type="radio" name="mt" id="mt2"><input type="radio" name="mt" id="mt3"><label for="mt1">วันนี้</label><label for="mt2">สัปดาห์</label><label for="mt3">เดือน</label></div></div><p class="mo__name">เส้นใต้แท็บไหลตาม</p><p class="mo__use">แท็บทุกหน้า · เส้นแดงเลื่อนไปหาแท็บที่กด (กดได้)</p></div>
+      <div class="mo"><div class="mo__stage"><span class="mo-bell"><svg class="i"><use href="#i-bell"/></svg><span class="mo-badge">3</span></span></div><p class="mo__name">กระดิ่งสั่น + เลขเด้ง</p><p class="mo__use">มีคำขอใหม่รออนุมัติ · งานใหม่เข้า</p></div>
+      <div class="mo"><div class="mo__stage"><span class="mo-burst"><svg class="i"><use href="#i-check"/></svg><b></b><b></b><b></b><b></b><b></b><b></b></span></div><p class="mo__name">พลุเล็กๆ ตอนอนุมัติ</p><p class="mo__use">ได้รับอนุมัติลา · ปิดงานครบทุกข้อของวัน · ใช้นานๆ ครั้งให้รู้สึกพิเศษ</p></div>
+      <div class="mo"><div class="mo__stage"><span class="mo-streak"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><em>ตรงเวลา 5 วันติด</em></span></div><p class="mo__name">สถิติตรงเวลา</p><p class="mo__use">หน้าแรกพนักงาน · วงเติมทีละวัน ชวนให้มาตรงเวลาต่อ</p></div>
+      <div class="mo"><div class="mo__stage"><span class="mo-ringwrap"><svg class="mo-ring" viewBox="0 0 72 72"><circle class="bg" cx="36" cy="36" r="30"/><circle class="fg" cx="36" cy="36" r="30"/></svg><span>6.5</span></span><span class="t-3 t-sm">วันลาเหลือ<br>จาก 10 วัน</span></div><p class="mo__name">วงแหวนเติม</p><p class="mo__use">วันลาคงเหลือ · ความคืบหน้างาน · เป้ายอดขาย</p></div>
+      <div class="mo"><div class="mo__stage"><div class="mo-skel"><i></i><i></i><i></i></div></div><p class="mo__name">โครงรอโหลด</p><p class="mo__use">ระหว่างรอข้อมูล แสดงโครงจางๆ แทนวงหมุน</p></div>
+      <div class="mo"><div class="mo__stage"><span class="mo-toast"><svg class="i i--sm ic-green"><use href="#i-check"/></svg>บันทึกแล้ว</span></div><p class="mo__name">แจ้งเตือนเลื่อนขึ้น</p><p class="mo__use">ผลการกดบันทึก/ส่ง โผล่จากล่าง 2–3 วิ แล้วหายเอง</p></div>
+      <div class="mo"><div class="mo__stage"><div class="mo-swipe">ปัดเพื่อเช็คเอาท์<i><svg class="i"><use href="#i-chev"/></svg></i></div></div><p class="mo__name">ปัดเพื่อยืนยัน</p><p class="mo__use">เช็คเอาท์ · ปิดกะ · กันกดพลาด</p></div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="mobile">
+    <div class="bk-sec__head"><span class="bk-sec__no">08</span><h2 class="t-h1">ตัวอย่างหน้า — มือถือ</h2><p class="bk-note">ขนาดจริง 360px · การ์ดเว้นขอบ 10px · คั่นการ์ด 8px · เนื้อหา 16px</p></div>
+    <div class="phones">
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="ph-status"><span>08:24</span><span>5G</span></div>
+          <div class="ph-appbar"><span class="ph-appbar__title">สวัสดี สมใจ</span><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-bell"/></svg></button></div>
+          <div class="ph-body">
+            <div class="m-sec">
+              <div class="clock"><p class="t-sm t-3">จันทร์ 28 ธ.ค. · กะเช้า 08:30–17:30</p><p class="clock__time">08:24</p></div>
+              <button class="btn btn--primary btn--block btn--lg mo-pulse"><svg class="i"><use href="#i-clock"/></svg>เช็คอินเข้างาน</button>
+              <p class="clock__meta"><svg class="i i--sm ic-green"><use href="#i-pin"/></svg>สำนักงานใหญ่ · อยู่ในรัศมี</p>
+            </div>
+            <div class="m-sec">
+              <div class="qa">
+                <div class="qa__item"><svg class="i i--lg ic-purple"><use href="#i-cal"/></svg>ขอลา</div>
+                <div class="qa__item"><svg class="i i--lg ic-caramel"><use href="#i-swap"/></svg>สลับกะ</div>
+                <div class="qa__item"><svg class="i i--lg ic-green"><use href="#i-receipt"/></svg>เบิกเงิน</div>
+                <div class="qa__item"><svg class="i i--lg ic-yellow"><use href="#i-file"/></svg>สลิป</div>
+              </div>
+            </div>
+            <div class="m-sec m-sec--flush">
+              <div class="m-sec__head"><span class="t-h3">งานวันนี้</span><span class="t-sm t-3 num">2/5</span></div>
+              <div class="row"><svg class="i ic-green"><use href="#i-check"/></svg><div class="row__main"><p class="row__title">นับสต็อก Hape ชั้น 2</p><p class="row__sub">เสร็จ 08:10</p></div></div>
+              <div class="row"><svg class="i ic-caramel"><use href="#i-box"/></svg><div class="row__main"><p class="row__title">แพ็กออเดอร์ Shopee รอบเช้า</p><p class="row__sub">ก่อน 11:00</p></div><span class="st st--doing">กำลังทำ</span></div>
+              <div class="row"><svg class="i ic-yellow"><use href="#i-truck"/></svg><div class="row__main"><p class="row__title">ส่งของ Central ลาดพร้าว</p><p class="row__sub">14:00</p></div><span class="st st--wait">รอ</span></div>
+            </div>
+          </div>
+          <nav class="ph-tabbar">
+            <div class="ph-tab ph-tab--on"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-task"/></svg>งาน</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-clock"/></svg>เช็คอิน</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-cal"/></svg>ลา</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-menu"/></svg>เมนู</div>
+          </nav>
+        </div>
+        <span class="t-sm t-2">หน้าแรก</span>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="ph-status"><span>08:25</span><span>5G</span></div>
+          <div class="ph-appbar ph-appbar--back"><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-back"/></svg></button><span class="ph-appbar__title">เช็คอิน</span></div>
+          <div class="ph-body">
+            <div class="m-sec">
+              <p class="t-sm t-3">จันทร์ 28 ธ.ค. 2569 · กะเช้า 08:30–17:30</p>
+              <div class="ci-time"><span class="clock__time">08:25</span><span class="st st--ok">ก่อนเวลา 5 นาที</span></div>
+            </div>
+            <div class="map">
+              <svg viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <path d="M0 140 L340 80" stroke="#fff" stroke-width="16"/>
+                <path d="M110 0 L150 200" stroke="#fff" stroke-width="12"/>
+                <path d="M250 0 L265 200" stroke="#fff" stroke-width="8"/>
+                <circle cx="170" cy="102" r="58" fill="var(--c-red)" fill-opacity=".08" stroke="var(--c-red)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <circle cx="170" cy="102" r="8" fill="var(--c-red)" stroke="#fff" stroke-width="3"/>
+              </svg>
+            </div>
+            <div class="m-sec m-sec--flush">
+              <div class="row"><svg class="i ic-green"><use href="#i-pin"/></svg><div class="row__main"><p class="row__title">สำนักงานใหญ่</p><p class="row__sub">ห่าง 24 ม. · อยู่ในรัศมี 150 ม.</p></div><span class="st st--ok">ผ่าน</span></div>
+            </div>
+            <div class="m-sec">
+              <div class="form">
+                <div class="seg"><button class="seg__item" aria-pressed="true">ที่สาขา</button><button class="seg__item" aria-pressed="false">WFH</button><button class="seg__item" aria-pressed="false">นอกสถานที่</button></div>
+                <div class="selfie"><svg class="i i--lg"><use href="#i-camera"/></svg>แตะเพื่อถ่ายรูป</div>
+              </div>
+            </div>
+          </div>
+          <div class="ph-sticky"><button class="btn btn--primary btn--block btn--lg">ยืนยันเช็คอิน 08:25</button></div>
+        </div>
+        <span class="t-sm t-2">เช็คอิน</span>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="ph-status"><span>10:02</span><span>5G</span></div>
+          <div class="ph-appbar ph-appbar--back"><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-back"/></svg></button><span class="ph-appbar__title">ขอลา</span></div>
+          <div class="ph-body">
+            <div class="m-sec m-sec--flush">
+              <div class="bal">
+                <div class="bal__item"><p class="t-xs t-3">ลาป่วย</p><p class="bal__n">27</p></div>
+                <div class="bal__item"><p class="t-xs t-3">ลากิจ</p><p class="bal__n">4</p></div>
+                <div class="bal__item"><p class="t-xs t-3">พักร้อน</p><p class="bal__n">6</p></div>
+              </div>
+            </div>
+            <div class="m-sec">
+              <div class="form">
+                <div class="seg"><button class="seg__item" aria-pressed="false">ป่วย</button><button class="seg__item" aria-pressed="true">กิจ</button><button class="seg__item" aria-pressed="false">พักร้อน</button></div>
+                <div class="form-2">
+                  <label class="field"><span class="field__label">ตั้งแต่</span><span class="input input--focus">4 ม.ค. 70</span></label>
+                  <label class="field"><span class="field__label">ถึง</span><span class="input">5 ม.ค. 70</span></label>
+                </div>
+                <label class="field"><span class="field__label">เหตุผล</span><span class="input input--area"><span class="input__ph">เช่น ไปทำธุระที่อำเภอ</span></span></label>
+                <button class="btn btn--secondary"><svg class="i"><use href="#i-clip"/></svg>แนบไฟล์</button>
+                <p class="t-xs t-3">ส่งถึง manager: คุณแอม · ใช้ 2 วัน เหลือ 2 วัน</p>
+              </div>
+            </div>
+          </div>
+          <div class="ph-sticky"><button class="btn btn--primary btn--block btn--lg">ส่งใบลา</button></div>
+        </div>
+        <span class="t-sm t-2">ฟอร์ม</span>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="bk-sec" id="desktop">
+    <div class="bk-sec__head"><span class="bk-sec__no">09</span><h2 class="t-h1">ตัวอย่างหน้า — Desktop</h2><p class="bk-note">เมนูข้างแบบเดิมของแอป · เนื้อหาเรียบขึ้น</p></div>
+    <div class="desk-scroll">
+      <div class="desk">
+        <div class="desk-chrome"><span></span><span></span><span></span><div class="desk-chrome__url">app.amgovenger.com/dashboard</div></div>
+        <div class="desk-app">
+          <aside class="sb">
+            <div class="sb__head"><svg><use href="#amgo-mark"/></svg><span class="sb__name">amgo</span><svg class="i ic-muted"><use href="#i-panel"/></svg></div>
+            <div class="sb__nav">
+              <div class="sb__group">
+                <div class="sb__item sb__item--on"><svg class="i"><use href="#i-dash"/></svg><span class="sb__label">Dashboard</span></div>
+                <div class="sb__item"><svg class="i ic-yellow"><use href="#i-sun"/></svg><span class="sb__label">สรุปเช้า</span></div>
+                <div class="sb__item"><svg class="i ic-green"><use href="#i-list"/></svg><span class="sb__label">งานของทีม</span></div>
+                <div class="sb__item"><svg class="i ic-red"><use href="#i-approve"/></svg><span class="sb__label">รออนุมัติ</span><span class="sb__count">5</span><svg class="i i--sm sb__arrow"><use href="#i-chev"/></svg></div>
+              </div>
+              <div class="sb__group">
+                <p class="sb__section">ของฉัน</p>
+                <div class="sb__item"><svg class="i ic-yellow"><use href="#i-clock"/></svg><span class="sb__label">เช็คอิน/เอาท์</span><svg class="i i--sm sb__arrow"><use href="#i-chev"/></svg></div>
+                <div class="sb__item"><svg class="i ic-purple"><use href="#i-cal"/></svg><span class="sb__label">การลา</span><svg class="i i--sm sb__arrow"><use href="#i-chev"/></svg></div>
+                <div class="sb__item"><svg class="i ic-green"><use href="#i-receipt"/></svg><span class="sb__label">เบิกค่าใช้จ่าย</span><svg class="i i--sm sb__arrow"><use href="#i-chev"/></svg></div>
+              </div>
+              <div class="sb__group">
+                <p class="sb__section">งาน</p>
+                <div class="sb__item"><svg class="i ic-caramel"><use href="#i-truck"/></svg><span class="sb__label">ส่งของ</span><svg class="i i--sm sb__arrow"><use href="#i-chev"/></svg></div>
+              </div>
+              <div class="sb__group">
+                <p class="sb__section">แบรนด์</p>
+                <div class="sb__item"><svg class="i ic-purple"><use href="#i-calc"/></svg><span class="sb__label">SRP Calculator</span></div>
+                <div class="sb__item"><svg class="i ic-purple"><use href="#i-mega"/></svg><span class="sb__label">แผนการตลาด</span></div>
+                <div class="sb__item"><svg class="i ic-green"><use href="#i-store"/></svg><span class="sb__label">ห้างสรรพสินค้า</span><svg class="i i--sm sb__arrow"><use href="#i-chev"/></svg></div>
+                <div class="sb__item"><svg class="i ic-purple"><use href="#i-folder"/></svg><span class="sb__label">สื่อการขาย</span></div>
+              </div>
+            </div>
+            <div class="sb__foot"><span><svg class="i"><use href="#i-gear"/></svg></span><span><svg class="i"><use href="#i-users"/></svg></span></div>
+          </aside>
+          <div>
+            <div class="tb">
+              <span class="input input--sm"><svg class="i i--sm"><use href="#i-search"/></svg><span class="input__ph">ค้นหาพนักงาน เอกสาร สินค้า…</span></span>
+              <span class="tb__sp"></span>
+              <button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-bell"/></svg></button>
+              <span class="avatar">แอ</span>
+            </div>
+            <div class="main">
+              <div class="pg-head">
+                <div><div class="crumb">AG Dragon<svg class="i i--sm"><use href="#i-chev"/></svg>Dashboard</div><h1 class="t-h1">สวัสดีครับ คุณแอม</h1></div>
+                <div class="kit"><button class="btn btn--secondary btn--sm"><svg class="i i--sm"><use href="#i-cal"/></svg>28 ธ.ค. 2569</button><button class="btn btn--primary btn--sm"><svg class="i i--sm"><use href="#i-plus"/></svg>มอบหมายงาน</button></div>
+              </div>
+              <div class="stats stats--4">
+                <div class="stat"><span class="stat__label"><svg class="i i--sm ic-green"><use href="#i-check"/></svg>มาทำงานวันนี้</span><span class="stat__value">42</span><span class="stat__meta">จาก 48 คน · สาย 2</span></div>
+                <div class="stat"><span class="stat__label"><svg class="i i--sm ic-yellow"><use href="#i-approve"/></svg>รออนุมัติ</span><span class="stat__value">5</span><span class="stat__meta">ลา 3 · สลับกะ 2</span></div>
+                <div class="stat"><span class="stat__label"><svg class="i i--sm ic-caramel"><use href="#i-list"/></svg>งานค้าง</span><span class="stat__value">17</span><span class="stat__meta">เลยกำหนด 4</span></div>
+                <div class="stat"><span class="stat__label"><svg class="i i--sm ic-purple"><use href="#i-chart"/></svg>ยอดขายห้าง 7 วัน</span><span class="stat__value">฿284K</span><span class="stat__meta"><b>+12%</b> จากสัปดาห์ก่อน</span></div>
+              </div>
+              <div class="grid-main">
+                <div class="sec">
+                  <div class="sec__head"><span class="sec__title">ยอดขายรายวัน</span><div class="legend"><span><i class="lg-a"></i>สัปดาห์นี้</span><span><i class="lg-b"></i>สัปดาห์ก่อน</span></div></div>
+                  <svg class="chart" viewBox="0 0 640 210" preserveAspectRatio="none" aria-label="กราฟยอดขาย 7 วัน">
+                    <line class="ax" x1="40" y1="180" x2="630" y2="180"/><line class="ax" x1="40" y1="120" x2="630" y2="120"/><line class="ax" x1="40" y1="60" x2="630" y2="60"/>
+                    <text x="0" y="184">0</text><text x="0" y="124">30K</text><text x="0" y="64">60K</text>
+                    <rect class="bar2" x="66" y="100" width="22" height="80" rx="2"/><rect class="bar" x="92" y="86" width="22" height="94" rx="2"/>
+                    <rect class="bar2" x="150" y="110" width="22" height="70" rx="2"/><rect class="bar" x="176" y="94" width="22" height="86" rx="2"/>
+                    <rect class="bar2" x="234" y="90" width="22" height="90" rx="2"/><rect class="bar" x="260" y="74" width="22" height="106" rx="2"/>
+                    <rect class="bar2" x="318" y="106" width="22" height="74" rx="2"/><rect class="bar" x="344" y="108" width="22" height="72" rx="2"/>
+                    <rect class="bar2" x="402" y="82" width="22" height="98" rx="2"/><rect class="bar" x="428" y="60" width="22" height="120" rx="2"/>
+                    <rect class="bar2" x="486" y="54" width="22" height="126" rx="2"/><rect class="bar" x="512" y="30" width="22" height="150" rx="2"/>
+                    <rect class="bar2" x="570" y="66" width="22" height="114" rx="2"/><rect class="bar" x="596" y="48" width="22" height="132" rx="2"/>
+                    <text x="82" y="200">จ.</text><text x="166" y="200">อ.</text><text x="250" y="200">พ.</text><text x="332" y="200">พฤ.</text><text x="418" y="200">ศ.</text><text x="502" y="200">ส.</text><text x="584" y="200">อา.</text>
+                  </svg>
+                </div>
+                <div class="sec">
+                  <div class="sec__head"><span class="sec__title">รออนุมัติ</span><button class="btn btn--ghost btn--sm">ทั้งหมด</button></div>
+                  <div class="row"><span class="avatar">นภ</span><div class="row__main"><p class="row__title">นภา · ลากิจ 2 วัน</p><p class="row__sub">4–5 ม.ค.</p></div><button class="btn btn--secondary btn--sm">ดู</button></div>
+                  <div class="row"><span class="avatar">ธน</span><div class="row__main"><p class="row__title">ธนา · สลับกะ</p><p class="row__sub">เช้า → บ่าย · 30 ธ.ค.</p></div><button class="btn btn--secondary btn--sm">ดู</button></div>
+                  <div class="row"><span class="avatar">มิ</span><div class="row__main"><p class="row__title">มิน · ลาป่วย</p><p class="row__sub">วันนี้ · แนบใบแพทย์</p></div><button class="btn btn--secondary btn--sm">ดู</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="t-h2 bk-sub">หน้ารายการ — ตารางบนคอม · รายการในการ์ดบนมือถือ</h3>
+    <div class="pair">
+      <div class="sec">
+        <div class="sec__head"><span class="sec__title">พนักงาน <span class="t-sm t-3 num">48 คน</span></span><button class="btn btn--primary btn--sm"><svg class="i i--sm"><use href="#i-plus"/></svg>เพิ่มพนักงาน</button></div>
+        <div class="tabs"><button class="tabs__item" aria-selected="true">ทั้งหมด</button><button class="tabs__item" aria-selected="false">เข้างานแล้ว</button><button class="tabs__item" aria-selected="false">ลา</button><button class="tabs__item" aria-selected="false">ยังไม่เช็คอิน</button></div>
+        <div class="filters">
+          <span class="input input--sm w-search"><svg class="i i--sm"><use href="#i-search"/></svg><span class="input__ph">ค้นหาชื่อ รหัส</span></span>
+          <span class="input input--sm">ทุกสาขา<svg class="i i--sm"><use href="#i-down"/></svg></span>
+          <span class="input input--sm">ทุกตำแหน่ง<svg class="i i--sm"><use href="#i-down"/></svg></span>
+        </div>
+        <table class="table">
+          <thead><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>สาขา</th><th>เข้างาน</th><th>สถานะ</th><th class="r">ชม. เดือนนี้</th></tr></thead>
+          <tbody>
+            <tr><td><span class="who"><span class="avatar">สม</span>สมใจ ใจดี</span></td><td>แอดมิน</td><td>สำนักงานใหญ่</td><td class="num">08:24</td><td><span class="st st--ok">ตรงเวลา</span></td><td class="r num">168.5</td></tr>
+            <tr><td><span class="who"><span class="avatar">ธน</span>ธนา มั่นคง</span></td><td>คลังสินค้า</td><td>โกดังบางนา</td><td class="num">08:41</td><td><span class="st st--late">สาย 11 น.</span></td><td class="r num">160.0</td></tr>
+            <tr><td><span class="who"><span class="avatar">นภ</span>นภา แสงทอง</span></td><td>การตลาด</td><td>—</td><td class="num">08:58</td><td><span class="st st--wfh">WFH</span></td><td class="r num">171.2</td></tr>
+            <tr><td><span class="who"><span class="avatar">มิ</span>มิน ศรีสุข</span></td><td>ฝ่ายผลิต</td><td>ครัวกลาง</td><td class="num">—</td><td><span class="st st--wait">ลาป่วย</span></td><td class="r num">152.0</td></tr>
+            <tr><td><span class="who"><span class="avatar">วร</span>วรวุฒิ ขับดี</span></td><td>คนขับ</td><td>โกดังบางนา</td><td class="num">07:55</td><td><span class="st st--doing">ระหว่างส่ง</span></td><td class="r num">182.4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="phone">
+        <div class="ph-status"><span>09:10</span><span>5G</span></div>
+        <div class="ph-appbar"><span class="ph-appbar__title">พนักงาน</span><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-search"/></svg></button><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-filter"/></svg></button></div>
+        <div class="ph-body">
+          <div class="m-sec m-sec--flush">
+            <div class="tabs m-sec__head"><button class="tabs__item" aria-selected="true">ทั้งหมด</button><button class="tabs__item" aria-selected="false">เข้างาน</button><button class="tabs__item" aria-selected="false">ลา</button><button class="tabs__item" aria-selected="false">ยังไม่มา</button></div>
+            <div class="row"><span class="avatar">สม</span><div class="row__main"><p class="row__title">สมใจ ใจดี</p><p class="row__sub">แอดมิน · สำนักงานใหญ่</p></div><span class="st st--ok">08:24</span></div>
+            <div class="row"><span class="avatar">ธน</span><div class="row__main"><p class="row__title">ธนา มั่นคง</p><p class="row__sub">คลังสินค้า · โกดังบางนา</p></div><span class="st st--late">สาย 11</span></div>
+            <div class="row"><span class="avatar">นภ</span><div class="row__main"><p class="row__title">นภา แสงทอง</p><p class="row__sub">การตลาด</p></div><span class="st st--wfh">WFH</span></div>
+            <div class="row"><span class="avatar">มิ</span><div class="row__main"><p class="row__title">มิน ศรีสุข</p><p class="row__sub">ฝ่ายผลิต · ครัวกลาง</p></div><span class="st st--wait">ลาป่วย</span></div>
+            <div class="row"><span class="avatar">วร</span><div class="row__main"><p class="row__title">วรวุฒิ ขับดี</p><p class="row__sub">คนขับ · โกดังบางนา</p></div><span class="st st--doing">ระหว่างส่ง</span></div>
+            <div class="row"><span class="avatar">พร</span><div class="row__main"><p class="row__title">พร ใจงาม</p><p class="row__sub">PC · Central ลาดพร้าว</p></div><span class="st st--ok">08:02</span></div>
+            <div class="row"><span class="avatar">กน</span><div class="row__main"><p class="row__title">กนก ดีเลิศ</p><p class="row__sub">บัญชี · สำนักงานใหญ่</p></div><span class="st st--ok">08:15</span></div>
+          </div>
+        </div>
+        <nav class="ph-tabbar">
+          <div class="ph-tab"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</div>
+          <div class="ph-tab"><svg class="i"><use href="#i-task"/></svg>งาน</div>
+          <div class="ph-tab"><svg class="i"><use href="#i-clock"/></svg>เช็คอิน</div>
+          <div class="ph-tab"><svg class="i"><use href="#i-cal"/></svg>ลา</div>
+          <div class="ph-tab ph-tab--on"><svg class="i"><use href="#i-menu"/></svg>เมนู</div>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section class="bk-sec">
+    <div class="bk-grid bk-grid--2">
+      <div class="dd"><span class="dd__h ic-green"><svg class="i"><use href="#i-check"/></svg>ทำ</span><ul class="bk-list"><li>แดงทึบ 1 ปุ่มต่อจอ</li><li>ไอคอนสีล้วน ไม่มีกล่องรอง</li><li>สถานะ = จุด + ตัวหนังสือ</li><li>มือถือ: การ์ดเว้นขอบ 10px · ปุ่มหลักติดล่าง</li><li>หน้าตัวเลขเยอะมีกราฟ</li></ul></div>
+      <div class="dd"><span class="dd__h ic-red"><svg class="i"><use href="#i-x"/></svg>ไม่ทำ</span><ul class="bk-list"><li>พื้นสีทึบใหญ่ (การ์ดตัวเลขทึบสี)</li><li>เว้นขอบมือถือเกิน 10px</li><li>ขยับวุ่นวายทั้งจอ · ขยับนานเกิน 0.4 วิ</li><li>สีฟ้า · เงา · ไล่สี · มุมแคปซูล</li><li>การ์ดซ้อนการ์ด · ขอบสีข้างเดียว</li><li>dropdown แบบ native</li></ul></div>
+    </div>
+  </section>
+
+  <p class="foot">amgo Brand Book v2 · ร่าง 3 · 29 ธ.ค. 2569 · ค่าสี/ฟอนต์เดิมของแอป · เมื่ออนุมัติ ปรับใน app/globals.css ที่เดียว</p>
+</main>
+</body>
+</html>

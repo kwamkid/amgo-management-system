@@ -349,7 +349,21 @@
   --dur-fast:   120ms;
   --dur-med:    200ms;
   --dur-slow:   320ms;
+  /* Brand book v2 (owner 29 Dec 2569): short springy feedback, never longer than --dur-pop */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-pop:     420ms;
+
+  /* Page + card gutters (brand book v2, owner 29 Dec 2569): phone = floating cards 10px from the screen edge,
+     text 12px inside the card · tablet/desktop widen here only */
+  --page-x:   10px;
+  --page-top: 12px;
+  --card-pad: 12px;
 }
+@media (min-width: 640px)  { :root { --page-x: 16px; --page-top: 20px; --card-pad: 20px; } }
+@media (min-width: 1024px) { :root { --page-x: 28px; } }
+
+/* Main content area (app/(admin)/layout.tsx) */
+.aoo-main { width: 100%; min-width: 0; flex: 1 1 0%; padding: var(--page-top) var(--page-x) 40px; }
 
 /* ---- Dark mode ---- */
 :root[data-theme="dark"],
@@ -737,7 +751,14 @@ input, textarea { font-family: var(--font-sans); }
   background: var(--bg-surface);
   border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
-  padding: 20px;
+  padding: var(--card-pad);
+}
+/* Card parts (<CardHeader/Content/Footer>) — padding follows --card-pad (12 phone · 20 from 640).
+   In @layer components so a caller's p-4 / pt-0 utilities still win. */
+@layer components {
+  .aoo-card-header  { display: flex; flex-direction: column; gap: 4px; padding: var(--card-pad) var(--card-pad) 0; }
+  .aoo-card-content { padding: var(--card-pad); }
+  .aoo-card-footer  { display: flex; align-items: center; padding: 0 var(--card-pad) var(--card-pad); }
 }
 
 /* ==========================================================================
@@ -747,7 +768,10 @@ input, textarea { font-family: var(--font-sans); }
  *  and .aoo-title-icon; pick a tone via the component's `tone` prop.
  * ========================================================================== */
 
-[data-tone] { --tone: var(--sky-500); --tone-soft: var(--sky-100); --tone-ink: var(--sky-700); --tone-on: #fff; }
+[data-tone] { --tone: var(--sky-500); --tone-soft: var(--sky-100); --tone-ink: var(--sky-700); --tone-on: #fff; --tone-icon: var(--tone); }
+/* --tone-icon = colour of a bare icon / status dot on white (yellow is too light → its ink) */
+[data-tone="warning"] { --tone-icon: var(--sun-700); }
+[data-tone="muted"]   { --tone-icon: var(--fg-3); }
 [data-tone="accent"]  { --tone: var(--brand-coral-500); --tone-soft: var(--brand-coral-100); --tone-ink: var(--brand-coral-700); }
 [data-tone="success"] { --tone: var(--leaf-500);  --tone-soft: var(--leaf-100);  --tone-ink: var(--leaf-700); }
 [data-tone="warning"] { --tone: var(--sun-600);   --tone-soft: var(--sun-100);   --tone-ink: var(--sun-700); --tone-on: var(--sun-on); }
@@ -757,7 +781,7 @@ input, textarea { font-family: var(--font-sans); }
 [data-tone="pink"]    { --tone: var(--pink-500);  --tone-soft: var(--pink-100);  --tone-ink: var(--pink-700); }
 [data-tone="plum"]    { --tone: var(--brand-plum-500); --tone-soft: var(--brand-plum-100); --tone-ink: var(--brand-plum-700); }
 [data-tone="muted"]   { --tone: var(--warm-100);  --tone-soft: var(--warm-150);  --tone-ink: var(--fg-3); --tone-on: var(--fg-1); }
-[data-tone="neutral"] { --tone: var(--warm-600);  --tone-soft: var(--warm-150);  --tone-ink: var(--warm-700); }
+[data-tone="neutral"] { --tone-icon: var(--fg-3); --tone: var(--warm-600);  --tone-soft: var(--warm-150);  --tone-ink: var(--warm-700); }
 [data-tone="sky"]     { --tone: var(--sky-500);   --tone-soft: var(--sky-100);   --tone-ink: var(--sky-700); }
 
 /* ---------- Progress bar (<Progress>) ---------- */
@@ -778,8 +802,8 @@ input, textarea { font-family: var(--font-sans); }
   width: var(--chip-size, 40px);
   height: var(--chip-size, 40px);
   border-radius: calc(var(--chip-size, 40px) * 0.3);
-  background: var(--tone-soft);
-  color: var(--tone-ink);
+  background: transparent;
+  color: var(--tone-icon, var(--tone-ink));
 }
 .aoo-icon-chip[data-solid] { background: var(--tone); color: var(--tone-on); }
 
@@ -851,7 +875,11 @@ input, textarea { font-family: var(--font-sans); }
   white-space: nowrap;
 }
 
-/* ---------- Stat tile — solid colour block (shared <StatCard>) ---------- */
+/* Status (<StatusBadge>) — brand book v2: coloured dot + coloured text, no box. Plain <Pill> tags keep the soft chip. */
+.aoo-pill--status { padding: 0; background: none; border-radius: 0; color: var(--tone-icon); font-weight: 500; gap: 6px; }
+.aoo-pill--status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ---------- Stat tile (shared <StatCard>) — brand book v2: white card, coloured icon, no solid fill ---------- */
 .aoo-stat {
   display: flex;
   align-items: center;
@@ -860,16 +888,16 @@ input, textarea { font-family: var(--font-sans); }
   width: 100%;
   height: 100%; /* การ์ดในแถวเดียวกันสูงเท่ากัน */
   padding: 16px;
-  border: 0;
+  border: 1px solid var(--border-1);
   border-radius: var(--r-lg);
-  background: var(--tone);
-  color: var(--tone-on);
+  background: var(--bg-surface);
+  color: var(--fg-1);
   text-align: left;
 }
-.aoo-stat__label { font-size: var(--fs-caption); font-weight: 500; opacity: 0.9; }
-.aoo-stat__value { font-size: var(--fs-stat); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.aoo-stat__label { font-size: var(--fs-caption); font-weight: 500; color: var(--fg-3); }
+.aoo-stat__value { font-size: var(--fs-stat); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .aoo-stat__unit,
-.aoo-stat__hint { font-size: var(--fs-caption); opacity: 0.8; }
+.aoo-stat__hint { font-size: var(--fs-caption); color: var(--fg-3); }
 .aoo-stat__icon {
   display: flex;
   align-items: center;
@@ -878,11 +906,12 @@ input, textarea { font-family: var(--font-sans); }
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: rgb(255 255 255 / 0.22);
+  background: transparent;
+  color: var(--tone-icon);
 }
-.aoo-stat[data-tone="muted"] .aoo-stat__icon { background: var(--bg-surface); color: var(--fg-3); }
 /* แบบอ่อน (variant="soft") — ข้อมูลรอง/ข้อมูลอ้างอิง เช่น ภาพรวม Search Console เหนือการ์ดหลักสีเต็ม */
-.aoo-stat[data-variant="soft"] { background: var(--tone-soft); color: var(--tone-ink); }
+/* soft = same white card (brand book v2: no colour blocks); only the number takes the tone */
+.aoo-stat[data-variant="soft"] .aoo-stat__value { color: var(--tone-ink); }
 /* StatGrid compact — มือถือ 3 ใบต่อแถว ไม่มีไอคอน (เจ้าของขอให้มือถือ "น้อย ๆ" 28 ต.ค. 69) */
 @media (max-width: 639px) {
   .aoo-stat-grid[data-compact] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
@@ -891,12 +920,11 @@ input, textarea { font-family: var(--font-sans); }
   .aoo-stat-grid[data-compact] .aoo-stat__label { font-size: var(--fs-caption); }
   .aoo-stat-grid[data-compact] .aoo-stat__value { font-size: var(--fs-h3); }
 }
-.aoo-stat[data-variant="soft"] .aoo-stat__icon { background: var(--bg-surface); color: var(--tone-ink); }
-button.aoo-stat { cursor: pointer; transition: filter var(--dur-fast) var(--ease-out); }
-button.aoo-stat:hover { filter: brightness(0.94); }
-button.aoo-stat:active { filter: brightness(0.88); }
-.aoo-stat:focus-visible,
-.aoo-stat[data-selected="true"] { outline: 3px solid var(--fg-1); outline-offset: 2px; }
+button.aoo-stat { cursor: pointer; transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+button.aoo-stat:hover { background: var(--bg-app); }
+button.aoo-stat:active { transform: scale(0.98); }
+.aoo-stat:focus-visible { outline: 2px solid var(--fg-1); outline-offset: 2px; }
+.aoo-stat[data-selected="true"] { border-color: var(--tone); box-shadow: inset 0 0 0 1px var(--tone); }
 
 /* ---------- Trend chart / sparkline (<TrendChart> <Sparkline>) ----------
  * สีตาม data-tone ของกราฟ · แท่ง = ค่ารายวัน (จาง) · เส้น = ค่าเฉลี่ย 7 วัน (เข้ม)
@@ -1061,11 +1089,10 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 34px;
+  width: 24px;
   height: 34px;
-  border-radius: 10px;
-  background: var(--tone-soft);
-  color: var(--tone-ink);
+  background: transparent; /* brand book v2: bare tone icon, no chip */
+  color: var(--tone-icon);
 }
 
 /* ---------- Sidebar nav — แบบ aoocommerce (เจ้าของสั่ง 9 ธ.ค. 69) ----------
@@ -1143,6 +1170,8 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
 .aoo-sidebar[data-nav-view]:not([data-nav-view="main"]) { background: var(--bg-sunken); border-right-color: var(--border-2); }
 .aoo-sidebar[data-nav-view]:not([data-nav-view="main"]) .aoo-nav-item:hover:not([aria-current="page"]) { background: var(--border-1); }
 .aoo-sidebar__head { display: flex; align-items: center; gap: 8px; height: 56px; flex-shrink: 0; padding: 0 12px 0 16px; }
+/* Wordmark beside the logo — "amgo" lowercase bold (brand book v2, owner 29 Dec 2569: no more "AMGO HR") */
+.aoo-sidebar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--fg-1); }
 .aoo-sidebar__nav { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 12px 16px; }
 .aoo-sidebar__toggle {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -1391,9 +1420,9 @@ button.aoo-row:hover, a.aoo-row:hover { background: var(--warm-100); }
   opacity: 0.45;
 }
 
-/* Press feel — every variant nudges 1px down on active. */
+/* Press feel — every button shrinks a little on press (brand book v2 "ปุ่มยุบตอนกด"). */
 .aoo-btn:not(:disabled):not([aria-disabled="true"]):active {
-  transform: translateY(1px);
+  transform: scale(0.96);
 }
 
 /* ---------- Sizes ---------- */
@@ -3388,4 +3417,28 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   @media (prefers-reduced-motion: reduce) {
     .aoo-fx > span { animation: none; }
   }
+}
+
+
+/* ==========================================================================
+ *  Motion kit — brand book v2 (owner 29 Dec 2569). Short, springy, only as feedback
+ *  (press · success · something new). Never animate the whole screen. Reference:
+ *  project/knowledge/brand-book-v2/index.html section 07.
+ * ========================================================================== */
+/* Breathing ring round a call-to-action (check-in button when it is time) */
+.aoo-pulse { position: relative; overflow: visible; }
+.aoo-pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--accent); pointer-events: none; animation: aoo-pulse-ring 1.8s var(--ease-out) infinite; }
+@keyframes aoo-pulse-ring { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.08, 1.45); } }
+/* Pop in once (badge count, success tick) */
+.aoo-pop { animation: aoo-pop var(--dur-pop) var(--ease-spring) both; }
+@keyframes aoo-pop { from { transform: scale(0); } to { transform: scale(1); } }
+/* Slide up + fade in once (toast, new row) */
+.aoo-rise { animation: aoo-rise var(--dur-slow) var(--ease-out) both; }
+@keyframes aoo-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* Bell shake once when something new arrives */
+.aoo-shake { animation: aoo-shake 700ms var(--ease-out) both; transform-origin: 50% 10%; }
+@keyframes aoo-shake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(14deg); } 40% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }

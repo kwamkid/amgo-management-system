@@ -362,6 +362,35 @@ p{margin:0}
 .form{display:grid;gap:var(--s-4)}
 .form-2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
 
+/* 10) MOBILE NAV — bottom bar + "what to do" sheet + menu page */
+.ph-tabbar--fab{position:relative}
+.ph-tab__dot{position:relative}
+.ph-tab__dot::after{content:"";position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--c-red);border:2px solid var(--surface)}
+.ph-fab{display:flex;align-items:center;justify-content:center}
+.ph-fab span{width:48px;height:48px;border-radius:var(--r-lg);background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;transform:translateY(-10px);transition:transform var(--dur-pop,420ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.ph-fab span .i{width:26px;height:26px;transition:transform var(--dur-pop,420ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.ph-fab--open span .i{transform:rotate(45deg)}
+.phone--stack{position:relative}
+.ph-dim{position:absolute;inset:0;background:rgba(20,16,12,.38);z-index:1}
+.ph-sheet{position:absolute;left:0;right:0;bottom:var(--tabbar-h);z-index:2;background:var(--surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s-2) var(--page-x) var(--s-4);animation:ph-sheet-up var(--dur-pop,420ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.phone--stack .ph-tabbar{position:relative;z-index:2}
+@keyframes ph-sheet-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ph-sheet__grip{width:36px;height:4px;border-radius:2px;background:var(--n-200);margin:0 auto var(--s-3)}
+.ph-sheet__title{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--s-3) var(--s-1)}
+.ph-sheet__group{font-size:var(--fs-xs);color:var(--fg-3);margin:var(--s-4) 0 var(--s-2) var(--s-1)}
+.go{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2)}
+.go__item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:var(--s-2);border:1px solid var(--line);border-radius:var(--r-lg);font-size:var(--fs-sm);color:var(--fg-2);text-align:center;line-height:1.25}
+.go__item .i{width:26px;height:26px}
+.go__n{position:absolute;top:6px;right:8px;font-size:var(--fs-xs);font-weight:600;color:var(--c-red)}
+.mn{display:grid;grid-template-columns:repeat(4,1fr);row-gap:var(--s-3)}
+.mn__item{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--fg-2);text-align:center;line-height:1.25}
+.mn__item .i{width:24px;height:24px}
+.mn__n{position:absolute;top:-4px;right:10px;font-size:11px;font-weight:600;color:var(--c-red)}
+.me{display:flex;align-items:center;gap:var(--s-3)}
+.me__av{width:44px;height:44px;border-radius:50%;background:var(--n-100);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--fg-2)}
+.me__main{flex:1}
+.nav-notes{display:grid;gap:var(--s-2);max-width:760px;margin:var(--s-6) auto 0;font-size:var(--fs-sm);color:var(--fg-2)}
+
 /* 7) DESKTOP MOCK */
 .desk-scroll{overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--line-strong)}
 .desk{min-width:1120px}
@@ -445,6 +474,7 @@ p{margin:0}
       <a class="tabs__item" href="#kit">Components</a>
       <a class="tabs__item" href="#motion">เคลื่อนไหว</a>
       <a class="tabs__item" href="#mobile">มือถือ</a>
+      <a class="tabs__item" href="#nav">เมนูมือถือ</a>
       <a class="tabs__item" href="#desktop">Desktop</a>
     </nav>
   </div>
@@ -861,6 +891,130 @@ p{margin:0}
     <div class="bk-grid bk-grid--2">
       <div class="dd"><span class="dd__h ic-green"><svg class="i"><use href="#i-check"/></svg>ทำ</span><ul class="bk-list"><li>แดงทึบ 1 ปุ่มต่อจอ</li><li>ไอคอนสีล้วน ไม่มีกล่องรอง</li><li>สถานะ = จุด + ตัวหนังสือ</li><li>มือถือ: การ์ดเว้นขอบ 10px · ปุ่มหลักติดล่าง</li><li>หน้าตัวเลขเยอะมีกราฟ</li></ul></div>
       <div class="dd"><span class="dd__h ic-red"><svg class="i"><use href="#i-x"/></svg>ไม่ทำ</span><ul class="bk-list"><li>พื้นสีทึบใหญ่ (การ์ดตัวเลขทึบสี)</li><li>เว้นขอบมือถือเกิน 10px</li><li>ขยับวุ่นวายทั้งจอ · ขยับนานเกิน 0.4 วิ</li><li>สีฟ้า · เงา · ไล่สี · มุมแคปซูล</li><li>การ์ดซ้อนการ์ด · ขอบสีข้างเดียว</li><li>dropdown แบบ native</li></ul></div>
+    </div>
+  </section>
+
+  <section class="bk-sec" id="nav">
+    <div class="bk-sec__head"><span class="bk-sec__no">10</span><h2 class="t-h1">เมนูมือถือ — แบบแอป</h2><p class="bk-note">เฉพาะมือถือ · Desktop ใช้เมนูข้างเหมือนเดิม · แถบล่าง 5 ปุ่ม · ปุ่ม + ตรงกลาง = "จะทำอะไร" กดได้จากทุกหน้า</p></div>
+    <div class="phones">
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="ph-status"><span>08:24</span><span>5G</span></div>
+          <div class="ph-appbar"><span class="ph-appbar__title">สวัสดี สมใจ</span><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-bell"/></svg></button></div>
+          <div class="ph-body">
+            <div class="m-sec">
+              <p class="t-sm t-3">อังคารที่ 29 ธันวาคม 2569</p>
+              <div class="ci-time"><p class="clock__time">08:24</p><span class="st st--wait">ยังไม่เช็คอิน</span></div>
+              <p class="clock__meta"><svg class="i i--sm ic-green"><use href="#i-pin"/></svg>สำนักงานใหญ่ · กะเช้า 08:30</p>
+            </div>
+            <div class="m-sec m-sec--flush">
+              <div class="m-sec__head"><span class="t-h3">งานวันนี้</span><span class="t-sm t-3 num">2/5</span></div>
+              <div class="row"><svg class="i ic-green"><use href="#i-check"/></svg><div class="row__main"><p class="row__title">นับสต็อก Hape ชั้น 2</p><p class="row__sub">เสร็จ 08:10</p></div></div>
+              <div class="row"><svg class="i ic-caramel"><use href="#i-box"/></svg><div class="row__main"><p class="row__title">แพ็กออเดอร์ Shopee รอบเช้า</p><p class="row__sub">ก่อน 11:00</p></div><span class="st st--doing">กำลังทำ</span></div>
+              <div class="row"><svg class="i ic-yellow"><use href="#i-truck"/></svg><div class="row__main"><p class="row__title">ส่งของ Central ลาดพร้าว</p><p class="row__sub">14:00</p></div><span class="st st--wait">รอ</span></div>
+            </div>
+            <div class="m-sec m-sec--flush">
+              <div class="m-sec__head"><span class="t-h3">รออนุมัติ</span><span class="t-sm t-3 num">5</span></div>
+              <div class="row"><svg class="i ic-purple"><use href="#i-cal"/></svg><div class="row__main"><p class="row__title">นภา · ลากิจ 2 วัน</p><p class="row__sub">4–5 ม.ค.</p></div><svg class="i i--sm ic-muted"><use href="#i-chev"/></svg></div>
+            </div>
+          </div>
+          <nav class="ph-tabbar">
+            <div class="ph-tab ph-tab--on"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</div>
+            <div class="ph-tab"><span class="ph-tab__dot"><svg class="i"><use href="#i-clock"/></svg></span>เช็คอิน</div>
+            <div class="ph-fab"><span><svg class="i"><use href="#i-plus"/></svg></span></div>
+            <div class="ph-tab"><svg class="i"><use href="#i-task"/></svg>งาน</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-menu"/></svg>เมนู</div>
+          </nav>
+        </div>
+        <span class="t-sm t-2">หน้าแรก · จุดแดงที่เช็คอิน = ยังไม่เช็คอินวันนี้</span>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone phone--stack">
+          <div class="ph-status"><span>08:24</span><span>5G</span></div>
+          <div class="ph-appbar"><span class="ph-appbar__title">สวัสดี สมใจ</span></div>
+          <div class="ph-body"></div>
+          <div class="ph-dim"></div>
+          <div class="ph-sheet">
+            <div class="ph-sheet__grip"></div>
+            <p class="ph-sheet__title">จะทำอะไร?</p>
+            <div class="go">
+              <div class="go__item"><svg class="i ic-purple"><use href="#i-cal"/></svg>ขอลา</div>
+              <div class="go__item"><svg class="i ic-green"><use href="#i-receipt"/></svg>เบิกค่าใช้จ่าย</div>
+              <div class="go__item"><svg class="i ic-caramel"><use href="#i-swap"/></svg>สลับวันหยุด</div>
+              <div class="go__item"><svg class="i ic-red"><use href="#i-task"/></svg>สร้างงาน</div>
+              <div class="go__item"><svg class="i ic-yellow"><use href="#i-truck"/></svg>เช็คอินจุดส่ง</div>
+              <div class="go__item"><svg class="i ic-muted"><use href="#i-camera"/></svg>รูปสต็อก</div>
+            </div>
+            <p class="ph-sheet__group">อนุมัติ (หัวหน้า / HR)</p>
+            <div class="go">
+              <div class="go__item"><span class="go__n num">3</span><svg class="i ic-purple"><use href="#i-cal"/></svg>คำขอลา</div>
+              <div class="go__item"><span class="go__n num">2</span><svg class="i ic-green"><use href="#i-receipt"/></svg>ใบเบิก</div>
+              <div class="go__item"><svg class="i ic-caramel"><use href="#i-pin"/></svg>เช็คอินรอตรวจ</div>
+            </div>
+          </div>
+          <nav class="ph-tabbar">
+            <div class="ph-tab"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-clock"/></svg>เช็คอิน</div>
+            <div class="ph-fab ph-fab--open"><span><svg class="i"><use href="#i-plus"/></svg></span></div>
+            <div class="ph-tab"><svg class="i"><use href="#i-task"/></svg>งาน</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-menu"/></svg>เมนู</div>
+          </nav>
+        </div>
+        <span class="t-sm t-2">กด + · แผ่นเลื่อนขึ้น เห็นเฉพาะที่ตำแหน่งตัวเองทำได้</span>
+      </div>
+
+      <div class="phone-wrap">
+        <div class="phone">
+          <div class="ph-status"><span>08:24</span><span>5G</span></div>
+          <div class="ph-appbar"><span class="ph-appbar__title">เมนู</span><button class="btn btn--ghost btn--icon"><svg class="i"><use href="#i-search"/></svg></button></div>
+          <div class="ph-body">
+            <div class="m-sec"><div class="me"><span class="me__av">สจ</span><div class="me__main"><p class="row__title">สมใจ ใจดี</p><p class="row__sub">PC · AG Dragon</p></div><svg class="i i--sm ic-muted"><use href="#i-chev"/></svg></div></div>
+            <div class="m-sec">
+              <p class="ph-sheet__group">ของฉัน</p>
+              <div class="mn">
+                <div class="mn__item"><svg class="i ic-yellow"><use href="#i-clock"/></svg>ประวัติเช็คอิน</div>
+                <div class="mn__item"><svg class="i ic-purple"><use href="#i-cal"/></svg>การลา</div>
+                <div class="mn__item"><svg class="i ic-green"><use href="#i-receipt"/></svg>ใบเบิกของฉัน</div>
+                <div class="mn__item"><svg class="i ic-caramel"><use href="#i-swap"/></svg>สลับวันหยุด</div>
+              </div>
+              <p class="ph-sheet__group">ทีม</p>
+              <div class="mn">
+                <div class="mn__item"><span class="mn__n num">5</span><svg class="i ic-red"><use href="#i-approve"/></svg>รออนุมัติ</div>
+                <div class="mn__item"><svg class="i ic-green"><use href="#i-list"/></svg>งานของทีม</div>
+                <div class="mn__item"><svg class="i ic-yellow"><use href="#i-truck"/></svg>ส่งของ</div>
+                <div class="mn__item"><svg class="i ic-muted"><use href="#i-chart"/></svg>รายงาน</div>
+              </div>
+              <p class="ph-sheet__group">แบรนด์</p>
+              <div class="mn">
+                <div class="mn__item"><svg class="i ic-purple"><use href="#i-calc"/></svg>SRP</div>
+                <div class="mn__item"><svg class="i ic-red"><use href="#i-mega"/></svg>การตลาด</div>
+                <div class="mn__item"><svg class="i ic-green"><use href="#i-store"/></svg>ห้าง</div>
+                <div class="mn__item"><svg class="i ic-caramel"><use href="#i-folder"/></svg>สื่อการขาย</div>
+              </div>
+            </div>
+            <div class="m-sec m-sec--flush">
+              <div class="row"><svg class="i ic-muted"><use href="#i-gear"/></svg><div class="row__main"><p class="row__title">ตั้งค่า</p></div><svg class="i i--sm ic-muted"><use href="#i-chev"/></svg></div>
+            </div>
+          </div>
+          <nav class="ph-tabbar">
+            <div class="ph-tab"><svg class="i"><use href="#i-home"/></svg>หน้าแรก</div>
+            <div class="ph-tab"><svg class="i"><use href="#i-clock"/></svg>เช็คอิน</div>
+            <div class="ph-fab"><span><svg class="i"><use href="#i-plus"/></svg></span></div>
+            <div class="ph-tab"><svg class="i"><use href="#i-task"/></svg>งาน</div>
+            <div class="ph-tab ph-tab--on"><svg class="i"><use href="#i-menu"/></svg>เมนู</div>
+          </nav>
+        </div>
+        <span class="t-sm t-2">เมนู · กล่องไอคอนแยกหมวด แทนเมนูข้างที่เลื่อนออกมา</span>
+      </div>
+
+    </div>
+    <div class="nav-notes">
+      <p><b>แถบล่าง:</b> หน้าแรก · เช็คอิน · + · งาน · เมนู — คนขับ: ปุ่ม "งาน" เปลี่ยนเป็น "ส่งของ" (ตามตำแหน่ง)</p>
+      <p><b>ปุ่ม +:</b> รายการมาจากที่เดียวกับเมนูข้าง (สิทธิ์ตามตำแหน่ง) · หมวด "อนุมัติ" โผล่เฉพาะหัวหน้า/HR พร้อมตัวเลขรอ</p>
+      <p><b>หน้ากรอกฟอร์ม:</b> แถบล่างซ่อน ให้ปุ่มบันทึกติดล่างแทน (ไม่ให้ปุ่มสองชั้นซ้อนกัน) · ปุ่มย้อนกลับมุมซ้ายบน</p>
+      <p><b>Desktop / แท็บเล็ตแนวนอน:</b> ไม่มีแถบล่าง ใช้เมนูข้างเหมือนเดิม</p>
     </div>
   </section>
 

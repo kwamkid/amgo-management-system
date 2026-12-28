@@ -50,4 +50,4 @@ paths:
   - Check-in map always centres on the user at zoom 17 (fitting the far branch zoomed out to all Thailand).
   - InstallBanner: phones only (isMobile + max-width 1023px + `lg:hidden`); desktop installs from the profile menu.
   - Click log: `logUiEvent(name, source)` (lib/ui/logUiEvent.ts, allow-list `UI_EVENTS`) → /api/ui-events → table `ui_events` (migration 20261229100000). First event: `camera_help_click`; count with supabase/queries/camera_help_clicks.sql.
-  - Still to do: checked-in state of /checkin not restyled.
+  - Checked-in /checkin (29 Dec): stock photos → working-time card (`.aoo-clock`, photo `.aoo-clock__photo`, place row `.aoo-clock__place` with branch status dot) → note link → fixed check-out button. Not yet seen live with a real check-in.

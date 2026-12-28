@@ -54,3 +54,7 @@ Full daily chat logs now go to Dropbox `00-Hermes/chat-logs/*.md` (hermes_chatlo
 
 ## 2026-12-26 — More department stores on /retail (Asia Books, B-Trend …)
 - Owner wants room for other chains later. Pattern: one RETAIL_CHAINS row (lib/constants/retailBrands.ts) + an exporter posting to /api/bot/retail-feed; page needs no change. See project/knowledge/retail-feed.md.
+
+
+## 2026-12-28 — Sell-through % on the /retail product tab
+- Column "ส่งไป / ขายออก %" per product (units sold since launch ÷ units received) so best sellers rank by sell-through, not stock-outs (owner 28 Dec). Needs sales since launch, not the picked range. Offered, not confirmed.

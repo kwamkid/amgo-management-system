@@ -1,7 +1,7 @@
 # Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
 
 <!-- toc -->
-**Contents** (12)
+**Contents** (14)
 - Already live (25 Dec 2569)
 - Findings that shape the design
 - Plan
@@ -14,6 +14,8 @@
 - 26 Dec 2569 — bills (฿ per bill) from Central receipt lines
 - 26 Dec 2569 — stock tab per product + "เลิกนำเข้า" tick (c8b5239)
 - 27 Dec 2569 — reading the feed directly + Central store quirks
+- 28 Dec 2569 — The Mall moved to the VPS (auto OTP)
+- 28 Dec 2569 — sales views, store stock, demand columns (d7361c4 … bf7ee7e)
 <!-- /toc -->
 
 Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".
@@ -104,3 +106,11 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - Login: storage state `/opt/central-connect/mall_state.json` (next-auth session token, rolling 24 h) → daily runs usually need no OTP. When expired: Log In Now → mauthen (Cognito) → creds `/root/.themall_connect` → OTP mail from noreply-mauthen@themall.co.th to agdragon.th@gmail.com, read by IMAP with an app password in `/root/.themall_gmail` (owner-approved 28 Dec 2569, reverses the 25 Dec "no Gmail auto-read on the VPS" for The Mall only). Code handed over via `out/themall/otp.txt`, never logged.
 - Verified 28 Dec: OTP login + session reuse + post (stock 65 · sales 82 · ฿608,615 = portal summary). Jarvis DMs the owner a 3-line summary.
 - Mac gotchas (fallback skill): The Mall login dies when the Chrome window is hard-killed; never navigate a tab on mauthen/login (wipes the OTP page).
+
+## 28 Dec 2569 — sales views, store stock, demand columns (d7361c4 … bf7ee7e)
+- Sales = UnderlineTabs daily / store / product (all-brands: daily / brand / store), `?tab=` query. Daily table: top 8 stores as columns + "สาขาอื่น (N)"; `shortStore` / `thDay` in lib/retail/format.ts. `.data-table-wrap` is `width:max-content; min-width:100%` so the white bg spans wide tables.
+- Store tab shows stock, items out (out/skus), days left, status — to tell a sales drop caused by stock-outs.
+- Cells carry `last3/last7` (counted back from the newest sales date, not the picked range) and `peak3/peak7` (best rolling window over the loaded history ≈ ALERT_REACH 62 days). RetailShell/AlertsView pass `history` = unfiltered rows into buildPlan. Shown as "3 / 7" on the picking list and the product-by-store table.
+- Every /retail DataGrid sits in `SectionCard flush` (flushMobile still framed it on desktop).
+- Central pop-ups: central_export.mjs `dismiss()` presses Esc only (never clicks consent); backup central_export.mjs.bak-20261228 on the VPS.
+

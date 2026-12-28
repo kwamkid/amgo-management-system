@@ -43,7 +43,7 @@ export default function AlertsView({ list, from, until, nDays, store, q, latest,
     const rows: AlertRow[] = []
     const prod = new Map<string, { name: string; image: string | null; barcode: string | null }>()
     for (const d of list) {
-      const shown = { ...d, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) }
+      const shown = { ...d, history: d.sales, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) }
       const plan = buildPlan(shown, from, until, nDays, { store, q })
       for (const p of plan.products) prod.set(`${d.brand}|${p.sku}`, { name: p.name, image: p.image, barcode: p.barcode })
       rows.push(...buildAlerts(d.brand, plan, d.sales, latest, Number(dead), d.acks))

@@ -16,7 +16,7 @@ import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
 import { RETAIL_CHAINS, type RetailChain } from '@/lib/constants/retailBrands'
 import { billStats, buildPlan, estProfit, flagKey, pcCost, matchProduct, PLAN_STATUS, sumBilling, type BillingRow, type BillingSum, type CellRow, type PlanStatus, type ProductRow, type StorePlan } from '@/lib/retail/plan'
-import { basis, daysCell, FilterChips, needsRefill, PickSelected, productCell, STORE_SEP, StorePickList, type Plan } from './parts'
+import { basis, daysCell, demandCell, FilterChips, needsRefill, PickSelected, productCell, STORE_SEP, StorePickList, type Plan } from './parts'
 import type { RetailAccess, RetailBrandData } from '@/lib/services/retail/retailRead'
 import { baht, isoDaysAgo, n0, n1, pct, thDate, thDay, thWeekday, shortStore } from '@/lib/retail/format'
 import RetailOverview from './RetailOverview'
@@ -150,8 +150,8 @@ export default function RetailShell() {
   const until = range?.until && range.until < lastDay ? range.until : lastDay
   const maxPick = useMemo(() => (latest[chain] ? new Date(`${latest[chain]}T00:00:00`) : maxDay), [latest, chain, maxDay])
   // the API returns sales from `from` to today → keep only the picked range (also guards against data from the previous range)
-  const shown = useMemo(() => (data ? { ...data, sales: data.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) } : null), [data, from, until])
-  const allShown = useMemo(() => (all ? all.map((d) => ({ ...d, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) })) : null), [all, from, until])
+  const shown = useMemo(() => (data ? { ...data, history: data.sales, sales: data.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) } : null), [data, from, until])
+  const allShown = useMemo(() => (all ? all.map((d) => ({ ...d, history: d.sales, sales: d.sales.filter((r) => r.sale_date >= from && r.sale_date <= until) })) : null), [all, from, until])
   const isAll = brand === ALL
   const plan = useMemo(() => (shown ? buildPlan(shown, from, until, Number(nDays), { store, q }) : null), [shown, from, until, nDays, store, q])
   const storeOptions = useMemo(() => {
@@ -460,6 +460,8 @@ function ProductDetail({ p, plan, nDays, onStop }: { p: ProductRow; plan: Plan; 
   const cellCols: DataGridColumn<CellRow>[] = [
     { key: 'name', label: 'สาขา', alwaysVisible: true, mobilePrimary: true, grow: true, render: (c) => c.name, sortValue: (c) => c.name },
     { key: 'sold', label: 'ขายแล้ว', align: 'right', render: (c) => n0(c.sold), sortValue: (c) => c.sold },
+    { key: 'recent', label: 'ขาย 3 / 7 วันล่าสุด', align: 'right', render: (c) => demandCell(c.last3, c.last7), sortValue: (c) => c.last7 * 1000 + c.last3 },
+    { key: 'peak', label: 'พีค 3 / 7 วัน', align: 'right', render: (c) => demandCell(c.peak3, c.peak7), sortValue: (c) => c.peak7 * 1000 + c.peak3 },
     { key: 'qty', label: 'คงเหลือ', align: 'right', render: (c) => (c.qty == null ? '-' : c.qty < 0 ? <Pill tone="grape">{n0(c.qty)}</Pill> : c.qty === 0 ? <Pill tone="danger">0</Pill> : n0(c.qty)), sortValue: (c) => c.qty ?? -9999 },
     { key: 'left', label: 'พอขาย (วัน)', align: 'right', render: (c) => daysCell(c.avg, c.daysLeft, c.status), sortValue: (c) => (Number.isFinite(c.daysLeft) ? c.daysLeft : 9999) },
     { key: 'refill', label: `เติม (พอ ${nDays} วัน)`, align: 'right', render: (c) => (c.status === 'check' ? 'เช็กก่อน' : c.status === 'stop' ? '-' : <b>{n0(c.refill)}</b>), sortValue: (c) => c.refill },
@@ -467,7 +469,7 @@ function ProductDetail({ p, plan, nDays, onStop }: { p: ProductRow; plan: Plan; 
   ]
   return (
     <SectionCard
-      flushMobile
+      flush
       title={
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span>{p.name} · รายสาขา</span>

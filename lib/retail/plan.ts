@@ -83,6 +83,12 @@ export interface CellRow {
   daysLeft: number
   refill: number
   status: PlanStatus
+  /** units in the last 3 / 7 days up to the chain's newest sales date (not the picked range) */
+  last3: number
+  last7: number
+  /** best 3-day / 7-day window in the loaded history (~2 months) — does it really sell when stocked? */
+  peak3: number
+  peak7: number
 }
 
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1
@@ -96,6 +102,31 @@ export function matchProduct(p: { sku: string; name: string | null; barcode: str
   if (!q) return true
   const s = q.trim().toLowerCase()
   return p.sku.toLowerCase().includes(s) || (p.name ?? '').toLowerCase().includes(s) || (p.barcode ?? '').includes(s)
+}
+
+/** per cell: units in the last 3/7 days (from the newest sales date) and the best rolling 3/7-day windows */
+function demand(rows: RetailBrandData['sales'], okStore: (no: string) => boolean, okSku: (sku: string) => boolean, cells: Map<string, CellRow>) {
+  const latest = rows.reduce((m, r) => (r.sale_date > m ? r.sale_date : m), '')
+  if (!latest) return
+  const end = Date.parse(latest)
+  const byCell = new Map<string, Map<number, number>>()
+  for (const r of rows) {
+    if (!okStore(r.store_no) || !okSku(r.sku)) continue
+    const k = `${r.sku}|${r.store_no}`
+    if (!cells.has(k)) continue
+    const day = Math.round((end - Date.parse(r.sale_date)) / 864e5) // 0 = newest day
+    const m = byCell.get(k) ?? new Map<number, number>()
+    m.set(day, (m.get(day) ?? 0) + r.qty)
+    byCell.set(k, m)
+  }
+  const win = (m: Map<number, number>, from: number, len: number) => { let t = 0; for (let i = from; i < from + len; i++) t += m.get(i) ?? 0; return t }
+  for (const [k, m] of byCell) {
+    const c = cells.get(k)!
+    c.last3 = win(m, 0, 3)
+    c.last7 = win(m, 0, 7)
+    const span = Math.max(...m.keys())
+    for (let i = 0; i <= span; i++) { c.peak3 = Math.max(c.peak3, win(m, i, 3)); c.peak7 = Math.max(c.peak7, win(m, i, 7)) }
+  }
 }
 
 export function buildPlan(d: RetailBrandData, from: string, to: string, n: number, f: Filters) {
@@ -178,7 +209,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     const k = `${sku}|${no}`
     let c = cells.get(k)
     if (!c) {
-      c = { sku, store_no: no, name: storeName.get(no) ?? no, qty: null, sold: 0, net: 0, avg: 0, daysLeft: Infinity, refill: 0, status: 'none' }
+      c = { sku, store_no: no, name: storeName.get(no) ?? no, qty: null, sold: 0, net: 0, avg: 0, daysLeft: Infinity, refill: 0, status: 'none', last3: 0, last7: 0, peak3: 0, peak7: 0 }
       cells.set(k, c)
     }
     return c
@@ -189,6 +220,7 @@ export function buildPlan(d: RetailBrandData, from: string, to: string, n: numbe
     c.sold += r.qty
     c.net += r.gross - r.discount
   }
+  demand(d.history ?? d.sales, okStore, okSku, cells)
   const statusOf = (raw: number, sold: number, daysLeft: number, refill: number): PlanStatus =>
     raw < 0 ? 'check' : sold === 0 ? 'none' : daysLeft < 3 ? 'urgent' : refill > 0 ? 'refill' : 'ok'
   for (const c of cells.values()) {

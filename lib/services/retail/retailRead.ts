@@ -44,6 +44,8 @@ export interface RetailBrandData {
   stock: { store_no: string; sku: string; qty: number }[]
   stockDaily: { snapshot_date: string; store_no: string; qty: number; qty_raw: number }[]
   sales: { sale_date: string; store_no: string; sku: string; qty: number; gross: number; discount: number }[]
+  /** client-side only: every loaded sales row before the picked-range filter (demand columns: last/peak 3·7 days) */
+  history?: RetailBrandData['sales']
   /** receipt lines (bill = sale_date + store_no + ticket) — empty when the chain sends none (Central only, ~1 year back) */
   tickets: { sale_date: string; store_no: string; ticket: string; sku: string | null; qty: number; gross: number; discount: number }[]
   billing: Record<string, unknown>[] | null

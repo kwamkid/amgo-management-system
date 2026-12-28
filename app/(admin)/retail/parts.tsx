@@ -86,6 +86,9 @@ export function storeTotals(lines: BrandPlan[]): StoreTotal[] {
 
 type PickRow = { id: string; brand: string; store: string; storeNo: string; c: CellRow; p: ProductRow | undefined }
 
+/** "3 / 7" units — last or peak 3-day / 7-day sales (owner 28 Dec 2569: does it really sell before refilling?) */
+export const demandCell = (d3: number, d7: number) => (d3 || d7 ? <span className="whitespace-nowrap">{n0(d3)} / {n0(d7)}</span> : '-')
+
 /** focus value for several stores (breadcrumb + history keep one string) */
 export const STORE_SEP = ','
 
@@ -117,6 +120,8 @@ export function StorePickList({ storeNos, lines, nDays }: { storeNos: string[]; 
     { key: 'refill', label: `ต้องเติม (พอ ${nDays} วัน)`, align: 'right', render: (r) => (r.c.status === 'check' ? 'เช็กก่อน' : r.c.refill ? <b>{n0(r.c.refill)}</b> : '-'), sortValue: (r) => r.c.refill },
     { key: 'qty', label: 'คงเหลือ', align: 'right', render: (r) => (r.c.qty == null ? '-' : r.c.qty < 0 ? <Pill tone="grape">{n0(r.c.qty)}</Pill> : r.c.qty === 0 ? <Pill tone="danger">0</Pill> : n0(r.c.qty)), sortValue: (r) => r.c.qty ?? -9999 },
     { key: 'sold', label: 'ขายแล้ว', align: 'right', render: (r) => n0(r.c.sold), sortValue: (r) => r.c.sold },
+    { key: 'recent', label: 'ขาย 3 / 7 วันล่าสุด', align: 'right', render: (r) => demandCell(r.c.last3, r.c.last7), sortValue: (r) => r.c.last7 * 1000 + r.c.last3 },
+    { key: 'peak', label: 'พีค 3 / 7 วัน', align: 'right', render: (r) => demandCell(r.c.peak3, r.c.peak7), sortValue: (r) => r.c.peak7 * 1000 + r.c.peak3 },
     { key: 'left', label: 'พอขาย (วัน)', align: 'right', render: (r) => daysCell(r.c.avg, r.c.daysLeft, r.c.status), sortValue: (r) => (Number.isFinite(r.c.daysLeft) ? r.c.daysLeft : 9999) },
     { key: 'status', label: 'สถานะ', render: (r) => <Pill tone={PLAN_STATUS[r.c.status].tone}>{PLAN_STATUS[r.c.status].label}</Pill>, sortValue: (r) => rankOf(r.c.status) },
   ]
@@ -127,7 +132,7 @@ export function StorePickList({ storeNos, lines, nDays }: { storeNos: string[]; 
   const title = multi ? `ใบจัดของ · ${storeNos.length} สาขา` : `ใบจัดของ · ${storeOf(storeNos[0])?.name ?? storeNos[0]}`
   return (
     <SectionCard
-      flushMobile
+      flush
       title={title}
       description={`${head}${check} · ${lines[0] ? basis(lines[0].plan) : ''}`}
       actions={<FilterChips inline value={only} onChange={setOnly} items={[['need', 'ต้องเติม', need.length], ['all', multi ? 'ทุกสินค้า' : 'ทุกสินค้าในสาขา', all.length]]} />}

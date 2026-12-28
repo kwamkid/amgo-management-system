@@ -472,6 +472,28 @@ export async function getCheckInRecords(
   }
 }
 
+/**
+ * On-time streak for the staff check-in card (brand book v2 §07, owner 29 Dec 2569).
+ * Looks at the user's last 60 check-ins, one per work day (the earliest of the day decides),
+ * newest first. `streak` = work days in a row without a late check-in; `days` = last 7 work days
+ * (true = on time), oldest → newest, for the dots. Days without a check-in (weekends, leave) are skipped.
+ */
+export async function getOnTimeStreak(userId: string): Promise<{ streak: number; days: boolean[] }> {
+  const { data, error } = await sb()
+    .from('checkins')
+    .select('work_date, checkin_time, is_late')
+    .eq('user_id', userId)
+    .order('checkin_time', { ascending: false })
+    .limit(60)
+  if (error || !data) return { streak: 0, days: [] }
+  const byDay = new Map<string, boolean>() // work_date → late? (rows are newest first, so the last write = earliest)
+  for (const r of data as { work_date: string; is_late: boolean | null }[]) byDay.set(r.work_date, !!r.is_late)
+  const onTime = [...byDay.keys()].sort().reverse().map(d => !byDay.get(d))
+  let streak = 0
+  while (streak < onTime.length && onTime[streak]) streak++
+  return { streak, days: onTime.slice(0, 7).reverse() }
+}
+
 /* ------------------------------------------------------------------ *
  *  HR เติมวันทำงานย้อนหลัง — กรณีพิสูจน์ได้ว่าพนักงานมาทำงานแต่ลืมเช็คอิน
  *

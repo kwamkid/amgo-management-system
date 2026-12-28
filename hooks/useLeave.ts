@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { confetti } from '@/lib/ui/celebrate'
 import { useAuth } from './useAuth'
 import { useToast } from './useToast'
 import {
@@ -175,6 +176,7 @@ export const useLeave = (opts: { autoLoad?: boolean } = {}) => {
       }
 
       showToast('อนุมัติคำขอลาเรียบร้อยแล้ว', 'success')
+      confetti()
       await Promise.all([fetchTeamLeaves(), fetchQuota()])
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'ไม่สามารถอนุมัติคำขอลาได้', 'error')

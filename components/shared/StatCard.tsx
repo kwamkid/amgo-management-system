@@ -1,5 +1,6 @@
 'use client'
 
+import { CountUp } from '@/components/aoo/count-up'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -55,7 +56,7 @@ export function StatCard({
       <div className="min-w-0">
         <p className="aoo-stat__label truncate">{label}</p>
         <p className="mt-1 flex items-baseline gap-1">
-          <span className="aoo-stat__value">{value}</span>
+          <span className="aoo-stat__value"><CountUp value={value} /></span>
           {unit && <span className="aoo-stat__unit">{unit}</span>}
         </p>
         {hint && <p className="aoo-stat__hint mt-0.5 truncate">{hint}</p>}

@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, CheckCircle, Heart, Briefcase, Activity, Info, Lightbulb } from 'lucide-react';
+import { Calendar, CheckCircle, Info, Lightbulb } from 'lucide-react';
 import LeaveRequestForm from '@/components/leave/LeaveRequestForm';
+import LeaveQuotaRings from '@/components/leave/LeaveQuotaRings';
 import { useLeave } from '@/hooks/useLeave';
 import { useAuth } from '@/hooks/useAuth';
 import { PageHeader, StatusBadge } from '@/components/shared'
 
-import { Progress, Card, CardContent, CardHeader, CardTitle, CardDescription, type PillTone, type ProgressTone } from '@/components/aoo'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/aoo'
 export default function LeaveRequestPage() {
   const router = useRouter();
   const { userData } = useAuth();
@@ -25,12 +26,6 @@ export default function LeaveRequestPage() {
     }, 2000);
   };
 
-  // สีตามประเภทลา (ตรงกับ StatusBadge kind="leaveType")
-  const leaveTypes: { type: 'sick' | 'personal' | 'vacation'; label: string; icon: typeof Heart; tone: PillTone; bar: ProgressTone }[] = [
-    { type: 'sick', label: 'ลาป่วย', icon: Heart, tone: 'pink', bar: 'danger' },
-    { type: 'personal', label: 'ลากิจ', icon: Briefcase, tone: 'sky', bar: 'info' },
-    { type: 'vacation', label: 'ลาพักร้อน', icon: Activity, tone: 'success', bar: 'success' },
-  ];
 
   return (
     <div className="space-y-6">
@@ -41,47 +36,11 @@ export default function LeaveRequestPage() {
         backHref="/leaves"
       />
 
-      {/* Leave Balance - แนวนอน */}
+      {/* วันลาคงเหลือ — วงแหวน 3 ช่องในการ์ดเดียว */}
       {quota && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {leaveTypes.map(({ type, label, icon: Icon, tone, bar }) => {
-            const data = quota[type];
-            const percentage = data.total > 0 ? (data.used / data.total) * 100 : 0;
-            
-            return (
-              <Card padding={0} key={type}>
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <span className="aoo-title-icon" data-tone={tone}>
-                        <Icon size={19} strokeWidth={2} />
-                      </span>
-                      <div>
-                        <h4 className="font-medium text-gray-900">{label}</h4>
-                        <p className="text-sm text-gray-600">
-                          ใช้ไป {data.used} จาก {data.total} วัน
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-gray-900">{data.remaining}</p>
-                      <p className="text-xs text-gray-500">คงเหลือ</p>
-                    </div>
-                  </div>
-                  
-                  <Progress 
-                    value={percentage} 
-                    className="h-2"
-                    tone={bar}
-                  />
-                  <p className="text-xs text-gray-500 mt-1 text-right">
-                    {percentage.toFixed(0)}% ใช้ไปแล้ว
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        <Card padding={0}>
+          <LeaveQuotaRings quota={quota} />
+        </Card>
       )}
 
       {/* Main Content - Form ขึ้นก่อน */}

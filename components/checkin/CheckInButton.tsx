@@ -2,6 +2,7 @@
 
 'use client'
 
+import OnTimeStreak from './OnTimeStreak'
 import { Skeleton } from '@/components/shared'
 
 import { useState, useEffect } from 'react'
@@ -25,7 +26,7 @@ import { Shift } from '@/types/location'
 import { uploadImage } from '@/lib/supabase/storage'
 import { usesLocationShifts } from '@/lib/services/fixedScheduleRules'
 import StorageImage from '@/components/shared/StorageImage'
-import { Textarea, Alert, Card, Button, Pill } from '@/components/aoo'
+import { Textarea, Alert, Card, Button, Pill, SwipeConfirm } from '@/components/aoo'
 // Dynamic import CheckInMap
 const CheckInMap = dynamic(
   () => import('./CheckInMap'),
@@ -269,11 +270,13 @@ export default function CheckInButton() {
 
         {/* ปุ่มหลัก — มือถือติดล่างจอ */}
         <div className="aoo-sticky-action">
+          {/* มือถือ: ปัดเพื่อเช็คเอาท์ กันกดพลาด · จอใหญ่: ปุ่มปกติ */}
+          <SwipeConfirm label="ปัดเพื่อเช็คเอาท์" onConfirm={handleCheckOut} loading={isCheckingOut} className="aoo-phone-only" />
           <Button
             onClick={handleCheckOut}
             loading={isCheckingOut}
             size="lg"
-            className="w-full"
+            className="aoo-wide-only w-full"
           >
             {isCheckingOut ? 'กำลังเช็คเอาท์…' : 'เช็คเอาท์'}
           </Button>
@@ -309,6 +312,7 @@ export default function CheckInButton() {
             {format(currentTime, 'HH:mm')}
             <span className="aoo-clock__sec">{format(currentTime, 'ss')}</span>
           </p>
+          <OnTimeStreak userId={userData?.id} />
         </Card>
 
         {/* Map */}

@@ -1,5 +1,6 @@
 // hooks/useCheckIn.ts
 
+import { successCheck } from '@/lib/ui/celebrate'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
@@ -298,6 +299,7 @@ export function useCheckIn(): UseCheckInReturn {
       }
       
       showToast('เช็คอินสำเร็จ', 'success')
+      successCheck()
       await fetchCurrentStatus()
       // มีงานครบ/เลยกำหนด → พาไปหน้าแรกให้เห็นกล่อง "งานของฉัน" ทันที (เจ้าของ 20 พ.ย. 69 "เช็คอินแล้ว เตือนเลย")
       if (userData.id)
@@ -407,7 +409,7 @@ export function useCheckIn(): UseCheckInReturn {
         console.error('Discord notification failed:', err)
       }
 
-      if (!hours.farKm && !hours.forgot) showToast('เช็คเอาท์สำเร็จ', 'success')
+      if (!hours.farKm && !hours.forgot) { showToast('เช็คเอาท์สำเร็จ', 'success'); successCheck() }
       setCurrentCheckIn(null)
     } catch (err) {
       console.error('Check-out error:', err)

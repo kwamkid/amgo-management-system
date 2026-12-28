@@ -5,14 +5,11 @@
 import React from 'react';
 import { 
   Calendar, 
-  Activity,
-  Heart,
-  Briefcase,
   TrendingUp
 } from 'lucide-react';
 import { LeaveQuotaYear } from '@/types/leave';
-import { Progress, Alert, Pill, Card, CardContent, CardHeader, CardTitle, type PillTone, type ProgressTone } from '@/components/aoo'
-import InfoPanel from '@/components/shared/InfoPanel'
+import { Alert, Pill, Card, CardContent, CardHeader, CardTitle } from '@/components/aoo'
+import LeaveQuotaRings from './LeaveQuotaRings'
 interface LeaveBalanceProps {
   quota: LeaveQuotaYear | null;
   loading?: boolean;
@@ -52,11 +49,6 @@ export default function LeaveBalance({ quota, loading }: LeaveBalanceProps) {
 }
 
   // สีตามประเภทลา (ตรงกับ StatusBadge kind="leaveType")
-  const leaveTypes: { type: string; label: string; icon: typeof Heart; tone: PillTone; bar: ProgressTone; data: typeof quota.sick }[] = [
-    { type: 'sick', label: 'ลาป่วย', icon: Heart, tone: 'pink', bar: 'danger', data: quota.sick },
-    { type: 'personal', label: 'ลากิจ', icon: Briefcase, tone: 'sky', bar: 'info', data: quota.personal },
-    { type: 'vacation', label: 'ลาพักร้อน', icon: Activity, tone: 'success', bar: 'success', data: quota.vacation },
-  ];
 
   return (
     <Card padding={0}>
@@ -71,44 +63,10 @@ export default function LeaveBalance({ quota, loading }: LeaveBalanceProps) {
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        {leaveTypes.map(({ type, label, icon: Icon, tone, bar, data }) => {
-          const percentage = data.total > 0 ? (data.used / data.total) * 100 : 0;
-          
-          return (
-            <InfoPanel key={type} tone={tone} className="p-4">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <span className="aoo-title-icon" data-tone={tone}>
-                    <Icon size={19} strokeWidth={2} />
-                  </span>
-                  <div>
-                    <h4 className="font-medium text-gray-900">{label}</h4>
-                    <p className="text-sm text-gray-600 mt-0.5">
-                      ใช้ไป {data.used} จาก {data.total} วัน
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-2xl font-bold text-gray-900">{data.remaining}</p>
-                  <p className="text-xs text-gray-500">คงเหลือ</p>
-                </div>
-              </div>
-              
-              <div className="space-y-1">
-                <Progress 
-                  value={percentage} 
-                  className="h-2"
-                  tone={bar}
-                />
-                <div className="flex justify-between text-xs text-gray-500">
-                  <span>{percentage.toFixed(0)}% ใช้ไปแล้ว</span>
-                  <span>{data.remaining} วันคงเหลือ</span>
-                </div>
-              </div>
-            </InfoPanel>
-          );
-        })}
-        
+        <div>
+          <LeaveQuotaRings quota={quota} />
+        </div>
+
         {/* Summary */}
         <div className="pt-4 border-t border-gray-200">
           <div className="flex items-center justify-between">

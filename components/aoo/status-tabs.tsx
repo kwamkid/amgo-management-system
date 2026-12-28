@@ -1,5 +1,6 @@
 "use client";
 
+import { CountUp } from './count-up'
 import type { PillTone } from "./pill";
 
 /**
@@ -66,7 +67,7 @@ export function StatusTabs({
             t.count !== undefined && <span className="aoo-status-tab__badge">{t.count}</span>
           ) : (
             <>
-              {t.count !== undefined && <span className="aoo-status-tab__count">{t.count}</span>}
+              {t.count !== undefined && <span className="aoo-status-tab__count"><CountUp value={t.count} /></span>}
               {t.hint && <span className="aoo-status-tab__hint">{t.hint}</span>}
             </>
           )}

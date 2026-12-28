@@ -1,4 +1,4 @@
-// การ์ดเนื้อหามาตรฐาน — กรอบเดียวกับ FilterCard (border-gray-100 + shadow-sm + p-5)
+// การ์ดเนื้อหามาตรฐาน — look in `.aoo-section` (globals.css): same frame as .aoo-card, padding --card-pad, no shadow (brand book v2)
 //
 // กติกา: หน้าไหนต้องการกล่องหุ้มเนื้อหา ใช้ตัวนี้เสมอ ห้ามเขียน div rounded-xl
 // มือเปล่า — เจ้าของทัก 13 ส.ค. 69 ว่า container แต่ละหน้าไม่เหมือนกัน
@@ -32,8 +32,8 @@ export default function SectionCard({
   const frame = flush
     ? ''
     : flushMobile
-    ? 'md:rounded-xl md:border md:border-gray-100 md:bg-white md:p-5 md:shadow-sm'
-    : 'rounded-xl border border-gray-100 bg-white p-5 shadow-sm'
+    ? 'aoo-section aoo-section--flush-mobile'
+    : 'aoo-section'
   return (
     <section className={`${frame} ${className}`}>
       {/* เป็น div ไม่ใช่ p — หลายหน้าส่งแถวหัวข้อที่มีปุ่ม/ป้ายเข้ามา ถ้าเป็น p

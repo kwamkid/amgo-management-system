@@ -8,6 +8,7 @@
 // 3 พ.ย. 69: แท็บรอโอนรวมใบจ่าย supplier · เลือกหลายใบ → ส่งออกไฟล์โอน SCB (ตีตราส่งออกแล้ว
 // กันโอนซ้ำ) → บันทึกจ่ายทั้งชุดพร้อมสลิปใบเดียว · ปุ่มสรุปสิ้นเดือนตามฟอร์มบัญชี
 
+import { confetti } from '@/lib/ui/celebrate'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { th } from 'date-fns/locale'
@@ -174,8 +175,10 @@ export default function ExpenseManagePage() {
       showToast(done, 'success')
       setDialog(null)
       load()
+      return true
     } catch (e) {
       showToast((e as Error).message, 'error')
+      return false
     } finally {
       setBusy(null)
     }
@@ -340,6 +343,7 @@ export default function ExpenseManagePage() {
       setBusy('bulk')
       for (const c of list) await financeDecide(c, true, { payout: 'transfer' })
       showToast(`อนุมัติแล้ว ${list.length} ใบ — ไปที่ "รอส่งไฟล์ธนาคาร" เพื่อ export`, 'success')
+      confetti()
     } catch (e) {
       showToast((e as Error).message, 'error')
     } finally {
@@ -593,10 +597,10 @@ export default function ExpenseManagePage() {
         ) : visible.length === 0 ? (
           <EmptyState icon={<Receipt size={28} />} title="ไม่มีใบในช่องนี้" />
         ) : (
-          // -mx-5/px-5 = แถวยืดชนขอบการ์ด (SectionCard p-5) ให้แถบ hover เต็มแถว (เจ้าของ 27 พ.ย.)
-          <div className="-mx-5 divide-y divide-gray-100">
+          // rows run to the card edge (-/+ --card-pad of SectionCard) ให้แถบ hover เต็มแถว (เจ้าของ 27 พ.ย.)
+          <div className="-mx-[var(--card-pad)] divide-y divide-gray-100">
             {/* หัวคอลัมน์ (จอกว้าง) — มือถือย่อบริษัท/วันที่ไว้ใต้ชื่อ */}
-            <div className="hidden grid-cols-[28px_52px_minmax(0,1fr)_minmax(0,200px)_120px_88px_100px_130px_150px] items-center gap-3 px-5 pb-2 text-sm font-medium text-gray-500 sm:grid">
+            <div className="hidden grid-cols-[28px_52px_minmax(0,1fr)_minmax(0,200px)_120px_88px_100px_130px_150px] items-center gap-3 px-[var(--card-pad)] pb-2 text-sm font-medium text-gray-500 sm:grid">
               <span />
               <span />
               <span>รายการ</span>
@@ -620,7 +624,7 @@ export default function ExpenseManagePage() {
                   tabIndex={0}
                   onClick={() => setViewing(c)}
                   onKeyDown={(e) => e.key === 'Enter' && setViewing(c)}
-                  className="grid cursor-pointer grid-cols-[28px_52px_minmax(0,1fr)_auto] items-center gap-3 px-5 py-3 hover:bg-gray-50 sm:grid-cols-[28px_52px_minmax(0,1fr)_minmax(0,200px)_120px_88px_100px_130px_150px]"
+                  className="grid cursor-pointer grid-cols-[28px_52px_minmax(0,1fr)_auto] items-center gap-3 px-[var(--card-pad)] py-3 hover:bg-gray-50 sm:grid-cols-[28px_52px_minmax(0,1fr)_minmax(0,200px)_120px_88px_100px_130px_150px]"
                 >
                   <span onClick={(e) => e.stopPropagation()}>
                     {selectable && (
@@ -828,7 +832,7 @@ export default function ExpenseManagePage() {
         onClose={() => setViewing(null)}
         onApprove={() => {
           const c = viewing!
-          run(c.id, () => financeDecide(c, true, { payout: 'transfer' }), 'อนุมัติแล้ว ย้ายไปรอส่งไฟล์ธนาคาร').then(() => setViewing(null))
+          run(c.id, () => financeDecide(c, true, { payout: 'transfer' }), 'อนุมัติแล้ว ย้ายไปรอส่งไฟล์ธนาคาร').then((ok) => { if (ok) confetti(); setViewing(null) })
         }}
         onReject={() => {
           setText('')

@@ -4,8 +4,6 @@
 
 import CheckInButton from '@/components/checkin/CheckInButton'
 import { Clock } from 'lucide-react'
-import { format } from 'date-fns'
-import { th } from 'date-fns/locale'
 import Link from 'next/link'
 import { PageHeader } from '@/components/shared'
 import { Button as AooButton } from '@/components/aoo'
@@ -16,18 +14,14 @@ import { Button as AooButton } from '@/components/aoo'
 export default function CheckInPage() {
   // ไม่เรียก useCheckIn() ที่นี่ — CheckInButton ข้างล่างเรียกเองอยู่แล้ว
   // เดิมเรียกซ้อน 2 ชุด = ดึงสาขา/กะ + เปิด GPS 2 รอบทุกครั้งที่เข้าหน้า (30 ก.ย. 69)
-  const today = format(new Date(), 'EEEE d MMMM yyyy', { locale: th })
 
   return (
-    <div className="space-y-3 sm:space-y-6">
+    <div className="aoo-stack">
       <div className="flex items-center justify-between gap-3 sm:hidden">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50">
-            <Clock size={18} className="text-red-600" strokeWidth={1.75} />
-          </div>
+          <span className="aoo-title-icon" data-tone="accent"><Clock size={20} strokeWidth={1.75} /></span>
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold leading-tight text-gray-900">เช็คอิน/เอาท์</h1>
-            <p className="truncate text-sm leading-tight text-gray-500">{today}</p>
           </div>
         </div>
         <Link href="/checkin/history" className="shrink-0">
@@ -40,7 +34,6 @@ export default function CheckInPage() {
       <div className="hidden sm:block">
         <PageHeader
           title="เช็คอิน/เอาท์"
-          description={today}
           icon={Clock}
           actions={
             <Link href="/checkin/history">

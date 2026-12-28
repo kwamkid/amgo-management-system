@@ -44,13 +44,13 @@ export default function PageHeader({
 
   return (
     // มือถือ: แถวเดียว ไม่มีคำอธิบาย/กล่องไอคอน ปุ่มเหลือแค่ไอคอน — เดิมหัวหน้ากินจอแรกไปครึ่งจอ (เจ้าของทัก 28 ต.ค. 69)
-    <div className="aoo-page-header mb-4 flex items-center justify-between gap-3 sm:mb-6">
+    <div className="aoo-page-header flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
         {showBack && (backHref && !onBack ? <Link href={backHref}>{back}</Link> : back)}
 
         {Icon && (
-          <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 sm:flex">
-            <Icon size={20} className="text-red-600" strokeWidth={1.75} />
+          <div className="aoo-title-icon hidden sm:inline-flex" data-tone="accent">
+            <Icon size={22} strokeWidth={1.75} />
           </div>
         )}
 

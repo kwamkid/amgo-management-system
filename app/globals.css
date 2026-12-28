@@ -355,15 +355,36 @@
 
   /* Page + card gutters (brand book v2, owner 29 Dec 2569): phone = floating cards 10px from the screen edge,
      text 12px inside the card · tablet/desktop widen here only */
-  --page-x:   10px;
-  --page-top: 12px;
-  --card-pad: 12px;
+  --page-x:      10px; /* screen edge → card */
+  --page-top:    12px; /* top bar → first thing */
+  --page-bottom: 32px; /* last card → end of page */
+  --stack-gap:   10px; /* card → card, header → content (same as the edge, so the page reads as one grid) */
+  --card-pad:    12px; /* card edge → text */
 }
-@media (min-width: 640px)  { :root { --page-x: 16px; --page-top: 20px; --card-pad: 20px; } }
+@media (min-width: 640px)  { :root { --page-x: 16px; --page-top: 20px; --page-bottom: 40px; --stack-gap: 16px; --card-pad: 20px; } }
 @media (min-width: 1024px) { :root { --page-x: 28px; } }
 
 /* Main content area (app/(admin)/layout.tsx) */
-.aoo-main { width: 100%; min-width: 0; flex: 1 1 0%; padding: var(--page-top) var(--page-x) 40px; }
+.aoo-main { width: 100%; min-width: 0; flex: 1 1 0%; padding: var(--page-top) var(--page-x) calc(var(--page-bottom) + env(safe-area-inset-bottom, 0px)); }
+/* One vertical rhythm on every page: the page's top-level stack (whatever space-y-* / gap-* it was written
+   with) spaces its blocks by --stack-gap. Only the outermost one or two wrappers — inner layouts keep their own. */
+.aoo-main > [class*="space-y-"] > :not(:last-child),
+.aoo-main > div:only-child > [class*="space-y-"] > :not(:last-child) { margin-block-start: 0 !important; margin-block-end: var(--stack-gap) !important; }
+.aoo-main > .flex-col[class*="gap-"],
+.aoo-main > div:only-child > .flex-col[class*="gap-"] { gap: var(--stack-gap) !important; }
+.aoo-page-header { margin-bottom: var(--stack-gap); }
+/* Stacks inside a page / card — use instead of space-y-* so the rhythm follows the tokens */
+.aoo-stack    { display: flex; flex-direction: column; gap: var(--stack-gap); }
+.aoo-stack-sm { display: flex; flex-direction: column; gap: var(--s-3); }
+.aoo-hint-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-caption); color: var(--fg-3); }
+
+/* Clock card (check-in) — date on top, big time, small seconds */
+.aoo-clock__date { font-size: var(--fs-caption); color: var(--fg-3); }
+.aoo-clock__time { font-size: var(--fs-h1); font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--fg-1); }
+.aoo-clock__sec  { margin-left: 4px; font-size: var(--fs-h4); font-weight: 500; color: var(--fg-4); }
+/* Map in its own card, no inner padding (check-in) */
+.aoo-map-card { overflow: hidden; height: 13rem; }
+@media (min-width: 640px) { .aoo-map-card { height: 360px; } }
 
 /* ---- Dark mode ---- */
 :root[data-theme="dark"],
@@ -2811,9 +2832,9 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 /* Masonry of cards (dashboard action boxes): one column on phones, two from lg,
  * filled column by column so a tall box and several short ones still balance.
  * A CSS grid left one 1,300px column beside one short card (owner, 20 Nov 2026). */
-.aoo-masonry { column-gap: 16px; margin-bottom: -16px; }
+.aoo-masonry { column-gap: var(--stack-gap); margin-bottom: calc(var(--stack-gap) * -1); }
 .aoo-masonry:empty { display: none; }
-.aoo-masonry > * { break-inside: avoid; margin-bottom: 16px; }
+.aoo-masonry > * { break-inside: avoid; margin-bottom: var(--stack-gap); }
 @media (min-width: 1024px) { .aoo-masonry { columns: 2; } }
 /* dashboard inbox counters, 2×2: on phones drop the icon so labels like "ลืมเช็คเอาท์" fit */
 @media (max-width: 639px) { .aoo-inbox-tiles .aoo-stat__icon { display: none; } .aoo-inbox-tiles .aoo-stat { padding: 10px 12px; } }
@@ -2949,8 +2970,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 }
 
 /* การ์ดสูงไม่เท่ากันเรียงต่อไม่เว้นช่อง (masonry) · จอแคบคอลัมน์เดียว */
-.aoo-masonry { column-gap: 16px; }
-.aoo-masonry > * { break-inside: avoid; margin-bottom: 16px; }
 @media (min-width: 1024px) { .aoo-masonry { column-count: 2; } }
 
 /* Brand book / marketing plan (owner 5 Dec · in-app without iframe 15 Dec 2026): BrandDocView renders the

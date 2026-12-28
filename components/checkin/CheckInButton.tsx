@@ -13,7 +13,6 @@ import { useAuth } from '@/hooks/useAuth'
 import {
   MapPin,
   AlertCircle,
-  CheckCircle,
   Home,
   Camera
 } from 'lucide-react'
@@ -27,7 +26,7 @@ import { Shift } from '@/types/location'
 import { uploadImage } from '@/lib/supabase/storage'
 import { usesLocationShifts } from '@/lib/services/fixedScheduleRules'
 import StorageImage from '@/components/shared/StorageImage'
-import { Textarea, Alert, Card, CardContent, Button } from '@/components/aoo'
+import { Textarea, Alert, Card, CardContent, Button, Pill } from '@/components/aoo'
 // Dynamic import CheckInMap
 const CheckInMap = dynamic(
   () => import('./CheckInMap'),
@@ -175,20 +174,6 @@ export default function CheckInButton() {
 
   const workingTime = getWorkingTime()
 
-  const renderMap = () => {
-    if (!currentPosition) return null
-    return (
-      <div className="mb-3 rounded-lg overflow-hidden h-52 sm:h-[400px]">
-        <CheckInMap
-          userLat={currentPosition.coords.latitude}
-          userLng={currentPosition.coords.longitude}
-          locationCheckResult={locationCheckResult}
-          zoom={16}
-        />
-      </div>
-    )
-  }
-
   // ─── Already checked in → show checkout UI ───────────────────────────────
   if (currentCheckIn) {
     const checkinTime = currentCheckIn.checkinTime instanceof Date
@@ -316,110 +301,119 @@ export default function CheckInButton() {
   // คนอื่นที่ออกนอกรัศมีได้ เห็นแค่ปุ่มนอกสถานที่ — กันติ๊ก WFH มั่ว
   const showWFHOption = isOffsite && userData?.allowWorkFromHome
 
+  const inRange = locationCheckResult?.locationsInRange ?? []
+  const placeName = inRange[0]?.name
+
+  // Brand book v2 (owner 29 Dec 2569): separate cards — date + time on top · map · place + button
   return (
     <>
-      <Card padding={0}>
-        <CardContent className="p-4 sm:p-6">
-          {/* Clock */}
-          <div className="text-center mb-3 sm:mb-6">
-            <p className="text-3xl font-bold text-gray-900 sm:text-4xl">
-              {format(currentTime, 'HH:mm:ss')}
-            </p>
-            <p className="text-gray-600 mt-1">
-              {format(currentTime, 'EEEE d MMMM', { locale: th })}
-            </p>
-          </div>
+      <div className="aoo-stack">
+        {/* วันที่ + เวลา อยู่บนสุด */}
+        <Card>
+          <p className="aoo-clock__date">{format(currentTime, 'EEEEที่ d MMMM', { locale: th })} {currentTime.getFullYear() + 543}</p>
+          <p className="aoo-clock__time">
+            {format(currentTime, 'HH:mm')}
+            <span className="aoo-clock__sec">{format(currentTime, 'ss')}</span>
+          </p>
+        </Card>
 
-          {/* Map */}
-          {renderMap()}
+        {/* Map */}
+        {currentPosition && (
+          <Card padding={0} className="aoo-map-card">
+            <CheckInMap
+              userLat={currentPosition.coords.latitude}
+              userLng={currentPosition.coords.longitude}
+              locationCheckResult={locationCheckResult}
+              zoom={16}
+            />
+          </Card>
+        )}
 
-          {/* Status Messages */}
-          {!currentPosition && !error && (
-            <Alert tone="info" className="mb-4">
-              <div>
-                กำลังขอตำแหน่ง กรุณาอนุญาตการเข้าถึงตำแหน่ง
+        <Card>
+          <div className="aoo-stack-sm">
+            {!currentPosition && !error && (
+              <Alert tone="info">กำลังขอตำแหน่ง กรุณาอนุญาตการเข้าถึงตำแหน่ง</Alert>
+            )}
+
+            {error && <Alert tone="error">{error}</Alert>}
+
+            {locationCheckResult && !locationCheckResult.canCheckIn && (
+              <Alert tone="error">
+                <div>
+                  {locationCheckResult.reason}
+                  {locationCheckResult.nearestLocation && (
+                    <span className="block">
+                      ใกล้ {locationCheckResult.nearestLocation.name} ({locationCheckResult.nearestLocation.distance} เมตร)
+                    </span>
+                  )}
+                </div>
+              </Alert>
+            )}
+
+            {/* สถานที่ + สถานะ */}
+            {locationCheckResult?.canCheckIn && (
+              <div className="aoo-row !py-0">
+                <span className="aoo-title-icon" data-tone={placeName ? 'success' : 'grape'}>
+                  <MapPin size={20} />
+                </span>
+                <div className="aoo-row__body">
+                  <div className="aoo-row__title">{placeName ?? 'นอกสถานที่'}</div>
+                  <div className="aoo-row__meta">
+                    {placeName ? `ห่าง ${inRange[0].distance} ม. · อยู่ในรัศมี` : 'อนุญาตให้เช็คอินนอกสถานที่'}
+                  </div>
+                </div>
+                <Pill className="aoo-pill--status" tone="success">ผ่าน</Pill>
               </div>
-            </Alert>
-          )}
+            )}
 
-          {error && (
-            <Alert tone="error" className="mb-4">
-              <div>{error}</div>
-            </Alert>
-          )}
+            {locationCheckResult?.canCheckIn && (
+              <p className="aoo-hint-line">
+                <Camera size={14} />
+                ระบบจะขอถ่ายรูปยืนยันตัวตนก่อนเช็คอิน
+              </p>
+            )}
 
-          {locationCheckResult && !locationCheckResult.canCheckIn && (
-            <Alert tone="error" className="mb-4">
-              <div>
-                {locationCheckResult.reason}
-                {locationCheckResult.nearestLocation && (
-                  <span className="block text-sm mt-1">
-                    ใกล้ {locationCheckResult.nearestLocation.name} ({locationCheckResult.nearestLocation.distance} เมตร)
-                  </span>
-                )}
+            {/* Check-in Button(s) */}
+            {showWFHOption ? (
+              <div className="aoo-stack-sm">
+                <Button onClick={() => handleCheckInClick(false)}
+                  disabled={isCheckingIn || isUploadingPhoto}
+                  loading={isCheckingIn}
+                  className="aoo-pulse w-full"
+                  size="lg">
+                  {isCheckingIn ? 'กำลังเช็คอิน...' : 'เช็คอินนอกสถานที่'}
+                </Button>
+                <Button onClick={() => handleCheckInClick(true)}
+                  disabled={isCheckingIn || isUploadingPhoto}
+                  loading={isCheckingIn}
+                  variant="secondary"
+                  className="w-full"
+                  size="lg">
+                  {isCheckingIn ? 'กำลังเช็คอิน...' : (
+                    <span className="flex items-center justify-center gap-2">
+                      <Home size={16} />Work From Home (WFH)
+                    </span>
+                  )}
+                </Button>
               </div>
-            </Alert>
-          )}
-
-          {locationCheckResult?.canCheckIn && (
-            <div className="flex items-center justify-center gap-2 mb-2 text-[var(--leaf-700)]">
-              <CheckCircle className="w-5 h-5" />
-              <span className="font-medium">
-                {locationCheckResult.locationsInRange.length > 0
-                  ? 'พื้นที่ที่อนุญาต'
-                  : 'อนุญาตให้เช็คอินนอกสถานที่'}
-              </span>
-            </div>
-          )}
-
-          {/* Camera info notice */}
-          {locationCheckResult?.canCheckIn && (
-            <p className="text-xs text-gray-500 text-center mb-2 flex items-center justify-center gap-1">
-              <Camera className="w-3 h-3" />
-              ระบบจะขอถ่ายรูปยืนยันตัวตนก่อนเช็คอิน
-            </p>
-          )}
-
-          {/* Check-in Button(s) */}
-          {showWFHOption ? (
-            <div className="space-y-2">
+            ) : (
               <Button onClick={() => handleCheckInClick(false)}
- disabled={isCheckingIn || isUploadingPhoto}
- loading={isCheckingIn}
- className="w-full h-12 font-medium"
- size="lg">
-                {isCheckingIn ? 'กำลังเช็คอิน...' : 'เช็คอินนอกสถานที่'}
-              </Button>
-              <Button onClick={() => handleCheckInClick(true)}
- disabled={isCheckingIn || isUploadingPhoto}
- loading={isCheckingIn}
- variant="secondary"
- className="w-full h-12 font-medium"
- size="lg">
-                {isCheckingIn ? 'กำลังเช็คอิน...' : (
-                  <span className="flex items-center justify-center gap-2">
-                    <Home className="w-4 h-4" />Work From Home (WFH)
-                  </span>
+                disabled={isCheckingIn || isUploadingPhoto || !locationCheckResult?.canCheckIn}
+                loading={isCheckingIn || isUploadingPhoto}
+                className={locationCheckResult?.canCheckIn && !isCheckingIn ? 'aoo-pulse w-full' : 'w-full'}
+                size="lg">
+                {isCheckingIn || isUploadingPhoto ? (
+                  isUploadingPhoto ? 'กำลังบันทึกรูป...' : 'กำลังเช็คอิน...'
+                ) : !currentPosition ? (
+                  'กำลังขอตำแหน่ง...'
+                ) : (
+                  'เช็คอินเข้างาน'
                 )}
               </Button>
-            </div>
-          ) : (
-            <Button onClick={() => handleCheckInClick(false)}
- disabled={isCheckingIn || isUploadingPhoto || !locationCheckResult?.canCheckIn}
- loading={isCheckingIn || isUploadingPhoto}
- className="w-full h-12 font-medium"
- size="lg">
-              {isCheckingIn || isUploadingPhoto ? (
-                isUploadingPhoto ? 'กำลังบันทึกรูป...' : 'กำลังเช็คอิน...'
-              ) : !currentPosition ? (
-                'กำลังขอตำแหน่ง...'
-              ) : (
-                'เช็คอิน'
-              )}
-            </Button>
-          )}
-        </CardContent>
-      </Card>
+            )}
+          </div>
+        </Card>
+      </div>
 
       {/* Shift Selector */}
       {showShiftSelector && (

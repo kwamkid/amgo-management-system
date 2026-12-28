@@ -40,4 +40,7 @@ paths:
   - `<StatusBadge>` = coloured dot + text (`.aoo-pill--status`); plain `<Pill>` tags keep the soft chip.
   - Sidebar wordmark = logo + "amgo" lowercase bold (`.aoo-sidebar__name`), never "AMGO HR".
   - Motion: `--ease-spring`, `--dur-pop` (420ms max) · buttons scale(.96) on press · `.aoo-pulse` (check-in CTA ring) · `.aoo-pop` · `.aoo-rise` · `.aoo-shake` · global prefers-reduced-motion stop. Not built yet: count-up numbers, sliding tab underline, confetti on approve, on-time streak, swipe-to-confirm (ideas in the brand book §07).
-  - Still per page: check-in screen date/time card on top (brand book §08), quick-action tiles still tinted (`.aoo-quick-card`).
+  - Page rhythm (owner 29 Dec: "เว้นบน ล่าง ซ้าย ขวา ให้ครบทุกหน้า"): `--page-top` 12/20 · `--page-bottom` 32/40 (+ safe area) · `--stack-gap` 10/16 between cards and after `PageHeader` (no own mb now). `.aoo-main` forces the page's outermost `space-y-*` / `flex-col gap-*` (and one wrapper below) to `--stack-gap`; new pages use `.aoo-stack` (cards) / `.aoo-stack-sm` (inside a card). Masonry gaps use it too.
+  - Check-in (not yet checked in) = 3 cards: date (พ.ศ.) + big time `.aoo-clock__*` · map `.aoo-map-card` · place row + status dot + button with `.aoo-pulse`. PageHeader icon is bare (`.aoo-title-icon`).
+  - Dev-server trap hit twice: new globals.css rules were not served until one more small edit of the file — check computed styles before judging a screenshot.
+  - Still to do: quick-action tiles still tinted (`.aoo-quick-card`); checked-in state of /checkin not restyled.

@@ -3,7 +3,7 @@
 > By module: what it does · what it uses · limits · package · since. Customer wording, English. Not drafted yet.
 
 <!-- toc -->
-**Contents** (19)
+**Contents** (20)
 - Correct past check-in times (แก้เวลาเข้า-ออก) — since 2026-12-26
 - Website fleet: aoosite sites — since 2026-12-09
 - OCPB labels: price line, brand filter, extra staff — 2026-12-03
@@ -23,6 +23,7 @@
 - Brand book + marketing plan pages per brand — since 2026-12-05
 - Bot memory per person (ความจำของบอท) — since 2026-12-04
 - Department store stock & sales (/retail) — since 2026-12-25
+- New look + app-style phone menu (brand book v2) — since 2026-12-29
 <!-- /toc -->
 
 ---
@@ -134,3 +135,9 @@ HR/admin fix the in/out time of any past day from the attendance report (daily t
 - **Package:** internal, not sold. Access: admin, manager, brand managers (own brands); GP for admin + own-brand managers.
 - **Since 2026-12-27:** left-menu set "ห้างสรรพสินค้า" (แจ้งเตือน · ยอดขาย · สต็อก · เติมของ · GP · บาร์โค้ด), chain + brand as logo dropdowns, every screen has its own link, breadcrumb + Back · stock alerts in 6 tabs (out but still selling, running low, refill, out and unsold N days, dead stock, negative stock) with "ส่งของแล้ว" ticks (hidden until the store's stock moves, max 7 days) · picking list per store, for several stores at once, one brand or all brands · barcode tab per chain (The Mall group barcodes, Central product barcodes) · morning push 08:00 to admins and brand managers (out + running low, own brands).
 
+
+## New look + app-style phone menu (brand book v2) — since 2026-12-29
+- Whole app restyled: flat white cards, IBM Plex Sans Thai 16px, tight 10px phone margins, coloured dot statuses, "amgo" wordmark.
+- Phones/tablets: bottom bar (Home · Check-in · + · Work · Menu); "+" = quick actions (leave, expense, day swap, new task, delivery check-in) and approvals with pending counts; Menu = every page as icons. Desktop keeps the side menu.
+- Check-in: date/time card, map at street zoom, on-time streak, swipe to check out; save buttons stick to the bottom on phone forms.
+- Small motion: count-up numbers, sliding tab bar, leave-left rings, success tick, confetti on approvals.

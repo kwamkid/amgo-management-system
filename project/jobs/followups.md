@@ -31,3 +31,4 @@
 - [ ] 2026-12-27 · retail-feed · J'adore Central World (10114, stock -68) booked the refill and Phuket-CDS (10121, -36) got the transfer from KIS-Phuket (48 pcs)? Check retail_stock_latest after the 07:30 run → if still negative, tell owner; Phuket-CDS will only have ~12 pcs (~5/day) → suggest refill
 - [ ] 2026-12-27 · retail-feed · first morning stock-alert push ran? cron_runs job=retail-alerts + queue_jobs kind=retail.alerts result (users/sent per chain) after 08:00 → if missing check /settings/system and Vercel logs; if sent=0 with users>0 the owner's devices have no push subscription
 - [ ] 2026-12-29 · hape-c5 · Alina answered H21 (J'adore container before 20 Jan)? → if not, owner chases; then switch B2S plan to 20 stores or postpone
+- [ ] 2027-01-05 · ui-brand-book-v2 · how many people tap "กล้องไม่ขึ้น? เปิด Chrome": run supabase/queries/camera_help_clicks.sql → report counts per person/source to owner

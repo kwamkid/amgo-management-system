@@ -173,7 +173,6 @@
   --brand-plum-800:  #45105F;
   --brand-plum-900:  #2E0A40;
 
-
   /* Accents */
   --sun-50:  #FFFADD;
   --sun-100: #FFF6C2;
@@ -266,7 +265,6 @@
   /* Type */
   --font-sans: "IBM Plex Sans Thai", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
 
   /* ── ขนาดตัวอักษร: ตั้งที่นี่ที่เดียว (เจ้าของ 5 พ.ย. 69) ──
      caption 14 ป้าย/คำอธิบาย/หัวตาราง · body 16 ตัวปกติ ปุ่ม ช่องกรอก เนื้อหา
@@ -402,7 +400,7 @@
   .aoo-sticky-action--row > * { flex: 1 1 0; }
   .aoo-main:has(.aoo-sticky-action) { padding-bottom: calc(var(--page-bottom) + 72px + env(safe-area-inset-bottom, 0px)); }
 }
-/* Phone app nav (brand book v2 §10, owner 29 Dec 2569) — below 1024px the sidebar drawer is replaced by a
+/* Phone app nav (brand book v2 §10, owner 29 Dec 2569 · approved) — below 1024px the sidebar drawer is replaced by a
    bottom bar: Home · Check-in · + · Work · Menu. "+" opens .aoo-action-sheet; Menu = /menu (.aoo-menu-grid).
    Full-page forms (a fixed .aoo-sticky-action) hide the bar so two bars never stack; a tab page that has its own
    action (check-in) marks it --tab and the action sits on top of the bar instead. */
@@ -667,11 +665,6 @@ html, body {
   from { opacity: 0; transform: translateX(-24px); }
   to   { opacity: 1; transform: translateX(0); }
 }
-
-/* Utility: rotate any child svg/icon — used by buttons that turn into
-   loading spinners while a request is in flight (e.g. the ads "refresh"
-   IconButton). Reused via `<IconButton className="aoo-spin">`. */
-.aoo-spin > svg { animation: aooSpinnerRotate 0.9s linear infinite; }
 
 button { font-family: var(--font-sans); }
 input, textarea { font-family: var(--font-sans); }
@@ -1065,7 +1058,6 @@ button.aoo-stat:active { transform: scale(0.98); }
 .aoo-trend__bar { fill: var(--tone); opacity: 0.28; }
 .aoo-trend__bar[data-hover="true"] { opacity: 0.7; }
 .aoo-trend__line { fill: none; stroke: var(--tone); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
-.aoo-trend__raw { fill: none; stroke: var(--tone); stroke-width: 1.25; opacity: 0.4; vector-effect: non-scaling-stroke; }
 .aoo-trend__guide { stroke: var(--fg-3); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
 .aoo-trend__ymax { position: absolute; left: 0; top: -2px; font-size: var(--fs-caption); color: var(--fg-3); }
 .aoo-trend__axis { display: flex; justify-content: space-between; margin-top: 4px; font-size: var(--fs-caption); color: var(--fg-3); }
@@ -1136,7 +1128,6 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
 .aoo-queue__foot { margin-top: 8px; display: flex; justify-content: flex-end; }
 .aoo-queue__close { margin-left: auto; padding: 4px; border-radius: 6px; color: inherit; opacity: 0.7; }
 .aoo-queue__close:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
-.aoo-queue__link { font-size: var(--fs-caption); font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .aoo-queue-fab {
   position: fixed; right: 24px; bottom: 24px; z-index: 900;
   width: 48px; height: 48px; border-radius: 9999px; display: grid; place-items: center;
@@ -1203,9 +1194,6 @@ g[data-hover="true"] .aoo-trend__bar--cmp { opacity: 0.85; }
 /* จำนวนคำติดหน้าแรก (หน้ารายการ SEO) */
 .aoo-kw-top { color: var(--trend-up); font-weight: 700; }
 /* รายการคำถาม/คำค้นใน modal AI อ้างเรา — bullet ทีละบรรทัด · สีตามกลุ่ม (ยังไม่พูดถึงเรา = แดง) */
-.aoo-ai-list { list-style: disc; padding-left: 22px; display: grid; gap: 4px; font-size: var(--fs-body); line-height: 1.5; color: var(--fg-1); }
-.aoo-ai-list li::marker { color: var(--tone); }
-.aoo-ai-list[data-tone="danger"] li { color: var(--tone-ink); }
 .aoo-section-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); font-weight: 700; color: var(--fg-1); margin-bottom: 2px; }
 /* ป้ายแหล่งข้อมูลข้างหัวข้อ (เช่น Search Console) */
 .aoo-source-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--border-1); background: var(--bg-surface); font-size: var(--fs-caption); font-weight: 600; color: var(--fg-2); }
@@ -1405,107 +1393,10 @@ button.aoo-row:hover, a.aoo-row:hover { background: var(--warm-100); }
   transform: translateY(0);
 }
 
-/* ==========================================================================
- *  Menu items in dropdowns (.aoo-menu-item)
- *
- *  Replaces the per-item `onMouseEnter / onMouseLeave` pattern that was
- *  copy-pasted across top-nav menus. Add the class to any <button> inside
- *  a dropdown panel and you get hover tint + a left accent bar on the
- *  active item (mark with `aria-current="true"` or `[data-active]`).
- *
- *  The left bar is a `::before` so the menu item's padding doesn't shift
- *  between active/inactive states.
- * ========================================================================== */
-
-.aoo-menu-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  width: 100%;
-  text-align: left;
-  font-family: var(--font-sans);
-  font-size: var(--fs-body);
-  color: var(--fg-1);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-.aoo-menu-item:hover {
-  background: var(--warm-100);
-}
-.aoo-menu-item:active {
-  background: var(--warm-150);
-}
-:root[data-theme="dark"] .aoo-menu-item:hover {
-  background: var(--warm-800);
-}
-:root[data-theme="dark"] .aoo-menu-item:active {
-  background: var(--warm-700);
-}
-
 /* Active item — accent left bar + tinted bg + accent text. Activate by
    adding either aria-current="true" or data-active="" to the item. */
-.aoo-menu-item[aria-current="true"],
-.aoo-menu-item[data-active] {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.aoo-menu-item[aria-current="true"]::before,
-.aoo-menu-item[data-active]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 0 var(--r-xs) var(--r-xs) 0;
-  background: var(--accent);
-}
-
-.aoo-menu-item:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
 
 /* Danger variant for items like "Sign out" / "Delete account". */
-.aoo-menu-item.is-danger {
-  color: var(--ruby-700);
-}
-.aoo-menu-item.is-danger:hover {
-  background: var(--ruby-50);
-}
-.aoo-menu-item.is-danger:active {
-  background: var(--ruby-100);
-}
-
-/* ==========================================================================
- *  Dropdown open animation — fade + slide down from the trigger
- *
- *  Drop the `aoo-dropdown` class on the panel root and it animates in on
- *  mount. (We don't animate on unmount — the panel is removed immediately
- *  to avoid the "phantom click" problem where a fading-out menu still
- *  intercepts the next pointer event.)
- * ========================================================================== */
-
-.aoo-dropdown {
-  animation: aooDropdownIn var(--dur-base, 180ms) var(--ease-out, ease-out);
-  transform-origin: top center;
-}
-@keyframes aooDropdownIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
 
 /* ==========================================================================
  *  Buttons — `.aoo-btn` system
@@ -1714,81 +1605,7 @@ button.aoo-row:hover, a.aoo-row:hover { background: var(--warm-100); }
   background: var(--warm-200);
 }
 
-/* ==========================================================================
- *  Segmented tab strip — `.aoo-seg`
- *
- *  Sunken-bordered container for related tab/toggle buttons. Each button
- *  inside should use `.aoo-seg-btn` (sets the geometry the strip expects)
- *  and add `data-tab-fx` + `aria-selected` for hover/active visuals.
- *
- *  Used by: posts list status tabs, PostPreviewTabs, PostPreviewDeviceToggle,
- *  ComposerTab, media-library Active/Deleted tabs, ads-tabs.
- *
- *  Compose like:
- *    <div class="aoo-seg" role="tablist">
- *      <button class="aoo-seg-btn" data-tab-fx aria-selected={isActive}>...</button>
- *    </div>
- *
- *  Variants:
- *    .aoo-seg--ghost — transparent container (no bg / border), used by
- *                       toolbars where the strip sits in its own card.
- * ========================================================================== */
-
-.aoo-seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  background: var(--bg-sunken);
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-md);
-}
-.aoo-seg--ghost {
-  background: transparent;
-  border-color: transparent;
-  padding: 0;
-}
-
-.aoo-seg-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border: none;
-  border-radius: var(--r-sm);
-  background: transparent;
-  color: var(--fg-3);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: var(--fs-meta);
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-.aoo-seg-btn[aria-selected="true"] {
-  background: var(--bg-surface);
-  color: var(--fg-1);
-  box-shadow: var(--shadow-xs);
-}
 /* Icon-only variant — tighter padding so the chip stays roughly square. */
-.aoo-seg-btn--icon {
-  padding: 6px 9px;
-}
-
-/* Accent-tinted active state — used by toggles where the active option
-   needs to read as "selected" not just "active page". Pair with the
-   default `.aoo-seg`. */
-.aoo-seg-btn--accent[aria-selected="true"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  box-shadow: none;
-}
 
 /* ==========================================================================
  *  Typography & layout utilities
@@ -1822,48 +1639,9 @@ button.aoo-row:hover, a.aoo-row:hover { background: var(--warm-100); }
  * action is in flight (`data-loading="true"`). Disabled state hides
  * the overlay entirely so non-admin viewers don't see a refresh icon
  * they can't use. */
-.aoo-account-avatar-btn:hover:not(:disabled) .aoo-account-avatar-overlay,
-.aoo-account-avatar-btn:focus-visible:not(:disabled) .aoo-account-avatar-overlay,
-.aoo-account-avatar-overlay[data-loading="true"] {
-  opacity: 1 !important;
-}
 
 /* Display name in account cards turns accent-coloured on hover to
  * signal "this is a link to the external platform page." */
-.aoo-account-name-link {
-  text-decoration: none;
-  transition: color var(--dur-fast) var(--ease-out);
-}
-.aoo-account-name-link:hover {
-  color: var(--accent) !important;
-}
-
-/* Grid for "connected account" cards (social-accounts, ads-accounts).
- * Caps at 3 columns on wide screens so card width stays generous enough
- * to show full @handles + Page names without truncation. Below ~900px it
- * drops to 2 columns, and below ~600px to 1 column — matches the rest of
- * the settings layout. `minmax(0, 1fr)` (not `1fr`) is load-bearing: it
- * lets the cell shrink past its content's natural width, which is what
- * lets `text-overflow: ellipsis` actually fire inside each card.
- *
- * Selector specificity intentionally raised via `div.aoo-accounts-grid`
- * to win over any stray inline `display:grid` left from prior refactors
- * and to make sure Next.js HMR picks it up cleanly. */
-div.aoo-accounts-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 14px !important;
-}
-@media (max-width: 900px) {
-  div.aoo-accounts-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-}
-@media (max-width: 600px) {
-  div.aoo-accounts-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
 
 /* Small-caps section heading. Use on a <div> or <span> above a list/card. */
 .t-eyebrow {
@@ -1891,20 +1669,8 @@ div.aoo-accounts-grid {
 
 /* Sunken inset block: read-only info container. Used for token displays,
    captured error messages, sample payloads, etc. */
-.aoo-inset {
-  background: var(--bg-sunken);
-  border: 1px solid var(--border-1);
-  border-radius: var(--r-md);
-  padding: 10px 12px;
-}
 
 /* Modal / form footer action row. */
-.aoo-actions-end {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-}
 
 /* ==========================================================================
  *  Text links
@@ -2329,8 +2095,6 @@ div.aoo-accounts-grid {
   --color-green-800: #0a2f18;
   --color-green-900: #05200f;
 
-
-
   /* ── ม่วงพลัม (แทน blue/indigo/violet/purple — ไม่มีสีฟ้า) ─ */
   --color-blue-50: #f7ecfb;
   --color-blue-100: #f1ddf8;
@@ -2371,8 +2135,6 @@ div.aoo-accounts-grid {
   --color-purple-700: #581679;
   --color-purple-800: #45105f;
   --color-purple-900: #2e0a40;
-
-
 
   /* ── ส้มแบรนด์ · น้ำตาลคาราเมล (แทน sky/cyan/teal) · ม่วง (แทน pink) ── */
   --color-orange-50: #fffadd;
@@ -3193,7 +2955,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   .aoo-doc__body .cal .d { min-height: 64px; padding: 2px var(--s-1); } .aoo-doc__body .cal .d i { padding: 2px var(--s-1); }
 }
 
-
 /* ==========================================================================
  *  DataTable (full) — components/aoo/data-table, ported from aoocommerce 9 Dec 2569
  *  In @layer components so per-cell utilities (text-right, !px-0) still win.
@@ -3463,7 +3224,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   }
 }
 
-
 /* ==========================================================================
  *  FxBackdrop (components/aoo/fx-backdrop.tsx, owner 9 Dec 2569) — moving header backgrounds
  *  colours come from --fx-0..3 on the parent (default: system vivid set) · sizes scale with the box
@@ -3537,7 +3297,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
     .aoo-fx > span { animation: none; }
   }
 }
-
 
 /* ==========================================================================
  *  Motion kit — brand book v2 (owner 29 Dec 2569). Short, springy, only as feedback

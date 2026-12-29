@@ -10,6 +10,7 @@ import { differenceInCalendarDays, format, parseISO } from 'date-fns'
 import Link from 'next/link'
 import { AlarmClock, AlertTriangle, AudioLines, FileText, History, ListChecks, ListTodo, Search } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { useNewAction } from '@/lib/ui/useNewAction'
 import { useToast } from '@/hooks/useToast'
 import {
   Button,
@@ -102,6 +103,7 @@ export default function TasksPage() {
     if (window.matchMedia('(min-width: 1024px)').matches) setModal('new')
     else setQuickAdd(true)
   }
+  useNewAction(openNew)
   const [extraBrands, setExtraBrands] = useState<string[]>([])
 
   const load = useCallback(async () => {

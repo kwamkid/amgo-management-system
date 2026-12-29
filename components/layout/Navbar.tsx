@@ -11,6 +11,7 @@ import { Menu, ChevronDown, Eye } from 'lucide-react'
 import { isStandalone } from '@/lib/push/client'
 import { signOutBoth } from '@/lib/auth/dual-session'
 import { UserData } from '@/hooks/useAuth'
+import { ROLE_LABEL } from './navConfig'
 import UserAvatar from '@/components/shared/UserAvatar'
 import { ActionMenu, IconButton } from '@/components/aoo'
 import { getViewAs, setViewAs, VIEW_AS_PRESETS } from '@/lib/utils/viewAs'
@@ -23,14 +24,6 @@ interface NavbarProps {
   sidebarOpen?: boolean
 }
 
-const ROLE_LABEL: Record<string, string> = {
-  admin: 'ผู้ดูแลระบบ',
-  hr: 'ฝ่ายบุคคล',
-  manager: 'ผู้จัดการ',
-  driver: 'พนักงานขับรถ',
-  marketing: 'การตลาด',
-  employee: 'พนักงาน',
-}
 
 export default function Navbar({ userData, realRole, onMenuClick }: NavbarProps) {
   const router = useRouter()

@@ -14,6 +14,7 @@ import { format } from 'date-fns'
 import { th } from 'date-fns/locale'
 import { CheckCircle2, ClipboardCheck, Clock, Receipt, Store, Wallet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { useNewAction } from '@/lib/ui/useNewAction'
 import { useToast } from '@/hooks/useToast'
 import { createClient } from '@/lib/supabase/client'
 import { BankLogo } from '@/components/shared/BankBadge'
@@ -158,6 +159,8 @@ export default function MyExpensesPage() {
     setNoReceiptReason('')
     setOpen(true)
   }
+  // phone "+" sheet → open a new reimbursement once the user and companies are known
+  useNewAction(() => openForm('reimburse'), !!userData)
 
   // พิมพ์รายละเอียด → ระบบเดาหมวดให้ จนกว่าพนักงานจะเลือกเอง (ใบเก่าของตัวเองที่บัญชีตรวจแล้วชนะกติกาคำ)
   const onDescription = (text: string) => {

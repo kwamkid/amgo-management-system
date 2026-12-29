@@ -269,7 +269,7 @@ export default function CheckInButton() {
         )}
 
         {/* ปุ่มหลัก — มือถือติดล่างจอ */}
-        <div className="aoo-sticky-action">
+        <div className="aoo-sticky-action aoo-sticky-action--tab">
           {/* มือถือ: ปัดเพื่อเช็คเอาท์ กันกดพลาด · จอใหญ่: ปุ่มปกติ */}
           <SwipeConfirm label="ปัดเพื่อเช็คเอาท์" onConfirm={handleCheckOut} loading={isCheckingOut} className="aoo-phone-only" />
           <Button
@@ -375,7 +375,7 @@ export default function CheckInButton() {
         </Card>
 
         {/* ปุ่มหลัก — มือถือติดล่างจอ (brand book v2) · จอใหญ่อยู่ใต้การ์ดตามปกติ */}
-        <div className="aoo-sticky-action">
+        <div className="aoo-sticky-action aoo-sticky-action--tab">
         {showWFHOption ? (
           <div className="aoo-stack-sm">
             <Button onClick={() => handleCheckInClick(false)}

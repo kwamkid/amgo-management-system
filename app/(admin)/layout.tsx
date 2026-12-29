@@ -1,15 +1,14 @@
 // app/(admin)/layout.tsx
 //
 // โครงหน้าหลังบ้าน — เมนูข้างตรึงซ้าย 232px (ย่อเหลือ 68px ได้) + แถบบน 56px
-// จอแคบกว่า 1024px เมนูข้างกลายเป็นลิ้นชัก เลื่อนออกมาทับพร้อมฉากหลังทึบ
+// จอแคบกว่า 1024px ไม่มีเมนูข้าง — ใช้แถบล่างแบบแอป (MobileTabBar) + หน้า /menu แทน (เจ้าของ 29 ธ.ค. 69)
 
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import Sidebar from "@/components/layout/Sidebar";
 import Navbar from "@/components/layout/Navbar";
+import MobileTabBar from "@/components/layout/MobileTabBar";
 import InstallBanner from "@/components/push/InstallBanner";
 import ForgotCheckoutPrompt from "@/components/checkin/ForgotCheckoutPrompt";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -24,31 +23,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const { userData, realRole } = useAuth();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const pathname = usePathname();
-
-  // เปลี่ยนหน้าแล้วปิดลิ้นชักเสมอ ไม่งั้นค้างทับหน้าใหม่
-  useEffect(() => setDrawerOpen(false), [pathname]);
-
-  // กัน body เลื่อนตอนลิ้นชักเปิดอยู่
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [drawerOpen]);
-
-  // Esc ปิดลิ้นชัก
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKey = (e: KeyboardEvent) =>
-      e.key === "Escape" && setDrawerOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawerOpen]);
-
   return (
     <ProtectedRoute>
       {/* react-hot-toast ยังอยู่เพราะหน้าเก่าเรียกใช้อยู่หลายจุด
@@ -61,28 +35,10 @@ export default function AdminLayout({
             <Sidebar userData={userData} collapsible />
           </div>
 
-          {/* เมนูข้าง — ลิ้นชักบนมือถือ */}
-          {drawerOpen && (
-            <>
-              <div
-                className="fixed inset-0 z-40 bg-[var(--overlay-scrim)] lg:hidden"
-                onClick={() => setDrawerOpen(false)}
-                aria-hidden
-              />
-              <div className="fixed inset-y-0 left-0 z-50 lg:hidden">
-                <Sidebar
-                  userData={userData}
-                  onNavigate={() => setDrawerOpen(false)}
-                />
-              </div>
-            </>
-          )}
-
           <div className="flex min-w-0 flex-1 flex-col">
             <Navbar
               userData={userData}
               realRole={realRole}
-              onMenuClick={() => setDrawerOpen(true)}
             />
 
             {/* มือถือที่เปิดจากเบราว์เซอร์ — ชวนติดตั้งเป็นแอป (ซ่อนเองเมื่อเปิดจากแอปแล้ว) */}
@@ -96,6 +52,9 @@ export default function AdminLayout({
             <main className="aoo-main">
               {children}
             </main>
+
+            {/* มือถือ/แท็บเล็ต (<1024px): แถบล่างแบบแอป แทนลิ้นชักเมนูข้าง — เดสก์ท็อปใช้เมนูข้างเหมือนเดิม */}
+            <MobileTabBar userData={userData} />
           </div>
 
           <Toaster

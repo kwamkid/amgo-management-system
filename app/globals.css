@@ -284,6 +284,7 @@
   --fs-small:   var(--fs-caption);
   --fs-meta:    var(--fs-caption);
   --fs-micro:   var(--fs-caption);
+  --fs-tab:     12px; /* phone tab bar + /menu tile labels only (app convention) */
 
   --text-xs: var(--fs-caption);
   --text-xs--line-height: 1.25rem;
@@ -319,6 +320,7 @@
   --s-8:  40px;
   --s-9:  56px;
   --s-10: 72px;
+  --tabbar-h: 60px;     /* phone bottom tab bar (.aoo-tabbar, below 1024px) */
   --app-header-h: 56px; /* sticky top bar (Navbar h-14) — offsets for sticky bits + scroll anchors */
 
   /* Radius */
@@ -399,6 +401,78 @@
   }
   .aoo-sticky-action--row > * { flex: 1 1 0; }
   .aoo-main:has(.aoo-sticky-action) { padding-bottom: calc(var(--page-bottom) + 72px + env(safe-area-inset-bottom, 0px)); }
+}
+/* Phone app nav (brand book v2 §10, owner 29 Dec 2569) — below 1024px the sidebar drawer is replaced by a
+   bottom bar: Home · Check-in · + · Work · Menu. "+" opens .aoo-action-sheet; Menu = /menu (.aoo-menu-grid).
+   Full-page forms (a fixed .aoo-sticky-action) hide the bar so two bars never stack; a tab page that has its own
+   action (check-in) marks it --tab and the action sits on top of the bar instead. */
+.aoo-tabbar { display: none; }
+@media (max-width: 1023px) {
+  .aoo-tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg-surface); border-top: 1px solid var(--border-1);
+  }
+  .aoo-main { padding-bottom: calc(var(--page-bottom) + var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); }
+  .aoo-queue, .aoo-queue-fab { bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom, 0px)); }
+}
+.aoo-tabbar__item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: var(--fs-tab); font-weight: 500; color: var(--fg-3); -webkit-tap-highlight-color: transparent;
+}
+.aoo-tabbar__item[aria-current="page"] { color: var(--accent); }
+.aoo-tabbar__item:active svg { transform: scale(.9); }
+.aoo-tabbar__icon { position: relative; display: inline-flex; }
+/* red dot = not checked in yet today */
+.aoo-tabbar__dot { position: absolute; top: -2px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg-surface); }
+.aoo-tabbar__plus { display: flex; align-items: center; justify-content: center; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.aoo-tabbar__plus span {
+  width: 48px; height: 48px; border-radius: var(--r-lg); background: var(--accent); color: var(--fg-on-brand);
+  display: grid; place-items: center; transform: translateY(-8px);
+}
+.aoo-tabbar__plus svg { transition: transform var(--dur-pop) var(--ease-spring); }
+.aoo-tabbar__plus[aria-expanded="true"] svg { transform: rotate(45deg); }
+.aoo-tabbar__plus:active span { transform: translateY(-8px) scale(.94); }
+
+.aoo-action-scrim { position: fixed; inset: 0; z-index: 34; background: var(--overlay-scrim); animation: aoo-fade-in 160ms ease-out both; }
+.aoo-action-sheet {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); z-index: 34;
+  max-height: calc(100dvh - var(--app-header-h) - var(--tabbar-h) - 24px); overflow-y: auto;
+  padding: var(--s-2) var(--page-x) var(--s-4); background: var(--bg-surface);
+  border-radius: var(--r-lg) var(--r-lg) 0 0; animation: aoo-sheet-up var(--dur-pop) var(--ease-spring) both;
+}
+@keyframes aoo-sheet-up { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes aoo-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.aoo-action-sheet__grip { width: 36px; height: 4px; border-radius: 2px; background: var(--warm-200); margin: 0 auto var(--s-3); }
+.aoo-action-sheet__title { font-size: var(--fs-h3); font-weight: 600; margin: 0 0 var(--s-3) var(--s-1); }
+.aoo-action-sheet__group { font-size: var(--fs-caption); color: var(--fg-3); margin: var(--s-4) 0 var(--s-2) var(--s-1); }
+.aoo-action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
+.aoo-action-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 84px; padding: var(--s-2); border: 1px solid var(--border-1); border-radius: var(--r-lg);
+  font-size: var(--fs-caption); color: var(--fg-2); text-align: center; line-height: 1.25;
+}
+.aoo-action-tile:active { background: var(--bg-sunken); transform: scale(.97); }
+.aoo-action-tile svg, .aoo-menu-tile svg { width: 26px; height: 26px; color: var(--tone-icon); }
+.aoo-action-tile__count { position: absolute; top: 6px; right: 8px; font-size: var(--fs-caption); font-weight: 600; color: var(--accent); }
+
+/* /menu — icon grid per group */
+.aoo-menu-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: var(--s-4); column-gap: var(--s-1); }
+.aoo-menu-group { font-size: var(--fs-caption); color: var(--fg-3); margin-bottom: var(--s-3); }
+.aoo-menu-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--s-1) 0; border-radius: var(--r-md);
+  font-size: var(--fs-tab); color: var(--fg-2); text-align: center; line-height: 1.3; overflow-wrap: anywhere;
+}
+.aoo-menu-tile:active { background: var(--bg-sunken); }
+.aoo-menu-me { display: flex; align-items: center; gap: var(--s-3); }
+.aoo-menu-me__main { flex: 1; min-width: 0; }
+
+/* full-page form on a phone: its fixed action bar replaces the tab bar (no stacked bars) */
+@media (max-width: 639px) {
+  body:has(.aoo-sticky-action:not(.aoo-sticky-action--tab):not([hidden])) .aoo-tabbar { display: none; }
+  .aoo-sticky-action--tab { bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: var(--s-2); }
+  .aoo-main:has(.aoo-sticky-action--tab) { padding-bottom: calc(var(--page-bottom) + var(--tabbar-h) + 72px + env(safe-area-inset-bottom, 0px)); }
 }
 /* Small underlined help link under a form / bar inside a modal */
 .aoo-help-link { display: block; padding: var(--s-3) 0; text-align: center; font-size: var(--fs-caption); font-weight: 500; color: var(--fg-3); text-decoration: underline; }

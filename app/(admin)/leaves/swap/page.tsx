@@ -13,6 +13,7 @@ import { format } from 'date-fns'
 import { th } from 'date-fns/locale'
 import { CalendarSync } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { useNewAction } from '@/lib/ui/useNewAction'
 import { useToast } from '@/hooks/useToast'
 import { useSwapOffDays } from '@/hooks/useSwapOffDays'
 import { Button, DatePicker, Modal, Input, EmptyState, Field } from '@/components/aoo'
@@ -36,6 +37,7 @@ export default function SchedulSwapPage() {
   const [rows, setRows] = useState<ScheduleSwap[]>([])
   const [loading, setLoading] = useState(true)
   const [open, setOpen] = useState(false)
+  useNewAction(() => setOpen(true))
   const [saving, setSaving] = useState(false)
 
   const [workedDate, setWorkedDate] = useState('')

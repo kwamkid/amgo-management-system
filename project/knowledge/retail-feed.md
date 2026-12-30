@@ -60,6 +60,7 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - Monthly Sales Consignment Detail (GP): billing periods are **half-months**; only 7 periods kept: 01/09/2026–15/09/2026 … 01/12/2026–15/12/2026 (BU slicer = CDS only). → backfill these 7 periods now; then a job after each period closes (~1st and ~16th).
 - DS_Sales Information daily Date slicer: ≥ 249 dates back to at least 06/10/2025 (list may go further; scroll stopped at 25 wheel steps). → backfill sales detail month by month (CSV cap 30,000 rows per export).
 - Stock: only Latest Date matters (no need to backfill; daily snapshots build history from now).
+- Stock snapshot_date = the morning it was pulled (VPS posts date=today), so it is the stock left after the PREVIOUS day's sales: stock left after sales day D = retail_stock_daily row dated D+1 (used by the daily sales table, 07d6d6f, 30 Dec 2569). History starts 24 Dec 2569.
 - GP before Sep 2026: not in Central Connect. Option: estimate = older sales × latest %GP per product/store, clearly labelled "ประมาณ"; real numbers only from the owner's old billing PDFs/emails if he has them.
 - Owner 25 Dec 2569 (final): **no GP before Sep 2026** — GP section starts at the 01/09/2026 period (no estimate).
 

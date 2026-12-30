@@ -134,6 +134,7 @@ HR/admin fix the in/out time of any past day from the attendance report (daily t
 - **Limits:** sales up to yesterday; Central bills from 26 Dec 2025; The Mall rows are GP article groups, not real SKUs, and have no bills; stock below 0 = chain has not booked the goods received.
 - **Package:** internal, not sold. Access: admin, manager, brand managers (own brands); GP for admin + own-brand managers.
 - **Since 2026-12-27:** left-menu set "ห้างสรรพสินค้า" (แจ้งเตือน · ยอดขาย · สต็อก · เติมของ · GP · บาร์โค้ด), chain + brand as logo dropdowns, every screen has its own link, breadcrumb + Back · stock alerts in 6 tabs (out but still selling, running low, refill, out and unsold N days, dead stock, negative stock) with "ส่งของแล้ว" ticks (hidden until the store's stock moves, max 7 days) · picking list per store, for several stores at once, one brand or all brands · barcode tab per chain (The Mall group barcodes, Central product barcodes) · morning push 08:00 to admins and brand managers (out + running low, own brands).
+- **Since 2026-12-30:** daily sales table shows "pieces sold / stock left" (or หมด) under each store, every chain — to see whether sales dropped because a store ran out.
 
 
 ## New look + app-style phone menu (brand book v2) — since 2026-12-29

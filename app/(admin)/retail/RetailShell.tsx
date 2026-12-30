@@ -402,7 +402,7 @@ function BrandBody({ data, plan, view, seeGp, store, q, nDays, from, until, onSt
       )}
       {view === 'plan' && <PlanView plan={plan} nDays={nDays} onFocus={onFocus} by={<RefillBy view={view} onView={onView} />} />}
       {view === 'products' && <ProductsView plan={plan} nDays={nDays} onFocus={onFocus} by={<RefillBy view={view} onView={onView} />} />}
-      {view === 'sales' && <SalesView plan={plan} tab={salesTab === 'store' || salesTab === 'product' ? salesTab : 'daily'} onTab={onSalesTab} />}
+      {view === 'sales' && <SalesView plan={plan} stockDaily={data.stockDaily} tab={salesTab === 'store' || salesTab === 'product' ? salesTab : 'daily'} onTab={onSalesTab} />}
       {view === 'stock' && <StockView data={data} plan={plan} onFocus={onFocus} />}
       {view === 'gp' && seeGp && <GpView rows={(data.billing ?? []) as unknown as BillingRow[]} store={store} q={q} cost={data.cost} pc={data.pc} from={from} until={until} />}
     </>
@@ -527,7 +527,7 @@ type SalesTab = 'daily' | 'store' | 'product'
 const SALES_TAB_LABEL: Record<string, string> = { daily: 'รายวัน', store: 'รายสาขา', product: 'รายสินค้า', brand: 'รายแบรนด์' }
 
 /** ยอดขาย (owner 28 Dec 2569): tabs รายวัน · รายสาขา · รายสินค้า, each = heading on the page + one DataGrid (no card in card) */
-function SalesView({ plan, tab, onTab }: { plan: Plan; tab: SalesTab; onTab: (t: string) => void }) {
+function SalesView({ plan, stockDaily, tab, onTab }: { plan: Plan; stockDaily: Resp['stockDaily']; tab: SalesTab; onTab: (t: string) => void }) {
   const selling = plan.products.filter((p) => p.sold !== 0 || p.net !== 0)
   const cols: DataGridColumn<ProductRow>[] = [
     { key: 'name', label: 'สินค้า', alwaysVisible: true, mobilePrimary: true, grow: true, render: productCell, sortValue: (p) => p.name },
@@ -558,7 +558,7 @@ function SalesView({ plan, tab, onTab }: { plan: Plan; tab: SalesTab; onTab: (t:
           <SectionCard title="ยอดขายรายวัน (บาท)" description="แท่ง = ยอดขายสุทธิแต่ละวัน · เส้น = ค่าเฉลี่ย 7 วัน">
             <TrendChart points={plan.daily.map((d) => ({ date: d.date, value: d.net }))} tone="success" format={(v) => baht(v)} bucket={plan.daily.length > 120 ? 'week' : 'day'} />
           </SectionCard>
-          <DailyTable plan={plan} storesSold={storesSold} />
+          <DailyTable plan={plan} storesSold={storesSold} stockDaily={stockDaily} />
         </>
       )}
       {tab === 'store' && (
@@ -578,22 +578,43 @@ function SalesView({ plan, tab, onTab }: { plan: Plan; tab: SalesTab; onTab: (t:
 type DayRow = Plan['daily'][number]
 const DAY_STORE_COLS = 8 // more stores than this → the rest go into one "สาขาอื่น" column
 
-/** ยอดขายรายวัน: one row per day (newest first) · total, pieces, then each store (owner 28 Dec 2569) */
-function DailyTable({ plan, storesSold }: { plan: Plan; storesSold: StorePlan[] }) {
+const nextDay = (d: string) => { const t = new Date(`${d}T00:00:00Z`); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10) }
+
+/** ยอดขายรายวัน: one row per day (newest first) · total, pieces, then each store (owner 28 Dec 2569)
+ *  small line = sold / stock left (owner 30 Dec 2569: "ยอดตกเพราะของหมดหรือเปล่า"). Stock is pulled each
+ *  morning and dated that day, so what was left after day D's sales = the snapshot dated D+1. */
+function DailyTable({ plan, storesSold, stockDaily }: { plan: Plan; storesSold: StorePlan[]; stockDaily: Resp['stockDaily'] }) {
   const shown = storesSold.slice(0, DAY_STORE_COLS)
   const rest = storesSold.slice(DAY_STORE_COLS).map((s) => s.store_no)
-  const cell = (c?: { qty: number; net: number }) =>
-    c && (c.net !== 0 || c.qty !== 0) ? <span>{baht(c.net)}<span className="block text-xs text-[var(--fg-3)]">{n0(c.qty)} ชิ้น</span></span> : <span className="text-[var(--fg-3)]">-</span>
+  const left = new Map<string, number>() // `${snapshot_date}|${store_no}` → pieces in stock (positive SKUs)
+  for (const r of stockDaily) left.set(`${r.snapshot_date}|${r.store_no}`, r.qty)
+  const leftOf = (date: string, nos: string[]) => {
+    const ks = nos.map((no) => left.get(`${nextDay(date)}|${no}`)).filter((v): v is number => v != null)
+    return ks.length ? ks.reduce((a, b) => a + b, 0) : undefined
+  }
+  const cell = (c: { qty: number; net: number } | undefined, stock: number | undefined) => {
+    const sold = c && (c.net !== 0 || c.qty !== 0)
+    if (!sold && stock == null) return <span className="text-[var(--fg-3)]">-</span>
+    return (
+      <span>
+        {sold ? baht(c.net) : <span className="text-[var(--fg-3)]">-</span>}
+        <span className="block text-xs text-[var(--fg-3)]">
+          {sold ? `${n0(c.qty)} ชิ้น` : '0 ชิ้น'}
+          {stock != null && <> / {stock <= 0 ? <b className="text-red-600">หมด</b> : `เหลือ ${n0(stock)}`}</>}
+        </span>
+      </span>
+    )
+  }
   const restOf = (d: DayRow) => rest.reduce((a, no) => ({ qty: a.qty + (d.stores[no]?.qty ?? 0), net: a.net + (d.stores[no]?.net ?? 0) }), { qty: 0, net: 0 })
   const cols: DataGridColumn<DayRow>[] = [
     { key: 'date', label: 'วันที่', alwaysVisible: true, mobilePrimary: true, render: (d) => <span className="whitespace-nowrap">{thDay(d.date)} <span className="text-[var(--fg-3)]">{thWeekday(d.date)}</span></span>, sortValue: (d) => d.date },
     { key: 'net', label: 'ยอดขายสุทธิ', align: 'right', render: (d) => <b>{d.net || d.qty ? baht(d.net) : '-'}</b>, sortValue: (d) => d.net },
     { key: 'qty', label: 'ชิ้น', align: 'right', render: (d) => (d.qty ? n0(d.qty) : '-'), sortValue: (d) => d.qty },
-    ...shown.map((s): DataGridColumn<DayRow> => ({ key: `s:${s.store_no}`, label: shortStore(s.name), header: <span title={s.name}>{shortStore(s.name)}</span>, align: 'right', hideMobile: true, render: (d) => cell(d.stores[s.store_no]), sortValue: (d) => d.stores[s.store_no]?.net ?? 0 })),
-    ...(rest.length ? [{ key: 's:rest', label: `สาขาอื่น (${rest.length})`, align: 'right', hideMobile: true, render: (d: DayRow) => cell(restOf(d)), sortValue: (d: DayRow) => restOf(d).net } as DataGridColumn<DayRow>] : []),
+    ...shown.map((s): DataGridColumn<DayRow> => ({ key: `s:${s.store_no}`, label: shortStore(s.name), header: <span title={s.name}>{shortStore(s.name)}</span>, align: 'right', hideMobile: true, render: (d) => cell(d.stores[s.store_no], leftOf(d.date, [s.store_no])), sortValue: (d) => d.stores[s.store_no]?.net ?? 0 })),
+    ...(rest.length ? [{ key: 's:rest', label: `สาขาอื่น (${rest.length})`, align: 'right', hideMobile: true, render: (d: DayRow) => cell(restOf(d), leftOf(d.date, rest)), sortValue: (d: DayRow) => restOf(d).net } as DataGridColumn<DayRow>] : []),
   ]
   return (
-    <SectionCard flush title="ตารางยอดขายรายวัน" description={`วันละ 1 แถว ล่าสุดอยู่บน · ยอดสุทธิของแต่ละสาขา ตัวเลขเล็ก = ชิ้น${rest.length ? ` · ${DAY_STORE_COLS} สาขาที่ขายดีสุดแยกคอลัมน์` : ''}`}>
+    <SectionCard flush title="ตารางยอดขายรายวัน" description={`วันละ 1 แถว ล่าสุดอยู่บน · ยอดสุทธิของแต่ละสาขา ตัวเลขเล็ก = ขายกี่ชิ้น / สต็อกเหลือหลังปิดวันนั้น (สต็อกเริ่มเก็บตั้งแต่วันที่เชื่อมระบบ)${rest.length ? ` · ${DAY_STORE_COLS} สาขาที่ขายดีสุดแยกคอลัมน์` : ''}`}>
       <DataGrid storageKey={`retail-daily:${shown.map((s) => s.store_no).join(',')}`} columns={cols} data={[...plan.daily].reverse()} getRowId={(d) => d.date} defaultRecordsPerPage={31} emptyMessage="ยังไม่มียอดขายในช่วงนี้" />
     </SectionCard>
   )

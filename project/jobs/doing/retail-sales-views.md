@@ -13,10 +13,11 @@
 - [x] Breadcrumb chain logo + sub-tab (1b9c2fb); picker circle + no hint line (0b605df 9d9bf66) — pushed
 - [x] Store tab stock / out / days left / status (0836829)
 - [x] Picking list + product-by-store: ขาย 3/7 วันล่าสุด, พีค 3/7 วัน; all retail grids in SectionCard flush (bf7ee7e) — UAT-0710
-- [ ] รอคุณแอม: /push — 0836829, bf7ee7e not on origin/main yet
+- [x] Pushed 0836829, bf7ee7e (on origin/main by 30 Dec 2569)
+- [x] Daily table: "sold / stock left" per store, all chains — 07d6d6f (pushed 30 Dec 2569)
 
 ## Resume note
-Resume at: nothing to build; only push 0836829 + bf7ee7e.
+Resume at: nothing left — all pushed (07d6d6f).
 ### State
 All retail code committed; tsc + eslint clean on retail files. Mobile 375px never measured (Chrome would not resize below ~606px).
 ### Gotchas

@@ -3,7 +3,8 @@
 > สิ่งที่เพิ่งรู้ / pattern ที่น่าจำ · Newest at the bottom · Append-only via `/memo`
 
 <!-- toc -->
-**Contents** (36)
+**Contents** (37)
+- 2026-12-30 — Playwright waitForURL regex matches the SSO page's query string
 - 2026-08-07 — ผลสำรวจสถาปัตยกรรม Firestore (ก่อนตัดสินใจย้าย Supabase)
 - 2026-08-13 — เมนูเฉพาะตำแหน่ง (ไม่ใช่ role) — pattern ที่ใช้กับเมนูการผลิต
 - 2026-08-14 — ชุดเทคนิค Discord embed (ใช้กับการ์ด noti ทั้งระบบ)
@@ -43,6 +44,9 @@
 <!-- /toc -->
 
 ---
+
+## 2026-12-30 — Playwright waitForURL regex matches the SSO page's query string
+`waitForURL(/app\.example\.com/)` resolves on the login page when its URL carries `redirect_uri=https%3A%2F%2Fapp.example.com` — wait on `new URL(u).hostname === …` instead (Central Connect feed bug). Same for SSO that silently signs you back in: wait for "login page OR back on the app", then check an API.
 
 ## 2026-08-07 — ผลสำรวจสถาปัตยกรรม Firestore (ก่อนตัดสินใจย้าย Supabase)
 

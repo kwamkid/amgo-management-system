@@ -32,3 +32,4 @@
 - [ ] 2026-12-27 · retail-feed · first morning stock-alert push ran? cron_runs job=retail-alerts + queue_jobs kind=retail.alerts result (users/sent per chain) after 08:00 → if missing check /settings/system and Vercel logs; if sent=0 with users>0 the owner's devices have no push subscription
 - [ ] 2026-12-29 · hape-c5 · Alina answered H21 (J'adore container before 20 Jan)? → if not, owner chases; then switch B2S plan to 20 stores or postpone
 - [ ] 2027-01-05 · ui-brand-book-v2 · how many people tap "กล้องไม่ขึ้น? เปิด Chrome": run supabase/queries/camera_help_clicks.sql → report counts per person/source to owner
+- [ ] 2027-01-02 · retail-feed · feeds done by ~07:00 on 31 Dec–2 Jan? grep `posted sales` per day in /root/hermes-credits/{central,themall}.log; any `retry`/`WARN`/fail.png → read it and fix

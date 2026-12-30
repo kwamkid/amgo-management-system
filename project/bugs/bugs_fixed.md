@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (34)
+**Contents** (35)
+- 2026-12-30 — Central / The Mall feeds missed the morning, data came only at 10:30–11:00 (or by hand) · fixed on the VPS
 - 2026-12-25 — cron-job.org "AMGO — web" Timeout mail every 3 h (and rare aoocommerce "Chat") · fixed `9c2cd04` · aoocomme
 - 2026-12-16 — Brand Book / Marketing Plan: clicking a TOC item hung on loading · fixed `305a0a4`
 - 2026-12-13 — Deck slides blank on phones; thumbnail strip snapped back while scrolling · fixed `ba38d3a`
@@ -41,6 +42,11 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2026-12-30 — Central / The Mall feeds missed the morning, data came only at 10:30–11:00 (or by hand) · fixed on the VPS
+- Central: `waitForURL(/connect\.central\.co\.th/)` matched the b2clogin page itself (its `redirect_uri` query holds that host) → "logged in" before login finished → menu "Reports" never drawn (29 Dec). Fix: wait on `new URL(u).hostname`. Plus: consent pop-up (28 Dec, Esc dismiss), menu reload once, one in-run retry after 60 s (Power BI visual slow), fail screenshot.
+- The Mall: after "Log In Now" the SSO still remembered us and went straight back to M-SIS (no OTP page) → waitForURL(mauthen) timed out (28 Dec). Fix: accept a return to M-SIS and check the API.
+- Retry gap was 3 h → now every 15 min 06:30–13:45 TH, flock, silent until done / last run. First real run 30 Dec: both done 06:48. Files: VPS /opt/central-connect/*.mjs, /root/*_connect.py (copies 00-Hermes/tools/) · rule `8bf37b0`.
 
 ## 2026-12-25 — cron-job.org "AMGO — web" Timeout mail every 3 h (and rare aoocommerce "Chat") · fixed `9c2cd04` · aoocommerce `3614308ff`
 - Symptom: failed/successful mails alternating; jobs themselves all ok (cron_runs ok=true).

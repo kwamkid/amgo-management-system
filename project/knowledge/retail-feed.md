@@ -1,7 +1,7 @@
 # Retail stock & sales feed → amgo page (Central first, then The Mall, B2S)
 
 <!-- toc -->
-**Contents** (14)
+**Contents** (15)
 - Already live (25 Dec 2569)
 - Findings that shape the design
 - Plan
@@ -16,6 +16,7 @@
 - 27 Dec 2569 — reading the feed directly + Central store quirks
 - 28 Dec 2569 — The Mall moved to the VPS (auto OTP)
 - 28 Dec 2569 — sales views, store stock, demand columns (d7361c4 … bf7ee7e)
+- 30 Dec 2569 — feed schedule + login fixes (VPS)
 <!-- /toc -->
 
 Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเดียวแยกแท็บ ใส่ไว้ใน amgo ให้ดูออนไลน์ได้ทันที · เดี๋ยวจะทำของ the mall และ b2s ด้วย".
@@ -114,3 +115,6 @@ Owner request 25 Dec 2569: "ทำทุกแบรนด์ หน้าเด
 - Every /retail DataGrid sits in `SectionCard flush` (flushMobile still framed it on desktop).
 - Central pop-ups: central_export.mjs `dismiss()` presses Esc only (never clicks consent); backup central_export.mjs.bak-20261228 on the VPS.
 
+## 30 Dec 2569 — feed schedule + login fixes (VPS)
+- Both chains publish yesterday before 06:30 TH (checked 30 Dec 06:30). Cron every 15 min 06:30–13:45 (`--again --quiet-fail`, flock `/run/{central,themall}-feed.lock`), 13:45 run DMs a failure; Central DMs only once yesterday's sales are in. Backups `*.bak-202612292328`.
+- Debug: Central saves `out/central/<day>/fail.png` / `menu-missing.png`; Mall `out/themall/login-fail.png`. `--dry` runs the whole thing without posting (Mall dry still exports).

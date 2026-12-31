@@ -47,3 +47,6 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - [x] Promo floor per model × channel (Shopee · Lazada · Central 39% · The Mall 35% · B2S 38.6%) → sheet "ราคาโปรต่ำสุดต่อช่องทาง" in the INTERNAL retail file; max discount ≈ online/The Mall 26–27%, Central/B2S 19–20%
 - [x] The Mall GP per promo step found in AJD01 barcode file (9 Dec): normal–20% off 35%, 30% off 25% → floors redone (2026-12-31)
 - [ ] Central: confirm when Central shares promo discount (≈50% in Sep–Dec billing) + when GP special +9% applies → add to Central floor
+- [x] Lily confirmed 2026-12-31: J'adore + displays load first; E3216 · E3213 · E3764 load last if full (J'adore and Hape ship from different warehouses)
+- [ ] The Mall: Hape −20% / −30% barcodes requested 2027-01-01 (Chayaphon) → when reply comes: add to 01-AGD/20-accounts/store-barcodes.xlsx (`node scripts/retail-barcodes.mjs`) + lib/constants/retailArticles.json + themall README
+- [ ] Hape (Alina, 31 Dec) sent New Year window posters to check for our stores: https://file-share.hape-app.cn/s/1r97XlYmvZDpORc_UNKWGykYUYr9po9O4kqsGgmcXOo → owner/team to download + decide which stores, reply to Alina

@@ -16,7 +16,8 @@
 - [x] Refill page with bill tab + per-store Excel (urgent stores only, real stock = aoo shipped − Central sold) → public/hape/central/jadore-refill.html · 0b8f89a 136ba4d (pushed)
 - [x] J'adore 2027 price list filed + sorted by season → 2027/03-brand-material/01-pricelist/jadore/2026-12-25-jadore-2027-items-by-season.xlsx (moved to the new 2027/ folders 2026-12-25)
 - [x] C2J v2 in amgo: 9 J'adore models 988 ctn $43.6k + Hape 36 out-of-stock lines (C2J-hape, moved out of C2) ≈ 28.1 CBM · order files in 02-hape/2026/01-order-forms/C2-plan/2026-12-25-*-C2J-order-draft.xlsx · email sent by owner 2026-12-25
-- [ ] รอ Hape (Alina): availability + loading date before CNY, does 28.1 CBM fit a 20' (else drop E3768 Mega City Railway), test reports (Mini Ice · Hedgehog · Donut · Combo 5pk · V-Day), PI → then set C2J status approved/sent in amgo and adjust qty
+- [x] Hape replied (packing list 30 Dec) → update01 sent 2026-12-31: J'adore 7 lines + Glitter +60 ctn, Hedgehog/Combo out; Hape 6 OOS → C2-hape, 15 lines C2 → C2J; ≈27.4 CBM $42.7k; amgo C2J status sent (files C2-plan/update01/)
+- [ ] รอ Hape: updated packing list + PI · Alina resend test-report/image links (were missing) · confirm Hape lines on 2026 price (2027 FOB increase mail 29 Dec unread) · Hedgehog test report for next order
 - [ ] รอคุณแอม: staff open direct-delivery bills for the 6 urgent stores (499 pcs) from https://app.amgovenger.com/hape/central/jadore-refill.html#bill
 - [ ] Refill scripts in `central-jadore-stock/refill/` (truestock.py · plan.py · page.py · xlout.cjs) read inputs from the session scratchpad (central.json, jd_stock.json) → make them standalone (pull aoo + amgo retail tables) so the page can be rebuilt weekly
 - [ ] Build the 140/60/32 tier-par refill rule into the Central × J'adore monitor (report.js) + Jarvis morning DM — offered, owner has not said go; DC lead time (assumed 7 days) unverified
@@ -26,7 +27,7 @@
 - [ ] C2 Hape = Hape 2027 #1 (slug C2-hape, container 2027-C1, renumbered 2026-12-25; order files → 01-AGD/02-hape/2027/01-order-forms/) remaining draft — re-check qty before sending (36 lines moved to C2J on 2026-12-25)
 
 ## Resume note
-Resume at: wait for Alina's reply to the C2J email (sent 2026-12-25); then update C2J in amgo (`node scripts/import-sync.mjs push <C2J-jadore.json / C2J-hape.json>`; working copies were in the session scratchpad — pull from amgo first: `import-sync.mjs pull`).
+Resume at: wait for Hape's PI after update01 (sent 2026-12-31); compare PI line by line with C2-plan/update01/*-trim-sent.xlsx; then update C2J in amgo (`node scripts/import-sync.mjs push <C2J-jadore.json / C2J-hape.json>`; working copies were in the session scratchpad — pull from amgo first: `import-sync.mjs pull`).
 ### State
 amgo repo: nothing of this topic uncommitted. AGD (not git): order files + notes written. Old refill sheet `refill/2026-12-25-central-jadore-refill-week1.xlsx` (898 pcs) is superseded by the page (499 pcs).
 ### Gotchas

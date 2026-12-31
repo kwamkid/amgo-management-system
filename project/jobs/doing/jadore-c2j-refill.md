@@ -50,3 +50,5 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - [x] Lily confirmed 2026-12-31: J'adore + displays load first; E3216 · E3213 · E3764 load last if full (J'adore and Hape ship from different warehouses)
 - [ ] The Mall: Hape −20% / −30% barcodes requested 2027-01-01 (Chayaphon) → when reply comes: add to 01-AGD/20-accounts/store-barcodes.xlsx (`node scripts/retail-barcodes.mjs`) + lib/constants/retailArticles.json + themall README
 - [ ] Hape (Alina, 31 Dec) sent New Year window posters to check for our stores: https://file-share.hape-app.cn/s/1r97XlYmvZDpORc_UNKWGykYUYr9po9O4kqsGgmcXOo → owner/team to download + decide which stores, reply to Alina
+- [x] 2027-01-01 Alina's test reports + 800109/855682 photos filed (see orders.md C2J row); Hape New Year window posters P-1…P-5 → 01-AGD/02-hape/media/hape/03-posm-display/2027-new-year-window-poster/; replied to Alina (we'll check with stores)
+- [ ] Pick which stores use the New Year window posters, then tell Alina

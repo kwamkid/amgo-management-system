@@ -45,4 +45,5 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - [ ] ~Apr 2027 when Hape 2027 #1 lands: apply retail option B (owner 2026-12-31) from 01-AGD/02-hape/2027/03-brand-material/01-pricelist/hape/2026-12-31-hape-retail-price-2027-INTERNAL.xlsx sheet 1 (325 changes) → aoo shelf prices · SRP Calculator our_price_thb · The Mall price-step barcodes
 - [x] 2026-12-31 aoo MCP tool marketplace_fees added (aoocommerce c4838f28a, live) → real Hape fees: Shopee Hape Thailand net 63.9% of gross (fees ≈34.5%; Shopee-funded vouchers not ours) · Lazada Hape TH 62.0%
 - [x] Promo floor per model × channel (Shopee · Lazada · Central 39% · The Mall 35% · B2S 38.6%) → sheet "ราคาโปรต่ำสุดต่อช่องทาง" in the INTERNAL retail file; max discount ≈ online/The Mall 26–27%, Central/B2S 19–20%
-- [ ] Ask The Mall + Central: GP per promo step (normal/10/15/20/30) → redo The Mall/Central floors
+- [x] The Mall GP per promo step found in AJD01 barcode file (9 Dec): normal–20% off 35%, 30% off 25% → floors redone (2026-12-31)
+- [ ] Central: confirm when Central shares promo discount (≈50% in Sep–Dec billing) + when GP special +9% applies → add to Central floor

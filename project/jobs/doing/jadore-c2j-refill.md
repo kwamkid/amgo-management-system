@@ -41,3 +41,4 @@ amgo repo: nothing of this topic uncommitted. AGD (not git): order files + notes
 Central books receipts days late (CW showed −41 while 190 pcs were stamped) → never refill from Central stock alone. Dino & Unicorn 852458 and 3PK 854970 are not on the 2027 list. Hape's J'adore form formats Order Qty as currency.
 ### Read first
 01-AGD/02-hape/.ai/2-order/orders.md (C2J row) · project/knowledge/learning/xlsx-order-forms.md
+- [x] amgo slugs renamed 2026-12-31 (owner): hape-2026-5 · hape-2026-6 · hape-2027-1

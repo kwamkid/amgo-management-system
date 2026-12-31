@@ -5,7 +5,8 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (35)
+**Contents** (36)
+- 2027-01-01 — DataForSEO mail "40501 Invalid Field" on llm_responses/live; ChatGPT AEO checks all failing · fixed `cd97e4
 - 2026-12-30 — Central / The Mall feeds missed the morning, data came only at 10:30–11:00 (or by hand) · fixed on the VPS
 - 2026-12-25 — cron-job.org "AMGO — web" Timeout mail every 3 h (and rare aoocommerce "Chat") · fixed `9c2cd04` · aoocomme
 - 2026-12-16 — Brand Book / Marketing Plan: clicking a TOC item hung on loading · fixed `305a0a4`
@@ -42,6 +43,11 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2027-01-01 — DataForSEO mail "40501 Invalid Field" on llm_responses/live; ChatGPT AEO checks all failing · fixed `cd97e44`
+- Root cause: DataForSEO retired `gpt-5-mini` (and `gemini-2.5-flash`); our fallback only tried the next model on 5xxxx, so a rejected model name failed every ChatGPT question.
+- Fix: [aeo.ts](../../lib/services/seo/aeo.ts) → `gpt-5.4-mini` / `gpt-5.4-nano`, Gemini fallback `gemini-2.5-flash-lite`; fallback now also on `model_name` errors. ChatGPT cost ~$0.015 → ~$0.03/question.
+- Check live names (free): `GET /v3/ai_optimization/<chat_gpt|perplexity|gemini>/llm_responses/models`.
 
 ## 2026-12-30 — Central / The Mall feeds missed the morning, data came only at 10:30–11:00 (or by hand) · fixed on the VPS
 - Central: `waitForURL(/connect\.central\.co\.th/)` matched the b2clogin page itself (its `redirect_uri` query holds that host) → "logged in" before login finished → menu "Reports" never drawn (29 Dec). Fix: wait on `new URL(u).hostname`. Plus: consent pop-up (28 Dec, Esc dismiss), menu reload once, one in-run retry after 60 s (Power BI visual slow), fail screenshot.

@@ -23,6 +23,7 @@
 - [x] Displays 151 ctns (~1 cbm, loaded first) · sent cut order if over: E3216 → E3213 → E3764 ctns → Glitter added ctns (2026-12-31)
 - [x] Hape 2027 price list filed + compared (02-hape/2027/03-brand-material/01-pricelist/hape/2026-12-31-hape-fob-2026-vs-2027.xlsx); 2027 #1 draft switched to 2027 FOB 2026-12-31 ($7,707 → $8,244)
 - [x] 2027 #1 draft: discontinued E3053 E3186 E3187 E8877 removed (owner 2026-12-31) → 58 lines · 447 pcs · $8,004
+- [x] 2027 #1 rebuilt from live aoo (owner OK 2026-12-31): sales 22 Oct–31 Dec, own stock all locations, minus 2026 #6 incoming, landing ~1 Apr 2027, cover 2.5/2 mo, 2027 cartons → 195 lines 35.1 CBM $28.3k needed; filled to 27 CBM by priority = 123 lines · 2,033 pcs · 449 ctn · $21,766 (all 62 top sellers in; 72 slow lines suggested>0 qty 0; owner-edited qty replaced)
 - [ ] รอ Hape: updated packing list + PI (next week, incl. floor display ×5) — check every line + fit · Alina resend test-report/image links (were missing) · Hedgehog test report for next order
 - [ ] รอคุณแอม: staff open direct-delivery bills for the 6 urgent stores (499 pcs) from https://app.amgovenger.com/hape/central/jadore-refill.html#bill
 - [ ] Refill scripts in `central-jadore-stock/refill/` (truestock.py · plan.py · page.py · xlout.cjs) read inputs from the session scratchpad (central.json, jd_stock.json) → make them standalone (pull aoo + amgo retail tables) so the page can be rebuilt weekly

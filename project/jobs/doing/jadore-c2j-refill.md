@@ -42,3 +42,4 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 ### Read first
 01-AGD/02-hape/.ai/2-order/orders.md (C2J row) · project/knowledge/learning/xlsx-order-forms.md
 - [x] amgo slugs renamed 2026-12-31 (owner): hape-2026-5 · hape-2026-6 · hape-2027-1
+- [ ] ~Apr 2027 when Hape 2027 #1 lands: apply retail option B (owner 2026-12-31) from 01-AGD/02-hape/2027/03-brand-material/01-pricelist/hape/2026-12-31-hape-retail-price-2027-INTERNAL.xlsx sheet 1 (325 changes) → aoo shelf prices · SRP Calculator our_price_thb · The Mall price-step barcodes

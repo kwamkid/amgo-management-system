@@ -53,3 +53,6 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - [x] 2027-01-01 Alina's test reports + 800109/855682 photos filed (see orders.md C2J row); Hape New Year window posters P-1…P-5 → 01-AGD/02-hape/media/hape/03-posm-display/2027-new-year-window-poster/; replied to Alina (we'll check with stores)
 - [ ] Pick which stores use the New Year window posters, then tell Alina
 - [x] 2027-01-01 Hape 2026 Christmas campaign (Brandfolder from Alina) → 01-AGD/02-hape/media/hape/05-campaigns/2026-christmas/; 9 posts scheduled on aoosocial Hape Thailand FB+IG, 1–9 Jan 19:00 (New Year + Children's Day 9 Jan). Gotcha: aoosocial rejects video uploads > ~50 MB (EntityTooLarge) → re-encode first
+- [x] 2027-01-01 same Christmas/New Year posts scheduled on ABC the Baby FB+IG+TikTok (aoosocial API needs tiktok_options {acctId:{privacyLevel:'PUBLIC_TO_EVERYONE',…}} or it returns 422)
+- [ ] YouTube (ABC) for the Christmas videos: owner to post in the aoosocial app (no API)
+- [ ] Hape 2027AW novelties: owner wants to trial E1234 Pixel Tilt Balance Board · E0093 Tick Tock Pixelz Clock · E0085 Galaxy Mission Rocket Ship → ask Alina pack size + ready date, add trial qty to the next Hape order (files: 01-AGD/02-hape/2027/03-brand-material/02-catalog/hape/README.md)

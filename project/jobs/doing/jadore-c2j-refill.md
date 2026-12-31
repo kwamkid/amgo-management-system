@@ -17,6 +17,8 @@
 - [x] J'adore 2027 price list filed + sorted by season → 2027/03-brand-material/01-pricelist/jadore/2026-12-25-jadore-2027-items-by-season.xlsx (moved to the new 2027/ folders 2026-12-25)
 - [x] C2J v2 in amgo: 9 J'adore models 988 ctn $43.6k + Hape 36 out-of-stock lines (C2J-hape, moved out of C2) ≈ 28.1 CBM · order files in 02-hape/2026/01-order-forms/C2-plan/2026-12-25-*-C2J-order-draft.xlsx · email sent by owner 2026-12-25
 - [x] Hape replied (packing list 30 Dec) → update01 sent 2026-12-31: J'adore 7 lines + Glitter +60 ctn, Hedgehog/Combo out; Hape 6 OOS → C2-hape, 15 lines C2 → C2J; ≈27.4 CBM $42.7k; amgo C2J status sent (files C2-plan/update01/)
+- [x] Lily asked for additions only → sent 2026-12-31 `C2-plan/update01/2026-12-31-C2J-addition-items.xlsx` (16 lines · 134 ctn · 5.1 CBM · $5,821 + removed sheet)
+- [x] POSM shipping marks (INV-2626623, SKU 800145SG6) replied 2026-12-31: add consignee + C/No.; asked display CBM (5 ctn 0.23 vs ~1 cbm) + floor display #854598 ×5 → they-owe H18
 - [ ] รอ Hape: updated packing list + PI · Alina resend test-report/image links (were missing) · confirm Hape lines on 2026 price (2027 FOB increase mail 29 Dec unread) · Hedgehog test report for next order
 - [ ] รอคุณแอม: staff open direct-delivery bills for the 6 urgent stores (499 pcs) from https://app.amgovenger.com/hape/central/jadore-refill.html#bill
 - [ ] Refill scripts in `central-jadore-stock/refill/` (truestock.py · plan.py · page.py · xlout.cjs) read inputs from the session scratchpad (central.json, jd_stock.json) → make them standalone (pull aoo + amgo retail tables) so the page can be rebuilt weekly

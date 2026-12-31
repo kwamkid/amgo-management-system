@@ -17,10 +17,11 @@ export type AeoEngine = 'chatgpt' | 'perplexity' | 'gemini'
 /** models = ลองตามลำดับ — ตัวแรกติด rate limit / ล่ม (ฝั่งผู้ให้บริการ) ใช้ตัวถัดไป */
 export const AEO_ENGINES: { key: AeoEngine; label: string; path: string; models: string[]; estCost: number }[] = [
   // gpt-5-mini: ถูกกว่าและตอบด้วยเว็บจริง — gpt-4o-mini ชอบตอบชื่อร้านลอย ๆ + ลิงก์ Google Maps (ทดสอบ 6 ต.ค. 69)
-  { key: 'chatgpt', label: 'ChatGPT', path: 'chat_gpt', models: ['gpt-5-mini', 'gpt-5.4-mini'], estCost: 0.02 },
+  // gpt-5-mini was retired by DataForSEO (40501 Invalid Field: model_name, 1 Jan 2027) → gpt-5.4-mini (~$0.03)
+  { key: 'chatgpt', label: 'ChatGPT', path: 'chat_gpt', models: ['gpt-5.4-mini', 'gpt-5.4-nano'], estCost: 0.03 },
   { key: 'perplexity', label: 'Perplexity', path: 'perplexity', models: ['sonar'], estCost: 0.01 },
   // gemini-2.5-flash ติด rate_limit_exceeded ทั้งวัน 7 ต.ค. 69 → ใช้ 3.5-flash-lite เป็นหลัก
-  { key: 'gemini', label: 'Gemini', path: 'gemini', models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash'], estCost: 0.04 },
+  { key: 'gemini', label: 'Gemini', path: 'gemini', models: ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'], estCost: 0.04 },
 ]
 
 /** เก็บคำตอบไว้ไม่เกินเท่านี้ — พอให้อ่านว่า AI พูดถึงใครบ้าง */
@@ -57,8 +58,9 @@ export async function askAi(engine: AeoEngine, prompt: string): Promise<AeoAnswe
       return await askModel(cfg, model, prompt)
     } catch (e) {
       lastErr = e as Error
-      // ลองรุ่นถัดไปเฉพาะตอนฝั่งผู้ให้บริการไม่พร้อม (5xxxx) — คำถามผิด/เงินหมด ไม่ต้องลองต่อ
-      if (!/\b5\d{4}\b|rate_limit|unavailable/i.test(lastErr.message)) throw lastErr
+      // Try the next model when the provider is down (5xxxx) or this model was retired
+      // (40501 on model_name) — other request errors / no balance: stop here
+      if (!/\b5\d{4}\b|rate_limit|unavailable|model_name/i.test(lastErr.message)) throw lastErr
     }
   }
   throw lastErr ?? new Error(`${cfg.label}: ไม่มีรุ่นให้ใช้`)

@@ -20,7 +20,9 @@
 - [x] Lily asked for additions only → sent 2026-12-31 `C2-plan/update01/2026-12-31-C2J-addition-items.xlsx` (16 lines · 134 ctn · 5.1 CBM · $5,821 + removed sheet)
 - [x] POSM shipping marks (INV-2626623, SKU 800145SG6) replied 2026-12-31: add consignee + C/No.; asked display CBM (5 ctn 0.23 vs ~1 cbm) + floor display #854598 ×5 → they-owe H18
 - [x] Hape lines in C2J use the 2026 price (owner confirmed 2026-12-31)
-- [ ] รอ Hape: updated packing list + PI · Alina resend test-report/image links (were missing) · Hedgehog test report for next order
+- [x] Displays 151 ctns (~1 cbm, loaded first) · sent cut order if over: E3216 → E3213 → E3764 ctns → Glitter added ctns (2026-12-31)
+- [ ] Hape 2027 price list filed + compared (02-hape/2027/03-brand-material/01-pricelist/hape/2026-12-31-hape-fob-2026-vs-2027.xlsx); 2027 #1 draft → 2027 FOB (+6.9%) and drop discontinued E3186 E3053 E3187 — offered, owner not decided
+- [ ] รอ Hape: updated packing list + PI (next week, incl. floor display ×5) — check every line + fit · Alina resend test-report/image links (were missing) · Hedgehog test report for next order
 - [ ] รอคุณแอม: staff open direct-delivery bills for the 6 urgent stores (499 pcs) from https://app.amgovenger.com/hape/central/jadore-refill.html#bill
 - [ ] Refill scripts in `central-jadore-stock/refill/` (truestock.py · plan.py · page.py · xlout.cjs) read inputs from the session scratchpad (central.json, jd_stock.json) → make them standalone (pull aoo + amgo retail tables) so the page can be rebuilt weekly
 - [ ] Build the 140/60/32 tier-par refill rule into the Central × J'adore monitor (report.js) + Jarvis morning DM — offered, owner has not said go; DC lead time (assumed 7 days) unverified

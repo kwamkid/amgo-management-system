@@ -11,7 +11,13 @@ import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 import { useToast } from '@/hooks/useToast'
 
 export function BrandDocView({ html, brand }: { html: string; brand: string }) {
-  const doc = useMemo(() => parseBrandDoc(html), [html])
+  const parsed = useMemo(() => parseBrandDoc(html), [html])
+  // TH / EN switch when the doc carries more than one language (owner 2 Jan 2570)
+  const [langCode, setLangCode] = useState(parsed.langs[0]?.code)
+  const doc = useMemo(() => {
+    const l = parsed.langs.find((x) => x.code === langCode)
+    return l ? { ...parsed, body: l.body, toc: l.toc } : parsed
+  }, [parsed, langCode])
   const [active, setActive] = useState(doc.toc[0]?.id)
   const [tocOpen, setTocOpen] = useState(false)
   const key = brand.replace(/[^a-z0-9-]/gi, '')
@@ -98,6 +104,15 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
       {doc.fonts.map((f) => (
         <link key={f} rel="stylesheet" href={f} />
       ))}
+      {parsed.langs.length > 1 && (
+        <div className="aoo-doc__lang" role="group" aria-label="ภาษา">
+          {parsed.langs.map((l) => (
+            <button key={l.code} type="button" aria-pressed={l.code === langCode} onClick={() => setLangCode(l.code)}>
+              {l.code === 'th' ? 'ไทย' : l.code.toUpperCase()}
+            </button>
+          ))}
+        </div>
+      )}
       {doc.toc.length > 0 && (
         <nav aria-label="สารบัญ">
           <button type="button" className="aoo-doc__toc-fab" aria-expanded={tocOpen} onClick={() => setTocOpen((o) => !o)}>

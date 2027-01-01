@@ -8,6 +8,7 @@
 //   skin  — optional look from render.mjs `<!-- skin: playful -->` (<main data-skin>), styled in globals.css
 
 export type BrandDocToc = { id: string; label: string }
+export type BrandDocLang = { code: string; body: string; toc: BrandDocToc[] }
 export type ParsedBrandDoc = {
   body: string
   toc: BrandDocToc[]
@@ -15,6 +16,8 @@ export type ParsedBrandDoc = {
   fonts: string[]
   sections: boolean
   skin: string | null
+  // a doc rendered with a `<slug>.en.md` carries each language in <div data-lang> (owner 2 Jan 2570)
+  langs: BrandDocLang[]
 }
 
 export const DOC_ID_PREFIX = 'doc-'
@@ -68,10 +71,16 @@ export function parseBrandDoc(html: string): ParsedBrandDoc {
   })
   main.querySelectorAll('a[target="_blank"]').forEach((a) => a.setAttribute('rel', 'noopener noreferrer'))
 
-  const toc = [...main.querySelectorAll('h2[id]')].map((h) => ({ id: h.id, label: (h.textContent ?? '').trim() }))
+  const tocOf = (root: Element) => [...root.querySelectorAll('h2[id]')].map((h) => ({ id: h.id, label: (h.textContent ?? '').trim() }))
+  const langs = [...main.querySelectorAll(':scope > div[data-lang]')].map((el) => {
+    el.removeAttribute('hidden')
+    return { code: (el.getAttribute('data-lang') ?? '').replace(/[^a-z-]/gi, ''), body: el.innerHTML, toc: tocOf(el) }
+  })
+  const toc = langs[0]?.toc ?? tocOf(main)
   const skin = main.getAttribute('data-skin')
   return {
-    body: main.innerHTML, toc, theme, fonts,
+    langs,
+    body: langs[0]?.body ?? main.innerHTML, toc, theme, fonts,
     sections: !!main.querySelector(':scope > section.sec'),
     skin: skin && /^[a-z-]+$/.test(skin) ? skin : null,
   }

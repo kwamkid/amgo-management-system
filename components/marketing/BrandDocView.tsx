@@ -1,12 +1,12 @@
 'use client'
 
-// Brand book / marketing plan shown inside the app (no iframe, owner 15 Dec 2569): contents list on the left
-// (sticky, highlights the section on screen; folds into "สารบัญ" on phones) + the document body.
+// Brand book / marketing plan shown inside the app (no iframe, owner 15 Dec 2569): full-width body + a floating
+// contents button (shows the section being read, opens a panel of links — owner 1 Jan 2570).
 // The body is the doc's own HTML (written only by scripts/brand-doc-push.mjs, sanitised in parseBrandDoc);
 // every class it uses is styled in globals.css under `.aoo-doc`.
 
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
-import { ChevronDown, List } from 'lucide-react'
+import { List, X } from 'lucide-react'
 import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 
 export function BrandDocView({ html, brand }: { html: string; brand: string }) {
@@ -36,10 +36,17 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
     return () => io.disconnect()
   }, [doc])
 
+  useEffect(() => {
+    if (!tocOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setTocOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [tocOpen])
+
   const go = (id: string) => {
     setActive(id)
     setTocOpen(false)
-    // on phones the open list sits in the page flow — scroll only after it has folded, or the jump overshoots
+    // scroll after the panel has closed
     requestAnimationFrame(() =>
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })),
     )
@@ -76,14 +83,22 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
         <link key={f} rel="stylesheet" href={f} />
       ))}
       {doc.toc.length > 0 && (
-        <nav className="aoo-doc__toc" aria-label="สารบัญ">
-          <button type="button" className="aoo-doc__toc-toggle" aria-expanded={tocOpen} onClick={() => setTocOpen((o) => !o)}>
-            <List size={16} /> สารบัญ <ChevronDown size={16} className="aoo-doc__toc-chev" />
+        <nav aria-label="สารบัญ">
+          <button type="button" className="aoo-doc__toc-fab" aria-expanded={tocOpen} onClick={() => setTocOpen((o) => !o)}>
+            {tocOpen ? <X size={20} /> : <List size={20} />}
+            <span>{tocOpen ? 'ปิด' : (doc.toc.find((t) => t.id === active)?.label ?? 'สารบัญ')}</span>
           </button>
-          <b className="aoo-doc__toc-title">สารบัญ</b>
-          <div className="aoo-doc__toc-links" data-open={tocOpen || undefined}>
-            {links}
-          </div>
+          {tocOpen && (
+            <>
+              <div className="aoo-doc__toc-scrim" onClick={() => setTocOpen(false)} />
+              <div className="aoo-doc__toc-panel">
+                <b className="aoo-doc__toc-title">
+                  <List size={18} /> สารบัญ
+                </b>
+                <div className="aoo-doc__toc-links">{links}</div>
+              </div>
+            </>
+          )}
         </nav>
       )}
       <div

@@ -444,6 +444,16 @@
 @keyframes aoo-fade-in { from { opacity: 0; } to { opacity: 1; } }
 .aoo-action-sheet__grip { width: 36px; height: 4px; border-radius: 2px; background: var(--warm-200); margin: 0 auto var(--s-3); }
 .aoo-action-sheet__title { font-size: var(--fs-h3); font-weight: 600; margin: 0 0 var(--s-3) var(--s-1); }
+/* SelectMenu on phones (< 640px): a bottom sheet instead of a dropdown — aoo-techstack FloatingPanel `mobileSheet` (owner 1 Jan 2570) */
+.aoo-select-scrim { position: fixed; inset: 0; background: var(--overlay-scrim); animation: aoo-fade-in 160ms ease-out both; }
+.aoo-select-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  max-height: 85dvh; padding: var(--s-2) var(--s-2) calc(var(--s-3) + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-surface); border-radius: var(--r-lg) var(--r-lg) 0 0;
+  animation: aoo-sheet-up var(--dur-pop) var(--ease-spring) both;
+}
+.aoo-select-sheet__title { font-size: var(--fs-h4); font-weight: 600; margin: 0 var(--s-2) var(--s-2); }
+.aoo-select-sheet [role="option"] { min-height: 48px; }
 .aoo-action-sheet__group { font-size: var(--fs-caption); color: var(--fg-3); margin: var(--s-4) 0 var(--s-2) var(--s-1); }
 .aoo-action-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); }
 .aoo-action-tile {

@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Plus, Search } from 'lucide-react'
 import { Z } from './z-layers'
+import { useMediaQuery } from '@/lib/use-media-query'
 
 /**
  * Dropdown ของเราเอง — ไม่ใช่ <select> ของ OS
@@ -127,6 +128,8 @@ export function SelectMenu({
   const [searchFocus, setSearchFocus] = useState(false)
   const [cursor, setCursor] = useState(0)
   const [pos, setPos] = useState<{ top: number; left: number; width: number } | null>(null)
+  // Phones: the list opens as a bottom sheet (full width) — a dropdown ran off the screen edge (owner 1 Jan 2570)
+  const isPhone = useMediaQuery('(max-width: 639.98px)')
 
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const panelRef = useRef<HTMLDivElement | null>(null)
@@ -172,6 +175,10 @@ export function SelectMenu({
   /* ---- วางตำแหน่งแผง ------------------------------------------- */
   useLayoutEffect(() => {
     if (!open) return
+    if (isPhone) {
+      setPos({ top: 0, left: 0, width: 0 })
+      return
+    }
     const place = () => {
       const b = btnRef.current
       if (!b) return
@@ -197,7 +204,7 @@ export function SelectMenu({
       window.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
     }
-  }, [open, rows.length, hasTrigger])
+  }, [open, rows.length, hasTrigger, isPhone])
 
   /* ---- ปิดเมื่อคลิกข้างนอก / กด Esc ---------------------------- */
   useEffect(() => {
@@ -233,11 +240,11 @@ export function SelectMenu({
       focusedOnce.current = false
       return
     }
-    if (showSearch && pos && !focusedOnce.current) {
+    if (showSearch && pos && !focusedOnce.current && !isPhone) {
       searchRef.current?.focus()
       focusedOnce.current = true
     }
-  }, [open, showSearch, pos])
+  }, [open, showSearch, pos, isPhone])
 
   // เปิดมาให้เคอร์เซอร์อยู่ที่ตัวที่เลือกไว้ ไม่ใช่บนสุดเสมอ
   useEffect(() => {
@@ -391,12 +398,15 @@ export function SelectMenu({
       {open &&
         pos &&
         createPortal(
+          <>
+          {isPhone && <div className="aoo-select-scrim" style={{ zIndex: Z.dropdownInModal }} aria-hidden />}
           <div
             ref={panelRef}
             role="listbox"
             aria-multiselectable={!!multi}
             onKeyDown={onPanelKey}
-            style={{
+            className={isPhone ? 'aoo-select-sheet' : undefined}
+            style={isPhone ? { zIndex: Z.dropdownInModal } : {
               position: 'fixed',
               top: pos.top,
               left: pos.left,
@@ -414,6 +424,12 @@ export function SelectMenu({
               animation: 'aooFadeInUp var(--dur-med) var(--ease-out)',
             }}
           >
+            {isPhone && (
+              <>
+                <div className="aoo-action-sheet__grip" aria-hidden />
+                <p className="aoo-select-sheet__title">{ariaLabel ?? placeholder}</p>
+              </>
+            )}
             {showSearch && (
               <div style={{ position: 'relative', padding: '2px 2px 6px' }}>
                 <Search
@@ -527,7 +543,8 @@ export function SelectMenu({
                 )
               })}
             </div>
-          </div>,
+          </div>
+          </>,
           document.body
         )}
     </>

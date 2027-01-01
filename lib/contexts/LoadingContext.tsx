@@ -25,7 +25,8 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
   return (
     <LoadingContext.Provider value={{ isLoading, showLoading, hideLoading }}>
       {children}
-      {isLoading && <TechLoader />}
+      {/* blocks the whole screen while an action runs — must stay fixed, so not the in-page kind */}
+      {isLoading && <TechLoader variant="screen" />}
     </LoadingContext.Provider>
   )
 }

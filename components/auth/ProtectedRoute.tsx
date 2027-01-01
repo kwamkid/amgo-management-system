@@ -54,9 +54,9 @@ export default function ProtectedRoute({
     }
   }, [user, userData, loading, error, allowedRoles, router, redirectTo, pathname])
 
-  // Show loading state
+  // app opening (auth not resolved yet) = brand-colour splash (owner 1 Jan 2570)
   if (loading) {
-    return <TechLoader />
+    return <TechLoader variant="splash" />
   }
 
   // Don't render anything if not authorized

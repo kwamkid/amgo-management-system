@@ -56,3 +56,5 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - [x] 2027-01-01 same Christmas/New Year posts scheduled on ABC the Baby FB+IG+TikTok (aoosocial API needs tiktok_options {acctId:{privacyLevel:'PUBLIC_TO_EVERYONE',…}} or it returns 422)
 - [x] YouTube (ABC) Christmas videos: 9 posts scheduled 1–9 Jan 19:00 in the aoosocial app via Chrome (owner OK 2027-01-01; library pick by filename, refs via find)
 - [ ] Hape 2027AW novelties: owner wants to trial E1234 Pixel Tilt Balance Board · E0093 Tick Tock Pixelz Clock · E0085 Galaxy Mission Rocket Ship → ask Alina pack size + ready date, add trial qty to the next Hape order (files: 01-AGD/02-hape/2027/03-brand-material/02-catalog/hape/README.md)
+
+- 2027-01-01: Hape Brandfolder product media downloaded for 432/471 models → 01-AGD/02-hape/media/hape/02-products/<code name>/{photos/packshot,lifestyle,packaging,clips} (~5.6 GB, resized). README there lists 39 models missing (stationery 84xxxx, bird whistles, E8785/E8784/E8049/E4057/E7393/E4085/E4081) → ask Hape.

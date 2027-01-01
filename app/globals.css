@@ -2923,6 +2923,25 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .admock img { width: 100%; display: block; }
 .aoo-doc__body .admock .head { position: absolute; left: 0; right: 0; top: 0; padding: var(--s-5); color: var(--doc-brand-ink); }
 .aoo-doc__body .admock .head .big { font-size: var(--fs-h2); line-height: var(--lh-tight); font-weight: 900; margin: 0; text-shadow: 0 2px 12px rgb(0 0 0 / .25); }
+/* brand book extras (page.css, ported 1 Jan 2570 for Joolz): heading letter-spacing/line-height per theme,
+ * photo "clean" hero, wide gallery, ad images, logo tiles */
+.aoo-doc__body :is(h2, h3, .big, .card b, .sample) { letter-spacing: var(--doc-head-ls, normal); }
+.aoo-doc__body .hero.clean { align-items: start; min-height: 0; aspect-ratio: 8 / 7; }
+.aoo-doc__body .hero.clean .over { text-shadow: none; text-align: center; }
+.aoo-doc__body .hero.clean .logo { margin: 0 auto var(--s-4); height: 76px; }
+.aoo-doc__body .hero.clean .big { font-weight: 700; line-height: var(--doc-head-lh, var(--lh-tight)); }
+.aoo-doc__body .gallery.wide img { aspect-ratio: 3 / 2; object-fit: cover; }
+.aoo-doc__body .bb-ad { margin: 0 0 var(--s-4); } .aoo-doc__body .bb-ad img { width: 100%; display: block; border-radius: var(--r-md); }
+.aoo-doc__body .bb-logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
+.aoo-doc__body .bb-logos figure { margin: 0; }
+.aoo-doc__body .bb-tile { display: grid; place-items: center; min-height: 170px; padding: var(--s-7); border-radius: var(--r-lg); background: var(--bg-surface); outline: 1px solid var(--doc-line); outline-offset: -1px; overflow: hidden; margin: 0 0 var(--s-3); }
+.aoo-doc__body .bb-tile img { width: 100%; max-width: 230px; max-height: 110px; object-fit: contain; }
+.aoo-doc__body .bb-tile.dark { background: var(--doc-ink); outline: 0; }
+.aoo-doc__body .bb-tile.brand { background: var(--doc-brand-pure, var(--doc-brand)); outline: 0; }
+.aoo-doc__body .bb-tile.photo { background: center / cover no-repeat; outline: 0; }
+.aoo-doc__body .bb-tile .plate { background: var(--bg-surface); border-radius: var(--r-lg); padding: var(--s-3) var(--s-4); }
+.aoo-doc__body .bb-tile img.mono { filter: brightness(0) invert(1); }
+@media (max-width: 860px) { .aoo-doc__body .hero.clean { aspect-ratio: 4 / 5; } .aoo-doc__body .hero.clean .logo { height: 56px; } }
 .aoo-doc__body .admock .head .sub { margin: var(--s-1) 0 0; font-weight: 600; text-shadow: 0 1px 8px rgb(0 0 0 / .3); }
 .aoo-doc__body .admock .cta { position: absolute; left: var(--s-5); bottom: var(--s-5); background: var(--doc-accent); color: var(--doc-accent-ink); font-weight: 800; padding: var(--s-2) var(--s-4); border-radius: var(--r-md); }
 .aoo-doc__body .admock .logo { position: absolute; right: var(--s-4); bottom: var(--s-5); height: 34px; }

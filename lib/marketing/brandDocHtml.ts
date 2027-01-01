@@ -21,6 +21,7 @@ export const DOC_ID_PREFIX = 'doc-'
 const THEME_VARS = new Set([
   'brand', 'brand-ink', 'accent', 'accent-ink', 'ink', 'muted', 'soft', 'line', 'ok', 'no',
   'p1', 'p2', 'p3', 'p4', 'p5', 'p1-ink', 'p2-ink', 'p3-ink', 'p4-ink', 'p5-ink',
+  'brand-pure', 'head-ls', 'head-lh',
 ])
 const SAFE_VALUE = /^[#a-zA-Z0-9(),.%\s-]+$/
 const DROP_TAGS = 'script,style,link,meta,base,iframe,frame,object,embed,form,input,button,textarea,select,template'

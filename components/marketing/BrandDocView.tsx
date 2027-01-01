@@ -8,12 +8,14 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { List, X } from 'lucide-react'
 import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
+import { useToast } from '@/hooks/useToast'
 
 export function BrandDocView({ html, brand }: { html: string; brand: string }) {
   const doc = useMemo(() => parseBrandDoc(html), [html])
   const [active, setActive] = useState(doc.toc[0]?.id)
   const [tocOpen, setTocOpen] = useState(false)
   const key = brand.replace(/[^a-z0-9-]/gi, '')
+  const { showToast } = useToast()
 
   // brand colours as --doc-* on this document only
   const themeCss = useMemo(() => {
@@ -53,7 +55,21 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
   }
 
   // "#section" links inside the text scroll here instead of changing the app URL
+  // tap a colour swatch = copy its hex (owner 2 Jan 2570)
   const onBodyClick = (e: MouseEvent) => {
+    const swatch = (e.target as HTMLElement).closest('.swatch')
+    const hex = swatch?.textContent?.match(/#[0-9a-f]{6}\b/i)?.[0]
+    if (swatch && hex) {
+      navigator.clipboard?.writeText(hex.toUpperCase()).then(
+        () => {
+          swatch.classList.add('copied')
+          setTimeout(() => swatch.classList.remove('copied'), 1400)
+          showToast(`คัดลอก ${hex.toUpperCase()} แล้ว`)
+        },
+        () => showToast('คัดลอกไม่ได้', 'error'),
+      )
+      return
+    }
     const a = (e.target as HTMLElement).closest('a')
     const href = a?.getAttribute('href')
     if (href?.startsWith('#')) {
@@ -77,7 +93,7 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
   ))
 
   return (
-    <div className="aoo-doc" data-brand={key}>
+    <div className="aoo-doc" data-brand={key} data-skin={doc.skin ?? undefined}>
       {themeCss && <style>{themeCss}</style>}
       {doc.fonts.map((f) => (
         <link key={f} rel="stylesheet" href={f} />

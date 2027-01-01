@@ -2993,6 +2993,74 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   .aoo-doc__body .cal .d { min-height: 64px; padding: 2px var(--s-1); } .aoo-doc__body .cal .d i { padding: 2px var(--s-1); }
 }
 
+/* colour swatches copy their hex on tap (BrandDocView, owner 2 Jan 2570) */
+.aoo-doc__body .swatch { cursor: pointer; position: relative; transition: transform .18s var(--ease-spring); }
+.aoo-doc__body .swatch:hover { transform: translateY(-2px); }
+.aoo-doc__body .swatch span::after { content: 'แตะเพื่อคัดลอก'; display: block; margin-top: var(--s-1); font-size: var(--fs-micro); color: var(--doc-muted); }
+.aoo-doc__body .swatch.copied span::after { content: '✓ คัดลอกแล้ว'; color: var(--doc-ok); font-weight: 700; }
+
+/* skin "playful" (render.mjs `<!-- skin: playful -->`, first used by Hape, owner 2 Jan 2570): bigger type, pastel
+ * cards rotating through the brand's p1–p5, wavy section underlines, speech-bubble do/don't, a bouncing mascot.
+ * Colours come from the doc theme (--doc-p1…p5); no gradients, no shadows. */
+.aoo-doc[data-skin="playful"] { --doc-c: var(--doc-p1, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body { font-size: var(--fs-h4); line-height: var(--lh-loose); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body > h2:nth-of-type(5n+1) { --doc-c: var(--doc-p1, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body > h2:nth-of-type(5n+2) { --doc-c: var(--doc-p2, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body > h2:nth-of-type(5n+3) { --doc-c: var(--doc-p3, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body > h2:nth-of-type(5n+4) { --doc-c: var(--doc-p4, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body > h2:nth-of-type(5n) { --doc-c: var(--doc-p5, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body h2 {
+  font-size: var(--fs-h1); font-weight: 900; color: var(--doc-ink); border-top: 0; margin-top: var(--s-8);
+  text-decoration: underline wavy var(--doc-c); text-decoration-thickness: 4px; text-underline-offset: 14px;
+}
+.aoo-doc[data-skin="playful"] .aoo-doc__body h3 { font-size: var(--fs-h3); font-weight: 800; color: var(--doc-brand); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .cards { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--s-4); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .card {
+  --doc-c: var(--doc-p1, var(--doc-brand)); font-size: var(--fs-body);
+  background: color-mix(in srgb, var(--doc-c) 14%, var(--bg-surface)); border: 2px solid color-mix(in srgb, var(--doc-c) 40%, var(--bg-surface));
+  border-radius: var(--r-xl); padding: var(--s-5); transition: transform .25s var(--ease-spring);
+}
+.aoo-doc[data-skin="playful"] .aoo-doc__body .card:nth-child(4n+2) { --doc-c: var(--doc-p2, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .card:nth-child(4n+3) { --doc-c: var(--doc-p3, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .card:nth-child(4n) { --doc-c: var(--doc-p4, var(--doc-brand)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .card:hover { transform: rotate(-1.5deg) translateY(-4px); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .card b { font-size: var(--fs-h3); font-weight: 900; color: color-mix(in srgb, var(--doc-c) 70%, var(--doc-ink)); margin-bottom: var(--s-2); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .band { position: relative; border-radius: var(--r-2xl); padding: var(--s-7); padding-right: 200px; min-height: 180px; }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .band .big { font-size: var(--fs-h1); font-weight: 900; line-height: var(--lh-tight); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .tbl { border: 2px solid var(--doc-line); border-radius: var(--r-xl); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body table { font-size: var(--fs-body); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body th { padding: var(--s-3) var(--s-4); font-size: var(--fs-body); font-weight: 800; }
+.aoo-doc[data-skin="playful"] .aoo-doc__body td { padding: var(--s-3) var(--s-4); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body tr:nth-child(even) td { background: var(--doc-soft); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch { border: 2px solid var(--doc-line); border-radius: var(--r-xl); font-size: var(--fs-body); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch i { height: 120px; }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .gallery img { border-radius: var(--r-xl); transition: transform .25s var(--ease-spring); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .gallery img:hover { transform: scale(1.03) rotate(-1deg); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .hero { border-radius: var(--r-2xl); }
+/* do / don't as two chat bubbles (good left, bad right) */
+.aoo-doc[data-skin="playful"] .aoo-doc__body .dodont { gap: var(--s-5); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .dodont > div { position: relative; border-radius: var(--r-xl); padding: var(--s-5); font-size: var(--fs-body); border: 2px solid; }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .dodont .do { background: color-mix(in srgb, var(--doc-ok) 10%, var(--bg-surface)); border-color: color-mix(in srgb, var(--doc-ok) 45%, var(--bg-surface)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .dodont .dont { background: color-mix(in srgb, var(--doc-no) 8%, var(--bg-surface)); border-color: color-mix(in srgb, var(--doc-no) 40%, var(--bg-surface)); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .dodont > div > b:first-child { display: inline-block; font-size: var(--fs-h4); margin-bottom: var(--s-2); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .dodont .dont .why { display: block; margin-top: var(--s-3); color: var(--doc-muted); font-size: var(--fs-caption); }
+/* mascot: <img class="mascot" …> sits on the right of a band/section and bounces like jelly */
+.aoo-doc__body .mascot { float: right; width: 150px; margin: 0 0 var(--s-3) var(--s-4); animation: aoo-doc-bob 3.2s var(--ease-inout) infinite; transform-origin: 50% 100%; }
+.aoo-doc__body .mascot:hover { animation: aoo-doc-jelly .7s var(--ease-spring) 1; }
+.aoo-doc__body .band .mascot { position: absolute; right: var(--s-5); bottom: 0; float: none; margin: 0; width: 170px; }
+.aoo-doc__body .hero .mascot { position: absolute; right: var(--s-6); bottom: -8px; float: none; margin: 0; width: 210px; }
+@keyframes aoo-doc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes aoo-doc-jelly { 0% { transform: scale(1, 1); } 30% { transform: scale(1.18, .82); } 50% { transform: scale(.88, 1.12); } 70% { transform: scale(1.06, .94); } 100% { transform: scale(1, 1); } }
+@media (prefers-reduced-motion: reduce) { .aoo-doc__body .mascot, .aoo-doc__body .mascot:hover { animation: none; } }
+@media (max-width: 860px) {
+  .aoo-doc[data-skin="playful"] .aoo-doc__body { font-size: var(--fs-body); }
+  .aoo-doc[data-skin="playful"] .aoo-doc__body h2 { font-size: var(--fs-h2); }
+  .aoo-doc[data-skin="playful"] .aoo-doc__body .band { padding: var(--s-5); padding-bottom: 150px; }
+  .aoo-doc[data-skin="playful"] .aoo-doc__body .band .big { font-size: var(--fs-h2); }
+  .aoo-doc__body .band .mascot { width: 130px; }
+  .aoo-doc__body .hero .mascot { width: 120px; right: var(--s-3); }
+}
+
 /* ==========================================================================
  *  Loading kit (owner 1 Jan 2570) — components/shared/TechLoader.tsx + LoadingOverlay.tsx.
  *  The rocket stays; no gradient behind it. page = content area · screen = whole screen, page colour ·

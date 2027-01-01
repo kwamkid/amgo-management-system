@@ -5,6 +5,7 @@
 //   toc   — one entry per <h2>
 //   theme — the brand's colour variables (from the doc's :root blocks) as `--doc-*`
 //   fonts — the brand's Google Fonts @import URLs (type samples in the brand book need them)
+//   skin  — optional look from render.mjs `<!-- skin: playful -->` (<main data-skin>), styled in globals.css
 
 export type BrandDocToc = { id: string; label: string }
 export type ParsedBrandDoc = {
@@ -13,6 +14,7 @@ export type ParsedBrandDoc = {
   theme: Record<string, string>
   fonts: string[]
   sections: boolean
+  skin: string | null
 }
 
 export const DOC_ID_PREFIX = 'doc-'
@@ -67,5 +69,10 @@ export function parseBrandDoc(html: string): ParsedBrandDoc {
   main.querySelectorAll('a[target="_blank"]').forEach((a) => a.setAttribute('rel', 'noopener noreferrer'))
 
   const toc = [...main.querySelectorAll('h2[id]')].map((h) => ({ id: h.id, label: (h.textContent ?? '').trim() }))
-  return { body: main.innerHTML, toc, theme, fonts, sections: !!main.querySelector(':scope > section.sec') }
+  const skin = main.getAttribute('data-skin')
+  return {
+    body: main.innerHTML, toc, theme, fonts,
+    sections: !!main.querySelector(':scope > section.sec'),
+    skin: skin && /^[a-z-]+$/.test(skin) ? skin : null,
+  }
 }

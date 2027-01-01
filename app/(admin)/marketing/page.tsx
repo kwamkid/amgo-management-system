@@ -13,7 +13,7 @@ import { Button, EmptyState, Pill, Progress } from '@/components/aoo'
 import { BrandLogo, PageHeader, SectionCard, TechLoader } from '@/components/shared'
 import { brandSelectOptions } from '@/components/shared/BrandBadge'
 import PlanFormModal from '@/components/marketing/PlanFormModal'
-import { BRANDS, brandLabel } from '@/lib/constants/brands'
+import { BRANDS, COMPANY_GROUPS, brandLabel } from '@/lib/constants/brands'
 import {
   PLAN_STATUS,
   actualFor,
@@ -30,6 +30,8 @@ import {
   type Target,
 } from '@/lib/services/marketingService'
 import { fmtMetric, thDateShort } from '@/components/marketing/format'
+
+const GROUP_SLUGS = COMPANY_GROUPS.flatMap((g) => g.brands.map((b) => b.slug))
 
 interface BrandCard {
   brand: string
@@ -58,7 +60,7 @@ export default function MarketingPage() {
     ;(async () => {
       try {
         const [my, plans] = await Promise.all([getMyMarketingBrands(), getPlans()])
-        const brands = my ?? [...new Set([...BRANDS.map((b) => b.slug), ...plans.map((p) => p.brand)])]
+        const brands = my ?? [...new Set([...BRANDS.map((b) => b.slug), ...GROUP_SLUGS, ...plans.map((p) => p.brand)])]
         setMine(brands)
         // the plan a card shows: active first, then the newest
         const pick = (b: string) => {
@@ -94,8 +96,12 @@ export default function MarketingPage() {
 
   if (!cards) return <TechLoader />
 
-  // cards with a plan first, then brands without one
+  // cards with a plan first, then brands without one · AG Dragon first, then each other company in its own group
   const sorted = [...cards].sort((a, b) => Number(!!b.plan) - Number(!!a.plan) || brandLabel(a.brand).localeCompare(brandLabel(b.brand)))
+  const groups = [
+    { company: 'AG Dragon', cards: sorted.filter((c) => !GROUP_SLUGS.includes(c.brand)) },
+    ...COMPANY_GROUPS.map((g) => ({ company: g.company, cards: sorted.filter((c) => g.brands.some((b) => b.slug === c.brand)) })),
+  ].filter((g) => g.cards.length)
 
   return (
     <div className="space-y-4">
@@ -122,11 +128,16 @@ export default function MarketingPage() {
           <EmptyState title="ยังไม่มีแบรนด์ที่คุณดูแล" body="ขอสิทธิ์แบรนด์จากแอดมิน (สิทธิ์เดียวกับ SRP Calculator)" />
         </SectionCard>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {sorted.map((c) => (
-            <BrandPlanCard key={c.brand} c={c} />
-          ))}
-        </div>
+        groups.map((g) => (
+          <section key={g.company} className="space-y-2">
+            {groups.length > 1 && <h2 className="text-sm font-semibold text-gray-500">{g.company}</h2>}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {g.cards.map((c) => (
+                <BrandPlanCard key={c.brand} c={c} />
+              ))}
+            </div>
+          </section>
+        ))
       )}
 
       {creating && (

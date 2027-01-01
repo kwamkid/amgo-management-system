@@ -3,7 +3,8 @@
 > Topic: brand book v2 (project/knowledge/brand-book-v2/index.html) moved into app/globals.css, page rhythm, check-in/out redesign, motion kit, phone bottom bar + /menu, lean-up. Rules: .claude/rules/domains/ui-design-system.md "Brand book v2". All pushed.
 
 <!-- toc -->
-**Contents** (1)
+**Contents** (2)
+- 🚀 Loading kit — 2027-01-01, commits 3fa730a ce84874
 - Resume note
 <!-- /toc -->
 
@@ -14,6 +15,11 @@
 - [x] Phone app nav: bottom bar, + sheet, /menu, navConfig single source — 3d6c973 0caf66c · UAT-0721
 - [x] Lean-up: QuickActions, .aoo-quick-card, 8 unused files, 17 unused classes — 1ef0426 278967a 203f011
 - [ ] Regenerate types/database.ts so `ui_events` is typed, then drop the cast in app/api/ui-events/route.ts (types file currently has another chat's uncommitted edits — wait until it is committed)
+
+## 🚀 Loading kit — 2027-01-01, commits 3fa730a ce84874
+- [x] 3fa730a rocket kept, gradient removed; kinds page (default, in content) · screen · splash · LoadingBlock · LoadingOverlay; preview on /design (checked in Chrome)
+- [x] ce84874 app open (ProtectedRoute) = splash per owner; LoadingContext stays fixed (variant screen) or it would render at the page bottom
+- [ ] Code above not pushed (3fa730a ce84874) — owner runs /push
 
 ## Resume note
 Resume at: the types/database.ts item — only once `git status` no longer shows types/database.ts modified by the import-distribution chat.

@@ -3,7 +3,8 @@
 > Topic: global skills /brand-book + /marketing-plan, amgo pages /marketing/<brand>/doc/<kind>, the J'adore brand book and the Glitter Cloud Shopee image set. J'adore launch tasks (B2S, stock) stay in [jadore-launch.md](jadore-launch.md).
 
 <!-- toc -->
-**Contents** (1)
+**Contents** (2)
+- 🧃 Joolz brand book in amgo + export/MCP — 2027-01-01, commits ebe0391 6e046a5 cec5c2c d9ba1a8
 - Resume note
 <!-- /toc -->
 
@@ -44,6 +45,15 @@
 - [ ] รอคุณแอม: Shopee listing live date (must be live before post #6 on Sat 19 Dec)
 - [ ] รอคุณแอม: who publishes the posts — offer to schedule drafts in aoosocial
 - [x] Brand doc page TOC links hung (srcdoc iframe resolved `#id` against the app URL) → `9962915` temp fix, then `305a0a4` render in-app without iframe: lib/marketing/brandDocHtml.ts + components/marketing/BrandDocView.tsx + `.aoo-doc` in globals.css (sticky TOC, mobile toggle). Tested Brand Book + Marketing Plan desktop + 390px; pushed — 2026-12-16
+
+## 🧃 Joolz brand book in amgo + export/MCP — 2027-01-01, commits ebe0391 6e046a5 cec5c2c d9ba1a8
+- [x] Joolz brand book pushed (slug joolz, approved, 28 media) → /marketing/joolz/doc/brand_book (asked by the aoosite session "ชุดสี UI และเมนูไซด์บาร์")
+- [x] ebe0391 page.css extras ported (.hero.clean .gallery.wide .bb-ad .bb-logos/.bb-tile, --head-ls/--head-lh/--brand-pure theme vars)
+- [x] 6e046a5 Joolz card in its own "Alpha Fresh" group on /marketing (COMPANY_GROUPS, logo public/brands/joolz.webp)
+- [x] cec5c2c "ส่งออก" button (.md + picture list) + MCP amgo-dev brand_doc_list / brand_doc_get (admin keys, tested on live data: 3 docs, 27 Joolz images)
+- [x] d9ba1a8 contents = floating brand-colour button + panel, full-width body (checked desktop in Chrome; phone size not seen)
+- [ ] Code above not pushed (ebe0391 6e046a5 cec5c2c d9ba1a8) — owner runs /push
+- [ ] รอคุณแอม: brand book pages are login-only; owner said "Public" — taken as approved; ask if a no-login public link is wanted
 
 ## Resume note
 Resume at: posts #1–#5 done; waiting for owner: J'adore page in aoosocial, storefront URL, Shopee live date (before #6) (files in media/jadore/_brand/content/), plan live at https://app.amgovenger.com/marketing/jadore/doc/marketing_plan (draft).

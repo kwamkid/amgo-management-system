@@ -122,6 +122,7 @@ HR/admin fix the in/out time of any past day from the attendance report (daily t
 - **Uses:** table brand_docs (RLS marketing_can: admin every brand, brand manager = SRP access of that brand) · public storage bucket brand-docs for page media · written only by scripts/brand-doc-push.mjs from the global /brand-book and /marketing-plan skills (Markdown + HTML live in the CoWork Dropbox).
 - **Limits:** read-only in the app; push refuses cost words (FOB, margin, GP, ต้นทุน, กำไร). Media URLs are public (marketing images only).
 - **Package:** internal, not sold. First book: J'adore (draft).
+- **Since 2027-01-01:** Joolz (Alpha Fresh) brand book, in its own company group on /marketing · full-width page with a floating contents button · "ส่งออก" downloads the book as Markdown + picture links · Claude sessions read it through the amgo-dev MCP (brand_doc_list, brand_doc_get) to write captions or use the pictures as references.
 
 ## Bot memory per person (ความจำของบอท) — since 2026-12-04
 - Every night (00:45) each person's chats with Jarvis / Friday / Edith are summarised per day (topic, outcome, open items). When someone says "ต่อเรื่องเมื่อวาน" the bot pulls that person's own summaries — never anyone else's (amgo checks the Discord id).
@@ -142,3 +143,4 @@ HR/admin fix the in/out time of any past day from the attendance report (daily t
 - Phones/tablets: bottom bar (Home · Check-in · + · Work · Menu); "+" = quick actions (leave, expense, day swap, new task, delivery check-in) and approvals with pending counts; Menu = every page as icons. Desktop keeps the side menu.
 - Check-in: date/time card, map at street zoom, on-time streak, swipe to check out; save buttons stick to the bottom on phone forms.
 - Small motion: count-up numbers, sliding tab bar, leave-left rings, success tick, confetti on approvals.
+- Since 2027-01-01: loading screens — rocket on plain background; brand-colour splash while the app opens, in-page loader elsewhere (menu stays), progress window for batch saves.

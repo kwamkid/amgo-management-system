@@ -5,6 +5,7 @@
 // ⚠️ server only — service role via the bot caller
 
 import { untyped, type BotCaller } from '@/lib/services/bot/botApi'
+import { brandDocTools } from '@/lib/mcp/brandDocTools'
 import {
   CASE_COLS,
   RESULT_COLS,
@@ -505,5 +506,7 @@ DEV_TOOLS.push(
     },
   }
 )
+
+DEV_TOOLS.push(...brandDocTools(DevToolError))
 
 export const DEV_TOOL_BY_NAME = new Map(DEV_TOOLS.map((t) => [t.name, t]))

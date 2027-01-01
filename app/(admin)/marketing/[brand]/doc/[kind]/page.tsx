@@ -5,13 +5,14 @@
 
 import { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, Download } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { EmptyState, Pill } from '@/components/aoo'
+import { Button, EmptyState, Pill } from '@/components/aoo'
 import { BrandLogo, PageHeader, SectionCard, TechLoader } from '@/components/shared'
 import { brandLabel } from '@/lib/constants/brands'
 import { thDateShort } from '@/components/marketing/format'
 import { BrandDocView } from '@/components/marketing/BrandDocView'
+import { brandDocExport } from '@/lib/marketing/brandDocMarkdown'
 import { BRAND_DOC_KINDS, getBrandDoc, isBrandDocKind, type BrandDocMeta } from '@/lib/services/brandDocService'
 
 export default function BrandDocPage() {
@@ -36,6 +37,17 @@ export default function BrandDocPage() {
     }
   }, [allowed, brand, kind])
 
+  // Markdown + picture list for other tools (same text as the MCP tool brand_doc_get)
+  const exportDoc = () => {
+    if (!doc) return
+    const blob = new Blob([brandDocExport(doc, window.location.href)], { type: 'text/markdown;charset=utf-8' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${brand}-${kind}.md`
+    a.click()
+    URL.revokeObjectURL(a.href)
+  }
+
   const label = BRAND_DOC_KINDS.find((k) => k.kind === kind)?.label ?? kind
   if (isBrandDocKind(kind) && doc === undefined) return <TechLoader />
 
@@ -51,7 +63,16 @@ export default function BrandDocPage() {
         description={doc ? `อัปเดต ${thDateShort(doc.updatedAt.slice(0, 10))}` : undefined}
         icon={BookOpen}
         backHref={`/marketing/${brand}`}
-        actions={doc ? <Pill tone={doc.status === 'approved' ? 'success' : 'warning'}>{doc.status === 'approved' ? 'อนุมัติแล้ว' : 'ร่าง'}</Pill> : undefined}
+        actions={
+          doc ? (
+            <>
+              <Pill tone={doc.status === 'approved' ? 'success' : 'warning'}>{doc.status === 'approved' ? 'อนุมัติแล้ว' : 'ร่าง'}</Pill>
+              <Button variant="secondary" icon={Download} onClick={exportDoc} title="ไฟล์ Markdown + ลิงก์รูป · Claude ดึงผ่าน MCP amgo-dev (brand_doc_get) ได้เหมือนกัน">
+                ส่งออก
+              </Button>
+            </>
+          ) : undefined
+        }
       />
       {doc ? (
         <BrandDocView html={doc.html} brand={brand} />

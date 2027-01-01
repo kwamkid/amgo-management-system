@@ -20,7 +20,8 @@ const INSTRUCTIONS =
   'Bug reports (bug_list, bug_get, bug_add, bug_update, bug_status) live in the same projects; bug numbers restart per ' +
   'project (BUG-0001), so always pass project + no. After fixing a bug, move it to testing with a note of what changed ' +
   '(the reporter is asked to retest); never close a bug a tester reported without their retest. ' +
-  'Releases (release_list, release_add, release_update) group cases and bugs of a project into a round with progress.'
+  'Releases (release_list, release_add, release_update) group cases and bugs of a project into a round with progress. ' +
+  'Brand books and marketing plans (brand_doc_list, brand_doc_get): read the brand\'s rules as Markdown plus its reference pictures before writing captions, ads or pages, or generating images for that brand.'
 
 interface RpcRequest {
   jsonrpc?: string

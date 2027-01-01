@@ -3,7 +3,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Building, CalendarDays, Clock, Heart, MapPin, Sparkles, Star, Users, Wallet } from 'lucide-react'
 import {
   Button,
@@ -16,6 +16,7 @@ import {
   ActionMenu,
   Modal,
   Alert,
+  Spinner,
   Toggle,
   Checkbox,
   Field,
@@ -42,6 +43,11 @@ import {
   ListRows,
   DateStepper,
   UserAvatar,
+  TechLoader,
+  LoadingBlock,
+  LoadingOverlay,
+  Rocket,
+  Skeleton,
   type StatTone,
 } from '@/components/shared'
 
@@ -107,6 +113,8 @@ export default function DesignPage() {
         icon={Building}
         actions={<Button onClick={() => pushToast('ok', 'กดปุ่มแล้ว')}>ทดสอบ toast</Button>}
       />
+
+      <LoadingSection />
 
       <Section title="การ์ดตัวเลขสรุป">
         <StatGrid>
@@ -373,5 +381,75 @@ function Section({
       {!note && <div className="mb-3" />}
       {children}
     </section>
+  )
+}
+
+// Loading kit (owner 1 Jan 2570) — every kind side by side, plus buttons to try the real full-screen ones
+function LoadingSection() {
+  const [full, setFull] = useState<'screen' | 'splash' | null>(null)
+  const [saving, setSaving] = useState<number | null>(null)
+  useEffect(() => {
+    if (!full) return
+    const t = setTimeout(() => setFull(null), 2500)
+    return () => clearTimeout(t)
+  }, [full])
+  useEffect(() => {
+    if (saving == null) return
+    if (saving >= 100) {
+      const t = setTimeout(() => setSaving(null), 400)
+      return () => clearTimeout(t)
+    }
+    const t = setTimeout(() => setSaving((p) => (p == null ? null : p + 10)), 250)
+    return () => clearTimeout(t)
+  }, [saving])
+
+  return (
+    <Section title="ตัวโหลด (ชุดกลาง)" note="จรวดตัวเดิม ไม่มีพื้นไล่สี · เลือกแบบตามว่าหน้าจอรู้อะไรแล้วบ้าง">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <figure className="m-0">
+          <div className="aoo-loader aoo-loader--demo">
+            <Rocket />
+          </div>
+          <figcaption className="mt-2 text-xs text-gray-500"><b>1. หน้า</b> — เนื้อหาหน้ากำลังโหลด เมนูข้าง/หัวยังอยู่ · <code>{'<TechLoader />'}</code></figcaption>
+        </figure>
+        <figure className="m-0">
+          <div className="aoo-loader aoo-loader--screen aoo-loader--demo">
+            <Rocket size="lg" />
+            <p className="aoo-loader__label">กำลังเข้าสู่ระบบ…</p>
+          </div>
+          <figcaption className="mt-2 text-xs text-gray-500"><b>2. เต็มจอ</b> — ยังไม่มีอะไรให้ดู (เปิดครั้งแรก/ล็อกอิน) · <code>variant=&quot;screen&quot;</code></figcaption>
+        </figure>
+        <figure className="m-0">
+          <div className="aoo-loader aoo-loader--splash aoo-loader--demo">
+            <Rocket size="lg" onBrand />
+          </div>
+          <figcaption className="mt-2 text-xs text-gray-500"><b>3. สีแบรนด์</b> — เปิดแอป/สลับบริษัท แบบ aoocommerce · <code>variant=&quot;splash&quot;</code></figcaption>
+        </figure>
+        <figure className="m-0">
+          <div className="rounded-xl border border-gray-200">
+            <LoadingBlock label="กำลังโหลดยอดขาย…" />
+          </div>
+          <figcaption className="mt-2 text-xs text-gray-500"><b>4. เฉพาะการ์ด</b> — ส่วนอื่นของหน้ายังกดได้ · <code>{'<LoadingBlock />'}</code></figcaption>
+        </figure>
+        <figure className="m-0">
+          <Skeleton rows={3} />
+          <figcaption className="mt-2 text-xs text-gray-500"><b>5. แถบเทา</b> — ตารางโหลดซ้ำตอนเปลี่ยนตัวกรอง/เดือน · <code>{'<Skeleton />'}</code></figcaption>
+        </figure>
+        <figure className="m-0">
+          <div className="flex min-h-[120px] flex-wrap items-center justify-center gap-3 rounded-xl border border-gray-200 p-4">
+            <Button loading>กำลังบันทึก</Button>
+            <Spinner size="sm" />
+          </div>
+          <figcaption className="mt-2 text-xs text-gray-500"><b>6. ในปุ่ม/ในแถว</b> — <code>{'<Button loading>'}</code> · <code>{'<Spinner size="xs" />'}</code></figcaption>
+        </figure>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={() => setFull('screen')}>ลองแบบเต็มจอ</Button>
+        <Button variant="secondary" onClick={() => setFull('splash')}>ลองแบบสีแบรนด์</Button>
+        <Button variant="secondary" onClick={() => setSaving(0)}>ลองแบบกำลังบันทึก (7)</Button>
+      </div>
+      {full && <TechLoader variant={full} label={full === 'screen' ? 'กำลังโหลด…' : undefined} />}
+      <LoadingOverlay open={saving != null} title="กำลังบันทึก 120 รายการ" message="นำเข้าสต็อกจากไฟล์" progress={saving ?? 0} onCancel={() => setSaving(null)} />
+    </Section>
   )
 }

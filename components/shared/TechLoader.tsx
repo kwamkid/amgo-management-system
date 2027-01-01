@@ -1,57 +1,64 @@
 'use client'
 
-export default function TechLoader() {
+// Loading kit — one central set (owner 1 Jan 2570: keep the rocket, no gradient, several kinds like aoocommerce).
+// Pick by what the screen already knows. Every look lives in globals.css `.aoo-loader*` / `.aoo-rocket*`.
+//   <TechLoader />                  page content still loading — rocket in the content area, sidebar/header stay
+//   <TechLoader variant="screen" /> nothing to show yet (first open, login) — plain page colour, whole screen
+//   <TechLoader variant="splash" /> app start / company switch — solid brand colour + white rocket, whole screen
+//   <LoadingBlock />                one card/section still loading while the rest of the page works
+//   <Skeleton />                    rows/fields/stats reloading (filter, month change) — components/shared/Skeleton
+//   <LoadingOverlay />              saving a batch — blocks the screen, shows progress (components/shared/LoadingOverlay)
+//   small spinner in a button/row   <Spinner size="xs" /> from components/aoo
+
+export function Rocket({ size = 'md', onBrand = false }: { size?: 'sm' | 'md' | 'lg'; onBrand?: boolean }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-b from-blue-100 to-white backdrop-blur-sm">
-      <style jsx>{`
-        @keyframes fly {
-          0%, 100% { transform: translateY(20px); }
-          50% { transform: translateY(-20px); }
-        }
-        
-        @keyframes flame {
-          0%, 100% { transform: scaleY(1); }
-          50% { transform: scaleY(1.2); }
-        }
-        
-        @keyframes smoke {
-          0% { 
-            transform: translateY(0) scale(0.5); 
-            opacity: 0.8;
-          }
-          100% { 
-            transform: translateY(40px) scale(2); 
-            opacity: 0;
-          }
-        }
-      `}</style>
-      
-      <div className="relative animate-[fly_2s_ease-in-out_infinite]">
-        {/* Rocket */}
-        <div className="relative">
-          {/* Body */}
-          <div className="w-8 h-12 bg-red-500 rounded-t-full"></div>
-          
-          {/* Window */}
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 w-3 h-3 bg-blue-300 rounded-full"></div>
-          
-          {/* Fins */}
-          <div className="absolute bottom-0 -left-2 w-0 h-0 border-l-[6px] border-l-transparent border-b-[8px] border-b-red-600 border-r-[6px] border-r-transparent"></div>
-          <div className="absolute bottom-0 -right-2 w-0 h-0 border-l-[6px] border-l-transparent border-b-[8px] border-b-red-600 border-r-[6px] border-r-transparent"></div>
-          
-          {/* Flame */}
-          <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 w-4 h-4 bg-orange-400 rounded-full animate-[flame_0.3s_ease-in-out_infinite]"></div>
-          <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 w-3 h-3 bg-yellow-400 rounded-full animate-[flame_0.3s_ease-in-out_infinite_0.1s]"></div>
-          
-          {/* Smoke clouds */}
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2">
-            <div className="absolute w-6 h-6 bg-gray-300 rounded-full animate-[smoke_1s_ease-out_infinite]"></div>
-            <div className="absolute w-5 h-5 bg-gray-400 rounded-full animate-[smoke_1s_ease-out_infinite_0.2s] -left-3"></div>
-            <div className="absolute w-5 h-5 bg-gray-400 rounded-full animate-[smoke_1s_ease-out_infinite_0.4s] -right-3"></div>
-            <div className="absolute w-7 h-7 bg-gray-300/70 rounded-full animate-[smoke_1s_ease-out_infinite_0.6s] left-2"></div>
-          </div>
-        </div>
-      </div>
+    <svg
+      viewBox="0 0 64 104"
+      aria-hidden
+      className={`aoo-rocket aoo-rocket--${size}${onBrand ? ' aoo-rocket--on-brand' : ''}`}
+    >
+      <g className="aoo-rocket__smoke">
+        <circle className="aoo-rocket__puff" cx="32" cy="84" r="7" />
+        <circle className="aoo-rocket__puff" cx="23" cy="86" r="6" />
+        <circle className="aoo-rocket__puff" cx="41" cy="86" r="6" />
+        <circle className="aoo-rocket__puff" cx="32" cy="90" r="8" />
+      </g>
+      <g className="aoo-rocket__ship">
+        <g className="aoo-rocket__flame">
+          <ellipse className="aoo-rocket__flame-out" cx="32" cy="70" rx="7" ry="10" />
+          <ellipse className="aoo-rocket__flame-in" cx="32" cy="68" rx="4" ry="6" />
+        </g>
+        <path className="aoo-rocket__fin" d="M21 44 L10 66 L21 62 Z" />
+        <path className="aoo-rocket__fin" d="M43 44 L54 66 L43 62 Z" />
+        <path className="aoo-rocket__body" d="M32 4 C45 16 47 38 44 62 L20 62 C17 38 19 16 32 4 Z" />
+        <circle className="aoo-rocket__window" cx="32" cy="30" r="6" />
+      </g>
+    </svg>
+  )
+}
+
+export default function TechLoader({
+  variant = 'page',
+  label,
+}: {
+  variant?: 'page' | 'screen' | 'splash'
+  /** short text under the rocket (optional) */
+  label?: string
+}) {
+  return (
+    <div role="status" aria-busy="true" aria-label={label ?? 'กำลังโหลด'} className={`aoo-loader aoo-loader--${variant}`}>
+      <Rocket size={variant === 'page' ? 'md' : 'lg'} onBrand={variant === 'splash'} />
+      {label && <p className="aoo-loader__label">{label}</p>}
+    </div>
+  )
+}
+
+/** One card/section still loading — the rest of the page stays usable. */
+export function LoadingBlock({ label = 'กำลังโหลด…' }: { label?: string }) {
+  return (
+    <div role="status" aria-busy="true" className="aoo-loader aoo-loader--block">
+      <Rocket size="sm" />
+      <p className="aoo-loader__label">{label}</p>
     </div>
   )
 }

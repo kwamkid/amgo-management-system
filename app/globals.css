@@ -2984,6 +2984,53 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 }
 
 /* ==========================================================================
+ *  Loading kit (owner 1 Jan 2570) — components/shared/TechLoader.tsx + LoadingOverlay.tsx.
+ *  The rocket stays; no gradient behind it. page = content area · screen = whole screen, page colour ·
+ *  splash = whole screen, brand colour + white rocket · block = one card · overlay = saving a batch.
+ * ========================================================================== */
+.aoo-rocket { display: block; overflow: visible; }
+.aoo-rocket--sm { width: 32px; height: 52px; }
+.aoo-rocket--md { width: 48px; height: 78px; }
+.aoo-rocket--lg { width: 64px; height: 104px; }
+.aoo-rocket__body { fill: var(--accent); }
+.aoo-rocket__fin { fill: var(--brand-coral-700); }
+.aoo-rocket__window { fill: var(--sky-100); stroke: var(--brand-coral-700); stroke-width: 2; }
+.aoo-rocket__flame-out { fill: var(--brand-coral-300); }
+.aoo-rocket__flame-in { fill: var(--sun-500); }
+.aoo-rocket__puff { fill: var(--warm-200); }
+.aoo-rocket--on-brand .aoo-rocket__body { fill: var(--warm-0); }
+.aoo-rocket--on-brand .aoo-rocket__fin { fill: var(--brand-coral-100); }
+.aoo-rocket--on-brand .aoo-rocket__window { fill: var(--accent); stroke: var(--warm-0); }
+.aoo-rocket--on-brand .aoo-rocket__flame-out { fill: var(--sun-300); }
+.aoo-rocket--on-brand .aoo-rocket__flame-in { fill: var(--warm-0); }
+.aoo-rocket--on-brand .aoo-rocket__puff { fill: rgb(255 255 255 / .55); }
+.aoo-rocket__ship { animation: aoo-rocket-fly 2s ease-in-out infinite; }
+.aoo-rocket__flame { transform-origin: 32px 62px; animation: aoo-rocket-flame .3s ease-in-out infinite; }
+.aoo-rocket__puff { transform-box: fill-box; transform-origin: center; animation: aoo-rocket-puff 1s ease-out infinite; }
+.aoo-rocket__puff:nth-child(2) { animation-delay: .2s; } .aoo-rocket__puff:nth-child(3) { animation-delay: .4s; } .aoo-rocket__puff:nth-child(4) { animation-delay: .6s; }
+@keyframes aoo-rocket-fly { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-6px); } }
+@keyframes aoo-rocket-flame { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
+@keyframes aoo-rocket-puff { from { transform: translateY(-6px) scale(.5); opacity: .8; } to { transform: translateY(14px) scale(1.6); opacity: 0; } }
+
+.aoo-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); animation: aoo-fade-in 200ms ease-out both; }
+.aoo-loader__label { margin: 0; font-size: var(--fs-caption); color: var(--fg-3); text-align: center; }
+.aoo-loader--page { min-height: calc(100dvh - var(--app-header-h) - var(--page-top) - var(--page-bottom)); }
+.aoo-loader--screen, .aoo-loader--splash { position: fixed; inset: 0; z-index: 50; }
+.aoo-loader--screen { background: var(--bg-app); }
+.aoo-loader--splash { background: var(--accent); }
+.aoo-loader--splash .aoo-loader__label { color: var(--fg-on-brand); }
+.aoo-loader--block { min-height: 160px; padding: var(--card-pad); }
+/* /design preview only: a kind shown inside a box instead of over the screen */
+.aoo-loader--demo { position: relative; inset: auto; z-index: auto; min-height: 220px; border: 1px solid var(--border-1); border-radius: var(--r-lg); }
+
+.aoo-loader-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: var(--page-x); background: var(--overlay-scrim); animation: aoo-fade-in 160ms ease-out both; }
+.aoo-loader-overlay__card { width: min(360px, 100%); display: flex; flex-direction: column; align-items: center; gap: var(--s-3); padding: var(--s-6); background: var(--bg-surface); border: 1px solid var(--border-1); border-radius: var(--r-xl); text-align: center; }
+.aoo-loader-overlay__title { margin: 0; font-size: var(--fs-h4); font-weight: 600; color: var(--fg-1); }
+.aoo-loader-overlay__bar { width: 100%; display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-caption); color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.aoo-loader-overlay__bar > :first-child { flex: 1; }
+.aoo-loader-overlay__warn { margin: 0; font-size: var(--fs-caption); color: var(--fg-3); }
+
+/* ==========================================================================
  *  DataTable (full) — components/aoo/data-table, ported from aoocommerce 9 Dec 2569
  *  In @layer components so per-cell utilities (text-right, !px-0) still win.
  *  Look of every full table lives here only.

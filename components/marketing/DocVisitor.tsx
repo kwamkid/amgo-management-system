@@ -1,12 +1,13 @@
 'use client'
 
 // Squishy visitor for brand docs (owner 2 Jan 2570, J'adore): out of nowhere one of the doc's mascots jumps in at the
-// bottom of the screen, gets squeezed flat, springs up and bounces away, then the next one comes. Mascots without a
-// face of their own (no class "face" on the <img>) get a cartoon face in the Joolz sticker style: thick black lines,
+// bottom of the screen, gets squeezed flat, springs up and bounces away, then the next one comes. Mascots marked
+// class "addface" (no face of their own) get a cartoon face in the Joolz sticker style: thick black lines,
 // surprised on landing, >< while squeezed, a big open smile after. Opt-in per brand with `--visitor: on` in its theme.
 // Looks live in globals.css (.aoo-doc-visit); only the picture, position and exit direction are set here.
 
 import { useEffect, useState } from 'react'
+import { MASCOT_FACE_SVG } from '@/lib/marketing/mascotFace'
 
 type Sprite = { src: string; face: boolean }
 type Visit = Sprite & { key: number; x: number; out: number; sx: number }
@@ -21,10 +22,10 @@ export function DocVisitor({ html }: { html: string }) {
     if (visit || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setTimeout(
       () => {
-        // the doc's mascots, read from the page (a face of their own = class "face")
+        // the doc's mascots, read from the page; the ones marked "addface" (already wrapped by BrandDocView) get the face
         const seen = new Map<string, Sprite>()
-        document.querySelectorAll<HTMLImageElement>('.aoo-doc__body img.mascot').forEach((i) => {
-          if (!seen.has(i.src)) seen.set(i.src, { src: i.src, face: !i.classList.contains('face') })
+        document.querySelectorAll<HTMLImageElement>('.aoo-doc__body img.mascot, .aoo-doc__body .aoo-doc-mface__img').forEach((i) => {
+          if (!seen.has(i.src)) seen.set(i.src, { src: i.src, face: i.classList.contains('aoo-doc-mface__img') || i.classList.contains('addface') })
         })
         const sprites = [...seen.values()]
         if (!sprites.length) return
@@ -60,28 +61,7 @@ export function DocVisitor({ html }: { html: string }) {
   )
 }
 
-// three faces swapped by CSS along the same timeline as the jump (surprised → squeezed → happy)
+// the face markup is shared with the doc's own mascots (lib/marketing/mascotFace.ts)
 function Face() {
-  return (
-    <svg className="aoo-doc-visit__face" viewBox="0 0 100 60" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-      <g className="aoo-doc-visit__f aoo-doc-visit__f--wow">
-        <circle cx="30" cy="20" r="6" fill="currentColor" stroke="none" />
-        <circle cx="70" cy="20" r="6" fill="currentColor" stroke="none" />
-        <circle cx="32" cy="18" r="2" className="aoo-doc-visit__shine" stroke="none" />
-        <circle cx="72" cy="18" r="2" className="aoo-doc-visit__shine" stroke="none" />
-        <ellipse cx="50" cy="42" rx="6" ry="8" fill="currentColor" stroke="none" />
-      </g>
-      <g className="aoo-doc-visit__f aoo-doc-visit__f--squeeze">
-        <path d="M22 13 L34 20 L22 27" />
-        <path d="M78 13 L66 20 L78 27" />
-        <path d="M38 44 q4 -5 8 0 q4 5 8 0 q4 -5 8 0" />
-      </g>
-      <g className="aoo-doc-visit__f aoo-doc-visit__f--happy">
-        <path d="M22 24 q8 -12 16 0" />
-        <path d="M62 24 q8 -12 16 0" />
-        <path d="M36 36 h28 q0 18 -14 18 q-14 0 -14 -18 z" fill="currentColor" />
-        <path d="M40 38 h20 v4 h-20 z" className="aoo-doc-visit__shine" stroke="none" />
-      </g>
-    </svg>
-  )
+  return <span dangerouslySetInnerHTML={{ __html: MASCOT_FACE_SVG }} />
 }

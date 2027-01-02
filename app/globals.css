@@ -3200,6 +3200,26 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 }
 @media (max-width: 640px) { .aoo-doc-visit { width: 116px; bottom: calc(var(--tabbar-h) + var(--s-4) + env(safe-area-inset-bottom, 0px)); } }
 @media print { .aoo-doc-visit, .aoo-doc-trail { display: none; } }
+/* doc mascot with the same face (BrandDocView wraps img.mascot.addface in span.aoo-doc-mface that takes its classes) */
+.aoo-doc__body .aoo-doc-mface { display: block; position: relative; }
+.aoo-doc__body .aoo-doc-mface__img { display: block; width: 100%; height: auto; }
+.aoo-doc-mface .aoo-doc-visit__f--wow { display: none; }
+.aoo-doc-mface .aoo-doc-visit__f--happy { opacity: 1; }
+/* on a squish mascot (2.2s loop) the face goes >< while it is flat, then smiles again */
+.aoo-doc-mface.squish .aoo-doc-visit__f--happy, .aoo-doc-mface.squish .aoo-doc-visit__f--squeeze { animation-duration: 2.2s; animation-timing-function: step-end; animation-iteration-count: infinite; }
+.aoo-doc-mface.squish .aoo-doc-visit__f--happy { animation-name: aoo-doc-mface-happy; }
+.aoo-doc-mface.squish .aoo-doc-visit__f--squeeze { animation-name: aoo-doc-mface-squeeze; }
+@keyframes aoo-doc-mface-happy { 0% { opacity: 1; } 14% { opacity: 0; } 40% { opacity: 1; } }
+@keyframes aoo-doc-mface-squeeze { 0% { opacity: 0; } 14% { opacity: 1; } 40% { opacity: 0; } }
+/* a mascot beside a section title: floats right on the title line (owner 2 Jan 2570: the top right of a heading is empty) */
+.aoo-doc__body .mascot.head { margin: calc(var(--s-10) * -1 - var(--s-7)) 0 0 var(--s-4); position: relative; }
+@media (max-width: 640px) { .aoo-doc__body .mascot.head { margin: calc(var(--s-8) * -1) 0 0 var(--s-3); } }
+@media (prefers-reduced-motion: reduce) { .aoo-doc-mface .aoo-doc-visit__f { animation: none; } }
+/* a band with a mascot holds it (every skin, not only playful): it sat far away on the page before */
+.aoo-doc__body .band:has(.mascot) { position: relative; padding-right: 200px; min-height: 140px; }
+@media (max-width: 640px) { .aoo-doc__body .band:has(.mascot) { padding-right: var(--s-5); padding-bottom: 140px; } }
+/* product and persona pictures open in the Lightbox */
+.aoo-doc__body .gallery img, .aoo-doc__body .persona img { cursor: zoom-in; }
 @keyframes aoo-doc-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
 @keyframes aoo-doc-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } }
 @keyframes aoo-doc-squish { 0%, 55%, 100% { transform: scale(1, 1); } 20%, 30% { transform: scale(1.2, .72); } 42% { transform: scale(.9, 1.1); } }

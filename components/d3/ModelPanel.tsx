@@ -36,8 +36,10 @@ import {
   LayoutGrid,
   Hand,
   Rotate3d,
+  Move3d,
+  ArrowDownToLine,
 } from 'lucide-react'
-import { Button, Input, SelectMenu, Slider, useConfirm } from '@/components/aoo'
+import { Button, Input, SelectMenu, Stepper, useConfirm } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { FloorStack } from '@/components/d3/FloorStack'
@@ -144,10 +146,36 @@ export default function ModelPanel({
   const [drawer, setDrawer] = useState(false)
   // drag = turn (หมุน) or slide (มือ) the view
   const [dragMode, setDragMode] = useState<'orbit' | 'pan'>('orbit')
+  // hold Space = hand (pan) while held (owner 3 Jan 2027)
+  const [spaceHeld, setSpaceHeld] = useState(false)
+  // Move / rotate on 3 axes for the selected piece (like Vex 3D Builder)
+  const [gizmo, setGizmo] = useState<'move' | 'rotate' | null>(null)
   const [drawerTab, setDrawerTab] = useState<'items' | 'paint'>('items')
   const [pickerCat, setPickerCat] = useState<string | null>(null)
   // several pieces picked with Shift / ⌘ (owner 3 Jan 2027)
   const [multi, setMulti] = useState<string[]>([])
+  useEffect(() => {
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || typing(e.target)) return
+      e.preventDefault()
+      // a clicked button keeps focus and Space would press it again
+      if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
+      if (!e.repeat) setSpaceHeld(true)
+    }
+    const up = (e: KeyboardEvent) => {
+      if (e.code === 'Space') setSpaceHeld(false)
+    }
+    const blur = () => setSpaceHeld(false)
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', blur)
+    }
+  }, [])
   // booth projects open the picker on booth items (shelves, counters, signs …) — spec §6
   const [pickerGroup, setPickerGroup] = useState<string>(plan.booth ? 'booth' : 'all')
   const [adding, setAdding] = useState(false)
@@ -264,10 +292,11 @@ export default function ModelPanel({
       for (const p of placements) {
         if (pd.added.has(p.id)) {
           const row = await addPlacement({ projectId, variantId: vid, assetId: p.assetId, floor: p.floor, x: p.x, y: p.y, rotation: p.rotation }, userId)
-          if (p.color || p.removed) await updatePlacement(row.id, { color: p.color, removed: p.removed })
+          const tilt = p.rotX || p.rotZ || p.lift ? { rotX: p.rotX ?? 0, rotZ: p.rotZ ?? 0, lift: p.lift ?? 0 } : {}
+          if (p.color || p.removed || Object.keys(tilt).length) await updatePlacement(row.id, { color: p.color, removed: p.removed, ...tilt })
           swap.set(p.id, row.id)
         } else if (pd.changed.has(p.id)) {
-          await updatePlacement(p.id, { x: p.x, y: p.y, rotation: p.rotation, color: p.color, removed: p.removed })
+          await updatePlacement(p.id, { x: p.x, y: p.y, rotation: p.rotation, color: p.color, removed: p.removed, rotX: p.rotX, rotZ: p.rotZ, lift: p.lift })
         }
       }
       for (const id of pd.dropped) await deletePlacement(id)
@@ -331,7 +360,7 @@ export default function ModelPanel({
     ? overHeightWalls(plan).filter((x) => !variant.removed.includes(x.id)).length + shown.filter((p) => (p.look.heightCm ?? 0) / 100 > plan.booth!.h + 0.001).length
     : 0
 
-  const patchPiece = (id: string, patch: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed'>>) => {
+  const patchPiece = (id: string, patch: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed' | 'rotX' | 'rotZ' | 'lift'>>) => {
     snapshot()
     setPlacements((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)))
     if (!id.startsWith('tmp-')) pending.current.changed.add(id)
@@ -492,8 +521,7 @@ export default function ModelPanel({
       <IconTip danger icon={Trash2} label="ลบออกจากแบบ" onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} />
     ) : null
 
-  // ── size sliders: live preview while dragging, one undo step per drag (owner 2 Jan 2027) ──
-  const dragBase = useRef<PlanData | null>(null)
+  // ── size: − / + buttons, one undo step per press, stop at the wall (owner 3 Jan 2027) ──
   // width changes keep the left edge, the centre or the right edge — left/right as seen on screen (owner 3 Jan 2027)
   const [side, setSide] = useState<'left' | 'mid' | 'right'>('mid')
   const screenX = useRef<((x: number, y: number, level: number) => number) | null>(null)
@@ -544,16 +572,14 @@ export default function ModelPanel({
     }
     return next ? replaceRun(base, g, next) : null
   }
-  const slide = (build: (base: PlanData) => PlanData | null) => {
+  /** one − / + press = one undo step */
+  const stepPlan = (build: (base: PlanData) => PlanData | null) => {
     if (!onPlanChange) return
-    if (!dragBase.current) {
-      dragBase.current = plan
-      snapshot()
-    }
-    const next = build(dragBase.current)
-    if (next) onPlanChange(next)
+    const next = build(plan)
+    if (!next) return
+    snapshot()
+    onPlanChange(next)
   }
-  const endSlide = () => void (dragBase.current = null)
   const fmtM = (v: number) => `${v.toFixed(2)} ม.`
 
   const empty = plan.walls.length === 0 && plan.slabs.length === 0
@@ -619,19 +645,20 @@ export default function ModelPanel({
         size:
           canEdit && onPlanChange && !off
             ? (() => {
-                const wi = widthInfo(dragBase.current ?? plan, w)
+                const wi = widthInfo(plan, w)
                 return (
-                  <div className="d3-sizecard__grid">
-                    <Slider vertical label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
+                  <div className="aoo-stack-sm">
+                    <Stepper label="สูง" value={w.height} min={0.3} max={6} format={fmtM} maxHint="สูงสุด 6 ม." minHint="ต่ำสุด 0.30 ม." onChange={(v) => stepPlan((b) => heightPlan(b, w, v))} />
                     {wi && (
-                      <div className="d3-sizecard__width">
-                        <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />
-                        <div className="d3-toolbar">
+                      <>
+                        <Stepper label={wi.label} value={wi.value} min={wi.min} max={wi.max} format={fmtM} maxHint="ชนผนังแล้ว — เปลี่ยนด้านที่ยึด หรือย้ายช่องก่อน" minHint="แคบสุดแล้ว" onChange={(v) => stepPlan((b) => widthPlan(b, w, v))} />
+                        <div className="d3-sizecard__anchor">
+                          <span>ยึด</span>
                           {ico(ArrowLeftToLine, 'ยึดซ้าย (ขยาย/หดไปทางขวา)', () => setSide('left'), { on: side === 'left' })}
                           {ico(AlignHorizontalSpaceAround, 'ยึดกลาง (ขยาย/หดสองข้างเท่ากัน)', () => setSide('mid'), { on: side === 'mid' })}
                           {ico(ArrowRightToLine, 'ยึดขวา (ขยาย/หดไปทางซ้าย)', () => setSide('right'), { on: side === 'right' })}
                         </div>
-                      </div>
+                      </>
                     )}
                   </div>
                 )
@@ -723,14 +750,22 @@ export default function ModelPanel({
           <p className="d3-dims">
             กว้าง <b>{p.look.widthCm ?? '–'}</b> × ลึก <b>{p.look.depthCm ?? '–'}</b> × สูง <b>{p.look.heightCm ?? '–'}</b> ซม.
           </p>
+          {(p.lift || p.rotX || p.rotZ) ? (
+            <p className="d3-dims">
+              ยกสูง <b>{Math.round((p.lift ?? 0) * 100)}</b> ซม. · เอียง <b>{Math.round(p.rotX ?? 0)}°</b> / <b>{Math.round(p.rotZ ?? 0)}°</b>
+            </p>
+          ) : null}
           <p className="text-xs text-gray-500">
             {p.look.price != null ? thb(p.look.price) : 'ยังไม่มีราคา'}
             {p.removed ? ' · ซ่อนอยู่' : canEdit ? ' · ลากชิ้นนี้ในภาพเพื่อย้าย · Shift/⌘ แตะชิ้นอื่นเพื่อเลือกหลายชิ้น' : ''}
           </p>
           {canEdit && (
             <div className="d3-toolbar">
+              {!p.removed && ico(Move3d, 'ย้าย 3 แกน — ลากลูกศรในภาพ (ขึ้นลงได้)', () => setGizmo((g) => (g === 'move' ? null : 'move')), { on: gizmo === 'move' })}
+              {!p.removed && ico(Rotate3d, 'หมุน 3 แกน — ลากวงในภาพ', () => setGizmo((g) => (g === 'rotate' ? null : 'rotate')), { on: gizmo === 'rotate' })}
               {ico(RotateCcw, 'หมุน 90°', () => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 }))}
               {ico(RotateCw, 'หมุน 15°', () => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 }))}
+              {(p.lift || p.rotX || p.rotZ) ? ico(ArrowDownToLine, 'วางบนพื้น ตั้งตรง', () => patchPiece(p.id, { lift: 0, rotX: 0, rotZ: 0 })) : null}
               {ico(p.removed ? Eye : EyeOff, p.removed ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้', () => patchPiece(p.id, { removed: !p.removed }), { on: !!p.removed })}
               <IconTip danger icon={Trash2} label="ลบออกจากแบบ" onClick={() => dropPiece(p)} />
             </div>
@@ -744,7 +779,7 @@ export default function ModelPanel({
   const hint =
     view.kind === 'walk'
       ? 'ลากเพื่อหันมอง · แตะพื้นเพื่อเดินไปตรงนั้น'
-      : `${dragMode === 'pan' ? 'ลากเพื่อเลื่อนภาพ' : 'ลากเพื่อหมุน'} · ล้อเมาส์/สองนิ้วซูม · แตะของเพื่อดูคำสั่ง · แตะประตู/หน้าต่างเพื่อเปิดปิด`
+      : `${dragMode === 'pan' || spaceHeld ? 'ลากเพื่อเลื่อนภาพ' : 'ลากเพื่อหมุน · Space ค้าง+ลาก = เลื่อน'} · ล้อเมาส์/สองนิ้วซูม · แตะของเพื่อดูคำสั่ง · แตะประตู/หน้าต่างเพื่อเปิดปิด`
 
   return (
     <div className={onClose ? 'd3-stage d3-stage--app' : 'd3-stage'} ref={stage} data-full={full} data-drawer={drawer || undefined} style={onClose ? { zIndex: Z.stage } : undefined}>
@@ -753,7 +788,7 @@ export default function ModelPanel({
       ) : (
         <ModelCanvas
           screenX={screenX}
-          dragMode={dragMode}
+          dragMode={spaceHeld ? 'pan' : dragMode}
           plan={plan}
           variant={variant}
           view={view}
@@ -771,6 +806,8 @@ export default function ModelPanel({
           selectedPieces={multi}
           onPickPiece={pickPiece}
           onMovePiece={(id, x, y) => patchPiece(id, { x, y })}
+          gizmo={canEdit && sel?.kind === 'piece' && !multi.length ? gizmo : null}
+          onTransformPiece={(id, t) => patchPiece(id, t)}
         />
       )}
 
@@ -780,8 +817,8 @@ export default function ModelPanel({
         {canEdit && ico(LayoutGrid, drawer ? 'ปิดคลังของ' : 'คลังของและสี (วางเฟอร์นิเจอร์ ทาสี)', () => (drawer ? setDrawer(false) : openPicker()), { on: drawer })}
         {view.kind !== 'walk' && (
           <div className="d3-iconbar" role="group" aria-label="ลากเพื่อ">
-            {ico(Rotate3d, 'หมุน — ลากเพื่อหมุนรอบตัวบ้าน', () => setDragMode('orbit'), { on: dragMode === 'orbit' })}
-            {ico(Hand, 'มือ — ลากเพื่อเลื่อนภาพ', () => setDragMode('pan'), { on: dragMode === 'pan' })}
+            {ico(Rotate3d, 'หมุน — ลากเพื่อหมุนรอบตัวบ้าน', () => setDragMode('orbit'), { on: dragMode === 'orbit' && !spaceHeld })}
+            {ico(Hand, 'มือ — ลากเพื่อเลื่อนภาพ (หรือกด Space ค้างแล้วลาก)', () => setDragMode('pan'), { on: dragMode === 'pan' || spaceHeld })}
           </div>
         )}
         {ico(MapIcon, 'มองจากบน', () => pickView(viewKey === 'top' ? 'all' : 'top'), { on: viewKey === 'top' })}

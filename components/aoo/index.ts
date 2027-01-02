@@ -18,6 +18,7 @@ export * from './time-picker'
 export * from './checkbox'
 export * from './toggle'
 export * from './slider'
+export * from './stepper'
 export * from './radio-card'
 export * from './choice-tiles'
 

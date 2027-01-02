@@ -129,6 +129,7 @@ export default function PlanEditor({
   const [view, setView] = useState({ cx: 5, cy: 5, k: 40 })
   const [hover, setHover] = useState<Pt | null>(null)
   const [chain, setChain] = useState<{ start: Pt; first: Pt; n: number; joinedStart: boolean } | null>(null)
+  const [space, setSpace] = useState(false)
   const [drag, setDrag] = useState<{ mode: 'pan' | 'move' | 'room'; from: Pt; screen: Pt; base: PlanData; view: typeof view; moved: boolean } | null>(null)
   const [scalePts, setScalePts] = useState<Pt[]>([])
   const [scaleReal, setScaleReal] = useState('')
@@ -351,7 +352,7 @@ export default function PlanEditor({
       return
     }
     const p = toPlan(sp[0], sp[1])
-    if (e.button === 1 || e.button === 2) return setDrag({ mode: 'pan', from: p, screen: sp, base: plan, view, moved: false })
+    if (e.button === 1 || e.button === 2 || space) return setDrag({ mode: 'pan', from: p, screen: sp, base: plan, view, moved: false })
     if (!canEdit || tool === 'select') {
       const h = canEdit ? hit(p) : null
       if (h && canEdit) {
@@ -502,10 +503,26 @@ export default function PlanEditor({
       }
     }
     const onShift = (e: KeyboardEvent) => setShift(e.shiftKey)
+    // hold Space + drag = slide the plan (owner 3 Jan 2027)
+    const onSpace = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || (e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return
+      if (e.type === 'keydown') {
+        e.preventDefault()
+        if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur()
+        if (!e.repeat) setSpace(true)
+      } else setSpace(false)
+    }
+    const offSpace = () => setSpace(false)
+    window.addEventListener('keydown', onSpace)
+    window.addEventListener('keyup', onSpace)
+    window.addEventListener('blur', offSpace)
     window.addEventListener('keydown', onKey)
     window.addEventListener('keydown', onShift)
     window.addEventListener('keyup', onShift)
     return () => {
+      window.removeEventListener('keydown', onSpace)
+      window.removeEventListener('keyup', onSpace)
+      window.removeEventListener('blur', offSpace)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keydown', onShift)
       window.removeEventListener('keyup', onShift)
@@ -784,6 +801,7 @@ export default function PlanEditor({
             onDoubleClick={() => tool === 'wall' && finishChain()}
             onContextMenu={(e) => (e.preventDefault(), finishChain())}
             data-tool={tool}
+            data-pan={space || drag?.mode === 'pan' || undefined}
           >
             <g transform={matrix}>
               {gridLines.out.map((g, i) =>

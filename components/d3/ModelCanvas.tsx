@@ -12,7 +12,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
-import { Html, OrbitControls } from '@react-three/drei'
+import { Html, OrbitControls, TransformControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { PlanData, PlanPart, PlanRoof, PlanWall, Rect, VariantData } from '@/lib/d3/types'
@@ -27,6 +27,10 @@ export interface ScenePiece {
   x: number
   y: number
   rotation: number
+  /** tip forward / sideways (degrees) and height above the floor (m) — Move / rotate tool */
+  rotX?: number
+  rotZ?: number
+  lift?: number
   color: string | null
   removed: boolean
   look: FurnitureLook
@@ -71,6 +75,9 @@ export interface ModelCanvasProps {
   onPickPiece?: (id: string | null, add?: boolean) => void
   /** drag finished: new plan position (metres) */
   onMovePiece?: (id: string, x: number, y: number) => void
+  /** arrows on the selected piece: move (3 axes, incl. up) or rotate (3 axes) — owner 3 Jan 2027, like Vex 3D Builder */
+  gizmo?: 'move' | 'rotate' | null
+  onTransformPiece?: (id: string, t: { x: number; y: number; lift: number; rotation: number; rotX: number; rotZ: number }) => void
   /** embed / public: slow turn until touched */
   autoRotate?: boolean
   /** what a one-finger / left drag does: turn the model (default) or slide it (hand tool — owner 3 Jan 2027) */
@@ -633,7 +640,7 @@ function TiledFloor({ f, r, y, size, color, onClick }: { f: Frame; r: Rect; y: n
 }
 
 /** placed furniture; editable pieces are dragged across their floor (orbit paused meanwhile) */
-function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
+function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, gizmo, onTransformPiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
   f: Frame
   baseOf: (level: number) => number
   visible: (level: number) => boolean
@@ -641,6 +648,10 @@ function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece
   const { gl, camera, get, invalidate } = useThree()
   const [live, setLive] = useState<{ id: string; x: number; y: number } | null>(null)
   const drag = useRef<{ id: string; elev: number; dx: number; dy: number; moved: boolean } | null>(null)
+  const [target, setTarget] = useState<THREE.Group | null>(null)
+  const deg = (r: number) => Math.round((THREE.MathUtils.radToDeg(r) + 360) % 360 * 10) / 10
+  // tilt stays signed (−180…180) so "เอียง −10°" reads right
+  const tilt = (r: number) => Math.round(THREE.MathUtils.radToDeg(r) * 10) / 10
 
   const planAt = (clientX: number, clientY: number, elev: number) => {
     const r = gl.domElement.getBoundingClientRect()
@@ -695,14 +706,16 @@ function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece
           return (
             <group
               key={p.id}
-              position={[pos.x - f.cx, elev, f.cy - pos.y]}
-              rotation={[0, (p.rotation * Math.PI) / 180, 0]}
+              ref={selectedPiece === p.id ? setTarget : undefined}
+              position={[pos.x - f.cx, elev + (p.lift ?? 0), f.cy - pos.y]}
+              rotation={new THREE.Euler(THREE.MathUtils.degToRad(p.rotX ?? 0), THREE.MathUtils.degToRad(p.rotation), THREE.MathUtils.degToRad(p.rotZ ?? 0), 'YXZ')}
               onPointerDown={(e) => {
                 if (!onPickPiece) return
                 e.stopPropagation()
                 const add = e.nativeEvent.shiftKey || e.nativeEvent.metaKey || e.nativeEvent.ctrlKey
                 onPickPiece(p.id, add)
-                if (add || ghost || !movePieces) return
+                // the Move / rotate handles own the drag of the selected piece
+                if (add || ghost || !movePieces || (gizmo && selectedPiece === p.id)) return
                 const at = planAt(e.nativeEvent.clientX, e.nativeEvent.clientY, elev)
                 drag.current = { id: p.id, elev, dx: at ? at.x - p.x : 0, dy: at ? at.y - p.y : 0, moved: false }
                 const controls = get().controls as OrbitControlsImpl | null
@@ -721,6 +734,30 @@ function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece
             </group>
           )
         })}
+      {gizmo && target && selectedPiece && movePieces && (
+        <TransformControls
+          object={target}
+          mode={gizmo === 'move' ? 'translate' : 'rotate'}
+          size={0.8}
+          translationSnap={0.05}
+          rotationSnap={Math.PI / 24}
+          onObjectChange={() => invalidate()}
+          onMouseUp={() => {
+            const p = (pieces ?? []).find((x) => x.id === selectedPiece)
+            if (!p) return
+            const r = new THREE.Euler().setFromQuaternion(target.quaternion, 'YXZ')
+            const elev = baseOf(p.floor)
+            onTransformPiece?.(p.id, {
+              x: Math.round((target.position.x + f.cx) * 1000) / 1000,
+              y: Math.round((f.cy - target.position.z) * 1000) / 1000,
+              lift: Math.max(0, Math.round((target.position.y - elev) * 1000) / 1000),
+              rotation: deg(r.y),
+              rotX: tilt(r.x),
+              rotZ: tilt(r.z),
+            })
+          }}
+        />
+      )}
     </>
   )
 }

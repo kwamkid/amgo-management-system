@@ -82,6 +82,10 @@ export interface D3Placement {
   rotation: number
   color: string | null
   removed: boolean
+  /** 3-axis turn + height above the floor (migration 20270103120000); undefined = column not there yet */
+  rotX?: number
+  rotZ?: number
+  lift?: number
 }
 
 type Row = Record<string, unknown>
@@ -126,6 +130,7 @@ const toPlacement = (r: Row): D3Placement => ({
   rotation: Number(r.rotation),
   color: (r.color as string) ?? null,
   removed: !!r.removed,
+  ...('rot_x' in r ? { rotX: Number(r.rot_x), rotZ: Number(r.rot_z), lift: Number(r.lift) } : {}),
 })
 
 function check<T>(res: { data: T | null; error: { message: string } | null }): NonNullable<T> {
@@ -263,8 +268,17 @@ export async function addPlacement(p: Omit<D3Placement, 'id' | 'removed' | 'colo
   return toPlacement(row)
 }
 
-export async function updatePlacement(id: string, p: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed' | 'floor'>>) {
-  check(await db().from('d3_placements').update({ ...p, updated_at: new Date().toISOString() }).eq('id', id))
+export async function updatePlacement(id: string, p: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed' | 'floor' | 'rotX' | 'rotZ' | 'lift'>>) {
+  const { rotX, rotZ, lift, ...rest } = p
+  const row: Row = { ...rest, updated_at: new Date().toISOString() }
+  // tilt / lift only when known, so projects work before the migration is run
+  if (rotX !== undefined) row.rot_x = rotX
+  if (rotZ !== undefined) row.rot_z = rotZ
+  if (lift !== undefined) row.lift = lift
+  const res = await db().from('d3_placements').update(row).eq('id', id)
+  if (res.error?.message.includes('rot_x') || res.error?.message.includes('lift'))
+    throw new Error('หมุน 3 แกน / ยกสูง ยังใช้ไม่ได้ — ต้องรัน SQL 20270103120000_d3_placement_tilt.sql ก่อน')
+  check(res)
 }
 
 export async function deletePlacement(id: string) {

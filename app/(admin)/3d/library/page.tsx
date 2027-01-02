@@ -108,7 +108,7 @@ export default function D3LibraryPage() {
     const ok = await confirm({ title: `ลบ "${a.name}" ออกจากคลัง?`, description: 'ถ้ามีงานที่วางชิ้นนี้อยู่ ชิ้นนั้นยังอยู่ในงานเดิม แต่จะไม่โชว์ในคลังอีก', confirmLabel: 'ลบ', tone: 'danger' })
     if (!ok) return
     try {
-      const r = await removeAsset(a.id)
+      const r = await removeAsset(a)
       showToast(r === 'archived' ? 'เก็บเข้าคลังเก่าแล้ว (มีงานใช้อยู่)' : 'ลบแล้ว', 'success')
       setOpen(null)
       setAssets((p) => (p ?? []).filter((x) => x.id !== a.id))

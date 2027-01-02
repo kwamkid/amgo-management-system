@@ -10,6 +10,8 @@ import { useThree } from '@react-three/fiber'
 import { loadGlbUrl } from '@/lib/d3/modelFile'
 import { SCENE } from '@/lib/d3/palette'
 
+const EDGES = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1))
+
 export interface FurnitureLook {
   id: string
   modelKind: 'box' | 'glb'
@@ -112,10 +114,9 @@ export function FurnitureMesh({
         </mesh>
       )}
       {outline && (
-        <mesh position={outline.c} renderOrder={9}>
-          <boxGeometry args={[outline.size.x + 0.02, outline.size.y + 0.02, outline.size.z + 0.02]} />
-          <meshBasicMaterial color={SCENE.highlight} wireframe depthTest={false} />
-        </mesh>
+        <lineSegments geometry={EDGES} position={outline.c} scale={[outline.size.x + 0.02, outline.size.y + 0.02, outline.size.z + 0.02]} renderOrder={9}>
+          <lineBasicMaterial color={SCENE.highlight} depthTest={false} />
+        </lineSegments>
       )}
     </group>
   )

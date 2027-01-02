@@ -175,14 +175,20 @@ export async function updateAsset(id: string, a: Partial<D3Asset>) {
 }
 
 /** archive instead of delete when it is placed somewhere (placements keep pointing at it) */
-export async function removeAsset(id: string) {
+export async function removeAsset(a: Pick<D3Asset, 'id' | 'projectId'>) {
   const sb = db()
   // placements in projects this person cannot see still block a delete (FK restrict) → archive then
-  const { error } = await sb.from('d3_assets').delete().eq('id', id)
-  if (!error) return 'deleted' as const
-  if (error.code !== '23503') throw new Error(error.message)
-  check(await sb.from('d3_assets').update({ archived_at: new Date().toISOString() }).eq('id', id))
-  return 'archived' as const
+  const { error } = await sb.from('d3_assets').delete().eq('id', a.id)
+  if (error) {
+    if (error.code !== '23503') throw new Error(error.message)
+    check(await sb.from('d3_assets').update({ archived_at: new Date().toISOString() }).eq('id', a.id))
+    return 'archived' as const
+  }
+  // the row is gone → its files too (best effort)
+  const folder = assetFolder(a.id, a.projectId)
+  const { data } = await sb.storage.from(ASSET_BUCKET).list(folder)
+  if (data?.length) await sb.storage.from(ASSET_BUCKET).remove(data.map((f) => `${folder}/${f.name}`))
+  return 'deleted' as const
 }
 
 export async function getCosts(ids: string[]): Promise<Record<string, number | null>> {

@@ -64,7 +64,7 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
   // tap a colour swatch = copy its hex (owner 2 Jan 2570)
   const onBodyClick = (e: MouseEvent) => {
     const swatch = (e.target as HTMLElement).closest('.swatch')
-    const hex = swatch?.textContent?.match(/#[0-9a-f]{6}\b/i)?.[0]
+    const hex = swatch?.textContent?.match(/#[0-9a-f]{6}(?![0-9a-f])/i)?.[0]
     if (swatch && hex) {
       navigator.clipboard?.writeText(hex.toUpperCase()).then(
         () => {

@@ -2918,10 +2918,11 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
 .aoo-doc__body .card { background: var(--doc-soft); border-radius: var(--r-md); padding: var(--s-4); }
 .aoo-doc__body .card b { display: block; color: var(--doc-brand); font-size: var(--fs-h4); }
-.aoo-doc__body .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
-.aoo-doc__body .swatch { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--doc-line); font-size: var(--fs-caption); }
-.aoo-doc__body .swatch i { display: block; height: 84px; }
-.aoo-doc__body .swatch span { display: block; padding: var(--s-2) var(--s-3); }
+.aoo-doc__body .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s-4) var(--s-3); margin: 0 0 var(--s-5); }
+/* colour = a circle, name + hex under it (owner 2 Jan 2570: long bars look bad) · ring so white shows */
+.aoo-doc__body .swatch { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); font-size: var(--fs-caption); }
+.aoo-doc__body .swatch i { display: block; width: 88px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--doc-line); }
+.aoo-doc__body .swatch span { display: block; }
 .aoo-doc__body .type { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
 .aoo-doc__body .type .card .sample { font-size: var(--fs-h2); line-height: var(--lh-snug); margin: var(--s-2) 0; color: var(--doc-ink); }
 .aoo-doc__body .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--gal, 180px), 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
@@ -3032,8 +3033,9 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc[data-skin="playful"] .aoo-doc__body th { padding: var(--s-3) var(--s-4); font-size: var(--fs-body); font-weight: 800; }
 .aoo-doc[data-skin="playful"] .aoo-doc__body td { padding: var(--s-3) var(--s-4); }
 .aoo-doc[data-skin="playful"] .aoo-doc__body tr:nth-child(even) td { background: var(--doc-soft); }
-.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch { border: 2px solid var(--doc-line); border-radius: var(--r-xl); font-size: var(--fs-body); }
-.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch i { height: 120px; }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch { font-size: var(--fs-body); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch i { width: 104px; transition: transform .2s var(--ease-spring); }
+.aoo-doc[data-skin="playful"] .aoo-doc__body .swatch:hover i { transform: scale(1.06); }
 .aoo-doc[data-skin="playful"] .aoo-doc__body .gallery img { border-radius: var(--r-xl); transition: transform .25s var(--ease-spring); }
 .aoo-doc[data-skin="playful"] .aoo-doc__body .gallery img:hover { transform: scale(1.03) rotate(-1deg); }
 .aoo-doc[data-skin="playful"] .aoo-doc__body .hero { border-radius: var(--r-2xl); }

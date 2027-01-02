@@ -189,6 +189,7 @@ export default function D3ProjectPage() {
             conflict={conflict}
             onChange={setDraft}
             onSave={savePlanNow}
+            projectType={project.type}
           />
         </SectionCard>
       )}

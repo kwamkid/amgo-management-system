@@ -1,0 +1,75 @@
+// Amgo 3D — booth setup (owner 3 Jan 2027, spec §6 [1]): area, open sides and the height the event
+// allows. buildBooth() turns those into the booth floor + panel walls on the closed sides; running it
+// again replaces only what it made (ids start with "booth-"), everything else stays.
+// Plan axes: x = width (left → right seen from the aisle), y = depth, the front (aisle) at y = 0.
+
+import type { PlanData, PlanWall } from '@/lib/d3/types'
+
+export type BoothSide = 'front' | 'back' | 'left' | 'right'
+
+export interface BoothSpec {
+  /** width along the aisle, metres */
+  w: number
+  /** depth, metres */
+  d: number
+  /** highest the event allows (walls are built to it), metres */
+  h: number
+  open: Record<BoothSide, boolean>
+}
+
+export const BOOTH_SIDES: { value: BoothSide; label: string }[] = [
+  { value: 'back', label: 'หลัง' },
+  { value: 'left', label: 'ซ้าย' },
+  { value: 'right', label: 'ขวา' },
+  { value: 'front', label: 'หน้า' },
+]
+
+/** common booth sizes (w × d) */
+export const BOOTH_PRESETS: [number, number][] = [
+  [3, 3],
+  [3, 6],
+  [6, 3],
+  [6, 6],
+  [9, 6],
+]
+
+/** the usual layouts, by which sides are open */
+export const BOOTH_LAYOUTS: { value: string; label: string; open: Record<BoothSide, boolean> }[] = [
+  { value: 'inline', label: 'เปิดด้านหน้า', open: { front: true, back: false, left: false, right: false } },
+  { value: 'corner', label: 'หัวมุม', open: { front: true, back: false, left: false, right: true } },
+  { value: 'peninsula', label: 'เปิด 3 ด้าน', open: { front: true, back: false, left: true, right: true } },
+  { value: 'island', label: 'เกาะ (เปิดรอบ)', open: { front: true, back: true, left: true, right: true } },
+]
+
+export const DEFAULT_BOOTH: BoothSpec = { w: 3, d: 3, h: 2.5, open: BOOTH_LAYOUTS[0].open }
+
+/** booth panel thickness */
+const T = 0.05
+const r3 = (n: number) => Math.round(n * 1000) / 1000
+
+export const isBoothPart = (id: string) => id.startsWith('booth-')
+
+export function buildBooth(plan: PlanData, spec: BoothSpec): PlanData {
+  const { w, d, h, open } = spec
+  const fl = plan.floors[0]?.level ?? 1
+  const y0 = open.front ? 0 : T
+  const y1 = open.back ? d : d - T
+  const walls: PlanWall[] = []
+  const wall = (side: BoothSide, name: string, rect: [number, number, number, number]) =>
+    walls.push({ id: `booth-${side}-1`, group: `booth-${side}`, name, floor: fl, type: 'wall', rect: rect.map(r3) as typeof rect, height: h })
+  if (!open.back) wall('back', 'ผนังหลังบูธ', [0, d - T, w, d])
+  if (!open.front) wall('front', 'ผนังหน้าบูธ', [0, 0, w, T])
+  if (!open.left) wall('left', 'ผนังซ้ายบูธ', [0, y0, T, y1])
+  if (!open.right) wall('right', 'ผนังขวาบูธ', [w - T, y0, w, y1])
+  return {
+    ...plan,
+    booth: spec,
+    floors: plan.floors.map((f, i) => (i === 0 ? { ...f, height: Math.max(h, 0.5) } : f)),
+    walls: [...plan.walls.filter((x) => !isBoothPart(x.id)), ...walls],
+    slabs: [...plan.slabs.filter((x) => !isBoothPart(x.id)), { id: 'booth-floor', floor: fl, rect: [0, 0, r3(w), r3(d)], name: 'พื้นบูธ' }],
+    labels: [...(plan.labels ?? []).filter((l) => l.slab !== 'booth-floor'), { text: 'พื้นบูธ', floor: fl, x: r3(w / 2), y: r3(d / 2), slab: 'booth-floor' }],
+  }
+}
+
+/** walls taller than the event allows (furniture is checked where its size is known) */
+export const overHeightWalls = (plan: PlanData) => (plan.booth ? plan.walls.filter((x) => x.height > plan.booth!.h + 0.001) : [])

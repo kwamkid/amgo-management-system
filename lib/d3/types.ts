@@ -168,6 +168,8 @@ export interface PlanData {
   stairs?: PlanStair[]
   roofs?: PlanRoof[]
   parts?: PlanPart[]
+  /** booth projects: the setup the booth walls were built from (lib/d3/booth.ts) */
+  booth?: import('@/lib/d3/booth').BoothSpec
 }
 
 export interface VariantData {
@@ -204,6 +206,7 @@ export function normalizePlan(p: Partial<PlanData> | null | undefined): PlanData
     stairs: p?.stairs ?? [],
     roofs: p?.roofs ?? [],
     parts: p?.parts ?? [],
+    ...(p?.booth ? { booth: p.booth } : {}),
   }
 }
 

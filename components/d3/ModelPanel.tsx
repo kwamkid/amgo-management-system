@@ -34,11 +34,13 @@ import {
   ArrowRightToLine,
   AlignHorizontalSpaceAround,
   Map as MapIcon,
+  TriangleAlert,
 } from 'lucide-react'
 import { Button, HelpTooltip, Input, Modal, SelectMenu, Slider, useConfirm } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { FloorStack } from '@/components/d3/FloorStack'
+import { overHeightWalls } from '@/lib/d3/booth'
 import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
 import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
@@ -48,6 +50,8 @@ import type { PickKind, ScenePiece, ViewMode } from '@/components/d3/ModelCanvas
 import { AssetCard } from '@/components/d3/AssetCard'
 import AssetModal from '@/components/d3/AssetModal'
 import {
+  ASSET_CATEGORIES,
+  ASSET_GROUPS,
   addPlacement,
   assetUrls,
   deletePlacement,
@@ -114,6 +118,8 @@ export default function ModelPanel({
   const [before, setBefore] = useState(false)
   const [sel, setSel] = useState<Sel>(null)
   const [paintTarget, setPaintTarget] = useState<'wall' | 'floor'>('wall')
+  // the 3D can open on a plan draft made in the plan tab: undoing to the start must keep that draft
+  const openedDirty = useRef(planDirty)
   const [history, setHistory] = useState<{ variant: VariantData; plan: PlanData; placements: D3Placement[] }[]>([])
   const [variantDirty, setVariantDirty] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -132,6 +138,8 @@ export default function ModelPanel({
   const [glbUrls, setGlbUrls] = useState<Record<string, string>>({})
   const [picker, setPicker] = useState<D3Asset[] | null>(null)
   const [pickerQ, setPickerQ] = useState('')
+  // booth projects open the picker on booth items (shelves, counters, signs …) — spec §6
+  const [pickerGroup, setPickerGroup] = useState<string>(plan.booth ? 'booth' : 'all')
   const [adding, setAdding] = useState(false)
 
   const known = (list: D3Asset[]) => {
@@ -218,7 +226,7 @@ export default function ModelPanel({
       setVariantDirty(false)
       setFurnitureDirty(false)
       pending.current = { added: new Set(), changed: new Set(), dropped: new Set() }
-      if (planDirty) onDiscardPlan?.()
+      if (planDirty && !openedDirty.current) onDiscardPlan?.()
     }
   }
   const dirty = variantDirty || furnitureDirty || planDirty
@@ -260,6 +268,7 @@ export default function ModelPanel({
       pending.current = { added: new Set(), changed: new Set(), dropped: new Set() }
       setFurnitureDirty(false)
       setHistory([])
+      openedDirty.current = false
       showToast('บันทึกแล้ว', 'success')
     } catch (e) {
       showToast((e as Error).message, 'error')
@@ -307,6 +316,10 @@ export default function ModelPanel({
   )
   const shown = pieces.filter((p) => !p.removed)
   const furnitureTotal = shown.reduce((t, p) => t + (p.look.price ?? 0), 0)
+  // booth: anything taller than the event allows (spec §6)
+  const overHeight = plan.booth
+    ? overHeightWalls(plan).filter((x) => !variant.removed.includes(x.id)).length + shown.filter((p) => (p.look.heightCm ?? 0) / 100 > plan.booth!.h + 0.001).length
+    : 0
 
   const patchPiece = (id: string, patch: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed'>>) => {
     snapshot()
@@ -725,13 +738,7 @@ export default function ModelPanel({
       {/* bottom left: the card for what is selected */}
       {card && (
         <div className="d3-float d3-float--card">
-          {/* size sliders get their own panel beside the card (owner 3 Jan 2027) */}
-          {'size' in card && card.size && (
-            <div className="d3-actcard d3-sizecard">
-              <b className="d3-actcard__head">ขนาด</b>
-              {card.size}
-            </div>
-          )}
+          {/* right edge column: the card, then the size panel under it (owner 3 Jan 2027) */}
           <div className="d3-actcard">
             <div className="d3-actcard__head">
               <b>{card.title}</b>
@@ -739,6 +746,12 @@ export default function ModelPanel({
             </div>
             {card.body}
           </div>
+          {'size' in card && card.size && (
+            <div className="d3-actcard d3-sizecard">
+              <b className="d3-actcard__head">ขนาด</b>
+              {card.size}
+            </div>
+          )}
         </div>
       )}
 
@@ -770,6 +783,12 @@ export default function ModelPanel({
       {/* bottom left: what the option adds up to */}
       <div className="d3-float d3-float--bottom">
         <div className="d3-toolbar">
+          {overHeight > 0 && (
+            <span className="d3-chipcard d3-chipcard--warn">
+              <TriangleAlert size={14} />
+              สูงเกิน {plan.booth!.h} ม. ที่งานกำหนด {overHeight} ชิ้น
+            </span>
+          )}
           {removedWalls.length > 0 && <span className="d3-sum">ทุบ {removedWalls.length} ชิ้น กว้างรวม {removedWidth.toFixed(2)} ม.</span>}
           {placements.length > 0 && (
             <span className="d3-chipcard">
@@ -792,14 +811,29 @@ export default function ModelPanel({
         >
           <div className="aoo-stack-sm">
             <Input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder="ค้นหาชื่อ ร้าน รหัส" prefix={<Search size={16} />} />
+            <div className="aoo-chips">
+              {[{ value: 'all', short: 'ทั้งหมด' }, ...ASSET_GROUPS].map((g) => (
+                <button key={g.value} type="button" className="aoo-chip" aria-pressed={pickerGroup === g.value} onClick={() => setPickerGroup(g.value)}>
+                  {g.short}
+                </button>
+              ))}
+            </div>
             <div className="d3-picker">
               {picker
+                .filter((a) => pickerGroup === 'all' || ASSET_CATEGORIES.find((c) => c.value === a.category)?.group === pickerGroup)
                 .filter((a) => !pickerQ.trim() || [a.name, a.vendor, a.code].some((x) => x?.toLowerCase().includes(pickerQ.trim().toLowerCase())))
                 .map((a) => (
                   <AssetCard key={a.id} a={a} onOpen={() => place(a)} />
                 ))}
             </div>
-            {picker.length === 0 && <p className="text-sm text-gray-500">คลังยังว่าง — เพิ่มได้ที่หน้าคลังเฟอร์นิเจอร์</p>}
+            {picker.length === 0 ? (
+              <p className="text-sm text-gray-500">คลังยังว่าง — เพิ่มได้ที่หน้าคลังเฟอร์นิเจอร์</p>
+            ) : (
+              pickerGroup !== 'all' &&
+              !picker.some((a) => ASSET_CATEGORIES.find((c) => c.value === a.category)?.group === pickerGroup) && (
+                <p className="text-sm text-gray-500">ยังไม่มีของกลุ่มนี้ในคลัง — กด &quot;ของใหม่ที่ไม่มีในคลัง&quot; หรือดูกลุ่มอื่น</p>
+              )
+            )}
           </div>
         </Modal>
       )}

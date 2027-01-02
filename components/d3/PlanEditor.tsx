@@ -28,6 +28,7 @@ import {
   Trash2,
   Type,
   Undo2,
+  Store,
 } from 'lucide-react'
 import { Alert, Button, Field, FilePickButton, Input, Toggle } from '@/components/aoo'
 import { Segmented } from '@/components/shared'
@@ -64,6 +65,8 @@ import {
   type Run,
 } from '@/lib/d3/planEdit'
 import DxfImportModal from '@/components/d3/DxfImportModal'
+import { BoothSetupModal } from '@/components/d3/BoothSetupModal'
+import { buildBooth, isBoothPart } from '@/lib/d3/booth'
 
 type Tool = 'select' | 'wall' | 'door' | 'window' | 'arch' | 'column' | 'room' | 'stair' | 'roof' | 'label' | 'scale'
 type Sel =
@@ -90,8 +93,11 @@ export default function PlanEditor({
   conflict,
   onChange,
   onSave,
+  projectType,
 }: {
   projectId: string
+  /** booth projects get the booth setup (size, open sides, height limit) */
+  projectType?: string
   /** the page's draft (unsaved edits survive switching tabs) */
   initialPlan: PlanData
   canEdit: boolean
@@ -126,6 +132,8 @@ export default function PlanEditor({
   const [scaleReal, setScaleReal] = useState('')
   const [bgUrls, setBgUrls] = useState<Record<string, string>>({})
   const [dxfOpen, setDxfOpen] = useState(false)
+  // a booth with nothing drawn yet opens its setup straight away
+  const [boothOpen, setBoothOpen] = useState(projectType === 'booth' && canEdit && !initialPlan.booth && !initialPlan.walls.length)
   const wrap = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
   const pointers = useRef(new Map<number, Pt>())
@@ -732,6 +740,7 @@ export default function PlanEditor({
           <>
             <FilePickButton accept="image/*" icon={ImagePlus} size="sm" variant="ghost" onPick={addBackground}>รูปแบบเขียนมือ</FilePickButton>
             <Button variant="ghost" size="sm" icon={FileUp} onClick={() => setDxfOpen(true)}>นำเข้า DXF</Button>
+            {projectType === 'booth' && <Button variant="secondary" size="sm" icon={Store} onClick={() => setBoothOpen(true)}>ตั้งค่าบูธ</Button>}
           </>
         )}
       </div>
@@ -1203,6 +1212,18 @@ export default function PlanEditor({
         </div>
       </div>
 
+      {boothOpen && (
+        <BoothSetupModal
+          open
+          onClose={() => setBoothOpen(false)}
+          initial={plan.booth}
+          hasOther={plan.walls.some((x) => !isBoothPart(x.id))}
+          onApply={(spec) => {
+            commit(buildBooth(plan, spec))
+            setSel(null)
+          }}
+        />
+      )}
       {dxfOpen && (
         <DxfImportModal
           open

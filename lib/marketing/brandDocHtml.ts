@@ -29,6 +29,8 @@ const THEME_VARS = new Set([
   'brand-pure', 'head-ls', 'head-lh', 'toc', 'toc-ink',
   // --trail: on = the doc's mascot pictures float after the mouse (DocTrail)
   'trail',
+  // --visitor: on = a mascot jumps in, gets squeezed, bounces away (DocVisitor)
+  'visitor',
 ])
 const SAFE_VALUE = /^[#a-zA-Z0-9(),.%\s-]+$/
 const DROP_TAGS = 'script,style,link,meta,base,iframe,frame,object,embed,form,input,button,textarea,select,template'

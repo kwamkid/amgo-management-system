@@ -15,7 +15,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html, OrbitControls, TransformControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import type { PlanData, PlanPart, PlanRoof, PlanWall, Rect, VariantData } from '@/lib/d3/types'
+import type { PlanData, PlanGraphic, PlanPart, PlanRoof, PlanWall, Rect, VariantData } from '@/lib/d3/types'
 import { PART_COLORS, SCENE } from '@/lib/d3/palette'
 import { normRect, roofFaces, stairSteps, wallCorners, wallFrame, type P3 } from '@/lib/d3/geom'
 import { FurnitureMesh, type FurnitureLook } from '@/components/d3/FurnitureMesh'
@@ -46,7 +46,7 @@ export type ViewMode =
 export type StraightSide = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom' | 'corner'
 export type CamCmd = { n: number; op: 'in' | 'out' | 'fit' | 'centre' | 'side'; side?: StraightSide; at?: [number, number, number] }
 
-export type PickKind = 'wall' | 'slab' | 'column' | 'stair' | 'part' | 'roof'
+export type PickKind = 'wall' | 'slab' | 'column' | 'stair' | 'part' | 'roof' | 'graphic'
 
 export interface ModelCanvasProps {
   plan: PlanData
@@ -81,6 +81,8 @@ export interface ModelCanvasProps {
   /** arrows on the selected piece: move (3 axes, incl. up) or rotate (3 axes) — owner 3 Jan 2027, like Vex 3D Builder */
   gizmo?: 'move' | 'rotate' | null
   onTransformPiece?: (id: string, t: { x: number; y: number; lift: number; rotation: number; rotX: number; rotZ: number }) => void
+  /** signed urls of the graphics (logos, backdrop artwork) by storage path */
+  graphicUrls?: Record<string, string>
   /** camera command from the rail / keys (bumped n = run once) */
   camCmd?: CamCmd | null
   /** zoom now, % of the whole-model view (shown in the rail) */
@@ -578,6 +580,17 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
         )
       })}
 
+      {(variant.graphics ?? []).filter((g) => g.on === 'wall').map((g) => {
+        const w = plan.walls.find((x) => x.id === g.target)
+        if (!w || !visible(w.floor) || outer?.has(w.id) || (removed.has(w.id) && !before)) return null
+        const fr = wallFrame(w)
+        return (
+          <group key={g.id} position={[fr.c[0] - f.cx, baseOf(w.floor), f.cy - fr.c[1]]} rotation={[0, fr.angle, 0]}>
+            <GraphicPlane g={g} url={props.graphicUrls?.[g.path]} z={fr.thick / 2} selected={selected === `graphic:${g.id}`} onClick={tap('graphic', g.id)} />
+          </group>
+        )
+      })}
+
       {plan.columns.map((c, i) => {
         if (!visible(c.floor)) return null
         const base = baseOf(c.floor)
@@ -635,6 +648,45 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
   )
 }
 
+/** a picture on a wall face or a piece: local frame = x along the face, z out of it (side), y up */
+function GraphicPlane({ g, url, z, selected, onClick }: { g: PlanGraphic; url?: string; z: number; selected: boolean; onClick?: (e: ThreeEvent<MouseEvent>) => void }) {
+  const invalidate = useThree((st) => st.invalidate)
+  const [tex, setTex] = useState<THREE.Texture | null>(null)
+  useEffect(() => {
+    if (!url) return
+    let live = true
+    let made: THREE.Texture | null = null
+    new THREE.TextureLoader().load(url, (t) => {
+      if (!live) return t.dispose()
+      t.colorSpace = THREE.SRGBColorSpace
+      t.anisotropy = 4
+      made = t
+      setTex(t)
+      invalidate()
+    })
+    return () => {
+      live = false
+      made?.dispose()
+    }
+  }, [url, invalidate])
+  const h = g.w * g.aspect
+  const off = z + 0.004
+  return (
+    <group position={[g.u, g.v, g.side * off]} rotation={[0, g.side > 0 ? 0 : Math.PI, 0]}>
+      <mesh onClick={onClick}>
+        <planeGeometry args={[g.w, h]} />
+        {/* one material, remounted by key: swapping two material elements left the default white one attached */}
+        <meshBasicMaterial key={tex?.uuid ?? 'wait'} map={tex} color={tex ? '#ffffff' : SCENE.removed} transparent opacity={tex ? 1 : 0.15} toneMapped={false} />
+      </mesh>
+      {selected && (
+        <lineSegments geometry={EDGES} scale={[g.w + 0.02, h + 0.02, 0.001]} renderOrder={9}>
+          <lineBasicMaterial color={SCENE.highlight} depthTest={false} />
+        </lineSegments>
+      )}
+    </group>
+  )
+}
+
 function TiledFloor({ f, r, y, size, color, onClick }: { f: Frame; r: Rect; y: number; size: number; color: string; onClick?: (e: ThreeEvent<MouseEvent>) => void }) {
   const w = Math.max(r[2] - r[0], 0.01)
   const d = Math.max(r[3] - r[1], 0.01)
@@ -649,7 +701,7 @@ function TiledFloor({ f, r, y, size, color, onClick }: { f: Frame; r: Rect; y: n
 }
 
 /** placed furniture; editable pieces are dragged across their floor (orbit paused meanwhile) */
-function Pieces({ pieces, clearPieces, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, gizmo, onTransformPiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
+function Pieces({ pieces, clearPieces, variant, graphicUrls, selected, onPick, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, gizmo, onTransformPiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
   f: Frame
   baseOf: (level: number) => number
   visible: (level: number) => boolean
@@ -740,6 +792,20 @@ function Pieces({ pieces, clearPieces, movePieces, selectedPiece, selectedPieces
               ) : (
                 <FurnitureMesh look={p.look} url={p.url} color={p.color} clear={!!clearPieces?.includes(p.id)} selected={selectedPiece === p.id || !!selectedPieces?.includes(p.id)} />
               )}
+              {!ghost &&
+                (variant.graphics ?? []).filter((g) => g.on === 'piece' && g.target === p.id).map((g) => (
+                  <GraphicPlane
+                    key={g.id}
+                    g={g}
+                    url={graphicUrls?.[g.path]}
+                    z={(p.look.depthCm ?? 50) / 200}
+                    selected={selected === `graphic:${g.id}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (e.delta <= 6) onPick?.('graphic', g.id)
+                    }}
+                  />
+                ))}
             </group>
           )
         })}

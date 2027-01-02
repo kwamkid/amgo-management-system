@@ -107,6 +107,8 @@ export interface PublicProject {
   embed: ShareEmbed
   pieces?: PublicPiece[]
   photos?: { url: string; caption: string }[]
+  /** signed links for the logos / graphics on walls and pieces, by storage path */
+  graphicUrls?: Record<string, string>
   /** set when opened from a folder link */
   folder?: { name: string; token: string }
 }

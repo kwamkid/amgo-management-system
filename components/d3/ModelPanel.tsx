@@ -49,6 +49,8 @@ import {
   Blend,
   PackageX,
   MoreHorizontal,
+  ImagePlus,
+  ArrowLeftRight,
 } from 'lucide-react'
 import { ActionMenu, Button, HelpTooltip, Input, Modal, Stepper, useConfirm, type ActionMenuItem } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
@@ -58,9 +60,10 @@ import { IconTip } from '@/components/d3/IconTip'
 import { overHeightWalls } from '@/lib/d3/booth'
 import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
-import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
+import { wallWidth, type PlanData, type PlanGraphic, type PlanWall, type VariantData } from '@/lib/d3/types'
+import { wallFrame } from '@/lib/d3/geom'
 import { KIND_LABEL, centreLength, endTrims, groupOf, replaceRun, resizeRunAt, runOf, runPoint, setOpeningWidth, type Anchor, type Run } from '@/lib/d3/planEdit'
-import { saveVariant } from '@/lib/services/d3Service'
+import { mediaUrls, saveVariant, uploadGraphic } from '@/lib/services/d3Service'
 import type { CamCmd, PickKind, ScenePiece, StraightSide, ViewMode } from '@/components/d3/ModelCanvas'
 import { BarTool, KeyCap, RailTool, StepBar } from '@/components/d3/BuilderKit'
 import { AssetCard } from '@/components/d3/AssetCard'
@@ -179,6 +182,15 @@ export default function ModelPanel({
   const cam = (c: Omit<CamCmd, 'n'>) => setCamCmd((x) => ({ ...c, n: (x?.n ?? 0) + 1 }))
   const [zoomPct, setZoomPct] = useState(100)
   const [listOpen, setListOpen] = useState(false)
+  // graphics (logos, backdrop artwork) on walls and pieces — spec §6 [2]; private bucket, signed urls
+  const [graphicUrls, setGraphicUrls] = useState<Record<string, string>>({})
+  const [uploading, setUploading] = useState(false)
+  const graphicPick = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const need = (variant.graphics ?? []).map((g) => g.path).filter((p) => !graphicUrls[p])
+    if (!need.length) return
+    mediaUrls([...new Set(need)]).then((u) => setGraphicUrls((o) => ({ ...o, ...u }))).catch(() => {})
+  }, [variant.graphics, graphicUrls])
   useEffect(() => {
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
     const down = (e: KeyboardEvent) => {
@@ -530,6 +542,10 @@ export default function ModelPanel({
       if (w.locked) return showToast(`${w.name || KIND_LABEL[w.type]} ล็อกไว้ — ปลดล็อกในแท็บแปลนก่อน`, 'error')
       return deleteFromPlan('wall', w.id, w.name || KIND_LABEL[w.type])
     }
+    if (sel.kind === 'graphic') {
+      change({ ...variant, graphics: (variant.graphics ?? []).filter((g) => g.id !== sel.id) })
+      return setSel(null)
+    }
     const name =
       sel.kind === 'part' ? (plan.parts?.find((x) => x.id === sel.id)?.name ?? 'ชิ้นนี้')
       : sel.kind === 'stair' ? 'บันได' : sel.kind === 'roof' ? 'หลังคา' : sel.kind === 'column' ? 'เสา' : 'พื้นนี้'
@@ -613,9 +629,79 @@ export default function ModelPanel({
     <IconTip icon={icon} label={label} onClick={onClick} on={o.on} disabled={o.disabled} ghost={o.ghost} />
   )
 
+  // ── graphics: add on the selected wall / piece, then size + place with − / + ──
+  const startGraphic = () => graphicPick.current?.click()
+  const addGraphic = async (file: File) => {
+    if (!sel || (sel.kind !== 'wall' && sel.kind !== 'piece')) return
+    setUploading(true)
+    try {
+      const { path, aspect } = await uploadGraphic(projectId, file)
+      let g: PlanGraphic
+      if (sel.kind === 'wall') {
+        const w = byId.get(sel.id)
+        if (!w) return
+        const fr = wallFrame(w)
+        // face the middle of the floor: local +z points to plan (sin a, −cos a)
+        const mid = plan.slabs.length
+          ? plan.slabs.reduce((a, x) => [a[0] + (x.rect[0] + x.rect[2]) / 2 / plan.slabs.length, a[1] + (x.rect[1] + x.rect[3]) / 2 / plan.slabs.length], [0, 0])
+          : [0, 0]
+        const out = Math.sin(fr.angle) * (mid[0] - fr.c[0]) - Math.cos(fr.angle) * (mid[1] - fr.c[1])
+        const gw = Math.min(1.2, fr.len * 0.8, (w.height * 0.8) / aspect)
+        g = { id: `g-${Date.now().toString(36)}`, path, aspect, on: 'wall', target: w.id, side: out >= 0 ? 1 : -1, w: round3(gw), u: 0, v: round3(Math.min(w.height * 0.6, w.height - (gw * aspect) / 2 - 0.05)) }
+      } else {
+        const p = pieces.find((x) => x.id === sel.id)
+        if (!p) return
+        const pw = (p.look.widthCm ?? 50) / 100
+        const ph = (p.look.heightCm ?? 50) / 100
+        const gw = Math.min(pw * 0.8, (ph * 0.8) / aspect)
+        g = { id: `g-${Date.now().toString(36)}`, path, aspect, on: 'piece', target: p.id, side: 1, w: round3(gw), u: 0, v: round3(ph / 2) }
+      }
+      change({ ...variant, graphics: [...(variant.graphics ?? []), g] })
+      setSel({ kind: 'graphic', id: g.id })
+      setMulti([])
+    } catch (e) {
+      showToast((e as Error).message, 'error')
+    } finally {
+      setUploading(false)
+    }
+  }
+  const selGraphic = sel?.kind === 'graphic' ? (variant.graphics ?? []).find((g) => g.id === sel.id) ?? null : null
+  /** how big the face under a graphic is: width (m) and height (m) */
+  const faceOf = (g: PlanGraphic) => {
+    if (g.on === 'wall') {
+      const w = byId.get(g.target)
+      return w ? { name: w.name || KIND_LABEL[w.type], len: wallFrame(w).len, h: w.height } : null
+    }
+    const p = pieces.find((x) => x.id === g.target)
+    return p ? { name: p.look.name, len: (p.look.widthCm ?? 50) / 100, h: (p.look.heightCm ?? 50) / 100 } : null
+  }
+  const patchGraphic = (id: string, patch: Partial<PlanGraphic>) =>
+    change({ ...variant, graphics: (variant.graphics ?? []).map((g) => (g.id === id ? { ...g, ...patch } : g)) })
+
   // ── the action card for what is selected ───────────────────────────────────
   const card = (() => {
     if (!sel) return null
+    if (sel.kind === 'graphic') {
+      const g = selGraphic
+      const face = g && faceOf(g)
+      if (!g || !face) return null
+      const gh = g.w * g.aspect
+      return {
+        title: 'กราฟิก / โลโก้',
+        size: canEdit ? (
+          <div className="aoo-stack-sm">
+            <Stepper label="กว้าง" value={g.w} min={0.1} max={Math.max(0.1, Math.min(face.len, face.h / g.aspect))} format={fmtM} maxHint="เต็มผนังแล้ว" minHint="เล็กสุดแล้ว" onChange={(v) => patchGraphic(g.id, { w: round3(v), u: round3(Math.max(-(face.len - v) / 2, Math.min((face.len - v) / 2, g.u))) })} />
+            <Stepper label="สูงจากพื้น (กลางรูป)" value={g.v} min={gh / 2} max={Math.max(gh / 2, face.h - gh / 2)} format={fmtM} maxHint="ชนขอบบนแล้ว" minHint="ชนพื้นแล้ว" onChange={(v) => patchGraphic(g.id, { v: round3(v) })} />
+            <Stepper label="เลื่อนซ้าย-ขวา" value={g.u} min={-(face.len - g.w) / 2} max={(face.len - g.w) / 2} format={fmtM} maxHint="ชนขอบแล้ว" minHint="ชนขอบแล้ว" onChange={(v) => patchGraphic(g.id, { u: round3(v) })} />
+          </div>
+        ) : null,
+        body: (
+          <p className="text-xs text-gray-500">
+            บน{g.on === 'wall' ? 'ผนัง' : ''} {face.name} · {g.w.toFixed(2)} × {gh.toFixed(2)} ม. · สั่งพิมพ์ขนาดนี้
+          </p>
+        ),
+      }
+    }
     if (sel.kind === 'pieces') {
       const list = pieces.filter((x) => multi.includes(x.id))
       const allHidden = list.every((x) => x.removed)
@@ -910,10 +996,18 @@ export default function ModelPanel({
   const planActions = (() => {
     if (!sel || !canEdit || sel.kind === 'piece' || sel.kind === 'pieces' || sel.kind === 'paintAll') return null
     const out: React.ReactNode[] = []
+    if (sel.kind === 'graphic') {
+      const g = selGraphic
+      if (!g) return null
+      out.push(<BarTool key="side" icon={ArrowLeftRight} label="ย้ายไปอีกด้านของผนัง / ชิ้น" onClick={() => patchGraphic(g.id, { side: g.side > 0 ? -1 : 1 })} />)
+      out.push(<BarTool key="del" danger icon={Trash2} label="เอากราฟิกออก" cap="Del" onClick={() => void deleteSelected()} />)
+      return out
+    }
     if (sel.kind === 'wall') {
       const w = byId.get(sel.id)
       if (!w) return null
       const off = removedSet.has(w.id)
+      if (w.type === 'wall' && !off) out.push(<BarTool key="gfx" icon={ImagePlus} label="ใส่กราฟิก / โลโก้บนผนังนี้" disabled={uploading} onClick={startGraphic} />)
       const shut = (w.type === 'door') !== flipped.has(w.id)
       if ((w.type === 'door' || w.type === 'window') && !off) out.push(<BarTool key="door" icon={shut ? DoorClosed : DoorOpen} label={shut ? 'ปิด' : 'เปิด'} onClick={() => flip(w.id)} />)
       if (off) out.push(<BarTool key="back" icon={RotateCcw} label="ใส่คืน" on onClick={() => toggleRemoved(w.id)} />)
@@ -964,6 +1058,7 @@ export default function ModelPanel({
           onMovePiece={(id, x, y) => patchPiece(id, { x, y })}
           gizmo={canEdit && sel?.kind === 'piece' && !multi.length ? gizmo : null}
           onTransformPiece={(id, t) => patchPiece(id, t)}
+          graphicUrls={graphicUrls}
           camCmd={camCmd}
           onZoom={setZoomPct}
         />
@@ -1096,6 +1191,7 @@ export default function ModelPanel({
             <BarTool icon={ListPlus} label="เลือกหลายชิ้น: แตะเพิ่มทีละชิ้น (หรือกด Shift ค้าง)" cap="Q" on={many} onClick={() => setMany((m) => !m)} />
             <BarTool icon={EyeOff} label="ซ่อนชิ้นนี้ไว้ก่อน (ไม่บันทึก)" cap="V" onClick={hide} />
             <BarTool icon={Blend} label={selIds.every((id) => clear.includes(id)) ? 'เลิกโปร่งใส' : 'ทำให้โปร่งใส มองเห็นข้างหลัง'} cap="B" on={selIds.every((id) => clear.includes(id))} onClick={seeThrough} />
+            <BarTool icon={ImagePlus} label="ใส่กราฟิก / โลโก้บนชิ้นนี้ (ป้าย แบ็คดรอป)" disabled={uploading || selIds.length > 1} onClick={startGraphic} />
             <BarTool icon={ArrowDownToLine} label="วางบนพื้น ตั้งตรง" disabled={selPieces.every((p) => !p.lift && !p.rotX && !p.rotZ)} onClick={toGround} />
             <BarTool icon={PackageX} label={allRemoved ? 'ใช้ในตัวเลือกนี้อีกครั้ง' : 'ไม่ใช้ในตัวเลือกนี้ (บันทึก · เทียบก่อน/หลังได้)'} on={allRemoved} onClick={toggleUnused} />
             <BarTool icon={Trash2} danger label="ลบออกจากแบบ" cap="Del" onClick={() => void deleteSelected()} />
@@ -1112,6 +1208,19 @@ export default function ModelPanel({
           </div>
         ) : null}
       </div>
+
+      <input
+        ref={graphicPick}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        hidden
+        aria-label="รูปกราฟิก / โลโก้"
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          if (f) void addGraphic(f)
+          e.target.value = ''
+        }}
+      />
 
       {listOpen && (
         <Modal open onClose={() => setListOpen(false)} title="รายการของในแบบนี้" maxWidth={480}>

@@ -51,6 +51,7 @@ export function PublicModel({ data, embed = false, className = '' }: { data: Pub
         before={false}
         selected={null}
         pieces={pieces}
+        graphicUrls={data.graphicUrls}
         hideOuter={hideOuter}
         autoRotate={embed && !!data.embed.autoRotate}
       />

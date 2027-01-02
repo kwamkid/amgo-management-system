@@ -115,6 +115,13 @@ export async function GET(req: NextRequest) {
     })
   }
 
+  // logos / graphics on walls and pieces are part of the design itself, so they show with the model
+  const gfx = [...new Set((((variant?.data as Row)?.graphics as Row[] | undefined) ?? []).map((g) => g.path as string).filter((x) => typeof x === 'string' && x.startsWith(`${projectId}/`)))]
+  if (gfx.length) {
+    const { data: signed } = await db.storage.from('d3-media').createSignedUrls(gfx, 60 * 60)
+    body.graphicUrls = Object.fromEntries((signed ?? []).flatMap((s) => (s.path && s.signedUrl ? [[s.path, s.signedUrl]] : [])))
+  }
+
   if (show.photos) {
     const { data: media } = await db
       .from('d3_media')

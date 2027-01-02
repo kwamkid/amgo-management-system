@@ -92,12 +92,15 @@ export function BoothSetupModal({ open, onClose, initial, hasOther, onApply }: {
 function BoothSketch({ spec }: { spec: BoothSpec }) {
   const W = 240
   const H = 180
-  const pad = 22
+  const top = 40 // room for the size text above the floor
+  const pad = 20
   const w = Math.max(spec.w, 0.5)
   const d = Math.max(spec.d, 0.5)
-  const k = Math.min((W - pad * 2) / w, (H - pad * 2) / d)
+  // one fixed scale up to the biggest preset (9 m), so 3 × 3 really looks half of 6 × 6 (owner 2 Jan 2027)
+  const REF = 9
+  const k = Math.min((W - pad * 2) / Math.max(REF, w), (H - top - pad) / Math.max(REF, d))
   const x0 = (W - w * k) / 2
-  const y0 = (H - d * k) / 2
+  const y0 = top + (H - top - pad - d * k) / 2
   // plan y = 0 is the aisle (front): draw it at the bottom
   const X = (x: number) => x0 + x * k
   const Y = (y: number) => y0 + (d - y) * k
@@ -110,8 +113,8 @@ function BoothSketch({ spec }: { spec: BoothSpec }) {
       {!spec.open.left && line('l', [0, 0], [0, d])}
       {!spec.open.right && line('r', [w, 0], [w, d])}
       {boothPosts({ ...spec, w, d }).map(([x, y]) => <circle key={`${x}|${y}`} cx={X(x)} cy={Y(y)} r={3} className="d3-boothpick__post" />)}
-      <text x={W / 2} y={H / 2 - 4} fontSize={15} className="d3-boothpick__size">{spec.w} × {spec.d} ม.</text>
-      <text x={W / 2} y={H / 2 + 14} fontSize={11} className="d3-boothpick__note">สูงไม่เกิน {spec.h} ม.</text>
+      <text x={W / 2} y={17} fontSize={15} className="d3-boothpick__size">{spec.w} × {spec.d} ม.</text>
+      <text x={W / 2} y={33} fontSize={11} className="d3-boothpick__note">สูงไม่เกิน {spec.h} ม. · พื้นที่ {+(spec.w * spec.d).toFixed(2)} ตร.ม.</text>
       <text x={W / 2} y={H - 5} fontSize={11} className="d3-boothpick__note">ทางเดิน</text>
     </svg>
   )

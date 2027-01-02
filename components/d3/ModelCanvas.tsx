@@ -43,6 +43,9 @@ export type ViewMode =
   | { kind: 'top' }
   | { kind: 'walk'; level: number; at?: [number, number] }
 
+export type StraightSide = 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom' | 'corner'
+export type CamCmd = { n: number; op: 'in' | 'out' | 'fit' | 'centre' | 'side'; side?: StraightSide; at?: [number, number, number] }
+
 export type PickKind = 'wall' | 'slab' | 'column' | 'stair' | 'part' | 'roof'
 
 export interface ModelCanvasProps {
@@ -78,6 +81,12 @@ export interface ModelCanvasProps {
   /** arrows on the selected piece: move (3 axes, incl. up) or rotate (3 axes) — owner 3 Jan 2027, like Vex 3D Builder */
   gizmo?: 'move' | 'rotate' | null
   onTransformPiece?: (id: string, t: { x: number; y: number; lift: number; rotation: number; rotX: number; rotZ: number }) => void
+  /** camera command from the rail / keys (bumped n = run once) */
+  camCmd?: CamCmd | null
+  /** zoom now, % of the whole-model view (shown in the rail) */
+  onZoom?: (pct: number) => void
+  /** pieces drawn see-through (B, view only) */
+  clearPieces?: string[]
   /** embed / public: slow turn until touched */
   autoRotate?: boolean
   /** what a one-finger / left drag does: turn the model (default) or slide it (hand tool — owner 3 Jan 2027) */
@@ -640,7 +649,7 @@ function TiledFloor({ f, r, y, size, color, onClick }: { f: Frame; r: Rect; y: n
 }
 
 /** placed furniture; editable pieces are dragged across their floor (orbit paused meanwhile) */
-function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, gizmo, onTransformPiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
+function Pieces({ pieces, clearPieces, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, gizmo, onTransformPiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
   f: Frame
   baseOf: (level: number) => number
   visible: (level: number) => boolean
@@ -729,7 +738,7 @@ function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece
                   <meshStandardMaterial color={SCENE.removed} transparent opacity={0.2} depthWrite={false} />
                 </mesh>
               ) : (
-                <FurnitureMesh look={p.look} url={p.url} color={p.color} selected={selectedPiece === p.id || !!selectedPieces?.includes(p.id)} />
+                <FurnitureMesh look={p.look} url={p.url} color={p.color} clear={!!clearPieces?.includes(p.id)} selected={selectedPiece === p.id || !!selectedPieces?.includes(p.id)} />
               )}
             </group>
           )
@@ -861,6 +870,61 @@ function CameraRig({ view, f, plan, walkStep, walkTo, autoRotate }: {
   return null
 }
 
+const SIDE_DIR: Record<StraightSide, [number, number, number]> = {
+  front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0.001], bottom: [0, -1, 0.001], corner: [0.95, 1, 1.45],
+}
+
+/** zoom / fit / centre / straight views from the rail and keys, and the zoom % for the rail */
+function CameraCmd({ cmd, f, onZoom }: { cmd?: CamCmd | null; f: Frame; onZoom?: (pct: number) => void }) {
+  const { camera, invalidate, get } = useThree()
+  const ready = useThree((s) => !!s.controls)
+  const span = Math.max(f.w, f.d, 4)
+  // the whole-model view stands this far away (CameraRig: corner view) = 100 %
+  const ref = span * Math.hypot(0.95, 1, 1.45)
+
+  useEffect(() => {
+    const controls = get().controls as OrbitControlsImpl | null
+    if (!controls || !onZoom) return
+    let last = -1
+    const tell = () => {
+      const pct = Math.round((ref / Math.max(camera.position.distanceTo(controls.target), 0.01)) * 100)
+      if (pct !== last) onZoom((last = pct))
+    }
+    tell()
+    controls.addEventListener('change', tell)
+    return () => controls.removeEventListener('change', tell)
+  }, [ready, get, camera, ref, onZoom])
+
+  useEffect(() => {
+    const controls = get().controls as OrbitControlsImpl | null
+    if (!cmd || !controls) return
+    const t = controls.target
+    const off = new THREE.Vector3().subVectors(camera.position, t)
+    const clamp = (v: THREE.Vector3) => v.setLength(Math.min(Math.max(v.length(), controls.minDistance), controls.maxDistance))
+    if (cmd.op === 'in' || cmd.op === 'out') {
+      off.multiplyScalar(cmd.op === 'in' ? 1 / 1.3 : 1.3)
+      camera.position.copy(t).add(clamp(off))
+    } else if (cmd.op === 'centre') {
+      const at = cmd.at ? new THREE.Vector3(cmd.at[0] - f.cx, cmd.at[2], f.cy - cmd.at[1]) : new THREE.Vector3(0, f.top / 3, 0)
+      // already there → come closer (press C again)
+      if (at.distanceTo(t) < 0.05) off.multiplyScalar(1 / 1.6)
+      t.copy(at)
+      camera.position.copy(t).add(clamp(off))
+    } else {
+      const side: StraightSide = cmd.op === 'fit' ? 'corner' : (cmd.side ?? 'corner')
+      if (cmd.op === 'fit') t.set(0, f.top / 3, 0)
+      controls.maxPolarAngle = side === 'bottom' ? Math.PI : side === 'corner' || side === 'top' ? 1.53 : Math.PI / 2
+      const dist = cmd.op === 'fit' ? ref : Math.max(off.length(), span * 1.2)
+      camera.position.copy(t).add(new THREE.Vector3(...SIDE_DIR[side]).setLength(dist))
+    }
+    controls.update()
+    invalidate()
+    // run once per command
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cmd?.n])
+  return null
+}
+
 /** keeps the frame loop running while auto-rotate is on */
 function Spin({ on }: { on: boolean }) {
   const { invalidate, get } = useThree()
@@ -911,6 +975,7 @@ export default function ModelCanvas(props: ModelCanvasProps) {
         />
         <CameraRig view={props.view} f={f} plan={props.plan} walkStep={props.walkStep} walkTo={walkTo} autoRotate={props.autoRotate} />
         <Spin on={!!props.autoRotate && props.view.kind !== 'walk'} />
+        {props.view.kind !== 'walk' && <CameraCmd cmd={props.camCmd} f={f} onZoom={props.onZoom} />}
         {props.screenX && <ScreenProbe targetRef={props.screenX} f={f} plan={props.plan} />}
       </Canvas>
     </div>

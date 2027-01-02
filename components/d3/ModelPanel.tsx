@@ -16,30 +16,41 @@ import {
   Eye,
   Fence,
   EyeOff,
-  Maximize2,
-  Minimize2,
   Plus,
   RotateCcw,
   RotateCw,
   Save,
   Scissors,
   Search,
-  Sofa,
   Trash2,
   Undo2,
   X,
   ArrowLeftToLine,
   ArrowRightToLine,
   AlignHorizontalSpaceAround,
-  Map as MapIcon,
   TriangleAlert,
   LayoutGrid,
   Hand,
   Rotate3d,
-  Move3d,
   ArrowDownToLine,
+  Redo2,
+  ListChecks,
+  Focus,
+  Box,
+  ZoomIn,
+  ZoomOut,
+  Move,
+  FlipVertical2,
+  FlipHorizontal2,
+  ChevronsDown,
+  ChevronsUp,
+  Copy,
+  ListPlus,
+  Blend,
+  PackageX,
+  MoreHorizontal,
 } from 'lucide-react'
-import { Button, Input, SelectMenu, Stepper, useConfirm } from '@/components/aoo'
+import { ActionMenu, Button, HelpTooltip, Input, Modal, Stepper, useConfirm, type ActionMenuItem } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { FloorStack } from '@/components/d3/FloorStack'
@@ -50,7 +61,8 @@ import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '
 import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
 import { KIND_LABEL, centreLength, endTrims, groupOf, replaceRun, resizeRunAt, runOf, runPoint, setOpeningWidth, type Anchor, type Run } from '@/lib/d3/planEdit'
 import { saveVariant } from '@/lib/services/d3Service'
-import type { PickKind, ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
+import type { CamCmd, PickKind, ScenePiece, StraightSide, ViewMode } from '@/components/d3/ModelCanvas'
+import { BarTool, KeyCap, RailTool, StepBar } from '@/components/d3/BuilderKit'
 import { AssetCard } from '@/components/d3/AssetCard'
 import AssetModal from '@/components/d3/AssetModal'
 import {
@@ -154,6 +166,19 @@ export default function ModelPanel({
   const [pickerCat, setPickerCat] = useState<string | null>(null)
   // several pieces picked with Shift / ⌘ (owner 3 Jan 2027)
   const [multi, setMulti] = useState<string[]>([])
+  // builder chrome (aoo-techstack/ui/3D-BUILDER.md): redo, view-only hide / see-through, Q, T step bar, camera
+  const [future, setFuture] = useState<{ variant: VariantData; plan: PlanData; placements: D3Placement[] }[]>([])
+  const [hidden, setHidden] = useState<string[]>([])
+  const [clear, setClear] = useState<string[]>([])
+  const [many, setMany] = useState(false)
+  const [turning, setTurning] = useState(false)
+  const [stepMove, setStepMove] = useState(true)
+  const [turnStep, setTurnStep] = useState(15)
+  const [far, setFar] = useState(0.1)
+  const [camCmd, setCamCmd] = useState<CamCmd | null>(null)
+  const cam = (c: Omit<CamCmd, 'n'>) => setCamCmd((x) => ({ ...c, n: (x?.n ?? 0) + 1 }))
+  const [zoomPct, setZoomPct] = useState(100)
+  const [listOpen, setListOpen] = useState(false)
   useEffect(() => {
     const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
     const down = (e: KeyboardEvent) => {
@@ -236,29 +261,36 @@ export default function ModelPanel({
   }
 
   // ── changes wait for บันทึก ─────────────────────────────────────────────────
-  const snapshot = () => setHistory((h) => [...h.slice(-200), { variant, plan, placements }])
+  const snapshot = () => {
+    setHistory((h) => [...h.slice(-200), { variant, plan, placements }])
+    setFuture([])
+  }
   const change = (next: VariantData) => {
     snapshot()
     setVariant(next)
     setVariantDirty(true)
   }
+  /** put back a remembered state; the furniture waiting list follows what is on screen */
+  const restore = (st: { variant: VariantData; plan: PlanData; placements: D3Placement[] }) => {
+    setVariant(st.variant)
+    setVariantDirty(true)
+    if (st.plan !== plan) onPlanChange?.(st.plan)
+    if (st.placements !== placements) {
+      const ids = new Set(st.placements.map((p) => p.id))
+      for (const id of pending.current.dropped) if (ids.has(id)) pending.current.dropped.delete(id)
+      for (const id of pending.current.added) if (!ids.has(id)) pending.current.added.delete(id)
+      for (const p of placements) if (!ids.has(p.id) && !p.id.startsWith('tmp-')) pending.current.dropped.add(p.id)
+      st.placements.forEach((p) => (p.id.startsWith('tmp-') ? pending.current.added.add(p.id) : pending.current.changed.add(p.id)))
+      setPlacements(st.placements)
+      setFurnitureDirty(true)
+    }
+  }
   const undo = () => {
     const prev = history[history.length - 1]
     if (!prev) return
     setHistory((h) => h.slice(0, -1))
-    setVariant(prev.variant)
-    setVariantDirty(true)
-    if (prev.plan !== plan) onPlanChange?.(prev.plan)
-    if (prev.placements !== placements) {
-      // put back what the furniture looked like; ids that came back are no longer deleted
-      const ids = new Set(prev.placements.map((p) => p.id))
-      for (const id of pending.current.dropped) if (ids.has(id)) pending.current.dropped.delete(id)
-      for (const id of pending.current.added) if (!ids.has(id)) pending.current.added.delete(id)
-      for (const p of placements) if (!ids.has(p.id) && !p.id.startsWith('tmp-')) pending.current.dropped.add(p.id)
-      prev.placements.forEach((p) => !p.id.startsWith('tmp-') && pending.current.changed.add(p.id))
-      setPlacements(prev.placements)
-      setFurnitureDirty(true)
-    }
+    setFuture((f) => [...f, { variant, plan, placements }])
+    restore(prev)
     // undone back to what was last saved → nothing left to save
     if (history.length === 1) {
       setVariantDirty(false)
@@ -266,6 +298,13 @@ export default function ModelPanel({
       pending.current = { added: new Set(), changed: new Set(), dropped: new Set() }
       if (planDirty && !openedDirty.current) onDiscardPlan?.()
     }
+  }
+  const redo = () => {
+    const next = future[future.length - 1]
+    if (!next) return
+    setFuture((f) => f.slice(0, -1))
+    setHistory((h) => [...h, { variant, plan, placements }])
+    restore(next)
   }
   const dirty = variantDirty || furnitureDirty || planDirty
   useEffect(() => onDirtyChange?.(dirty), [dirty]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -307,6 +346,7 @@ export default function ModelPanel({
       pending.current = { added: new Set(), changed: new Set(), dropped: new Set() }
       setFurnitureDirty(false)
       setHistory([])
+      setFuture([])
       openedDirty.current = false
       showToast('บันทึกแล้ว', 'success')
     } catch (e) {
@@ -432,7 +472,8 @@ export default function ModelPanel({
     setMulti([])
   }
   /** tap a piece; with Shift / ⌘ it joins (or leaves) the selection */
-  const pickPiece = (id: string | null, add = false) => {
+  const pickPiece = (id: string | null, addKey = false) => {
+    const add = addKey || many
     if (!id) return (setSel(null), setMulti([]))
     if (!add) return (setSel({ kind: 'piece', id }), setMulti([]))
     const cur = multi.length ? multi : sel?.kind === 'piece' ? [sel.id] : []
@@ -476,28 +517,6 @@ export default function ModelPanel({
       : { ...plan, slabs: plan.slabs.filter((x) => x.id !== id), labels: (plan.labels ?? []).filter((l) => l.slab !== id) }
     if (await saveNextPlan(next)) setSel(null)
   }
-  // keyboard: Delete/Backspace deletes what is selected · Cmd/Ctrl+Z undo · Cmd/Ctrl+S save
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea, [contenteditable], [role="dialog"]')) return
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault()
-        void saveAll()
-        return
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault()
-        undo()
-        return
-      }
-      if ((e.key === 'Delete' || e.key === 'Backspace') && sel && canEdit) {
-        e.preventDefault()
-        void deleteSelected()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  })
   const deleteSelected = async () => {
     if (!sel || sel.kind === 'paintAll') return
     if (sel.kind === 'pieces') return dropPieces(multi)
@@ -516,10 +535,6 @@ export default function ModelPanel({
       : sel.kind === 'stair' ? 'บันได' : sel.kind === 'roof' ? 'หลังคา' : sel.kind === 'column' ? 'เสา' : 'พื้นนี้'
     return deleteFromPlan(sel.kind, sel.id, name)
   }
-  const delBtn = (kind: Parameters<typeof deleteFromPlan>[0], id: string, name: string) =>
-    canEdit && onPlanChange ? (
-      <IconTip danger icon={Trash2} label="ลบออกจากแบบ" onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} />
-    ) : null
 
   // ── size: − / + buttons, one undo step per press, stop at the wall (owner 3 Jan 2027) ──
   // width changes keep the left edge, the centre or the right edge — left/right as seen on screen (owner 3 Jan 2027)
@@ -610,13 +625,6 @@ export default function ModelPanel({
         body: (
           <>
             <p className="text-xs text-gray-500">{list.map((x) => x.look.name).join(' · ')}{total ? ` · รวม ${thb(total)}` : ''}</p>
-            {canEdit && (
-              <div className="d3-toolbar">
-                {ico(RotateCcw, 'หมุนทุกชิ้น 90°', () => patchPieces(multi, (x) => ({ rotation: (x.rotation + 90) % 360 })))}
-                {ico(allHidden ? Eye : EyeOff, allHidden ? 'ใส่คืนทุกชิ้น' : 'ซ่อนทุกชิ้นในตัวเลือกนี้', () => patchPieces(multi, () => ({ removed: !allHidden })), { on: allHidden })}
-                <IconTip danger icon={Trash2} label="ลบทุกชิ้นออกจากแบบ" onClick={() => dropPieces(multi)} />
-              </div>
-            )}
             {canEdit && !allHidden && swatchRow(FURNITURE_SWATCHES, '', (hex) => patchPieces(multi, () => ({ color: hex })), 'สีทุกชิ้นที่เลือก')}
             <p className="text-xs text-gray-500">กด Shift หรือ ⌘ ค้างแล้วแตะ เพื่อเลือกเพิ่มหรือเอาออก</p>
           </>
@@ -670,13 +678,6 @@ export default function ModelPanel({
               {KIND_LABEL[w.type]} · {fl} · กว้าง {wallWidth(w).toFixed(2)} ม. · สูง {w.height.toFixed(2)} ม.{w.estimate ? ' · ขนาดประมาณ' : ''}
             </p>
             {w.locked && <p className="text-sm text-gray-700">{w.lockReason || 'ล็อกไว้ ทุบไม่ได้'}</p>}
-            {canEdit && (
-              <div className="d3-toolbar">
-                {(w.type === 'door' || w.type === 'window') && !off && ico((w.type === 'door') !== flipped.has(w.id) ? DoorClosed : DoorOpen, (w.type === 'door') !== flipped.has(w.id) ? 'ปิด' : 'เปิด', () => flip(w.id))}
-                {off && ico(RotateCcw, 'ใส่คืน', () => toggleRemoved(w.id), { on: true })}
-                {!w.locked && delBtn('wall', w.id, w.name || KIND_LABEL[w.type])}
-              </div>
-            )}
             {canEdit && !off && swatchRow(WALL_SWATCHES, variant.colors[w.id] ?? variant.wallColor, (hex) => paintOne(w.id, hex === variant.wallColor ? null : hex), 'สีผนังชิ้นนี้')}
           </>
         ),
@@ -695,18 +696,17 @@ export default function ModelPanel({
               พื้น · {floors.find((f) => f.level === s.floor)?.name} · {Math.abs(r[2] - r[0]).toFixed(2)} × {Math.abs(r[3] - r[1]).toFixed(2)} ม.
             </p>
             {canEdit && swatchRow(FLOOR_SWATCHES, variant.colors[s.id] ?? s.color ?? variant.floorColor, (hex) => paintOne(s.id, hex), 'สีพื้นนี้')}
-            <div className="d3-toolbar">{delBtn('slab', s.id, name)}</div>
           </>
         ),
       }
     }
     if (sel.kind === 'column') {
       const c = plan.columns[Number(sel.id)]
-      return c ? { title: 'เสา', body: <><p className="text-xs text-gray-500">เสา {(c.size * 100).toFixed(0)} ซม. · โครงสร้าง ทุบไม่ได้ (ลบได้ถ้าวาดผิด)</p><div className="d3-toolbar">{delBtn('column', sel.id, 'เสา')}</div></> } : null
+      return c ? { title: 'เสา', body: <><p className="text-xs text-gray-500">เสา {(c.size * 100).toFixed(0)} ซม. · โครงสร้าง ทุบไม่ได้ (ลบได้ถ้าวาดผิด)</p></> } : null
     }
     if (sel.kind === 'stair') {
       const s = plan.stairs?.find((x) => x.id === sel.id)
-      return s ? { title: s.name ?? 'บันได', body: <><p className="text-xs text-gray-500">{s.steps} ขั้น · สูงขึ้น {(s.to - s.from).toFixed(2)} ม. · แก้ทิศ/ขั้นได้ที่แท็บแปลน</p><div className="d3-toolbar">{delBtn('stair', s.id, s.name ?? 'บันได')}</div></> } : null
+      return s ? { title: s.name ?? 'บันได', body: <><p className="text-xs text-gray-500">{s.steps} ขั้น · สูงขึ้น {(s.to - s.from).toFixed(2)} ม. · แก้ทิศ/ขั้นได้ที่แท็บแปลน</p></> } : null
     }
     if (sel.kind === 'part') {
       const p = plan.parts?.find((x) => x.id === sel.id)
@@ -717,12 +717,6 @@ export default function ModelPanel({
         body: (
           <>
             <p className="text-xs text-gray-500">{PART_LABEL[p.kind]}{off ? ' · เอาออกแล้ว' : ''}</p>
-            {canEdit && (
-              <div className="d3-toolbar">
-                {p.kind !== 'ghostbox' && ico(off ? Eye : EyeOff, off ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้ (เทียบก่อน/หลังได้)', () => toggleRemoved(p.id), { on: off })}
-                {delBtn('part', p.id, p.name ?? PART_LABEL[p.kind])}
-              </div>
-            )}
           </>
         ),
       }
@@ -736,7 +730,6 @@ export default function ModelPanel({
           <>
             <p className="text-xs text-gray-500">ดูข้างในได้จากปุ่มชั้นด้านบน (หลังคาจะซ่อน)</p>
             {canEdit && swatchRow(FLOOR_SWATCHES.concat(WALL_SWATCHES.slice(-2)), variant.colors[r.id] ?? r.color, (hex) => paintOne(r.id, hex), 'สีหลังคา')}
-            <div className="d3-toolbar">{delBtn('roof', r.id, r.name ?? 'หลังคา')}</div>
           </>
         ),
       }
@@ -757,29 +750,191 @@ export default function ModelPanel({
           ) : null}
           <p className="text-xs text-gray-500">
             {p.look.price != null ? thb(p.look.price) : 'ยังไม่มีราคา'}
-            {p.removed ? ' · ซ่อนอยู่' : canEdit ? ' · ลากชิ้นนี้ในภาพเพื่อย้าย · Shift/⌘ แตะชิ้นอื่นเพื่อเลือกหลายชิ้น' : ''}
+            {p.removed ? ' · ไม่ใช้ในตัวเลือกนี้' : ''}
           </p>
-          {canEdit && (
-            <div className="d3-toolbar">
-              {!p.removed && ico(Move3d, 'ย้าย 3 แกน — ลากลูกศรในภาพ (ขึ้นลงได้)', () => setGizmo((g) => (g === 'move' ? null : 'move')), { on: gizmo === 'move' })}
-              {!p.removed && ico(Rotate3d, 'หมุน 3 แกน — ลากวงในภาพ', () => setGizmo((g) => (g === 'rotate' ? null : 'rotate')), { on: gizmo === 'rotate' })}
-              {ico(RotateCcw, 'หมุน 90°', () => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 }))}
-              {ico(RotateCw, 'หมุน 15°', () => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 }))}
-              {(p.lift || p.rotX || p.rotZ) ? ico(ArrowDownToLine, 'วางบนพื้น ตั้งตรง', () => patchPiece(p.id, { lift: 0, rotX: 0, rotZ: 0 })) : null}
-              {ico(p.removed ? Eye : EyeOff, p.removed ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้', () => patchPiece(p.id, { removed: !p.removed }), { on: !!p.removed })}
-              <IconTip danger icon={Trash2} label="ลบออกจากแบบ" onClick={() => dropPiece(p)} />
-            </div>
-          )}
           {canEdit && !p.removed && swatchRow(FURNITURE_SWATCHES, p.color ?? p.look.color, (hex) => patchPiece(p.id, { color: hex === p.look.color ? null : hex }), 'สีของชิ้นนี้')}
         </>
       ),
     }
   })()
 
+  // ── actions on what is selected: one bar, bottom centre (3D-BUILDER.md) ──────
+  const selIds = sel?.kind === 'pieces' ? multi : sel?.kind === 'piece' ? [sel.id] : []
+  const selPieces = pieces.filter((p) => selIds.includes(p.id))
+  const signed = (d: number) => Math.round((((d + 180) % 360 + 360) % 360 - 180) * 10) / 10
+  const round3 = (n: number) => Math.round(n * 1000) / 1000
+  const edit = (fn: (p: D3Placement) => Partial<D3Placement>) => selIds.length && canEdit && patchPieces(selIds, fn)
+  const spin = (way: 1 | -1, deg: number) => edit((p) => ({ rotation: (((p.rotation + way * deg) % 360) + 360) % 360 }))
+  const tip = (axis: 'x' | 'z') => edit((p) => (axis === 'x' ? { rotX: signed((p.rotX ?? 0) + 90) } : { rotZ: signed((p.rotZ ?? 0) + 90) }))
+  const slide = (way: 1 | -1) => edit((p) => ({ lift: Math.max(0, round3((p.lift ?? 0) + way * far)) }))
+  const stepGo = (axis: 0 | 1 | 2, way: 1 | -1) =>
+    stepMove
+      ? edit((p) => (axis === 0 ? { x: round3(p.x + way * far) } : axis === 1 ? { lift: Math.max(0, round3((p.lift ?? 0) + way * far)) } : { y: round3(p.y - way * far) }))
+      : axis === 1 ? spin(way, turnStep) : edit((p) => (axis === 0 ? { rotX: signed((p.rotX ?? 0) + way * turnStep) } : { rotZ: signed((p.rotZ ?? 0) + way * turnStep) }))
+  const copy = () => {
+    if (!selPieces.length || !canEdit) return
+    snapshot()
+    const made: D3Placement[] = placements
+      .filter((p) => selIds.includes(p.id))
+      .map((p) => ({ ...p, id: `tmp-${Math.random().toString(36).slice(2, 9)}`, x: round3(p.x + 0.3), y: round3(p.y - 0.3) }))
+    made.forEach((p) => pending.current.added.add(p.id))
+    setFurnitureDirty(true)
+    setPlacements((list) => [...list, ...made])
+    if (made.length === 1) {
+      setSel({ kind: 'piece', id: made[0].id })
+      setMulti([])
+    } else {
+      setSel({ kind: 'pieces', id: '' })
+      setMulti(made.map((p) => p.id))
+    }
+  }
+  const centre = () => {
+    const p = selPieces[0]
+    if (!p) return cam({ op: 'centre' })
+    const elev = floors.find((f) => f.level === p.floor)?.elevation ?? 0
+    cam({ op: 'centre', at: [p.x, p.y, elev + (p.lift ?? 0) + (p.look.heightCm ?? 50) / 200] })
+  }
+  const hide = () => {
+    if (!selIds.length) return
+    setHidden((h) => [...new Set([...h, ...selIds])])
+    setSel(null)
+    setMulti([])
+  }
+  const seeThrough = () => selIds.length && setClear((c) => (selIds.every((id) => c.includes(id)) ? c.filter((id) => !selIds.includes(id)) : [...new Set([...c, ...selIds])]))
+  const toGround = () => edit(() => ({ lift: 0, rotX: 0, rotZ: 0 }))
+  const allRemoved = selPieces.length > 0 && selPieces.every((p) => p.removed)
+  const toggleUnused = () => edit(() => ({ removed: !allRemoved }))
+  const openMove = () => (setTurning(false), setGizmo((g) => (g === 'move' && !turning ? null : 'move')))
+  const openTurn = () => {
+    if (turning) return (setTurning(false), setGizmo(null))
+    setTurning(true)
+    setGizmo(stepMove ? 'move' : 'rotate')
+  }
+  const escape = () => {
+    if (view.kind === 'walk') return pickView('all')
+    if (turning) return (setTurning(false), setGizmo(null))
+    if (gizmo) return setGizmo(null)
+    if (many && !sel) return setMany(false)
+    setSel(null)
+    setMulti([])
+  }
+  const selectAll = () => {
+    const ids = pieces.filter((p) => !hidden.includes(p.id) && (view.kind === 'all' || view.kind === 'top' || p.floor === floorNow)).map((p) => p.id)
+    if (ids.length === 1) return (setSel({ kind: 'piece', id: ids[0] }), setMulti([]))
+    if (!ids.length) return
+    setSel({ kind: 'pieces', id: '' })
+    setMulti(ids)
+  }
+  const VIEWS: { side: StraightSide; label: string }[] = [
+    { side: 'front', label: 'ด้านหน้า' }, { side: 'back', label: 'ด้านหลัง' }, { side: 'left', label: 'ด้านซ้าย' }, { side: 'right', label: 'ด้านขวา' },
+    { side: 'top', label: 'มองจากบน' }, { side: 'bottom', label: 'มองจากล่าง' }, { side: 'corner', label: 'มุมเฉียง' },
+  ]
+  const straight = (side: StraightSide) => {
+    if (view.kind === 'walk') setViewKey('all')
+    cam({ op: 'side', side })
+  }
+
+  // keys — same as the VEX builder; nothing while typing or while a dialog is open
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {})
+  keys.current = (e) => {
+    const el = e.target as HTMLElement
+    if (el.closest('input, textarea, select, [contenteditable], [role="dialog"], [role="alertdialog"], [role="listbox"]')) return
+    const mod = e.metaKey || e.ctrlKey
+    const run: Record<string, () => void> = mod
+      ? {
+          KeyZ: () => (e.shiftKey ? redo() : undo()),
+          KeyY: redo,
+          KeyS: () => void saveAll(),
+          KeyA: selectAll,
+          KeyD: copy,
+        }
+      : {
+          KeyH: () => setDragMode('pan'),
+          KeyA: () => setDragMode('orbit'),
+          Equal: () => cam({ op: 'in' }),
+          NumpadAdd: () => cam({ op: 'in' }),
+          Minus: () => cam({ op: 'out' }),
+          NumpadSubtract: () => cam({ op: 'out' }),
+          Digit0: () => cam({ op: 'fit' }),
+          KeyC: centre,
+          Escape: escape,
+          ...Object.fromEntries(VIEWS.map((v, i) => [`Digit${i + 1}`, () => straight(v.side)])),
+          ...(view.kind === 'walk'
+            ? { ArrowUp: () => setWalkStep((s) => ({ n: s.n + 1, dir: 1 })), ArrowDown: () => setWalkStep((s) => ({ n: s.n + 1, dir: -1 })) }
+            : {}),
+          ...(canEdit && selIds.length && view.kind !== 'walk'
+            ? {
+                KeyM: openMove,
+                KeyT: openTurn,
+                KeyR: () => spin(1, e.shiftKey ? 15 : 45),
+                ArrowRight: () => spin(1, e.shiftKey ? 15 : 45),
+                ArrowLeft: () => spin(-1, e.shiftKey ? 15 : 45),
+                KeyF: () => tip('x'),
+                KeyG: () => tip('z'),
+                ArrowDown: () => slide(-1),
+                BracketLeft: () => slide(-1),
+                ArrowUp: () => slide(1),
+                BracketRight: () => slide(1),
+                KeyD: copy,
+                KeyB: seeThrough,
+                Delete: () => void deleteSelected(),
+                Backspace: () => void deleteSelected(),
+              }
+            : {}),
+          ...(canEdit && sel && sel.kind !== 'piece' && sel.kind !== 'pieces' ? { Delete: () => void deleteSelected(), Backspace: () => void deleteSelected() } : {}),
+          KeyQ: () => setMany((m) => !m),
+          KeyV: () => (e.shiftKey ? (setHidden([]), setClear([])) : hide()),
+        }
+    const fn = run[e.code]
+    if (!fn) return
+    e.preventDefault()
+    fn()
+  }
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keys.current(e)
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [])
+
+  const selName = sel?.kind === 'pieces' ? `${multi.length} ชิ้น` : sel?.kind === 'piece' ? (selPieces[0]?.look.name ?? '') : card?.title ?? ''
   const hint =
     view.kind === 'walk'
-      ? 'ลากเพื่อหันมอง · แตะพื้นเพื่อเดินไปตรงนั้น'
-      : `${dragMode === 'pan' || spaceHeld ? 'ลากเพื่อเลื่อนภาพ' : 'ลากเพื่อหมุน · Space ค้าง+ลาก = เลื่อน'} · ล้อเมาส์/สองนิ้วซูม · แตะของเพื่อดูคำสั่ง · แตะประตู/หน้าต่างเพื่อเปิดปิด`
+      ? 'ลากเพื่อหันมอง · แตะพื้นเพื่อเดินไปตรงนั้น · ↑ ↓ เดิน'
+      : sel && sel.kind !== 'paintAll'
+        ? `เลือก ${selName}${many ? ' · แตะทีละชิ้นเพื่อเพิ่ม แตะซ้ำเพื่อเอาออก' : selIds.length && canEdit ? ' · ลากชิ้นเพื่อย้าย หรือลากลูกศร / วงในภาพ' : ''}`
+        : many
+          ? 'เลือกหลายชิ้น · แตะทีละชิ้นเพื่อเพิ่ม แตะซ้ำเพื่อเอาออก'
+          : `${dragMode === 'pan' || spaceHeld ? 'ลากเพื่อเลื่อนภาพ' : 'ลากเพื่อหมุน'} · Space ค้าง+ลาก = เลื่อน · แตะของเพื่อเลือก`
+
+  // what can be done to a plan thing (not furniture): app actions, then delete, then close
+  const planActions = (() => {
+    if (!sel || !canEdit || sel.kind === 'piece' || sel.kind === 'pieces' || sel.kind === 'paintAll') return null
+    const out: React.ReactNode[] = []
+    if (sel.kind === 'wall') {
+      const w = byId.get(sel.id)
+      if (!w) return null
+      const off = removedSet.has(w.id)
+      const shut = (w.type === 'door') !== flipped.has(w.id)
+      if ((w.type === 'door' || w.type === 'window') && !off) out.push(<BarTool key="door" icon={shut ? DoorClosed : DoorOpen} label={shut ? 'ปิด' : 'เปิด'} onClick={() => flip(w.id)} />)
+      if (off) out.push(<BarTool key="back" icon={RotateCcw} label="ใส่คืน" on onClick={() => toggleRemoved(w.id)} />)
+      if (!w.locked && onPlanChange) out.push(<BarTool key="del" danger icon={Trash2} label="ลบออกจากแบบ" cap="Del" onClick={() => void deleteSelected()} disabled={planBusy} />)
+    } else {
+      if (sel.kind === 'part') {
+        const p = plan.parts?.find((x) => x.id === sel.id)
+        const off = removedSet.has(sel.id)
+        if (p && p.kind !== 'ghostbox') out.push(<BarTool key="unused" icon={PackageX} label={off ? 'ใช้ในตัวเลือกนี้อีกครั้ง' : 'ไม่ใช้ในตัวเลือกนี้ (เทียบก่อน/หลังได้)'} on={off} onClick={() => toggleRemoved(sel.id)} />)
+      }
+      if (onPlanChange) out.push(<BarTool key="del" danger icon={Trash2} label="ลบออกจากแบบ" cap="Del" onClick={() => void deleteSelected()} disabled={planBusy} />)
+    }
+    return out
+  })()
+
+  const viewMenu: ActionMenuItem[] = [
+    ...VIEWS.map((v, i) => ({ label: <span className="d3-menukey">{v.label}<KeyCap>{i + 1}</KeyCap></span>, onSelect: () => straight(v.side) })),
+    ...(walkOptions.length ? [{ kind: 'divider' as const }, ...walkOptions.map((o) => ({ label: 'hint' in o && o.hint ? `เดิน: ${o.label} · ${o.hint}` : `เดิน: ${o.label}`, onSelect: () => pickView(o.value) }))] : []),
+  ]
+  const hiddenCount = hidden.filter((id) => pieces.some((p) => p.id === id)).length
+  const clearCount = clear.filter((id) => pieces.some((p) => p.id === id)).length
 
   return (
     <div className={onClose ? 'd3-stage d3-stage--app' : 'd3-stage'} ref={stage} data-full={full} data-drawer={drawer || undefined} style={onClose ? { zIndex: Z.stage } : undefined}>
@@ -800,7 +955,8 @@ export default function ModelPanel({
           selected={selectedKey}
           onPick={onPick}
           walkStep={walkStep}
-          pieces={pieces}
+          pieces={hidden.length ? pieces.filter((p) => !hidden.includes(p.id)) : pieces}
+          clearPieces={clear}
           movePieces={canEdit}
           selectedPiece={sel?.kind === 'piece' ? sel.id : null}
           selectedPieces={multi}
@@ -808,51 +964,74 @@ export default function ModelPanel({
           onMovePiece={(id, x, y) => patchPiece(id, { x, y })}
           gizmo={canEdit && sel?.kind === 'piece' && !multi.length ? gizmo : null}
           onTransformPiece={(id, t) => patchPiece(id, t)}
+          camCmd={camCmd}
+          onZoom={setZoomPct}
         />
       )}
 
-      {/* top: views */}
+      {/* top left: library drawer + the app slot (floor stack) */}
       <FloorStack floors={floors} value={viewKey.startsWith('walk|') ? '' : viewKey} onChange={pickView} />
       <div className="d3-float d3-float--top">
         {canEdit && ico(LayoutGrid, drawer ? 'ปิดคลังของ' : 'คลังของและสี (วางเฟอร์นิเจอร์ ทาสี)', () => (drawer ? setDrawer(false) : openPicker()), { on: drawer })}
-        {view.kind !== 'walk' && (
-          <div className="d3-iconbar" role="group" aria-label="ลากเพื่อ">
-            {ico(Rotate3d, 'หมุน — ลากเพื่อหมุนรอบตัวบ้าน', () => setDragMode('orbit'), { on: dragMode === 'orbit' && !spaceHeld })}
-            {ico(Hand, 'มือ — ลากเพื่อเลื่อนภาพ (หรือกด Space ค้างแล้วลาก)', () => setDragMode('pan'), { on: dragMode === 'pan' || spaceHeld })}
-          </div>
-        )}
-        {ico(MapIcon, 'มองจากบน', () => pickView(viewKey === 'top' ? 'all' : 'top'), { on: viewKey === 'top' })}
-        <div className="d3-float__menu">
-          <SelectMenu size="md" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
-        </div>
-        {view.kind !== 'walk' && ico(Fence, hideOuter ? 'โชว์ผนังรอบนอก' : 'ซ่อนผนังรอบนอก (ดูข้างใน)', () => setHideOuter((h) => !h), { on: hideOuter })}
-        {view.kind === 'floor' && ico(Scissors, cut ? 'ผนังเต็มความสูง' : 'ตัดผนังครึ่ง (ดูแบบแปลน)', () => setCut((c) => !c), { on: cut })}
-        {variant.removed.length > 0 && ico(before ? EyeOff : Eye, before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ', () => setBefore((b) => !b), { on: before })}
-        {canEdit && variant.removed.length > 0 && ico(RotateCcw, 'ใส่คืนทั้งหมดที่ลองทุบ', () => change({ ...variant, removed: [] }))}
       </div>
 
-      {/* top right: edit state + full screen */}
+      {/* top right: one Save · ⋯ · close */}
       <div className="d3-float d3-float--right">
         {canEdit && (
-          <>
-            {ico(Undo2, 'ย้อนกลับ', undo, { disabled: !history.length })}
-            <Button size="md" icon={Save} onClick={saveAll} loading={saving} disabled={!dirty} title={dirty ? 'บันทึก' : 'บันทึกแล้ว'} aria-label="บันทึก">
-              {dirty ? 'บันทึก' : 'บันทึกแล้ว'}
-            </Button>
-          </>
+          <Button size="md" icon={Save} onClick={saveAll} loading={saving} disabled={!dirty} aria-label="บันทึก (Ctrl/⌘ S)">
+            {dirty ? 'บันทึก' : 'บันทึกแล้ว'}
+          </Button>
         )}
-        {ico(full ? Minimize2 : Maximize2, full ? 'ออกจากเต็มจอ' : 'เต็มจอ (ซ่อนแถบเบราว์เซอร์)', toggleFull)}
+        <ActionMenu
+          label="เมนูอื่น"
+          items={[{ label: full ? 'ออกจากเต็มจอ' : 'เต็มจอ (ซ่อนแถบเบราว์เซอร์)', icon: full ? 'Minimize2' : 'Maximize2', onSelect: toggleFull }]}
+          trigger={({ onClick }) => <IconTip icon={MoreHorizontal} label="เมนูอื่น" onClick={() => onClick({ currentTarget: stage.current } as unknown as React.MouseEvent<HTMLElement>)} />}
+        />
         {onClose && ico(X, 'ปิด 3D', close)}
       </div>
 
-      {/* bottom left: the card for what is selected */}
+      {/* right rail: card 1 tools · card 2 view + zoom */}
+      <div className="d3-rail">
+        <div className="d3-rail__card" role="group" aria-label="เครื่องมือ">
+          {canEdit && <RailTool icon={Undo2} name="ย้อน" label="ย้อนกลับ" cap="Ctrl/⌘ Z" onClick={undo} disabled={!history.length} />}
+          {canEdit && <RailTool icon={Redo2} name="ทำซ้ำ" label="ทำซ้ำ" cap="Ctrl/⌘ Shift Z" onClick={redo} disabled={!future.length} />}
+          <RailTool icon={Rotate3d} name="หมุน" label="ลากเพื่อหมุนมุมมอง" cap="A" on={dragMode === 'orbit' && !spaceHeld} disabled={view.kind === 'walk'} onClick={() => setDragMode('orbit')} />
+          <RailTool icon={Hand} name="เลื่อน" label="ลากเพื่อเลื่อนมุมมอง หรือกด Space ค้าง" cap="H" on={dragMode === 'pan' || spaceHeld} disabled={view.kind === 'walk'} onClick={() => setDragMode('pan')} />
+          <RailTool icon={ListChecks} name="รายการ" label="รายการของที่วางและราคารวม" onClick={() => setListOpen(true)} disabled={!placements.length} />
+          <RailTool icon={Fence} name="รอบนอก" label={hideOuter ? 'โชว์ผนังรอบนอก' : 'ซ่อนผนังรอบนอก (ดูข้างใน)'} on={hideOuter} disabled={view.kind === 'walk'} onClick={() => setHideOuter((h) => !h)} />
+          {view.kind === 'floor' && <RailTool icon={Scissors} name="ตัดครึ่ง" label={cut ? 'ผนังเต็มความสูง' : 'ตัดผนังครึ่ง (ดูแบบแปลน)'} on={cut} onClick={() => setCut((c) => !c)} />}
+          {variant.removed.length > 0 && <RailTool icon={Eye} name="ก่อนทุบ" label={before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ'} on={before} onClick={() => setBefore((b) => !b)} />}
+        </div>
+        <div className="d3-rail__card" role="group" aria-label="มุมมอง">
+          <RailTool icon={Focus} name="กึ่งกลาง" label={selPieces.length ? 'เอาชิ้นที่เลือกมาไว้กลางจอ กดอีกทีซูมเข้า' : 'เอาทั้งแบบมาไว้กลางจอ'} cap="C" onClick={centre} />
+          <ActionMenu
+            label="มุมมองตรง"
+            minWidth={220}
+            items={viewMenu}
+            trigger={({ onClick, open }) => (
+              <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="มุมมองตรง: หน้า หลัง ข้าง บน (1–7) · เดินดูในห้อง">
+                <button type="button" className="d3-railtool" aria-label="มุมมองตรง" aria-pressed={open || view.kind === 'walk'} onClick={onClick}>
+                  <Box aria-hidden />
+                  <span className="d3-railtool__name">มุมมอง</span>
+                </button>
+              </HelpTooltip>
+            )}
+          />
+          <RailTool icon={ZoomIn} name="ซูมเข้า" label="ซูมเข้า หรือหมุนล้อเมาส์" cap="+" disabled={view.kind === 'walk'} onClick={() => cam({ op: 'in' })} />
+          <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="ดูทั้งแบบ (0)">
+            <button type="button" className="d3-railtool d3-railtool--pct" aria-label="ดูทั้งแบบ" disabled={view.kind === 'walk'} onClick={(e) => (cam({ op: 'fit' }), e.currentTarget.blur())}>{zoomPct}%</button>
+          </HelpTooltip>
+          <RailTool icon={ZoomOut} name="ซูมออก" label="ซูมออก หรือหมุนล้อเมาส์" cap="−" disabled={view.kind === 'walk'} onClick={() => cam({ op: 'out' })} />
+        </div>
+      </div>
+
+      {/* top right, beside the rail: facts and settings of what is selected */}
       {card && (
-        <div className="d3-float d3-float--card">
-          {/* right edge column: the card, then the size panel under it (owner 3 Jan 2027) */}
+        <div className="d3-card--info">
           <div className="d3-actcard">
             <div className="d3-actcard__head">
               <b>{card.title}</b>
-              {ico(X, 'ปิด', () => setSel(null), { ghost: true })}
+              {ico(X, 'ปิด (Esc)', () => (setSel(null), setMulti([])), { ghost: true })}
             </div>
             {card.body}
           </div>
@@ -865,32 +1044,98 @@ export default function ModelPanel({
         </div>
       )}
 
-      {view.kind === 'walk' && (
-        <div className="d3-float d3-float--tools">
-          {ico(ArrowUp, 'เดินหน้า', () => setWalkStep((s) => ({ n: s.n + 1, dir: 1 })))}
-          {ico(ArrowDown, 'ถอย', () => setWalkStep((s) => ({ n: s.n + 1, dir: -1 })))}
-        </div>
-      )}
-
-      {/* bottom left: what the option adds up to */}
-      <div className="d3-float d3-float--bottom">
-        <div className="d3-toolbar">
+      {/* bottom centre: chips · hint · step bar · ONE action bar */}
+      <div className="d3-bottom">
+        <div className="d3-chips">
           {overHeight > 0 && (
             <span className="d3-chipcard d3-chipcard--warn">
-              <TriangleAlert size={14} />
+              <TriangleAlert size={14} aria-hidden />
               สูงเกิน {plan.booth!.h} ม. ที่งานกำหนด {overHeight} ชิ้น
             </span>
           )}
           {removedWalls.length > 0 && <span className="d3-sum">ทุบ {removedWalls.length} ชิ้น กว้างรวม {removedWidth.toFixed(2)} ม.</span>}
-          {placements.length > 0 && (
-            <span className="d3-chipcard">
-              <Sofa size={14} />
-              {shown.length} ชิ้น · {thb(furnitureTotal)}
-            </span>
+          {canEdit && variant.removed.length > 0 && <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => change({ ...variant, removed: [] })}>ใส่คืนทั้งหมดที่ลองทุบ</Button>}
+          {hiddenCount + clearCount > 0 && (
+            <Button size="sm" variant="secondary" icon={Eye} onClick={() => (setHidden([]), setClear([]))}>
+              {[hiddenCount > 0 && `ซ่อนอยู่ ${hiddenCount} ชิ้น`, clearCount > 0 && `โปร่งใส ${clearCount} ชิ้น`].filter(Boolean).join(' · ')} · แสดงทั้งหมด
+            </Button>
           )}
+          {view.kind === 'walk' && <Button size="sm" variant="secondary" icon={X} onClick={() => pickView('all')}>ออกจากการเดิน (Esc)</Button>}
         </div>
+        <p className="d3-hintline">{hint}</p>
+        {turning && selIds.length > 0 && canEdit && (
+          <StepBar
+            move={stepMove}
+            step={turnStep}
+            far={far}
+            onMode={(m) => (setStepMove(m), setGizmo(m ? 'move' : 'rotate'))}
+            onStep={setTurnStep}
+            onFar={setFar}
+            onGo={stepGo}
+            onTurnBy={(d) => spin(d > 0 ? 1 : -1, Math.abs(d))}
+            onClose={() => (setTurning(false), setGizmo(null))}
+          />
+        )}
+        {view.kind === 'walk' ? (
+          <div className="d3-bar">
+            <BarTool icon={ArrowUp} label="เดินหน้า" cap="↑" onClick={() => setWalkStep((s) => ({ n: s.n + 1, dir: 1 }))} />
+            <BarTool icon={ArrowDown} label="ถอย" cap="↓" onClick={() => setWalkStep((s) => ({ n: s.n + 1, dir: -1 }))} />
+          </div>
+        ) : selIds.length > 0 && canEdit ? (
+          <div className="d3-bar" role="toolbar" aria-label="คำสั่งของชิ้นที่เลือก">
+            <BarTool icon={Move} label="ย้าย: ลากลูกศร 3 แกนในภาพ (ขึ้นลงได้)" cap="M" on={gizmo === 'move' && !turning} disabled={selIds.length > 1} onClick={openMove}>ย้าย</BarTool>
+            <BarTool icon={Rotate3d} label="ย้ายหรือหมุนทีละขั้น ครบ 3 แกน" cap="T" on={turning} onClick={openTurn} />
+            <BarTool icon={RotateCcw} label="หมุนซ้าย 45°" cap="←" onClick={() => spin(-1, 45)} />
+            <BarTool icon={RotateCw} label="หมุนขวา 45° (Shift = 15°)" cap="R" onClick={() => spin(1, 45)} />
+            <BarTool icon={FlipVertical2} label="พลิกหน้า-หลัง" cap="F" onClick={() => tip('x')} />
+            <BarTool icon={FlipHorizontal2} label="พลิกซ้าย-ขวา" cap="G" onClick={() => tip('z')} />
+            <BarTool icon={ChevronsDown} label={`ลดลง ${Math.round(far * 100)} ซม.`} cap="↓" disabled={selPieces.every((p) => !p.lift)} onClick={() => slide(-1)} />
+            <BarTool icon={ChevronsUp} label={`ยกขึ้น ${Math.round(far * 100)} ซม.`} cap="↑" onClick={() => slide(1)} />
+            <BarTool icon={Copy} label="วางชิ้นเหมือนกันอีกชิ้น" cap="D" onClick={copy} />
+            <BarTool icon={Focus} label="ดูชิ้นนี้กลางจอ กดอีกทีซูมเข้า" cap="C" onClick={centre} />
+            <BarTool icon={ListPlus} label="เลือกหลายชิ้น: แตะเพิ่มทีละชิ้น (หรือกด Shift ค้าง)" cap="Q" on={many} onClick={() => setMany((m) => !m)} />
+            <BarTool icon={EyeOff} label="ซ่อนชิ้นนี้ไว้ก่อน (ไม่บันทึก)" cap="V" onClick={hide} />
+            <BarTool icon={Blend} label={selIds.every((id) => clear.includes(id)) ? 'เลิกโปร่งใส' : 'ทำให้โปร่งใส มองเห็นข้างหลัง'} cap="B" on={selIds.every((id) => clear.includes(id))} onClick={seeThrough} />
+            <BarTool icon={ArrowDownToLine} label="วางบนพื้น ตั้งตรง" disabled={selPieces.every((p) => !p.lift && !p.rotX && !p.rotZ)} onClick={toGround} />
+            <BarTool icon={PackageX} label={allRemoved ? 'ใช้ในตัวเลือกนี้อีกครั้ง' : 'ไม่ใช้ในตัวเลือกนี้ (บันทึก · เทียบก่อน/หลังได้)'} on={allRemoved} onClick={toggleUnused} />
+            <BarTool icon={Trash2} danger label="ลบออกจากแบบ" cap="Del" onClick={() => void deleteSelected()} />
+            <BarTool icon={X} label="เลิกเลือก" cap="Esc" onClick={escape} />
+          </div>
+        ) : planActions ? (
+          <div className="d3-bar" role="toolbar" aria-label="คำสั่งของสิ่งที่เลือก">
+            {planActions}
+            <BarTool icon={X} label="เลิกเลือก" cap="Esc" onClick={escape} />
+          </div>
+        ) : many ? (
+          <div className="d3-bar">
+            <BarTool icon={X} label="เลิกเลือกหลายชิ้น" cap="Esc" onClick={() => setMany(false)} />
+          </div>
+        ) : null}
       </div>
-      <p className="d3-float d3-float--hint">{hint}</p>
+
+      {listOpen && (
+        <Modal open onClose={() => setListOpen(false)} title="รายการของในแบบนี้" maxWidth={480}>
+          <div className="aoo-stack-sm">
+            {Object.values(
+              shown.reduce<Record<string, { name: string; n: number; price: number | null }>>((acc, p) => {
+                const k = p.look.id
+                acc[k] = acc[k] ?? { name: p.look.name, n: 0, price: p.look.price ?? null }
+                acc[k].n += 1
+                return acc
+              }, {})
+            ).map((r) => (
+              <div key={r.name} className="flex items-center justify-between gap-3 text-sm">
+                <span>{r.name} × {r.n}</span>
+                <span className="text-gray-500">{r.price != null ? thb(r.price * r.n) : 'ยังไม่มีราคา'}</span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-2 font-semibold">
+              <span>รวม {shown.length} ชิ้น</span>
+              <span>{thb(furnitureTotal)}</span>
+            </div>
+          </div>
+        </Modal>
+      )}
 
       {drawer && canEdit && (
         <aside className="d3-drawer" aria-label="คลังของและสี">

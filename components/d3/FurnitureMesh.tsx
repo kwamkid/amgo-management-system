@@ -53,6 +53,7 @@ export function FurnitureMesh({
   url,
   color,
   selected,
+  clear,
   object,
 }: {
   look: FurnitureLook
@@ -61,6 +62,8 @@ export function FurnitureMesh({
   /** per-placement colour; for GLB it repaints every surface (STL-born items have one colour anyway) */
   color?: string | null
   selected?: boolean
+  /** see-through (view only, B in the builder) */
+  clear?: boolean
   /** an already-read model (the upload preview, before it is saved) */
   object?: THREE.Object3D | null
 }) {
@@ -68,21 +71,34 @@ export function FurnitureMesh({
   const model = object ?? loaded
   const [w, h, d] = boxSizeM(look)
 
+  // colour and see-through in one pass (two effects would restore each other's stale materials):
+  // own copies only, so the GLB's shared materials are never changed or disposed
   useEffect(() => {
-    if (!model || !color) return
-    const m = new THREE.MeshStandardMaterial({ color, roughness: 0.8 })
+    if (!model || (!color && !clear)) return
+    const made: THREE.Material[] = []
+    const paint = color ? new THREE.MeshStandardMaterial({ color, roughness: 0.8 }) : null
+    if (paint) made.push(paint)
+    const see = (m: THREE.Material) => {
+      if (!clear) return m
+      const c = m.clone()
+      c.transparent = true
+      c.opacity = 0.25
+      c.depthWrite = false
+      made.push(c)
+      return c
+    }
     const before = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>()
     model.traverse((o) => {
       const mesh = o as THREE.Mesh
       if (!mesh.isMesh) return
       before.set(mesh, mesh.material)
-      mesh.material = m
+      mesh.material = paint ? see(paint) : Array.isArray(mesh.material) ? mesh.material.map(see) : see(mesh.material)
     })
     return () => {
-      before.forEach((mat, mesh) => (mesh.material = mat))
-      m.dispose()
+      before.forEach((m, mesh) => (mesh.material = m))
+      made.forEach((m) => m.dispose())
     }
-  }, [model, color])
+  }, [model, color, clear])
 
   // the model's own box, measured once before it is attached (later it would include the parent's move)
   const modelBox = useMemo(() => {
@@ -110,7 +126,7 @@ export function FurnitureMesh({
       ) : (
         <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[w, h, d]} />
-          <meshStandardMaterial color={color ?? look.color} roughness={0.85} />
+          <meshStandardMaterial color={color ?? look.color} roughness={0.85} transparent={clear} opacity={clear ? 0.25 : 1} depthWrite={!clear} />
         </mesh>
       )}
       {outline && (

@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react'
 
 type Sprite = { src: string; face: boolean }
-type Visit = Sprite & { key: number; x: number; out: number }
+type Visit = Sprite & { key: number; x: number; out: number; sx: number }
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a)
 
@@ -29,9 +29,13 @@ export function DocVisitor({ html }: { html: string }) {
         const sprites = [...seen.values()]
         if (!sprites.length) return
         const s = sprites[Math.floor(Math.random() * sprites.length)]
-        setVisit({ ...s, key: Date.now(), x: rnd(12, 62), out: Math.random() < 0.5 ? -1 : 1 })
+        const out = Math.random() < 0.5 ? -1 : 1
+        // half of them leap in from the side of the screen, the rest pop up from below
+        const sx = Math.random() < 0.5 ? 0 : -out * rnd(30, 50)
+        setVisit({ ...s, key: Date.now(), x: rnd(12, 62), out, sx })
       },
-      rnd(2500, 6000),
+      // random: sometimes right after the last one, sometimes a longer wait
+      Math.random() < 0.3 ? rnd(300, 1200) : rnd(2500, 9000),
     )
     return () => clearTimeout(t)
   }, [html, visit])
@@ -45,6 +49,7 @@ export function DocVisitor({ html }: { html: string }) {
       ref={(el) => {
         el?.style.setProperty('--vx', `${visit.x}vw`)
         el?.style.setProperty('--out', String(visit.out))
+        el?.style.setProperty('--sx', `${visit.sx}vw`)
       }}
       onAnimationEnd={(e) => e.target === e.currentTarget && setVisit(null)}
     >

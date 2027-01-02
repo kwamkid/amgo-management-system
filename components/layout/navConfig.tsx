@@ -59,6 +59,10 @@ import {
   Package,
   Percent,
   Barcode,
+  Box,
+  FolderPlus,
+  Upload,
+  Share2,
 } from 'lucide-react'
 import type { UserData } from '@/hooks/useAuth'
 import type { StatTone } from '@/components/shared'
@@ -73,6 +77,7 @@ export type SetKey =
   | 'websites'
   | 'reports'
   | 'settings'
+  | 'design3d'
 
 /** แถวในเมนูหลัก — ลิงก์ตรง (href) หรือทางเข้าชุดเมนู (set) */
 export interface NavEntry {
@@ -113,6 +118,22 @@ export const SET_TONE_CYCLE: StatTone[] = ['accent', 'success', 'grape', 'sky', 
 
 // ⚠️ ทุก href ต้องมีหน้าอยู่จริง — Next.js prefetch ลิงก์ในเมนู ลิงก์ตายยิง 404 รัวตั้งแต่เปิดหน้า
 export const navSets: Record<SetKey, NavSet> = {
+  design3d: {
+    // Amgo 3D (owner 2 Jan 2027): admins + position "ออกแบบภาพ 3D" create · everyone else only what is shared
+    title: 'ออกแบบ 3D',
+    icon: icon(Box),
+    roles: ['3d'],
+    blocks: [
+      {
+        items: [
+          { label: 'โฟลเดอร์และโปรเจกต์', href: '/3d', icon: icon(FolderOpen) },
+          { label: 'สร้างโปรเจกต์ใหม่', href: '/3d/new', icon: icon(FolderPlus), roles: ['3d_create'] },
+          { label: 'นำเข้าไฟล์', href: '/3d/import', icon: icon(Upload), roles: ['3d_create'] },
+          { label: 'แชร์กับฉัน', href: '/3d/shared', icon: icon(Share2) },
+        ],
+      },
+    ],
+  },
   approvals: {
     // ใบอนุมัติทุกชนิดรวมชุดเดียว · พนักงานทั่วไปไม่เห็นเลย
     title: 'รออนุมัติ',
@@ -347,6 +368,11 @@ export const navSections: NavSection[] = [
     ],
   },
   {
+    // Amgo 3D (2 Jan 2027) — own section, owner asked for a separate menu
+    title: 'ออกแบบ',
+    items: [{ label: 'ออกแบบ 3D', set: 'design3d', icon: icon(Box), tone: 'grape', roles: ['3d'] }],
+  },
+  {
     title: 'รายงาน',
     items: [{ label: 'รายงาน', set: 'reports', icon: icon(FileText), tone: 'plum' }],
   },
@@ -385,6 +411,8 @@ export function navRoleKeys(userData?: UserData | null): string[] {
     ...(userData?.hasWebAccess ? ['website'] : []),
     ...(userData?.importAccess ? ['import'] : []),
     ...(userData?.hasLabelAccess ? ['labels'] : []),
+    ...(userData?.has3dAccess ? ['3d'] : []),
+    ...(userData?.canCreate3d ? ['3d_create'] : []),
     ...(userData?.hasDevAccess ? ['dev'] : []),
     ...(userData?.hasVaultAccess ? ['vault'] : []),
   ]

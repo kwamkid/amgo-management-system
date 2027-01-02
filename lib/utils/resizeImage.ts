@@ -9,7 +9,8 @@
 
 export async function resizeImage(
   source: Blob,
-  opts: { maxSide?: number; quality?: number } = {}
+  /** reencode: always redraw, so EXIF (GPS location) is dropped even from small JPEGs — Amgo 3D photos */
+  opts: { maxSide?: number; quality?: number; reencode?: boolean } = {}
 ): Promise<Blob> {
   // ค่าเริ่มต้น 1600/0.82 ≈ 300–500KB — รูปสต็อกใช้ 1280/0.72 ≈ 120–180KB (เจ้าของทัก 7 ก.ย. 69 ว่ายังใหญ่)
   const maxSide = opts.maxSide ?? 1600
@@ -19,7 +20,7 @@ export async function resizeImage(
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
 
   // เล็กอยู่แล้ว — ไม่ต้องแตะ (ย่อซ้ำมีแต่เสียคุณภาพ)
-  if (scale === 1 && source.type === 'image/jpeg') {
+  if (scale === 1 && source.type === 'image/jpeg' && !opts.reencode) {
     bitmap.close()
     return source
   }

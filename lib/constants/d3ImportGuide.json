@@ -1,0 +1,273 @@
+{
+ "checked": "2027-01-02",
+ "accept_phase1": {
+  "plan": [
+   ".dxf"
+  ],
+  "model": [
+   ".glb",
+   ".gltf",
+   ".stl"
+  ]
+ },
+ "accept_phase2": [
+  ".fbx",
+  ".obj",
+  ".dwg"
+ ],
+ "apps": [
+  {
+   "id": "autocad",
+   "name": "AutoCAD",
+   "logo": {
+    "source": "simple-icons",
+    "key": "siAutocad"
+   },
+   "native": [
+    ".dwg"
+   ],
+   "plan2d": {
+    "format": "DXF",
+    "steps": [
+     "พิมพ์คำสั่ง SAVEAS",
+     "เลือกชนิดไฟล์เป็น DXF",
+     "บันทึก แล้วอัปโหลดไฟล์ .dxf"
+    ]
+   },
+   "model3d": {
+    "format": "STL",
+    "steps": [
+     "เปิดชิ้นงานที่เป็น Solid ทีละชิ้น",
+     "พิมพ์คำสั่ง EXPORT",
+     "เลือกชนิดไฟล์เป็น Lithography (*.stl)",
+     "เลือกชิ้นงาน กด Enter แล้วอัปโหลดไฟล์ .stl"
+    ]
+   },
+   "notes": [
+    "STL ไม่มีสีและไม่มีหน่วย ต้องเลือกหน่วยตอนนำเข้า แล้วตั้งสีบนเว็บ",
+    "AutoCAD รุ่น 2019 ขึ้นไปส่งออก FBX ไม่ได้",
+    "AutoCAD LT ใช้ได้เฉพาะแปลน 2D"
+   ],
+   "ref": "https://www.cadforum.cz/en/command.asp?cmd=FBXEXPORT"
+  },
+  {
+   "id": "sketchup",
+   "name": "SketchUp",
+   "logo": {
+    "source": "simple-icons",
+    "key": "siSketchup"
+   },
+   "native": [
+    ".skp"
+   ],
+   "plan2d": null,
+   "model3d": {
+    "format": "GLB",
+    "steps": [
+     "ไปที่ File > Export > 3D Model",
+     "เลือกชนิดไฟล์ GLTF Binary File (*.glb)",
+     "กด Export แล้วอัปโหลดไฟล์ .glb"
+    ]
+   },
+   "notes": [
+    "สีและลายผิวติดมาด้วย",
+    "ถ้าไม่เห็นตัวเลือก GLB ให้อัปเดต SketchUp รุ่นเดสก์ท็อป"
+   ],
+   "ref": "https://help.sketchup.com/en/sketchup/working-gltf-files"
+  },
+  {
+   "id": "3dsmax",
+   "name": "3ds Max",
+   "logo": {
+    "source": "official",
+    "file": "public/logos/apps/3dsmax.svg"
+   },
+   "native": [
+    ".max"
+   ],
+   "plan2d": null,
+   "model3d": {
+    "format": "GLB",
+    "steps": [
+     "ไปที่ File > Export > Real-Time Exporter",
+     "เลือก File Format เป็น glTF และเปิด Export glTF Binary (.glb)",
+     "เลือกชิ้นที่จะส่งออก กด Export แล้วอัปโหลดไฟล์ .glb"
+    ]
+   },
+   "notes": [
+    "มีตั้งแต่ 3ds Max 2023",
+    "วัสดุ V-Ray หรือ Corona อาจไม่มาครบ ให้เปลี่ยนเป็น glTF Material ก่อน",
+    "ถ้าสีเพี้ยนหรือรุ่นเก่ากว่า ให้ส่งออกเป็น FBX (รองรับรอบสอง)"
+   ],
+   "ref": "https://help.autodesk.com/cloudhelp/2024/ENU/3DSMax-Interoperability/files/GUID-5B4C8EC2-2230-4F9F-B3C6-48D9E347E37D.htm"
+  },
+  {
+   "id": "blender",
+   "name": "Blender",
+   "logo": {
+    "source": "simple-icons",
+    "key": "siBlender"
+   },
+   "native": [
+    ".blend"
+   ],
+   "plan2d": null,
+   "model3d": {
+    "format": "GLB",
+    "steps": [
+     "เลือกชิ้นงานที่ต้องการ",
+     "ไปที่ File > Export > glTF 2.0 (.glb/.gltf)",
+     "เลือก Format เป็น glTF Binary (.glb) ติ๊ก Selected Objects",
+     "กด Export แล้วอัปโหลดไฟล์ .glb"
+    ]
+   },
+   "notes": [
+    "ใช้วัสดุ Principled BSDF สีจึงมาตรง"
+   ],
+   "ref": null
+  },
+  {
+   "id": "revit",
+   "name": "Revit",
+   "logo": {
+    "source": "simple-icons",
+    "key": "siAutodeskrevit"
+   },
+   "native": [
+    ".rvt",
+    ".rfa"
+   ],
+   "plan2d": {
+    "format": "DXF",
+    "steps": [
+     "เปิดหน้าแปลนชั้นที่ต้องการ",
+     "ไปที่ File > Export > CAD Formats > DXF",
+     "อัปโหลดไฟล์ .dxf"
+    ]
+   },
+   "model3d": {
+    "format": "OBJ หรือ STL",
+    "steps": [
+     "เปิดมุมมอง 3D",
+     "ไปที่ File > Export > CAD Formats แล้วเลือก OBJ หรือ STL",
+     "อัปโหลดไฟล์ที่ได้"
+    ]
+   },
+   "notes": [
+    "ถ้าต้องการ GLB ต้องลงปลั๊กอินเพิ่ม",
+    "รอบแรกใช้ STL เพราะ OBJ รองรับในรอบสอง"
+   ],
+   "ref": "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-EA2B51E1-C28A-4410-AF01-836377581968.htm"
+  },
+  {
+   "id": "rhino",
+   "name": "Rhino",
+   "logo": {
+    "source": "simple-icons",
+    "key": "siRhinoceros"
+   },
+   "native": [
+    ".3dm"
+   ],
+   "plan2d": {
+    "format": "DXF",
+    "steps": [
+     "เลือกเส้นแปลน",
+     "ไปที่ File > Export Selected",
+     "เลือกชนิดไฟล์ DXF แล้วอัปโหลด"
+    ]
+   },
+   "model3d": {
+    "format": "GLB",
+    "steps": [
+     "เลือกชิ้นงาน",
+     "ไปที่ File > Export Selected",
+     "เลือกชนิดไฟล์ glTF binary (.glb) แล้วอัปโหลด"
+    ]
+   },
+   "notes": [
+    "มีในตัวตั้งแต่ Rhino 8 รุ่น 7 ต้องลงปลั๊กอิน"
+   ],
+   "ref": "https://docs.mcneel.com/rhino/8/help/en-us/fileio/gltf_import_export.htm"
+  },
+  {
+   "id": "solidworks",
+   "name": "SOLIDWORKS",
+   "logo": {
+    "source": "official",
+    "file": "public/logos/apps/solidworks.svg"
+   },
+   "native": [
+    ".sldprt",
+    ".sldasm"
+   ],
+   "plan2d": null,
+   "model3d": {
+    "format": "GLB",
+    "steps": [
+     "ไปที่ File > Save As",
+     "เลือกชนิดไฟล์ Extended Reality (*.glb)",
+     "บันทึก แล้วอัปโหลดไฟล์ .glb"
+    ]
+   },
+   "notes": [
+    "มีตั้งแต่ SOLIDWORKS 2019"
+   ],
+   "ref": "https://help.solidworks.com/2025/English/SolidWorks/sldworks/t_export_using_extended_reality.htm"
+  },
+  {
+   "id": "fusion",
+   "name": "Autodesk Fusion",
+   "logo": {
+    "source": "official",
+    "file": "public/logos/apps/fusion.svg"
+   },
+   "native": [
+    ".f3d"
+   ],
+   "plan2d": {
+    "format": "DXF",
+    "steps": [
+     "คลิกขวาที่ Sketch",
+     "เลือก Save As DXF แล้วอัปโหลด"
+    ]
+   },
+   "model3d": {
+    "format": "STL",
+    "steps": [
+     "ไปที่ File > Export",
+     "เลือกชนิดไฟล์ STL",
+     "อัปโหลดไฟล์ .stl"
+    ]
+   },
+   "notes": [
+    "FBX และ OBJ ไม่มีในไลเซนส์ส่วนตัว",
+    "STL ไม่มีสี ต้องตั้งสีบนเว็บ"
+   ],
+   "ref": "https://help.autodesk.com/cloudhelp/ENU/Fusion-Assemble/files/TPD-SUPPORTED-FILE-FORMATS.htm"
+  },
+  {
+   "id": "other",
+   "name": "โปรแกรมอื่น",
+   "logo": null,
+   "native": [],
+   "plan2d": {
+    "format": "DXF",
+    "steps": [
+     "หาเมนู Export หรือ Save As แล้วเลือก DXF"
+    ]
+   },
+   "model3d": {
+    "format": "GLB",
+    "steps": [
+     "หาเมนู Export แล้วเลือก GLB หรือ glTF Binary",
+     "ถ้าไม่มี ให้เลือก STL"
+    ]
+   },
+   "notes": [
+    "Enscape, Lumion และ D5 Render เป็นตัวทำภาพ ให้ส่งออกจากโปรแกรมที่ใช้ปั้นโมเดลแทน"
+   ],
+   "ref": null
+  }
+ ]
+}

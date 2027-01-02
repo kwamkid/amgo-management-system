@@ -3576,3 +3576,31 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* ------------------------------------------------------------------ *
+ *  Amgo 3D (owner 2 Jan 2027) — /3d pages + the 3D model panel
+ * ------------------------------------------------------------------ */
+.d3-canvas { position: relative; width: 100%; height: min(70dvh, 640px); min-height: 360px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); touch-action: none; }
+.d3-canvas--full { height: calc(100dvh - 220px); }
+.d3-label { display: inline-block; padding: 2px var(--s-2); border-radius: var(--r-sm); background: color-mix(in srgb, var(--bg-surface) 88%, transparent); color: var(--fg-1); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; pointer-events: none; }
+.d3-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.d3-toolbar__group { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+.d3-overlay { position: absolute; left: var(--s-3); right: var(--s-3); bottom: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); pointer-events: none; }
+.d3-overlay > * { pointer-events: auto; }
+.d3-chipcard { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border-2); font-size: var(--fs-caption); color: var(--fg-2); }
+.d3-swatches { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.d3-swatch { width: 32px; height: 32px; border-radius: var(--r-md); border: 1px solid var(--border-3); background: var(--swatch); cursor: pointer; }
+.d3-swatch[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.d3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--stack-gap); }
+.d3-folder { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); cursor: pointer; text-align: left; width: 100%; }
+.d3-folder svg { color: var(--tone-icon); flex-shrink: 0; }
+.d3-folder[data-drop="true"], .d3-project[data-drop="true"] { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.d3-project { display: flex; flex-direction: column; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); overflow: hidden; cursor: pointer; text-align: left; }
+.d3-project__cover { aspect-ratio: 16 / 10; background: var(--bg-sunken); display: flex; align-items: center; justify-content: center; color: var(--fg-4); }
+.d3-project__cover img { width: 100%; height: 100%; object-fit: cover; }
+.d3-project__body { padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); }
+.d3-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
+.d3-photo { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-md); overflow: hidden; background: var(--bg-sunken); cursor: pointer; }
+.d3-photo img { width: 100%; height: 100%; object-fit: cover; }
+.d3-photo__tags { position: absolute; left: var(--s-1); top: var(--s-1); display: flex; gap: var(--s-1); }
+.d3-logo { width: 40px; height: 40px; object-fit: contain; }

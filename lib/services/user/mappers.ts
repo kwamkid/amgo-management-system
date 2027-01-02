@@ -63,6 +63,10 @@ export interface UserData {
   importAccess?: { canEdit: boolean; seeCost: boolean } | null
   /** อยู่ในรายชื่อ label_access — เข้าหน้าฉลาก สคบ. ได้ (ดู/แก้/พิมพ์) โดยไม่เห็นแพลนสั่งของ (3 ธ.ค. 69) */
   hasLabelAccess?: boolean
+  /** Amgo 3D: sees the menu (can create, or something is shared with them) · my_profile has_3d_access (2 Jan 2027) */
+  has3dAccess?: boolean
+  /** Amgo 3D: may create folders/projects (admin or d3_access) */
+  canCreate3d?: boolean
   inviteLinkId?: string
   inviteLinkCode?: string
   isActive: boolean

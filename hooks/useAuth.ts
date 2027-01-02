@@ -87,6 +87,8 @@ interface ProfilePayload {
   has_dev_access?: boolean
   has_vault_access?: boolean
   has_label_access?: boolean
+  has_3d_access?: boolean
+  can_create_3d?: boolean
   import_access?: { can_edit: boolean; see_cost: boolean } | null
   has_push?: boolean
   needs_day_off?: boolean
@@ -138,6 +140,8 @@ export async function loadAuthState(authUser: User | null): Promise<AuthState> {
     hasDevAccess: !!p.has_dev_access,
     hasVaultAccess: !!p.has_vault_access,
     hasLabelAccess: !!p.has_label_access,
+    has3dAccess: !!p.has_3d_access,
+    canCreate3d: !!p.can_create_3d,
     importAccess: p.import_access ? { canEdit: p.import_access.can_edit, seeCost: p.import_access.see_cost } : null,
     // ของที่ /setup บังคับ (migration 20260930200000)
     hasPush: !!p.has_push,

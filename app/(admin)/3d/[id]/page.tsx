@@ -1,0 +1,145 @@
+'use client'
+
+// Amgo 3D — one project, in tabs: overview · 3D · rooms · photos · tasks (owner 2 Jan 2027).
+// Level from d3_project_level(): 1 view · 2 comment · 3 edit · 4 owner. RLS decides what loads;
+// a project the user may not see answers exactly like one that does not exist.
+
+import { useEffect, useState } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
+import { Box, Share2 } from 'lucide-react'
+import { Button, EmptyState, Pill, UnderlineTabs } from '@/components/aoo'
+import { Breadcrumb, PageHeader, SectionCard, TechLoader } from '@/components/shared'
+import { useAuth } from '@/hooks/useAuth'
+import { useToast } from '@/hooks/useToast'
+import ModelPanel from '@/components/d3/ModelPanel'
+import ShareModal from '@/components/d3/ShareModal'
+import { MediaTab, OverviewTab, SpacesTab, TasksTab } from '@/components/d3/ProjectTabs'
+import { TYPE_ICON } from '@/components/d3/D3Forms'
+import {
+  folderPath,
+  getModel,
+  getProject,
+  listAll,
+  listPeople,
+  statusLabel,
+  typeLabel,
+  type AccessLevel,
+  type D3Folder,
+  type D3Person,
+  type D3Project,
+} from '@/lib/services/d3Service'
+
+type Tab = 'overview' | '3d' | 'rooms' | 'photos' | 'tasks'
+const TABS: { value: Tab; label: string }[] = [
+  { value: '3d', label: '3D' },
+  { value: 'overview', label: 'ภาพรวม' },
+  { value: 'rooms', label: 'ห้อง' },
+  { value: 'photos', label: 'รูป' },
+  { value: 'tasks', label: 'งาน' },
+]
+
+export default function D3ProjectPage() {
+  const { id } = useParams<{ id: string }>()
+  const router = useRouter()
+  const search = useSearchParams()
+  const { userData } = useAuth()
+  const { showToast } = useToast()
+  const me = userData?.id ?? ''
+
+  const [data, setData] = useState<{ project: D3Project; level: AccessLevel } | null | undefined>(undefined)
+  const [model, setModel] = useState<Awaited<ReturnType<typeof getModel>> | null>(null)
+  const [folders, setFolders] = useState<D3Folder[]>([])
+  const [people, setPeople] = useState<D3Person[]>([])
+  const [sharing, setSharing] = useState(false)
+  const tab = ((search.get('tab') as Tab) || '3d') as Tab
+
+  useEffect(() => {
+    if (userData && !userData.has3dAccess) router.push('/unauthorized')
+  }, [userData, router])
+
+  useEffect(() => {
+    if (!userData?.has3dAccess) return
+    ;(async () => {
+      try {
+        const [p, m, all] = await Promise.all([getProject(id), getModel(id), listAll()])
+        setData(p)
+        setModel(m)
+        setFolders(all.folders)
+      } catch (e) {
+        showToast((e as Error).message, 'error')
+        setData(null)
+      }
+      listPeople().then((r) => setPeople(r.people)).catch(() => {})
+    })()
+  }, [id, userData?.has3dAccess]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (data === undefined) return <TechLoader />
+  if (!data || !model) {
+    return (
+      <SectionCard>
+        <EmptyState title="ไม่พบโปรเจกต์นี้" body="อาจถูกลบไปแล้ว หรือยังไม่ได้แชร์ให้คุณ" action={<Button href="/3d">กลับหน้ารวม</Button>} />
+      </SectionCard>
+    )
+  }
+
+  const { project, level } = data
+  const canEdit = level >= 3
+  const Icon = TYPE_ICON[project.type] ?? Box
+  const path = folderPath(folders, project.folderId)
+  const setTab = (t: string) => router.replace(`/3d/${id}?tab=${t}`, { scroll: false })
+
+  return (
+    <div className="aoo-stack">
+      <PageHeader
+        title={project.name}
+        description={
+          <span className="flex flex-wrap items-center gap-1">
+            <Pill tone="neutral">{typeLabel(project.type)}</Pill>
+            <Pill tone="accent">{statusLabel(project.status)}</Pill>
+            {level < 4 && <Pill tone="grape">{level === 3 ? 'แก้ไขได้' : level === 2 ? 'คอมเมนต์ได้' : 'ดูอย่างเดียว'}</Pill>}
+          </span>
+        }
+        icon={Icon}
+        backHref={project.folderId && path.length ? `/3d/folder/${project.folderId}` : '/3d'}
+        actions={
+          <Button variant="secondary" icon={Share2} onClick={() => setSharing(true)}>
+            แชร์
+          </Button>
+        }
+      />
+
+      {path.length > 0 && (
+        <Breadcrumb
+          items={[
+            { label: 'ออกแบบ 3D', onClick: () => router.push('/3d') },
+            ...path.map((f) => ({ label: f.name, onClick: () => router.push(`/3d/folder/${f.id}`) })),
+            { label: project.name },
+          ]}
+        />
+      )}
+
+      <UnderlineTabs tabs={TABS} value={tab} onChange={setTab} ariaLabel="ส่วนของโปรเจกต์" />
+
+      {tab === '3d' && (
+        <SectionCard>
+          <ModelPanel projectId={project.id} plan={model.plan} initialVariant={model.variant} variantId={model.variantId} canEdit={canEdit} userId={me} />
+        </SectionCard>
+      )}
+      {tab === 'overview' && <OverviewTab project={project} canEdit={canEdit} people={people} onChange={(p) => setData({ project: p, level })} />}
+      {tab === 'rooms' && <SpacesTab project={project} canEdit={canEdit} />}
+      {tab === 'photos' && <MediaTab project={project} canEdit={canEdit} userId={me} />}
+      {tab === 'tasks' && <TasksTab project={project} canEdit={canEdit} people={people} userId={me} />}
+
+      {sharing && (
+        <ShareModal
+          open
+          onClose={() => setSharing(false)}
+          target={{ kind: 'project', id: project.id, name: project.name, folderId: project.folderId }}
+          folders={folders}
+          canManage={level === 4}
+          me={me}
+        />
+      )}
+    </div>
+  )
+}

@@ -69,5 +69,7 @@ export function applyViewAs(user: UserData): UserData {
     hasVaultAccess: false,
     importAccess: null,
     hasLabelAccess: false,
+    has3dAccess: false,
+    canCreate3d: false,
   }
 }

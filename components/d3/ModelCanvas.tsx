@@ -65,11 +65,16 @@ export interface ModelCanvasProps {
   /** pieces can be dragged across their floor (edit rights) */
   movePieces?: boolean
   selectedPiece?: string | null
-  onPickPiece?: (id: string | null) => void
+  /** several pieces selected (Shift / ⌘ tap) */
+  selectedPieces?: string[]
+  /** add = Shift / ⌘ held: join or leave the selection */
+  onPickPiece?: (id: string | null, add?: boolean) => void
   /** drag finished: new plan position (metres) */
   onMovePiece?: (id: string, x: number, y: number) => void
   /** embed / public: slow turn until touched */
   autoRotate?: boolean
+  /** what a one-finger / left drag does: turn the model (default) or slide it (hand tool — owner 3 Jan 2027) */
+  dragMode?: 'orbit' | 'pan'
   background?: string
   /** filled in by the canvas: screen x (-1 left … 1 right) of a plan point, so "left / right" means what the user sees */
   screenX?: { current: ((x: number, y: number, level: number) => number) | null }
@@ -628,7 +633,7 @@ function TiledFloor({ f, r, y, size, color, onClick }: { f: Frame; r: Rect; y: n
 }
 
 /** placed furniture; editable pieces are dragged across their floor (orbit paused meanwhile) */
-function Pieces({ pieces, movePieces, selectedPiece, onPickPiece, onMovePiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
+function Pieces({ pieces, movePieces, selectedPiece, selectedPieces, onPickPiece, onMovePiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
   f: Frame
   baseOf: (level: number) => number
   visible: (level: number) => boolean
@@ -695,8 +700,9 @@ function Pieces({ pieces, movePieces, selectedPiece, onPickPiece, onMovePiece, f
               onPointerDown={(e) => {
                 if (!onPickPiece) return
                 e.stopPropagation()
-                onPickPiece(p.id)
-                if (ghost || !movePieces) return
+                const add = e.nativeEvent.shiftKey || e.nativeEvent.metaKey || e.nativeEvent.ctrlKey
+                onPickPiece(p.id, add)
+                if (add || ghost || !movePieces) return
                 const at = planAt(e.nativeEvent.clientX, e.nativeEvent.clientY, elev)
                 drag.current = { id: p.id, elev, dx: at ? at.x - p.x : 0, dy: at ? at.y - p.y : 0, moved: false }
                 const controls = get().controls as OrbitControlsImpl | null
@@ -710,7 +716,7 @@ function Pieces({ pieces, movePieces, selectedPiece, onPickPiece, onMovePiece, f
                   <meshStandardMaterial color={SCENE.removed} transparent opacity={0.2} depthWrite={false} />
                 </mesh>
               ) : (
-                <FurnitureMesh look={p.look} url={p.url} color={p.color} selected={selectedPiece === p.id} />
+                <FurnitureMesh look={p.look} url={p.url} color={p.color} selected={selectedPiece === p.id || !!selectedPieces?.includes(p.id)} />
               )}
             </group>
           )
@@ -859,7 +865,13 @@ export default function ModelCanvas(props: ModelCanvasProps) {
         <directionalLight position={[9, 15, 11]} intensity={4.8} color="#fff3e0" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
         <directionalLight position={[-8, 8, -10]} intensity={1.1} color="#eef1ff" />
         <Model {...props} f={f} onWalkTo={(x, y, level) => setWalkTo((w) => ({ x, y, level, n: (w?.n ?? 0) + 1 }))} />
-        <OrbitControls makeDefault enableDamping={false} />
+        <OrbitControls
+          makeDefault
+          enableDamping={false}
+          screenSpacePanning
+          mouseButtons={props.dragMode === 'pan' ? { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
+          touches={props.dragMode === 'pan' ? { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE } : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+        />
         <CameraRig view={props.view} f={f} plan={props.plan} walkStep={props.walkStep} walkTo={walkTo} autoRotate={props.autoRotate} />
         <Spin on={!!props.autoRotate && props.view.kind !== 'walk'} />
         {props.screenX && <ScreenProbe targetRef={props.screenX} f={f} plan={props.plan} />}

@@ -16,10 +16,8 @@ import {
   Eye,
   Fence,
   EyeOff,
-  Hammer,
   Maximize2,
   Minimize2,
-  Paintbrush,
   Plus,
   RotateCcw,
   RotateCw,
@@ -35,8 +33,11 @@ import {
   AlignHorizontalSpaceAround,
   Map as MapIcon,
   TriangleAlert,
+  LayoutGrid,
+  Hand,
+  Rotate3d,
 } from 'lucide-react'
-import { Button, HelpTooltip, Input, Modal, SelectMenu, Slider, useConfirm } from '@/components/aoo'
+import { Button, Input, SelectMenu, Slider, useConfirm } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { FloorStack } from '@/components/d3/FloorStack'
@@ -71,7 +72,7 @@ const ModelCanvas = dynamic(() => import('@/components/d3/ModelCanvas'), {
 })
 
 type Piece = ScenePiece & { look: D3Asset }
-type Sel = { kind: PickKind | 'piece' | 'paintAll'; id: string } | null
+type Sel = { kind: PickKind | 'piece' | 'pieces' | 'paintAll'; id: string } | null
 
 const PART_LABEL: Record<string, string> = { box: 'ของติดตั้ง', bars: 'ราว / ลูกกรง', balusters: 'ราวระเบียง', plant: 'ต้นไม้', ghostbox: 'ส่วนที่ยังไม่มีแปลน' }
 
@@ -139,6 +140,14 @@ export default function ModelPanel({
   const [glbUrls, setGlbUrls] = useState<Record<string, string>>({})
   const [picker, setPicker] = useState<D3Asset[] | null>(null)
   const [pickerQ, setPickerQ] = useState('')
+  // left drawer: library (categories on top) + colours — open / close (owner 3 Jan 2027, like Vex 3D Builder)
+  const [drawer, setDrawer] = useState(false)
+  // drag = turn (หมุน) or slide (มือ) the view
+  const [dragMode, setDragMode] = useState<'orbit' | 'pan'>('orbit')
+  const [drawerTab, setDrawerTab] = useState<'items' | 'paint'>('items')
+  const [pickerCat, setPickerCat] = useState<string | null>(null)
+  // several pieces picked with Shift / ⌘ (owner 3 Jan 2027)
+  const [multi, setMulti] = useState<string[]>([])
   // booth projects open the picker on booth items (shelves, counters, signs …) — spec §6
   const [pickerGroup, setPickerGroup] = useState<string>(plan.booth ? 'booth' : 'all')
   const [adding, setAdding] = useState(false)
@@ -199,7 +208,7 @@ export default function ModelPanel({
   }
 
   // ── changes wait for บันทึก ─────────────────────────────────────────────────
-  const snapshot = () => setHistory((h) => [...h.slice(-30), { variant, plan, placements }])
+  const snapshot = () => setHistory((h) => [...h.slice(-200), { variant, plan, placements }])
   const change = (next: VariantData) => {
     snapshot()
     setVariant(next)
@@ -332,8 +341,9 @@ export default function ModelPanel({
   const floorNow = view.kind === 'floor' || view.kind === 'walk' ? view.level : (floors[0]?.level ?? 1)
 
   const openPicker = async () => {
-    // the picker is a modal on the page: leave full screen first or it opens behind
-    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {})
+    setDrawer(true)
+    setDrawerTab('items')
+    if (picker?.length) return
     setPicker([])
     try {
       setPicker(await listAssets(projectId))
@@ -357,13 +367,11 @@ export default function ModelPanel({
     setFurnitureDirty(true)
     setPlacements((list) => [...list, p])
     setSel({ kind: 'piece', id: p.id })
-    setPicker(null)
+    setMulti([])
     showToast(`วาง ${a.name} แล้ว — ลากเพื่อย้าย แล้วกดบันทึก`, 'success')
   }
 
   const dropPiece = async (p: Piece) => {
-    const ok = await confirm({ title: `ลบ ${p.look.name} ออกจากแบบนี้?`, description: 'ถ้าแค่อยากเทียบก่อน/หลัง ใช้ "เอาออก" แทน จะใส่คืนได้', confirmLabel: 'ลบ', tone: 'danger' })
-    if (!ok) return
     snapshot()
     if (p.id.startsWith('tmp-')) pending.current.added.delete(p.id)
     else pending.current.dropped.add(p.id)
@@ -371,6 +379,39 @@ export default function ModelPanel({
     setFurnitureDirty(true)
     setPlacements((list) => list.filter((x) => x.id !== p.id))
     setSel(null)
+  }
+
+  /** one undo step for a change to several pieces */
+  const patchPieces = (ids: string[], patch: (p: D3Placement) => Partial<D3Placement>) => {
+    snapshot()
+    const set = new Set(ids)
+    setPlacements((list) => list.map((p) => (set.has(p.id) ? { ...p, ...patch(p) } : p)))
+    ids.forEach((id) => !id.startsWith('tmp-') && pending.current.changed.add(id))
+    setFurnitureDirty(true)
+  }
+  const dropPieces = async (ids: string[]) => {
+    snapshot()
+    for (const id of ids) {
+      if (id.startsWith('tmp-')) pending.current.added.delete(id)
+      else pending.current.dropped.add(id)
+      pending.current.changed.delete(id)
+    }
+    setFurnitureDirty(true)
+    const set = new Set(ids)
+    setPlacements((list) => list.filter((x) => !set.has(x.id)))
+    setSel(null)
+    setMulti([])
+  }
+  /** tap a piece; with Shift / ⌘ it joins (or leaves) the selection */
+  const pickPiece = (id: string | null, add = false) => {
+    if (!id) return (setSel(null), setMulti([]))
+    if (!add) return (setSel({ kind: 'piece', id }), setMulti([]))
+    const cur = multi.length ? multi : sel?.kind === 'piece' ? [sel.id] : []
+    const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]
+    if (next.length === 0) return (setSel(null), setMulti([]))
+    if (next.length === 1) return (setSel({ kind: 'piece', id: next[0] }), setMulti([]))
+    setSel({ kind: 'pieces', id: '' })
+    setMulti(next)
   }
 
   /** paint the whole house: base colour + drop the per-element overrides of that kind */
@@ -395,8 +436,8 @@ export default function ModelPanel({
 
   /** delete a thing from the plan itself (not just hidden in this option) — owner 2 Jan 2027 */
   const deleteFromPlan = async (kind: 'wall' | 'part' | 'stair' | 'roof' | 'column' | 'slab', id: string, name: string) => {
-    const ok = await confirm({ title: `ลบ ${name} ออกจากแบบ?`, description: 'ลบออกจากแปลน (ทุกตัวเลือกจะไม่เห็นชิ้นนี้) · ยังไม่บันทึกจนกว่าจะกดบันทึก กดย้อนกลับได้ · ถ้าแค่อยากเทียบก่อน/หลัง ใช้ปุ่มทุบ/ซ่อนแทน', confirmLabel: 'ลบ', tone: 'danger' })
-    if (!ok) return
+    // no question: nothing is saved until บันทึก and ย้อนกลับ brings it back (owner 3 Jan 2027)
+    void name
     const next: PlanData =
       kind === 'wall' ? { ...plan, walls: plan.walls.filter((w) => w.id !== id) }
       : kind === 'part' ? { ...plan, parts: (plan.parts ?? []).filter((x) => x.id !== id) }
@@ -430,6 +471,7 @@ export default function ModelPanel({
   })
   const deleteSelected = async () => {
     if (!sel || sel.kind === 'paintAll') return
+    if (sel.kind === 'pieces') return dropPieces(multi)
     if (sel.kind === 'piece') {
       const p = pieces.find((x) => x.id === sel.id)
       return p ? dropPiece(p) : undefined
@@ -533,6 +575,28 @@ export default function ModelPanel({
   // ── the action card for what is selected ───────────────────────────────────
   const card = (() => {
     if (!sel) return null
+    if (sel.kind === 'pieces') {
+      const list = pieces.filter((x) => multi.includes(x.id))
+      const allHidden = list.every((x) => x.removed)
+      const total = list.reduce((t, x) => t + (x.look.price ?? 0), 0)
+      return {
+        title: `เลือก ${list.length} ชิ้น`,
+        body: (
+          <>
+            <p className="text-xs text-gray-500">{list.map((x) => x.look.name).join(' · ')}{total ? ` · รวม ${thb(total)}` : ''}</p>
+            {canEdit && (
+              <div className="d3-toolbar">
+                {ico(RotateCcw, 'หมุนทุกชิ้น 90°', () => patchPieces(multi, (x) => ({ rotation: (x.rotation + 90) % 360 })))}
+                {ico(allHidden ? Eye : EyeOff, allHidden ? 'ใส่คืนทุกชิ้น' : 'ซ่อนทุกชิ้นในตัวเลือกนี้', () => patchPieces(multi, () => ({ removed: !allHidden })), { on: allHidden })}
+                <IconTip danger icon={Trash2} label="ลบทุกชิ้นออกจากแบบ" onClick={() => dropPieces(multi)} />
+              </div>
+            )}
+            {canEdit && !allHidden && swatchRow(FURNITURE_SWATCHES, '', (hex) => patchPieces(multi, () => ({ color: hex })), 'สีทุกชิ้นที่เลือก')}
+            <p className="text-xs text-gray-500">กด Shift หรือ ⌘ ค้างแล้วแตะ เพื่อเลือกเพิ่มหรือเอาออก</p>
+          </>
+        ),
+      }
+    }
     if (sel.kind === 'paintAll') {
       return {
         title: 'สีทั้งหลัง',
@@ -582,7 +646,7 @@ export default function ModelPanel({
             {canEdit && (
               <div className="d3-toolbar">
                 {(w.type === 'door' || w.type === 'window') && !off && ico((w.type === 'door') !== flipped.has(w.id) ? DoorClosed : DoorOpen, (w.type === 'door') !== flipped.has(w.id) ? 'ปิด' : 'เปิด', () => flip(w.id))}
-                {!w.locked && ico(off ? RotateCcw : Hammer, off ? 'ใส่คืน' : 'ลองทุบ (เทียบก่อน/หลัง)', () => toggleRemoved(w.id), { on: off })}
+                {off && ico(RotateCcw, 'ใส่คืน', () => toggleRemoved(w.id), { on: true })}
                 {!w.locked && delBtn('wall', w.id, w.name || KIND_LABEL[w.type])}
               </div>
             )}
@@ -656,18 +720,19 @@ export default function ModelPanel({
       title: p.look.name,
       body: (
         <>
+          <p className="d3-dims">
+            กว้าง <b>{p.look.widthCm ?? '–'}</b> × ลึก <b>{p.look.depthCm ?? '–'}</b> × สูง <b>{p.look.heightCm ?? '–'}</b> ซม.
+          </p>
           <p className="text-xs text-gray-500">
             {p.look.price != null ? thb(p.look.price) : 'ยังไม่มีราคา'}
-            {p.removed ? ' · เอาออกแล้ว' : canEdit ? ' · ลากชิ้นนี้ในภาพเพื่อย้าย' : ''}
+            {p.removed ? ' · ซ่อนอยู่' : canEdit ? ' · ลากชิ้นนี้ในภาพเพื่อย้าย · Shift/⌘ แตะชิ้นอื่นเพื่อเลือกหลายชิ้น' : ''}
           </p>
           {canEdit && (
             <div className="d3-toolbar">
               {ico(RotateCcw, 'หมุน 90°', () => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 }))}
               {ico(RotateCw, 'หมุน 15°', () => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 }))}
               {ico(p.removed ? Eye : EyeOff, p.removed ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้', () => patchPiece(p.id, { removed: !p.removed }), { on: !!p.removed })}
-              <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="ลบออกจากแบบ">
-                <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => dropPiece(p)} aria-label="ลบออกจากแบบ" />
-              </HelpTooltip>
+              <IconTip danger icon={Trash2} label="ลบออกจากแบบ" onClick={() => dropPiece(p)} />
             </div>
           )}
           {canEdit && !p.removed && swatchRow(FURNITURE_SWATCHES, p.color ?? p.look.color, (hex) => patchPiece(p.id, { color: hex === p.look.color ? null : hex }), 'สีของชิ้นนี้')}
@@ -679,15 +744,16 @@ export default function ModelPanel({
   const hint =
     view.kind === 'walk'
       ? 'ลากเพื่อหันมอง · แตะพื้นเพื่อเดินไปตรงนั้น'
-      : 'ลากเพื่อหมุน · ล้อเมาส์/สองนิ้วซูม · แตะของเพื่อดูคำสั่ง · แตะประตู/หน้าต่างเพื่อเปิดปิด'
+      : `${dragMode === 'pan' ? 'ลากเพื่อเลื่อนภาพ' : 'ลากเพื่อหมุน'} · ล้อเมาส์/สองนิ้วซูม · แตะของเพื่อดูคำสั่ง · แตะประตู/หน้าต่างเพื่อเปิดปิด`
 
   return (
-    <div className={onClose ? 'd3-stage d3-stage--app' : 'd3-stage'} ref={stage} data-full={full} style={onClose ? { zIndex: Z.stage } : undefined}>
+    <div className={onClose ? 'd3-stage d3-stage--app' : 'd3-stage'} ref={stage} data-full={full} data-drawer={drawer || undefined} style={onClose ? { zIndex: Z.stage } : undefined}>
       {empty ? (
         <div className="d3-canvas flex items-center justify-center p-6 text-center text-gray-500">ยังไม่มีแปลน — ไปที่แท็บแปลนเพื่อวาดหรือนำเข้า DXF</div>
       ) : (
         <ModelCanvas
           screenX={screenX}
+          dragMode={dragMode}
           plan={plan}
           variant={variant}
           view={view}
@@ -702,7 +768,8 @@ export default function ModelPanel({
           pieces={pieces}
           movePieces={canEdit}
           selectedPiece={sel?.kind === 'piece' ? sel.id : null}
-          onPickPiece={(id) => setSel(id ? { kind: 'piece', id } : null)}
+          selectedPieces={multi}
+          onPickPiece={pickPiece}
           onMovePiece={(id, x, y) => patchPiece(id, { x, y })}
         />
       )}
@@ -710,12 +777,21 @@ export default function ModelPanel({
       {/* top: views */}
       <FloorStack floors={floors} value={viewKey.startsWith('walk|') ? '' : viewKey} onChange={pickView} />
       <div className="d3-float d3-float--top">
+        {canEdit && ico(LayoutGrid, drawer ? 'ปิดคลังของ' : 'คลังของและสี (วางเฟอร์นิเจอร์ ทาสี)', () => (drawer ? setDrawer(false) : openPicker()), { on: drawer })}
+        {view.kind !== 'walk' && (
+          <div className="d3-iconbar" role="group" aria-label="ลากเพื่อ">
+            {ico(Rotate3d, 'หมุน — ลากเพื่อหมุนรอบตัวบ้าน', () => setDragMode('orbit'), { on: dragMode === 'orbit' })}
+            {ico(Hand, 'มือ — ลากเพื่อเลื่อนภาพ', () => setDragMode('pan'), { on: dragMode === 'pan' })}
+          </div>
+        )}
         {ico(MapIcon, 'มองจากบน', () => pickView(viewKey === 'top' ? 'all' : 'top'), { on: viewKey === 'top' })}
         <div className="d3-float__menu">
           <SelectMenu size="md" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
         </div>
         {view.kind !== 'walk' && ico(Fence, hideOuter ? 'โชว์ผนังรอบนอก' : 'ซ่อนผนังรอบนอก (ดูข้างใน)', () => setHideOuter((h) => !h), { on: hideOuter })}
         {view.kind === 'floor' && ico(Scissors, cut ? 'ผนังเต็มความสูง' : 'ตัดผนังครึ่ง (ดูแบบแปลน)', () => setCut((c) => !c), { on: cut })}
+        {variant.removed.length > 0 && ico(before ? EyeOff : Eye, before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ', () => setBefore((b) => !b), { on: before })}
+        {canEdit && variant.removed.length > 0 && ico(RotateCcw, 'ใส่คืนทั้งหมดที่ลองทุบ', () => change({ ...variant, removed: [] }))}
       </div>
 
       {/* top right: edit state + full screen */}
@@ -752,30 +828,12 @@ export default function ModelPanel({
         </div>
       )}
 
-      {/* bottom: actions + summary */}
-      {/* right edge: the tools, one column (owner 2 Jan 2027) */}
-      <div className="d3-float d3-float--tools">
-        <>
-          {view.kind === 'walk' && (
-            <>
-              {ico(ArrowUp, 'เดินหน้า', () => setWalkStep((s) => ({ n: s.n + 1, dir: 1 })))}
-              {ico(ArrowDown, 'ถอย', () => setWalkStep((s) => ({ n: s.n + 1, dir: -1 })))}
-            </>
-          )}
-          {canEdit && (
-            <>
-              {ico(Plus, 'เพิ่มเฟอร์นิเจอร์', openPicker)}
-              {ico(Paintbrush, 'สีทั้งหลัง', () => setSel({ kind: 'paintAll', id: '' }))}
-            </>
-          )}
-          {variant.removed.length > 0 && (
-            ico(before ? EyeOff : Eye, before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ', () => setBefore((b) => !b), { on: before })
-          )}
-          {canEdit && variant.removed.length > 0 && (
-            ico(RotateCcw, 'ใส่คืนทั้งหมด', () => change({ ...variant, removed: [] }))
-          )}
-        </>
-      </div>
+      {view.kind === 'walk' && (
+        <div className="d3-float d3-float--tools">
+          {ico(ArrowUp, 'เดินหน้า', () => setWalkStep((s) => ({ n: s.n + 1, dir: 1 })))}
+          {ico(ArrowDown, 'ถอย', () => setWalkStep((s) => ({ n: s.n + 1, dir: -1 })))}
+        </div>
+      )}
 
       {/* bottom left: what the option adds up to */}
       <div className="d3-float d3-float--bottom">
@@ -797,42 +855,49 @@ export default function ModelPanel({
       </div>
       <p className="d3-float d3-float--hint">{hint}</p>
 
-      {picker && (
-        <Modal
-          open
-          onClose={() => setPicker(null)}
-          maxWidth={760}
-          title="เพิ่มเฟอร์นิเจอร์"
-          description="แตะชิ้นที่ต้องการ จะวางกลางห้องใหญ่ของชั้นที่กำลังดู แล้วลากไปวางที่ที่ต้องการ"
-          footer={canCreate ? <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>ของใหม่ที่ไม่มีในคลัง</Button> : undefined}
-        >
-          <div className="aoo-stack-sm">
-            <Input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder="ค้นหาชื่อ ร้าน รหัส" prefix={<Search size={16} />} />
-            <div className="aoo-chips">
-              {[{ value: 'all', short: 'ทั้งหมด' }, ...ASSET_GROUPS].map((g) => (
-                <button key={g.value} type="button" className="aoo-chip" aria-pressed={pickerGroup === g.value} onClick={() => setPickerGroup(g.value)}>
-                  {g.short}
-                </button>
-              ))}
-            </div>
-            <div className="d3-picker">
-              {picker
-                .filter((a) => pickerGroup === 'all' || ASSET_CATEGORIES.find((c) => c.value === a.category)?.group === pickerGroup)
-                .filter((a) => !pickerQ.trim() || [a.name, a.vendor, a.code].some((x) => x?.toLowerCase().includes(pickerQ.trim().toLowerCase())))
-                .map((a) => (
-                  <AssetCard key={a.id} a={a} onOpen={() => place(a)} />
-                ))}
-            </div>
-            {picker.length === 0 ? (
-              <p className="text-sm text-gray-500">คลังยังว่าง — เพิ่มได้ที่หน้าคลังเฟอร์นิเจอร์</p>
-            ) : (
-              pickerGroup !== 'all' &&
-              !picker.some((a) => ASSET_CATEGORIES.find((c) => c.value === a.category)?.group === pickerGroup) && (
-                <p className="text-sm text-gray-500">ยังไม่มีของกลุ่มนี้ในคลัง — กด &quot;ของใหม่ที่ไม่มีในคลัง&quot; หรือดูกลุ่มอื่น</p>
-              )
-            )}
+      {drawer && canEdit && (
+        <aside className="d3-drawer" aria-label="คลังของและสี">
+          <div className="d3-drawer__head">
+            <Segmented value={drawerTab} onChange={(v) => setDrawerTab(v as 'items' | 'paint')} options={[{ value: 'items', label: 'ของ' }, { value: 'paint', label: 'สี' }]} />
+            {ico(X, 'ปิด', () => setDrawer(false), { ghost: true })}
           </div>
-        </Modal>
+          {drawerTab === 'paint' ? (
+            <div className="aoo-stack-sm">
+              <Segmented value={paintTarget} onChange={(v) => setPaintTarget(v as 'wall' | 'floor')} options={[{ value: 'wall', label: 'ผนังทั้งหลัง' }, { value: 'floor', label: 'พื้นทั้งหลัง' }]} />
+              {swatchRow(paintTarget === 'wall' ? WALL_SWATCHES : FLOOR_SWATCHES, paintTarget === 'wall' ? variant.wallColor : variant.floorColor, paintAll, 'เลือกสีทั้งหลัง')}
+              <p className="text-xs text-gray-500">ทาทีละชิ้น: แตะผนังหรือพื้นในภาพแล้วเลือกสีในการ์ด</p>
+            </div>
+          ) : (
+            <>
+              <Input value={pickerQ} onChange={(e) => setPickerQ(e.target.value)} placeholder="ค้นหาชื่อ ร้าน รหัส" prefix={<Search size={16} />} />
+              <div className="aoo-chips">
+                {[{ value: 'all', short: 'ทั้งหมด' }, ...ASSET_GROUPS].map((g) => (
+                  <button key={g.value} type="button" className="aoo-chip" aria-pressed={pickerGroup === g.value} onClick={() => (setPickerGroup(g.value), setPickerCat(null))}>
+                    {g.short}
+                  </button>
+                ))}
+              </div>
+              {pickerGroup !== 'all' && <div className="aoo-chips">
+                {ASSET_CATEGORIES.filter((c) => pickerGroup === 'all' || c.group === pickerGroup).filter((c) => (picker ?? []).some((a) => a.category === c.value)).map((c) => (
+                  <button key={c.value} type="button" className="aoo-chip" aria-pressed={pickerCat === c.value} onClick={() => setPickerCat(pickerCat === c.value ? null : c.value)}>
+                    {c.label}
+                  </button>
+                ))}
+              </div>}
+              <div className="d3-drawer__list">
+                {(picker ?? [])
+                  .filter((a) => pickerGroup === 'all' || ASSET_CATEGORIES.find((c) => c.value === a.category)?.group === pickerGroup)
+                  .filter((a) => !pickerCat || a.category === pickerCat)
+                  .filter((a) => !pickerQ.trim() || [a.name, a.vendor, a.code].some((x) => x?.toLowerCase().includes(pickerQ.trim().toLowerCase())))
+                  .map((a) => (
+                    <AssetCard key={a.id} a={a} onOpen={() => place(a)} />
+                  ))}
+                {picker && picker.length === 0 && <p className="text-sm text-gray-500">คลังยังว่าง — เพิ่มได้ที่หน้าคลังเฟอร์นิเจอร์</p>}
+              </div>
+              {canCreate && <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>ของใหม่ที่ไม่มีในคลัง</Button>}
+            </>
+          )}
+        </aside>
       )}
       {adding && <AssetModal open onClose={() => setAdding(false)} projectId={projectId} canSeeCost={canCreate} ownerId={userId} onSaved={(a) => place(a)} />}
       {dialog}

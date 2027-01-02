@@ -3127,9 +3127,12 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .mascot.flip { scale: -1 1; }
 .aoo-doc__body .mascot.wiggle { animation: aoo-doc-wiggle 2.4s var(--ease-inout) infinite; }
 .aoo-doc__body .mascot.hop { animation: aoo-doc-hop 1.8s var(--ease-spring) infinite; }
+/* squish: squeezed flat then springs back — squishy toys (owner 2 Jan 2570: squeeze, not a shaking hand) */
+.aoo-doc__body .mascot.squish { transform-origin: 50% 100%; animation: aoo-doc-squish 2.2s var(--ease-spring) infinite; }
 @keyframes aoo-doc-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
 @keyframes aoo-doc-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } }
-@media (prefers-reduced-motion: reduce) { .aoo-doc__body .mascot.wiggle, .aoo-doc__body .mascot.hop { animation: none; } }
+@keyframes aoo-doc-squish { 0%, 55%, 100% { transform: scale(1, 1); } 20%, 30% { transform: scale(1.2, .72); } 42% { transform: scale(.9, 1.1); } }
+@media (prefers-reduced-motion: reduce) { .aoo-doc__body .mascot.wiggle, .aoo-doc__body .mascot.hop, .aoo-doc__body .mascot.squish { animation: none; } }
 @media (max-width: 860px) { .aoo-doc__body .pillar, .aoo-doc__body .pillar:nth-child(n) { min-height: 0; } .aoo-doc__body .mascot.sm { width: 84px; } }
 @media (max-width: 860px) {
   .aoo-doc[data-skin="playful"] .aoo-doc__body { font-size: var(--fs-body); }

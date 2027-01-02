@@ -30,14 +30,19 @@ import {
   Trash2,
   Undo2,
   X,
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  AlignHorizontalSpaceAround,
+  Map as MapIcon,
 } from 'lucide-react'
 import { Button, HelpTooltip, Input, Modal, SelectMenu, Slider, useConfirm } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
+import { FloorStack } from '@/components/d3/FloorStack'
 import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
 import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
-import { KIND_LABEL, centreLength, endTrims, groupOf, replaceRun, resizeRun, runOf, setOpeningWidth, type Run } from '@/lib/d3/planEdit'
+import { KIND_LABEL, centreLength, endTrims, groupOf, replaceRun, resizeRunAt, runOf, runPoint, setOpeningWidth, type Anchor, type Run } from '@/lib/d3/planEdit'
 import { saveVariant } from '@/lib/services/d3Service'
 import type { PickKind, ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
 import { AssetCard } from '@/components/d3/AssetCard'
@@ -175,7 +180,6 @@ export default function ModelPanel({
     return { kind: 'floor', level: Number(viewKey.slice(1)) }
   }, [viewKey])
 
-  const viewOptions = [{ value: 'all', label: 'ทั้งหลัง' }, ...floors.map((f) => ({ value: `f${f.level}`, label: f.name })), { value: 'top', label: 'มองจากบน' }]
   const walkOptions = [
     ...floors.map((f) => ({ value: `walk|${f.level}`, label: `เดินดู ${f.name}` })),
     ...(plan.labels ?? []).map((l) => ({ value: `walk|${l.floor}|${l.x}|${l.y}`, label: l.text, hint: floors.find((f) => f.level === l.floor)?.name })),
@@ -436,6 +440,17 @@ export default function ModelPanel({
 
   // ── size sliders: live preview while dragging, one undo step per drag (owner 2 Jan 2027) ──
   const dragBase = useRef<PlanData | null>(null)
+  // width changes keep the left edge, the centre or the right edge — left/right as seen on screen (owner 3 Jan 2027)
+  const [side, setSide] = useState<'left' | 'mid' | 'right'>('mid')
+  const screenX = useRef<((x: number, y: number, level: number) => number) | null>(null)
+  const runAnchor = (run: Run, a0: number, a1: number): Anchor => {
+    if (side === 'mid') return 'mid'
+    const sx = screenX.current
+    const p0 = runPoint(run, a0)
+    const p1 = runPoint(run, a1)
+    const startIsLeft = !sx || sx(p0[0], p0[1], run.floor) <= sx(p1[0], p1[1], run.floor)
+    return (side === 'left') === startIsLeft ? 'from' : 'to'
+  }
   const heightPlan = (base: PlanData, w: PlanWall, v: number): PlanData => {
     const ids = new Set(w.group ? base.walls.filter((x) => x.group === w.group).map((x) => x.id) : [w.id])
     return { ...base, walls: base.walls.map((x) => (ids.has(x.id) ? { ...x, height: Math.round(v * 100) / 100 } : x)) }
@@ -453,7 +468,9 @@ export default function ModelPanel({
       const next = run.segs[i + 1]
       const lo = prev?.type === 'wall' ? prev.from + 0.05 : seg.from
       const hi = next?.type === 'wall' ? next.to - 0.05 : seg.to
-      return { label: `กว้าง${KIND_LABEL[w.type]}`, value: seg.to - seg.from, min: 0.3, max: Math.max(seg.to - seg.from, 2 * Math.min(mid - lo, hi - mid)) }
+      const an = runAnchor(run, seg.from, seg.to)
+      const room = an === 'from' ? hi - seg.from : an === 'to' ? seg.to - lo : 2 * Math.min(mid - lo, hi - mid)
+      return { label: `กว้าง${KIND_LABEL[w.type]}`, value: seg.to - seg.from, min: 0.3, max: Math.max(seg.to - seg.from, room) }
     }
     const len = centreLength(base, run)
     return { label: 'ยาวทั้งเส้น', value: len, min: 0.3, max: Math.max(len * 2, len + 5) }
@@ -463,10 +480,13 @@ export default function ModelPanel({
     const run = runOf(base, g)
     if (!run) return null
     let next: Run | null
-    if (w.type !== 'wall') next = setOpeningWidth(run, run.segs.findIndex((x) => x.ids.includes(w.id)), v)
-    else {
+    if (w.type !== 'wall') {
+      const i = run.segs.findIndex((x) => x.ids.includes(w.id))
+      const seg = run.segs[i]
+      next = seg ? setOpeningWidth(run, i, v, runAnchor(run, seg.from, seg.to)) : null
+    } else {
       const [ta, tb] = endTrims(base, run)
-      next = resizeRun(run, v + ta + tb)
+      next = resizeRunAt(run, v + ta + tb, runAnchor(run, run.segs[0].from, run.segs[run.segs.length - 1].to))
     }
     return next ? replaceRun(base, g, next) : null
   }
@@ -527,10 +547,19 @@ export default function ModelPanel({
             ? (() => {
                 const wi = widthInfo(dragBase.current ?? plan, w)
                 return (
-                  <>
+                  <div className="d3-sizecard__grid">
                     <Slider vertical label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
-                    {wi && <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />}
-                  </>
+                    {wi && (
+                      <div className="d3-sizecard__width">
+                        <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />
+                        <div className="d3-toolbar">
+                          {ico(ArrowLeftToLine, 'ยึดซ้าย (ขยาย/หดไปทางขวา)', () => setSide('left'), { on: side === 'left' })}
+                          {ico(AlignHorizontalSpaceAround, 'ยึดกลาง (ขยาย/หดสองข้างเท่ากัน)', () => setSide('mid'), { on: side === 'mid' })}
+                          {ico(ArrowRightToLine, 'ยึดขวา (ขยาย/หดไปทางซ้าย)', () => setSide('right'), { on: side === 'right' })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )
               })()
             : null,
@@ -648,6 +677,7 @@ export default function ModelPanel({
         <div className="d3-canvas flex items-center justify-center p-6 text-center text-gray-500">ยังไม่มีแปลน — ไปที่แท็บแปลนเพื่อวาดหรือนำเข้า DXF</div>
       ) : (
         <ModelCanvas
+          screenX={screenX}
           plan={plan}
           variant={variant}
           view={view}
@@ -668,8 +698,9 @@ export default function ModelPanel({
       )}
 
       {/* top: views */}
+      <FloorStack floors={floors} value={viewKey.startsWith('walk|') ? '' : viewKey} onChange={pickView} />
       <div className="d3-float d3-float--top">
-        <Segmented value={viewKey.startsWith('walk|') ? '' : viewKey} onChange={pickView} options={viewOptions} />
+        {ico(MapIcon, 'มองจากบน', () => pickView(viewKey === 'top' ? 'all' : 'top'), { on: viewKey === 'top' })}
         <div className="d3-float__menu">
           <SelectMenu size="md" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
         </div>

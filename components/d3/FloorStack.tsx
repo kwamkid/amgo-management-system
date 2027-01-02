@@ -1,0 +1,34 @@
+'use client'
+
+// Amgo 3D — floors stacked like a condo building (owner 3 Jan 2027): one block per floor, floor 1 at
+// the bottom, the top floor on top. "ทั้งหลัง" = every block lit; tap a block to see that floor,
+// tap it again to go back to the whole building. Used by ModelPanel and PublicModel.
+
+import type { PlanFloor } from '@/lib/d3/types'
+
+export function FloorStack({ floors, value, onChange }: { floors: PlanFloor[]; value: string; onChange: (v: string) => void }) {
+  const stack = [...floors].sort((a, b) => b.level - a.level)
+  return (
+    <div className="d3-float d3-float--floors">
+      <div className="d3-floors" role="group" aria-label="เลือกชั้น">
+        {stack.map((f) => {
+          const key = `f${f.level}`
+          const on = value === 'all' || value === key
+          return (
+            <button
+              key={key}
+              type="button"
+              className="d3-floors__lvl"
+              aria-pressed={on}
+              data-all={value === 'all' || undefined}
+              title={value === key ? 'แตะอีกครั้งเพื่อดูทั้งหลัง' : `ดู${f.name}`}
+              onClick={() => onChange(value === key ? 'all' : key)}
+            >
+              {f.name}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}

@@ -6,9 +6,10 @@
 
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useState } from 'react'
-import { Fence, Maximize2, Minimize2 } from 'lucide-react'
+import { Fence, Map as MapIcon, Maximize2, Minimize2 } from 'lucide-react'
 import { Button, HelpTooltip } from '@/components/aoo'
-import { Segmented, TechLoader } from '@/components/shared'
+import { TechLoader } from '@/components/shared'
+import { FloorStack } from '@/components/d3/FloorStack'
 import { normalizePlan, normalizeVariant, type PlanData } from '@/lib/d3/types'
 import type { ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
 import type { PublicProject } from '@/lib/services/d3ShareService'
@@ -33,7 +34,6 @@ export function PublicModel({ data, embed = false, className = '' }: { data: Pub
 
   const view: ViewMode = viewKey === 'top' ? { kind: 'top' } : viewKey.startsWith('f') ? { kind: 'floor', level: Number(viewKey.slice(1)) } : { kind: 'all' }
   const pieces: ScenePiece[] = useMemo(() => (data.pieces ?? []).map((p) => ({ ...p, removed: false, look: p.look })), [data.pieces])
-  const options = [{ value: 'all', label: 'ทั้งหลัง' }, ...plan.floors.map((f) => ({ value: `f${f.level}`, label: f.name })), { value: 'top', label: 'มองจากบน' }]
 
   const toggleFull = (el: HTMLElement | null) => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
@@ -56,8 +56,9 @@ export function PublicModel({ data, embed = false, className = '' }: { data: Pub
       />
       {!hideButtons && (
         <>
+          <FloorStack floors={plan.floors} value={viewKey} onChange={setViewKey} />
           <div className="d3-float d3-float--top">
-            <Segmented value={viewKey} onChange={setViewKey} options={options} />
+            <Button className="d3-sq" variant="secondary" size="md" icon={MapIcon} aria-label="มองจากบน" aria-pressed={viewKey === 'top'} data-on={viewKey === 'top'} onClick={() => setViewKey(viewKey === 'top' ? 'all' : 'top')} />
             <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content={hideOuter ? 'โชว์ผนังรอบนอก' : 'ซ่อนผนังรอบนอก (ดูข้างใน)'}>
               <Button className="d3-sq" variant="secondary" size="md" icon={Fence} aria-label="ซ่อนผนังรอบนอก" aria-pressed={hideOuter} data-on={hideOuter} onClick={() => setHideOuter((h) => !h)} />
             </HelpTooltip>

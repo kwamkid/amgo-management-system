@@ -219,6 +219,32 @@ export const centreLength = (plan: PlanData, run: Run) => {
 }
 
 /** change total length, keeping the start; the last wall segment absorbs the change */
+/** which point stays put when a width changes: the run's start (`from`), its centre, or its end */
+export type Anchor = 'from' | 'mid' | 'to'
+
+/** slide a run along its own axis (works for slanted runs: segs are in the run frame) */
+export function shiftAlong(run: Run, d: number): Run {
+  if (!d) return run
+  return { ...run, shift: r3((run.shift ?? 0) + d), segs: run.segs.map((s) => ({ ...s, from: r3(s.from + d), to: r3(s.to + d), ids: [] })) }
+}
+
+/** resizeRun, keeping the start, centre or end of the line in place */
+export function resizeRunAt(run: Run, len: number, anchor: Anchor): Run | null {
+  const a0 = run.segs[0].from
+  const a1 = run.segs[run.segs.length - 1].to
+  const out = resizeRun(run, len)
+  if (!out || anchor === 'from') return out
+  const grow = len - (a1 - a0)
+  return shiftAlong(out, anchor === 'to' ? -grow : -grow / 2)
+}
+
+/** plan point at `a` along a run's axis, on its centre line (slanted runs turned about the pivot) */
+export function runPoint(run: Run, a: number): Pt {
+  const c = (run.c0 + run.c1) / 2
+  const p: Pt = run.axis === 'x' ? [a, c] : [c, a]
+  return run.rot && run.pivot ? turn(p, run.pivot, run.rot) : p
+}
+
 export function resizeRun(run: Run, len: number): Run | null {
   const start = run.segs[0].from
   const segs = run.segs.map((s) => ({ ...s, ids: [...s.ids] }))
@@ -236,15 +262,15 @@ export function resizeRun(run: Run, len: number): Run | null {
 }
 
 /**
- * change the width of an opening (door / window / arch) about its centre; the plain wall on each
+ * change the width of an opening (door / window / arch), keeping its start, centre or end in place; the plain wall on each
  * side gives or takes the difference. null when it would not fit (needs ≥ 5 cm of wall left each side).
  */
-export function setOpeningWidth(run: Run, index: number, width: number): Run | null {
+export function setOpeningWidth(run: Run, index: number, width: number, anchor: Anchor = 'mid'): Run | null {
   const seg = run.segs[index]
   if (!seg || seg.type === 'wall' || width < 0.2) return null
   const mid = (seg.from + seg.to) / 2
-  const from = r3(mid - width / 2)
-  const to = r3(mid + width / 2)
+  const from = r3(anchor === 'from' ? seg.from : anchor === 'to' ? seg.to - width : mid - width / 2)
+  const to = r3(anchor === 'from' ? seg.from + width : anchor === 'to' ? seg.to : mid + width / 2)
   const prev = run.segs[index - 1]
   const next = run.segs[index + 1]
   const lo = prev ? (prev.type === 'wall' ? prev.from + 0.05 : seg.from) : seg.from

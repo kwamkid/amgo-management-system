@@ -71,6 +71,8 @@ export interface ModelCanvasProps {
   /** embed / public: slow turn until touched */
   autoRotate?: boolean
   background?: string
+  /** filled in by the canvas: screen x (-1 left … 1 right) of a plan point, so "left / right" means what the user sees */
+  screenX?: { current: ((x: number, y: number, level: number) => number) | null }
 }
 
 const CUT_H = 1.25
@@ -604,7 +606,7 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
 
       {view.kind === 'floor' &&
         plan.labels?.filter((l) => l.floor === view.level).map((l, i) => (
-          <Html key={i} position={[l.x - f.cx, baseOf(l.floor) + 0.05, f.cy - l.y]} center zIndexRange={[10, 0]}>
+          <Html key={i} position={[l.x - f.cx, baseOf(l.floor) + 0.05, f.cy - l.y]} center zIndexRange={[1, 0]}>
             <span className="d3-label">{l.text}</span>
           </Html>
         ))}
@@ -833,6 +835,18 @@ function Spin({ on }: { on: boolean }) {
   return null
 }
 
+function ScreenProbe({ targetRef, f, plan }: { targetRef: NonNullable<ModelCanvasProps['screenX']>; f: Frame; plan: PlanData }) {
+  const camera = useThree((st) => st.camera)
+  useEffect(() => {
+    targetRef.current = (x, y, level) => {
+      const base = plan.floors.find((fl) => fl.level === level)?.elevation ?? (level - 1) * 3
+      return new THREE.Vector3(x - f.cx, base + 1, f.cy - y).project(camera).x
+    }
+    return () => void (targetRef.current = null)
+  }, [targetRef, camera, f, plan.floors])
+  return null
+}
+
 export default function ModelCanvas(props: ModelCanvasProps) {
   const f = useMemo(() => frameOf(props.plan), [props.plan])
   const [walkTo, setWalkTo] = useState<{ x: number; y: number; level: number; n: number } | null>(null)
@@ -848,6 +862,7 @@ export default function ModelCanvas(props: ModelCanvasProps) {
         <OrbitControls makeDefault enableDamping={false} />
         <CameraRig view={props.view} f={f} plan={props.plan} walkStep={props.walkStep} walkTo={walkTo} autoRotate={props.autoRotate} />
         <Spin on={!!props.autoRotate && props.view.kind !== 'walk'} />
+        {props.screenX && <ScreenProbe targetRef={props.screenX} f={f} plan={props.plan} />}
       </Canvas>
     </div>
   )

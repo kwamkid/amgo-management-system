@@ -32,5 +32,7 @@ Spec: owner's zip `~/Downloads/Amgo_3D.zip` (START_HERE · 01_FEATURES · 02_HOU
   - [x] DXF import (lib/d3/dxfImport.ts + DxfImportModal, dep dxf-parser): unit mm/cm/m/inch from $INSUNITS or guessed, tap a line + real length to correct scale, layer → role (remembered per device in localStorage `d3.dxfLayerRoles`), double lines 4–45 cm → thick walls, gaps/arcs → doors, text → labels
   - [x] Tested in Chrome on ออกบูธ ครั้งที่ 1: 10 × 8 m outline, door + window + column + room, estimate flag, undo, reload keeps it, 3D tab shows it; DXF room 4 × 3 m imported; sketch scaled. Plan reset to empty afterwards, test image removed
   - Gaps: no dimension-sum warning yet · no stairs · slanted walls unsupported (DXF slants become grey guide lines) · editing a wall's length gives its panels new ids, so knock-outs on that wall reset · scale keeps the sketch's top-left, not the tapped point · not tried on a phone / with a real owner DXF
-- [ ] Next steps (spec order): 4 public link + embed (d3_share_links, /3d/share, /3d/embed) · 5 booth
+- [x] Step 4 public link + embed (47caddb): d3_share_links, /api/d3/public (token check, sends only ticked parts), /3d/share, /3d/embed, frame-ancestors headers
+- [x] Step 5 booth [1] (89ce9fa): BoothSetupModal + lib/d3/booth.ts (plan.booth spec, "booth-" parts), height-limit chip, picker group chips; 12 booth starter items seeded in d3_assets (box models, global library)
+- [ ] Next: spec [2] items — booth logo/graphics on walls, power points, aisle check, load-in list; DXF slanted lines → slanted walls; in-app navigation warning for unsaved 3D/plan; regenerate types/database.ts for d3
 - Known gaps: walk mode = buttons + drag to look (no collision); wall taps need zoom on small screens

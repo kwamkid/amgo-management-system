@@ -8,13 +8,15 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Download, ExternalLink, Pencil, Plus, Search, Sofa, Star, Trash2 } from 'lucide-react'
 import { Button, EmptyState, Input, Modal, useConfirm } from '@/components/aoo'
-import { PageHeader, TechLoader } from '@/components/shared'
+import { PageHeader, Segmented, TechLoader } from '@/components/shared'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import AssetModal from '@/components/d3/AssetModal'
 import { AssetCard } from '@/components/d3/AssetCard'
 import {
   ASSET_CATEGORIES,
+  ASSET_GROUPS,
+  categoryGroup,
   assetUrls,
   categoryLabel,
   getCosts,
@@ -44,6 +46,7 @@ export default function D3LibraryPage() {
   const [favs, setFavs] = useState<Set<string>>(new Set())
   const [q, setQ] = useState('')
   const [cat, setCat] = useState<string>('all')
+  const [group, setGroup] = useState<string>('all')
   const [open, setOpen] = useState<D3Asset | null>(null)
   const [urls, setUrls] = useState<Record<string, string>>({})
   const [edit, setEdit] = useState<{ asset: D3Asset | null } | null>(null)
@@ -85,9 +88,10 @@ export default function D3LibraryPage() {
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase()
     return (assets ?? [])
+      .filter((a) => group === 'all' || categoryGroup(a.category) === group)
       .filter((a) => (cat === 'all' ? true : cat === 'fav' ? favs.has(a.id) : a.category === cat))
       .filter((a) => !s || [a.name, a.code, a.vendor, a.material, a.note].some((x) => x?.toLowerCase().includes(s)))
-  }, [assets, q, cat, favs])
+  }, [assets, q, cat, favs, group])
 
   const star = async (a: D3Asset) => {
     const on = !favs.has(a.id)
@@ -130,12 +134,20 @@ export default function D3LibraryPage() {
       />
 
       <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ค้นหาชื่อ รหัส ร้าน วัสดุ" prefix={<Search size={16} />} />
+      <Segmented
+        value={group}
+        onChange={(v) => (setGroup(v), setCat('all'))}
+        options={[
+          { value: 'all', label: `ทั้งหมด ${assets.length}` },
+          ...ASSET_GROUPS.map((g) => ({ value: g.value, label: `${g.short} ${assets.filter((a) => categoryGroup(a.category) === g.value).length}` })),
+        ]}
+      />
       <div className="aoo-chips" role="group" aria-label="หมวด">
-        <button type="button" className="aoo-chip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>ทั้งหมด {assets.length}</button>
+        <button type="button" className="aoo-chip" aria-pressed={cat === 'all'} onClick={() => setCat('all')}>ทุกหมวด</button>
         <button type="button" className="aoo-chip" aria-pressed={cat === 'fav'} onClick={() => setCat('fav')}>
           <Star size={14} /> ที่ชอบ {favs.size}
         </button>
-        {ASSET_CATEGORIES.filter((c) => counts[c.value]).map((c) => (
+        {ASSET_CATEGORIES.filter((c) => counts[c.value] && (group === 'all' || c.group === group)).map((c) => (
           <button key={c.value} type="button" className="aoo-chip" aria-pressed={cat === c.value} onClick={() => setCat(c.value)}>
             {c.label} {counts[c.value]}
           </button>

@@ -10,13 +10,14 @@ import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box, FileBox, FileText, Upload } from 'lucide-react'
 import type * as THREE from 'three'
-import { Alert, Button, Field, FilePickButton, Input, Modal, MoneyInput, SelectMenu, Textarea } from '@/components/aoo'
+import { Alert, Button, Field, FilePickButton, Input, Modal, MoneyInput, Textarea } from '@/components/aoo'
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { FURNITURE_SWATCHES } from '@/lib/d3/palette'
 import { MAX_FILE_MB, fileKind, readGlb, readStl, safeExt, toGlb, type FileUnit } from '@/lib/d3/modelFile'
 import {
   ASSET_CATEGORIES,
+  ASSET_GROUPS,
   FILE_UNITS,
   assetFolder,
   createAsset,
@@ -155,6 +156,7 @@ export default function AssetModal({
 
   const save = async () => {
     if (!f.name.trim()) return showToast('ใส่ชื่อก่อน', 'error')
+    if (!f.category) return showToast('เลือกหมวดก่อน เช่น เก้าอี้ หรือ ผนังบูธ', 'error')
     if (read && !sizeOk) return showToast('เช็คขนาดจากไฟล์แล้วกด "ขนาดถูกต้อง" ก่อน', 'error')
     setSaving(true)
     try {
@@ -258,14 +260,28 @@ export default function AssetModal({
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3">
           <Field label="ชื่อ" required>
             <Input value={f.name} onChange={(e) => set('name', e.target.value)} placeholder="เช่น MITTZON โต๊ะทำงาน" />
           </Field>
-          <Field label="หมวด" asDiv>
-            <SelectMenu value={f.category} onChange={(v) => set('category', v ?? 'other')} options={ASSET_CATEGORIES} ariaLabel="หมวด" />
-          </Field>
         </div>
+
+        <Field label="หมวด" required asDiv>
+          <div className="aoo-stack-sm">
+            {ASSET_GROUPS.map((g) => (
+              <div key={g.value} className="d3-catgroup">
+                <span className="text-xs text-gray-500">{g.label}</span>
+                <div className="aoo-chips" role="group" aria-label={g.label}>
+                  {ASSET_CATEGORIES.filter((c) => c.group === g.value).map((c) => (
+                    <button key={c.value} type="button" className="aoo-chip" aria-pressed={f.category === c.value} onClick={() => set('category', c.value)}>
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Field>
 
         <div className="grid grid-cols-3 gap-3">
           <Field label="กว้าง (ซม.)">
@@ -337,7 +353,7 @@ function blank(a?: D3Asset | null, cost?: number | null, projectId?: string | nu
   return {
     name: a?.name ?? '',
     code: a?.code ?? '',
-    category: a?.category ?? 'other',
+    category: a?.category ?? '',
     w: str(a?.widthCm ?? null),
     d: str(a?.depthCm ?? null),
     h: str(a?.heightCm ?? null),

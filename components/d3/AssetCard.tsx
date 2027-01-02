@@ -2,7 +2,7 @@
 
 // Furniture card — library page and the "add furniture" picker in the 3D tab.
 
-import { Archive, Armchair, Bed, Box, Lamp, Leaf, Monitor, Sofa, Star, Store, Table2, Tv } from 'lucide-react'
+import { Archive, Armchair, Bed, Box, Columns3, Grid2x2, Lamp, Leaf, LayoutPanelLeft, Monitor, Package, Sofa, Star, Store, Table2, Tv } from 'lucide-react'
 import { categoryLabel, sizeText, thb, type D3Asset } from '@/lib/services/d3AssetService'
 
 export const CATEGORY_ICON: Record<string, typeof Box> = {
@@ -14,8 +14,12 @@ export const CATEGORY_ICON: Record<string, typeof Box> = {
   lamp: Lamp,
   decor: Leaf,
   appliance: Tv,
-  booth_shelf: Store,
+  booth_wall: LayoutPanelLeft,
+  booth_truss: Columns3,
+  booth_floor: Grid2x2,
   booth_counter: Store,
+  booth_shelf: Archive,
+  booth_podium: Package,
   booth_sign: Monitor,
   other: Box,
 }
@@ -31,7 +35,7 @@ export function AssetCard({ a, fav, onOpen, onStar, action }: { a: D3Asset; fav?
         </span>
         <span className="d3-asset__body">
           <span className="block truncate font-semibold text-gray-800">{a.name}</span>
-          <span className="block truncate text-xs text-gray-500">{sizeText(a) || categoryLabel(a.category)}</span>
+          <span className="block truncate text-xs text-gray-500">{categoryLabel(a.category)}{sizeText(a) ? ` · ${sizeText(a)}` : ''}</span>
           <span className="block truncate text-xs text-gray-400">
             {a.price != null ? thb(a.price) : ''}
             {a.vendor ? `${a.price != null ? ' · ' : ''}${a.vendor}` : ''}

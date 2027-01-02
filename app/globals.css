@@ -3620,3 +3620,4 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); max-height: 56dvh; overflow-y: auto; }
 .d3-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); font-size: var(--fs-caption); color: var(--fg-2); }
 .d3-total b { font-size: var(--fs-h4); color: var(--fg-1); }
+.d3-catgroup { display: flex; flex-direction: column; gap: var(--s-1); }

@@ -8,20 +8,32 @@ import { createClient } from '@/lib/supabase/client'
 const db = () => createClient() as unknown as SupabaseClient
 export const ASSET_BUCKET = 'd3-assets'
 
-export const ASSET_CATEGORIES: { value: string; label: string }[] = [
-  { value: 'table', label: 'โต๊ะ' },
-  { value: 'chair', label: 'เก้าอี้' },
-  { value: 'sofa', label: 'โซฟา / อาร์มแชร์' },
-  { value: 'bed', label: 'เตียง' },
-  { value: 'cabinet', label: 'ตู้ / ชั้น' },
-  { value: 'lamp', label: 'โคมไฟ' },
-  { value: 'decor', label: 'ของตกแต่ง / พรม / ต้นไม้' },
-  { value: 'appliance', label: 'เครื่องใช้ไฟฟ้า' },
-  { value: 'booth_shelf', label: 'บูธ: ชั้นวาง' },
-  { value: 'booth_counter', label: 'บูธ: เคาน์เตอร์' },
-  { value: 'booth_sign', label: 'บูธ: ป้าย / จอ' },
-  { value: 'other', label: 'อื่น ๆ' },
+/** category groups — a booth is built from the "booth" group, a house/office from "home" (owner 2 Jan 2027) */
+export const ASSET_GROUPS: { value: 'home' | 'booth' | 'decor'; label: string; short: string }[] = [
+  { value: 'home', label: 'เฟอร์นิเจอร์ในบ้าน / ออฟฟิศ', short: 'ในบ้าน' },
+  { value: 'booth', label: 'บูธ', short: 'บูธ' },
+  { value: 'decor', label: 'ของตกแต่ง / ไฟ / เครื่องใช้', short: 'ตกแต่ง' },
 ]
+
+export const ASSET_CATEGORIES: { value: string; label: string; group: 'home' | 'booth' | 'decor' }[] = [
+  { value: 'table', label: 'โต๊ะ', group: 'home' },
+  { value: 'chair', label: 'เก้าอี้', group: 'home' },
+  { value: 'sofa', label: 'โซฟา / อาร์มแชร์', group: 'home' },
+  { value: 'bed', label: 'เตียง', group: 'home' },
+  { value: 'cabinet', label: 'ตู้ / ชั้น', group: 'home' },
+  { value: 'booth_wall', label: 'ผนังบูธ / แผงกั้น', group: 'booth' },
+  { value: 'booth_truss', label: 'โครง / ทรัส', group: 'booth' },
+  { value: 'booth_floor', label: 'พื้นยก / พรมบูธ', group: 'booth' },
+  { value: 'booth_counter', label: 'เคาน์เตอร์', group: 'booth' },
+  { value: 'booth_shelf', label: 'ชั้นวาง / ตู้โชว์สินค้า', group: 'booth' },
+  { value: 'booth_podium', label: 'แท่นวางสินค้า', group: 'booth' },
+  { value: 'booth_sign', label: 'ป้าย / จอ / ฉากหลัง', group: 'booth' },
+  { value: 'lamp', label: 'โคมไฟ', group: 'decor' },
+  { value: 'decor', label: 'ของตกแต่ง / พรม / ต้นไม้', group: 'decor' },
+  { value: 'appliance', label: 'เครื่องใช้ไฟฟ้า', group: 'decor' },
+  { value: 'other', label: 'อื่น ๆ', group: 'decor' },
+]
+export const categoryGroup = (c: string) => ASSET_CATEGORIES.find((x) => x.value === c)?.group ?? 'decor'
 export const categoryLabel = (c: string) => ASSET_CATEGORIES.find((x) => x.value === c)?.label ?? c
 
 export const FILE_UNITS: { value: 'mm' | 'cm' | 'm' | 'in'; label: string; toM: number }[] = [

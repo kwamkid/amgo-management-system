@@ -14,6 +14,7 @@ import {
   DoorClosed,
   DoorOpen,
   Eye,
+  Fence,
   EyeOff,
   Hammer,
   Maximize2,
@@ -30,7 +31,7 @@ import {
   Undo2,
   X,
 } from 'lucide-react'
-import { Button, Field, HelpTooltip, Input, Modal, SelectMenu, useConfirm } from '@/components/aoo'
+import { Button, HelpTooltip, Input, Modal, SelectMenu, Slider, useConfirm } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
@@ -101,6 +102,7 @@ export default function ModelPanel({
   const [variantId, setVariantId] = useState(initialVariantId)
   const [viewKey, setViewKey] = useState('all')
   const [cut, setCut] = useState(false)
+  const [hideOuter, setHideOuter] = useState(false)
   // doors / windows opened or closed by a tap — view only, never saved (doors start open, windows closed)
   const [flipped, setFlipped] = useState<Set<string>>(new Set())
   const flip = (id: string) => setFlipped((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -432,47 +434,53 @@ export default function ModelPanel({
       </HelpTooltip>
     ) : null
 
-  /** height of a wall line (the panels drawn together) — into the plan draft */
-  const setWallHeight = (w: PlanWall, v: number) => {
-    if (!onPlanChange || !(v >= 0.3 && v <= 12) || Math.abs(v - w.height) < 0.001) return
-    const ids = new Set(w.group ? plan.walls.filter((x) => x.group === w.group).map((x) => x.id) : [w.id])
-    void saveNextPlan({ ...plan, walls: plan.walls.map((x) => (ids.has(x.id) ? { ...x, height: Math.round(v * 100) / 100 } : x)) })
+  // ── size sliders: live preview while dragging, one undo step per drag (owner 2 Jan 2027) ──
+  const dragBase = useRef<PlanData | null>(null)
+  const heightPlan = (base: PlanData, w: PlanWall, v: number): PlanData => {
+    const ids = new Set(w.group ? base.walls.filter((x) => x.group === w.group).map((x) => x.id) : [w.id])
+    return { ...base, walls: base.walls.map((x) => (ids.has(x.id) ? { ...x, height: Math.round(v * 100) / 100 } : x)) }
   }
   /** opening: its own width (the wall beside it gives way) · plain wall: the whole line's length */
-  const widthOf = (w: PlanWall) => {
-    const run = runOf(plan, groupOf(w))
-    if (!run) return { label: 'กว้าง', value: wallWidth(w) }
-    if (w.type !== 'wall') return { label: `กว้าง${KIND_LABEL[w.type]}`, value: wallWidth(w) }
-    return { label: 'ยาวทั้งเส้น', value: centreLength(plan, run) }
-  }
-  const setWallWidth = (w: PlanWall, v: number) => {
-    if (!onPlanChange || !(v >= 0.2 && v <= 100)) return
-    const g = groupOf(w)
-    const run = runOf(plan, g)
-    if (!run) return
-    if (Math.abs(v - widthOf(w).value) < 0.001) return
-    let next: Run | null
+  const widthInfo = (base: PlanData, w: PlanWall) => {
+    const run = runOf(base, groupOf(w))
+    if (!run) return null
     if (w.type !== 'wall') {
-      next = setOpeningWidth(run, run.segs.findIndex((x) => x.ids.includes(w.id)), v)
-      if (!next) return showToast('กว้างเท่านี้ไม่พอดี — ผนังข้าง ๆ ต้องเหลืออย่างน้อย 5 ซม. หรือติดช่องเปิดอื่น', 'error')
-    } else {
-      const [ta, tb] = endTrims(plan, run)
-      next = resizeRun(run, v + ta + tb)
-      if (!next) return showToast('สั้นจนตัดผ่านประตูหรือหน้าต่าง — ลบช่องเปิดก่อน', 'error')
+      const i = run.segs.findIndex((x) => x.ids.includes(w.id))
+      const seg = run.segs[i]
+      if (!seg) return null
+      const mid = (seg.from + seg.to) / 2
+      const prev = run.segs[i - 1]
+      const next = run.segs[i + 1]
+      const lo = prev?.type === 'wall' ? prev.from + 0.05 : seg.from
+      const hi = next?.type === 'wall' ? next.to - 0.05 : seg.to
+      return { label: `กว้าง${KIND_LABEL[w.type]}`, value: seg.to - seg.from, min: 0.3, max: Math.max(seg.to - seg.from, 2 * Math.min(mid - lo, hi - mid)) }
     }
-    void saveNextPlan(replaceRun(plan, g, next))
+    const len = centreLength(base, run)
+    return { label: 'ยาวทั้งเส้น', value: len, min: 0.3, max: Math.max(len * 2, len + 5) }
   }
-  const sizeField = (label: string, value: number, apply: (v: number) => void, key: string) => (
-    <Field label={`${label} (ม.)`}>
-      <Input
-        key={`${key}-${value}`}
-        inputMode="decimal"
-        defaultValue={value.toFixed(2)}
-        onBlur={(e) => apply(Number(e.target.value))}
-        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-      />
-    </Field>
-  )
+  const widthPlan = (base: PlanData, w: PlanWall, v: number): PlanData | null => {
+    const g = groupOf(w)
+    const run = runOf(base, g)
+    if (!run) return null
+    let next: Run | null
+    if (w.type !== 'wall') next = setOpeningWidth(run, run.segs.findIndex((x) => x.ids.includes(w.id)), v)
+    else {
+      const [ta, tb] = endTrims(base, run)
+      next = resizeRun(run, v + ta + tb)
+    }
+    return next ? replaceRun(base, g, next) : null
+  }
+  const slide = (build: (base: PlanData) => PlanData | null) => {
+    if (!onPlanChange) return
+    if (!dragBase.current) {
+      dragBase.current = plan
+      snapshot()
+    }
+    const next = build(dragBase.current)
+    if (next) onPlanChange(next)
+  }
+  const endSlide = () => void (dragBase.current = null)
+  const fmtM = (v: number) => `${v.toFixed(2)} ม.`
 
   const empty = plan.walls.length === 0 && plan.slabs.length === 0
   const selectedKey = sel && sel.kind !== 'piece' && sel.kind !== 'paintAll' ? `${sel.kind}:${sel.id}` : null
@@ -527,12 +535,17 @@ export default function ModelPanel({
                 {!w.locked && delBtn('wall', w.id, w.name || KIND_LABEL[w.type])}
               </div>
             )}
-            {canEdit && onPlanChange && !off && (
-              <div className="d3-actcard__sizes">
-                {sizeField('สูง', w.height, (v) => setWallHeight(w, v), `h-${w.id}`)}
-                {sizeField(widthOf(w).label, widthOf(w).value, (v) => setWallWidth(w, v), `w-${w.id}`)}
-              </div>
-            )}
+            {canEdit && onPlanChange && !off && (() => {
+              const wi = widthInfo(dragBase.current ?? plan, w)
+              return (
+                <div className="aoo-stack-sm">
+                  <Slider label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
+                  {wi && (
+                    <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />
+                  )}
+                </div>
+              )
+            })()}
             {canEdit && !off && swatchRow(WALL_SWATCHES, variant.colors[w.id] ?? variant.wallColor, (hex) => paintOne(w.id, hex === variant.wallColor ? null : hex), 'สีผนังชิ้นนี้')}
           </>
         ),
@@ -640,6 +653,7 @@ export default function ModelPanel({
           cut={cut}
           demolish
           flipped={flipped}
+          hideOuter={hideOuter && view.kind !== 'walk'}
           before={before}
           selected={selectedKey}
           onPick={onPick}
@@ -658,6 +672,7 @@ export default function ModelPanel({
         <div className="d3-float__menu">
           <SelectMenu size="md" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
         </div>
+        {view.kind !== 'walk' && ico(Fence, hideOuter ? 'โชว์ผนังรอบนอก' : 'ซ่อนผนังรอบนอก (ดูข้างใน)', () => setHideOuter((h) => !h), { on: hideOuter })}
         {view.kind === 'floor' && ico(Scissors, cut ? 'ผนังเต็มความสูง' : 'ตัดผนังครึ่ง (ดูแบบแปลน)', () => setCut((c) => !c), { on: cut })}
       </div>
 

@@ -17,7 +17,7 @@ import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { PlanData, PlanPart, PlanRoof, PlanWall, Rect, VariantData } from '@/lib/d3/types'
 import { PART_COLORS, SCENE } from '@/lib/d3/palette'
-import { normRect, roofFaces, stairSteps, wallFrame, type P3 } from '@/lib/d3/geom'
+import { normRect, roofFaces, stairSteps, wallCorners, wallFrame, type P3 } from '@/lib/d3/geom'
 import { FurnitureMesh, type FurnitureLook } from '@/components/d3/FurnitureMesh'
 
 /** a placed piece as the canvas needs it */
@@ -50,6 +50,8 @@ export interface ModelCanvasProps {
   demolish: boolean
   /** doors / windows whose open state was flipped by a tap (doors start open, windows closed) */
   flipped?: Set<string>
+  /** hide the walls, fences and gates round the edge of each floor, to see inside (view only) */
+  hideOuter?: boolean
   /** show the model before anything was removed */
   before: boolean
   /** selected thing: `wall:<id>` · `slab:<id>` · `column:<i>` · `stair:<id>` · `part:<id>` · `roof:<id>` */
@@ -208,6 +210,34 @@ function archGeometry(w: number, r: number, rise: number, depth: number) {
 }
 
 /** one wall panel, built in its own frame so slanted walls simply turn */
+/**
+ * walls, fences and gates that run along the edge of their floor (within 40 cm of the floor's
+ * outline, lying along that edge) — hidden by "ซ่อนผนังรอบนอก" to look inside. Found from position,
+ * not names, so it works for any plan.
+ */
+function outerIds(plan: PlanData): Set<string> {
+  const out = new Set<string>()
+  const tol = 0.4
+  const levels = new Set(plan.walls.map((w) => w.floor))
+  for (const lv of levels) {
+    const items: { id: string; r: Rect }[] = [
+      ...plan.walls.filter((w) => w.floor === lv).map((w) => {
+        const pts = wallCorners(w)
+        return { id: w.id, r: [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] as Rect }
+      }),
+      ...(plan.parts ?? []).filter((p) => p.floor === lv && p.kind !== 'ghostbox' && p.kind !== 'plant').map((p) => ({ id: p.id, r: normRect(p.rect) })),
+    ]
+    if (!items.length) continue
+    const b: Rect = [Math.min(...items.map((i) => i.r[0])), Math.min(...items.map((i) => i.r[1])), Math.max(...items.map((i) => i.r[2])), Math.max(...items.map((i) => i.r[3]))]
+    for (const { id, r } of items) {
+      const alongX = r[2] - r[0] >= r[3] - r[1]
+      const edge = alongX ? r[1] <= b[1] + tol || r[3] >= b[3] - tol : r[0] <= b[0] + tol || r[2] >= b[2] - tol
+      if (edge) out.add(id)
+    }
+  }
+  return out
+}
+
 /** a group that turns about y toward `angle`, eased (doors / window sashes opening) */
 function Hinge({ angle, position, children }: { angle: number; position: [number, number, number]; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null)
@@ -464,8 +494,9 @@ function Part({ p, f, base, wallColor, clip, onClick }: { p: PlanPart; f: Frame;
 }
 
 function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: number, level: number) => void }) {
-  const { plan, variant, view, cut, demolish, before, selected, onPick, f, onWalkTo, flipped } = props
+  const { plan, variant, view, cut, demolish, before, selected, onPick, f, onWalkTo, flipped, hideOuter } = props
   const removed = useMemo(() => new Set(variant.removed), [variant.removed])
+  const outer = useMemo(() => (hideOuter ? outerIds(plan) : null), [hideOuter, plan])
   const elev = useMemo(() => new Map(plan.floors.map((fl) => [fl.level, fl.elevation])), [plan.floors])
   const baseOf = (level: number) => elev.get(level) ?? (level - 1) * 3
   const heightOf = (level: number) => plan.floors.find((x) => x.level === level)?.height ?? 3
@@ -504,7 +535,7 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
         return <Box key={s.id} f={f} r={s.rect} b={b - 0.15} t={b} material={mat(sel ? '#f3c9b8' : color)} onClick={tapSlab(s.id, s.floor)} castShadow={false} />
       })}
 
-      {plan.walls.filter((w) => visible(w.floor)).map((w) => {
+      {plan.walls.filter((w) => visible(w.floor) && !outer?.has(w.id)).map((w) => {
         const isRemoved = removed.has(w.id) && !before
         const sel = selected === `wall:${w.id}`
         const state = isRemoved ? (demolish || sel ? 'ghost' : 'removed') : 'normal'
@@ -551,7 +582,7 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
         )
       })}
 
-      {(plan.parts ?? []).filter((p) => visible(p.floor) && (p.kind !== 'ghostbox' || roofOn)).map((p) => {
+      {(plan.parts ?? []).filter((p) => visible(p.floor) && !outer?.has(p.id) && (p.kind !== 'ghostbox' || roofOn)).map((p) => {
         const sel = selected === `part:${p.id}`
         const base = baseOf(p.floor)
         if (removed.has(p.id) && !before) {

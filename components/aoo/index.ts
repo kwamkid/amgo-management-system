@@ -17,6 +17,7 @@ export * from './date-range-picker'
 export * from './time-picker'
 export * from './checkbox'
 export * from './toggle'
+export * from './slider'
 export * from './radio-card'
 export * from './choice-tiles'
 

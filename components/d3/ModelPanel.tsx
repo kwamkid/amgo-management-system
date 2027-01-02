@@ -428,7 +428,7 @@ export default function ModelPanel({
     return deleteFromPlan(sel.kind, sel.id, name)
   }
   const delBtn = (kind: Parameters<typeof deleteFromPlan>[0], id: string, name: string) =>
-    canEdit && onPlanChange ? <Button variant="danger" size="md" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
+    canEdit && onPlanChange ? <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
 
   /** raise / lower a wall line (the panels drawn together, or this panel) — into the plan draft */
   const setWallHeight = async (w: PlanWall, delta: number) => {
@@ -451,7 +451,7 @@ export default function ModelPanel({
 
   /** every action in the 3D view is an icon button; the name shows on hover (owner 2 Jan 2027) */
   const ico = (icon: typeof X, label: string, onClick: () => void, o: { on?: boolean; disabled?: boolean; ghost?: boolean } = {}) => (
-    <Button variant={o.ghost ? 'ghost' : 'secondary'} size="md" icon={icon} onClick={onClick} disabled={o.disabled} title={label} aria-label={label} aria-pressed={o.on} data-on={o.on} />
+    <Button className="d3-sq" variant={o.ghost ? 'ghost' : 'secondary'} size="md" icon={icon} onClick={onClick} disabled={o.disabled} title={label} aria-label={label} aria-pressed={o.on} data-on={o.on} />
   )
 
   // ── the action card for what is selected ───────────────────────────────────
@@ -574,7 +574,7 @@ export default function ModelPanel({
               {ico(RotateCcw, 'หมุน 90°', () => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 }))}
               {ico(RotateCw, 'หมุน 15°', () => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 }))}
               {ico(p.removed ? Eye : EyeOff, p.removed ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้', () => patchPiece(p.id, { removed: !p.removed }), { on: !!p.removed })}
-              <Button variant="danger" size="md" icon={Trash2} onClick={() => dropPiece(p)} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" />
+              <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => dropPiece(p)} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" />
             </div>
           )}
           {canEdit && !p.removed && swatchRow(FURNITURE_SWATCHES, p.color ?? p.look.color, (hex) => patchPiece(p.id, { color: hex === p.look.color ? null : hex }), 'สีของชิ้นนี้')}

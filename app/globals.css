@@ -3604,8 +3604,10 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-float .aoo-segmented { background: var(--bg-surface); height: var(--d3-ctl); align-items: stretch; }
 .d3-float .aoo-segmented__opt { padding-block: 0; }
 /* tools: one column down the right edge, under the card */
+/* icon-only actions on the 3D stage are square (owner 2 Jan 2027) */
+.d3-stage .d3-sq { inline-size: var(--d3-ctl); padding-inline: 0; justify-content: center; }
 .d3-float--tools { right: var(--s-3); top: 50%; transform: translateY(-50%); flex-direction: column; flex-wrap: nowrap; }
-.d3-actcard { flex-direction: column; align-items: stretch; inline-size: min(360px, calc(100% - var(--s-6))); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); gap: var(--s-2); }
+.d3-actcard { flex-direction: column; align-items: stretch; inline-size: min(300px, calc(100% - var(--s-6))); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); gap: var(--s-2); }
 .d3-actcard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-h4); }
 .d3-sum { display: inline-flex; align-items: center; padding: var(--s-1) var(--s-3); border-radius: var(--r-md); background: var(--accent); color: var(--fg-on-brand); font-weight: 600; font-size: var(--fs-caption); }
 .d3-float .aoo-btn[data-on="true"] { border-color: var(--accent); color: var(--accent); }

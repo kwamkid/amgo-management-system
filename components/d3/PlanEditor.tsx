@@ -4,7 +4,7 @@
 // Tools: select/move · wall (click-click, chains; type a length) · door / window / opening (tap a wall) ·
 // column · room (drag a rectangle, name it) · text · hand sketch under the plan (set the scale from one
 // real length) · DXF import. Snap to wall ends and grid, walls stay horizontal/vertical.
-// Undo/redo · autosave with a version check (two people editing → the second is told to reload).
+// Undo/redo · nothing is saved until the person presses บันทึก (owner 2 Jan 2027); the page keeps the draft.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
@@ -21,6 +21,7 @@ import {
   PenLine,
   Plus,
   Redo2,
+  Save,
   Ruler,
   Square,
   SquareDashed,
@@ -32,7 +33,7 @@ import { Alert, Button, Field, FilePickButton, Input, Toggle } from '@/component
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { resizeImage } from '@/lib/utils/resizeImage'
-import { PlanConflict, mediaUrls, savePlan, uploadPlanImage } from '@/lib/services/d3Service'
+import { mediaUrls, uploadPlanImage } from '@/lib/services/d3Service'
 import type { PlanBackground, PlanData, PlanRoof, PlanStair, PlanWall, Rect, WallKind } from '@/lib/d3/types'
 import { inWall, roofRect, stairSteps, turn } from '@/lib/d3/geom'
 import {
@@ -82,20 +83,23 @@ const SNAP_PX = 10
 
 export default function PlanEditor({
   projectId,
-  planId: initialPlanId,
-  version: initialVersion,
   initialPlan,
   canEdit,
-  userId,
-  onSaved,
+  dirty,
+  saving,
+  conflict,
+  onChange,
+  onSave,
 }: {
   projectId: string
-  planId: string | null
-  version: number
+  /** the page's draft (unsaved edits survive switching tabs) */
   initialPlan: PlanData
   canEdit: boolean
-  userId: string
-  onSaved: (plan: PlanData, planId: string, version: number) => void
+  dirty: boolean
+  saving: boolean
+  conflict: boolean
+  onChange: (plan: PlanData) => void
+  onSave: () => void
 }) {
   const { showToast } = useToast()
   const [plan, setPlan] = useState(initialPlan)
@@ -121,17 +125,9 @@ export default function PlanEditor({
   const [scalePts, setScalePts] = useState<Pt[]>([])
   const [scaleReal, setScaleReal] = useState('')
   const [bgUrls, setBgUrls] = useState<Record<string, string>>({})
-  const [save, setSave] = useState<{ planId: string | null; version: number; state: 'saved' | 'saving' | 'dirty' | 'conflict' }>({
-    planId: initialPlanId,
-    version: initialVersion,
-    state: 'saved',
-  })
   const [dxfOpen, setDxfOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const saveRef = useRef(save)
-  saveRef.current = save
   const pointers = useRef(new Map<number, Pt>())
   const pinch = useRef<{ d: number; k: number } | null>(null)
 
@@ -174,41 +170,16 @@ export default function PlanEditor({
     mediaUrls(paths).then((u) => setBgUrls((p) => ({ ...p, ...u }))).catch(() => {})
   }, [plan.backgrounds, bgUrls])
 
-  // ── history + autosave ─────────────────────────────────────────────────────
-  const persist = useCallback(
-    (next: PlanData) => {
-      if (timer.current) clearTimeout(timer.current)
-      setSave((s) => (s.state === 'conflict' ? s : { ...s, state: 'dirty' }))
-      timer.current = setTimeout(async () => {
-        const s = saveRef.current
-        if (s.state === 'conflict') return
-        setSave({ ...s, state: 'saving' })
-        try {
-          const r = await savePlan(projectId, s.planId, s.version, next, userId)
-          setSave({ planId: r.planId, version: r.version, state: 'saved' })
-          onSaved(next, r.planId, r.version)
-        } catch (e) {
-          if (e instanceof PlanConflict) setSave({ ...s, state: 'conflict' })
-          else {
-            showToast((e as Error).message, 'error')
-            setSave({ ...s, state: 'dirty' })
-          }
-        }
-      }, 1500)
-    },
-    [projectId, userId, onSaved, showToast]
-  )
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
-
+  // ── history (saved only by the บันทึก button) ──────────────────────────────
   const commit = useCallback(
     (next: PlanData, before: PlanData = plan) => {
       if (!canEdit) return
       setPast((p) => [...p.slice(-60), before])
       setFuture([])
       setPlan(next)
-      persist(next)
+      onChange(next)
     },
-    [plan, canEdit, persist]
+    [plan, canEdit, onChange]
   )
   const undo = () => {
     const prev = past[past.length - 1]
@@ -217,7 +188,7 @@ export default function PlanEditor({
     setFuture((f) => [plan, ...f])
     setPlan(prev)
     setSel(null)
-    persist(prev)
+    onChange(prev)
   }
   const redo = () => {
     const next = future[0]
@@ -226,7 +197,7 @@ export default function PlanEditor({
     setPast((p) => [...p, plan])
     setPlan(next)
     setSel(null)
-    persist(next)
+    onChange(next)
   }
 
   // ── coordinates ────────────────────────────────────────────────────────────
@@ -506,6 +477,10 @@ export default function PlanEditor({
         setScalePts([])
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && sel && canEdit) remove()
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        if (dirty && canEdit) onSave()
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         if (e.shiftKey) redo()
@@ -718,9 +693,9 @@ export default function PlanEditor({
 
   return (
     <div className="aoo-stack-sm">
-      {save.state === 'conflict' && (
+      {conflict && (
         <Alert tone="warning" title="มีคนแก้แปลนนี้พร้อมกัน">
-          การแก้ของคุณหลังจากนี้ยังไม่ได้บันทึก — โหลดหน้าใหม่เพื่อดูแปลนล่าสุด
+          การแก้ของคุณยังไม่ได้บันทึก — โหลดหน้าใหม่เพื่อดูแปลนล่าสุด (การแก้ที่ยังไม่บันทึกจะหาย)
           <div className="mt-2">
             <Button size="sm" onClick={() => window.location.reload()}>โหลดใหม่</Button>
           </div>
@@ -730,9 +705,12 @@ export default function PlanEditor({
       <div className="d3-toolbar">
         <Segmented value={String(floor)} onChange={(v) => (setFloor(Number(v)), setSel(null), finishChain())} options={plan.floors.map((f) => ({ value: String(f.level), label: f.name }))} />
         {canEdit && <Button variant="ghost" size="sm" icon={Plus} onClick={addFloor}>เพิ่มชั้น</Button>}
-        <span className="ml-auto text-xs text-gray-400">
-          {!canEdit ? 'ดูอย่างเดียว' : save.state === 'saved' ? 'บันทึกแล้ว' : save.state === 'saving' ? 'กำลังบันทึก…' : save.state === 'conflict' ? 'ยังไม่บันทึก' : 'ยังไม่บันทึก'}
-        </span>
+        <span className="ml-auto text-xs text-gray-400">{!canEdit ? 'ดูอย่างเดียว' : dirty ? 'มีการแก้ที่ยังไม่บันทึก' : 'บันทึกแล้ว'}</span>
+        {canEdit && (
+          <Button size="sm" icon={Save} onClick={onSave} loading={saving} disabled={!dirty || conflict}>
+            บันทึก
+          </Button>
+        )}
       </div>
 
       {canEdit && (

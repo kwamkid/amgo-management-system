@@ -22,6 +22,7 @@ import {
   Plus,
   RotateCcw,
   RotateCw,
+  Save,
   Scissors,
   Search,
   Sofa,
@@ -36,7 +37,7 @@ import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
 import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
 import { KIND_LABEL } from '@/lib/d3/planEdit'
-import { PlanConflict, savePlan, saveVariant } from '@/lib/services/d3Service'
+import { saveVariant } from '@/lib/services/d3Service'
 import type { PickKind, ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
 import { AssetCard } from '@/components/d3/AssetCard'
 import AssetModal from '@/components/d3/AssetModal'
@@ -66,9 +67,11 @@ const PART_LABEL: Record<string, string> = { box: 'ของติดตั้�
 export default function ModelPanel({
   projectId,
   plan,
-  planId,
-  planVersion,
-  onPlanSaved,
+  planDirty = false,
+  onPlanChange,
+  onSavePlan,
+  onDiscardPlan,
+  onDirtyChange,
   initialVariant,
   variantId: initialVariantId,
   canEdit,
@@ -78,9 +81,12 @@ export default function ModelPanel({
 }: {
   projectId: string
   plan: PlanData
-  planId: string | null
-  planVersion: number
-  onPlanSaved?: (plan: PlanData, planId: string, version: number) => void
+  /** plan edits (delete, raise) go to the page's draft; nothing saves until บันทึก (owner 2 Jan 2027) */
+  planDirty?: boolean
+  onPlanChange?: (plan: PlanData) => void
+  onSavePlan?: () => Promise<boolean>
+  onDiscardPlan?: () => void
+  onDirtyChange?: (dirty: boolean) => void
   initialVariant: VariantData
   variantId: string | null
   canEdit: boolean
@@ -99,12 +105,15 @@ export default function ModelPanel({
   const [before, setBefore] = useState(false)
   const [sel, setSel] = useState<Sel>(null)
   const [paintTarget, setPaintTarget] = useState<'wall' | 'floor'>('wall')
-  const [history, setHistory] = useState<VariantData[]>([])
-  const [saved, setSaved] = useState<'saved' | 'saving' | 'dirty'>('saved')
+  const [history, setHistory] = useState<{ variant: VariantData; plan: PlanData; placements: D3Placement[] }[]>([])
+  const [variantDirty, setVariantDirty] = useState(false)
+  const [saving, setSaving] = useState(false)
+  // furniture changes waiting for บันทึก: new (temp ids), changed, deleted
+  const pending = useRef({ added: new Set<string>(), changed: new Set<string>(), dropped: new Set<string>() })
+  const [furnitureDirty, setFurnitureDirty] = useState(false)
   const [walkStep, setWalkStep] = useState<{ n: number; dir: 1 | -1 }>({ n: 0, dir: 1 })
   const [full, setFull] = useState(false)
-  const [planBusy, setPlanBusy] = useState(false)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const planBusy = saving
   const stage = useRef<HTMLDivElement>(null)
   const { confirm, dialog } = useConfirm()
 
@@ -172,34 +181,94 @@ export default function ModelPanel({
     setSel(null)
   }
 
-  // ── autosave (1.2 s after the last change) ─────────────────────────────────
-  const persist = (next: VariantData) => {
-    setSaved('dirty')
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(async () => {
-      setSaved('saving')
-      try {
-        setVariantId(await saveVariant(projectId, variantId, next, userId))
-        setSaved('saved')
-      } catch (e) {
-        showToast((e as Error).message, 'error')
-        setSaved('dirty')
-      }
-    }, 1200)
-  }
+  // ── changes wait for บันทึก ─────────────────────────────────────────────────
+  const snapshot = () => setHistory((h) => [...h.slice(-30), { variant, plan, placements }])
   const change = (next: VariantData) => {
-    setHistory((h) => [...h.slice(-30), variant])
+    snapshot()
     setVariant(next)
-    persist(next)
+    setVariantDirty(true)
   }
   const undo = () => {
     const prev = history[history.length - 1]
     if (!prev) return
     setHistory((h) => h.slice(0, -1))
-    setVariant(prev)
-    persist(prev)
+    setVariant(prev.variant)
+    setVariantDirty(true)
+    if (prev.plan !== plan) onPlanChange?.(prev.plan)
+    if (prev.placements !== placements) {
+      // put back what the furniture looked like; ids that came back are no longer deleted
+      const ids = new Set(prev.placements.map((p) => p.id))
+      for (const id of pending.current.dropped) if (ids.has(id)) pending.current.dropped.delete(id)
+      for (const id of pending.current.added) if (!ids.has(id)) pending.current.added.delete(id)
+      for (const p of placements) if (!ids.has(p.id) && !p.id.startsWith('tmp-')) pending.current.dropped.add(p.id)
+      prev.placements.forEach((p) => !p.id.startsWith('tmp-') && pending.current.changed.add(p.id))
+      setPlacements(prev.placements)
+      setFurnitureDirty(true)
+    }
+    // undone back to what was last saved → nothing left to save
+    if (history.length === 1) {
+      setVariantDirty(false)
+      setFurnitureDirty(false)
+      pending.current = { added: new Set(), changed: new Set(), dropped: new Set() }
+      if (planDirty) onDiscardPlan?.()
+    }
   }
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
+  const dirty = variantDirty || furnitureDirty || planDirty
+  useEffect(() => onDirtyChange?.(dirty), [dirty]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
+  const saveAll = async () => {
+    if (!dirty || saving) return
+    setSaving(true)
+    try {
+      if (planDirty && onSavePlan && !(await onSavePlan())) return
+      let vid = variantId
+      if (variantDirty || !vid) {
+        vid = await saveVariant(projectId, variantId, variant, userId)
+        setVariantId(vid)
+        setVariantDirty(false)
+      }
+      const pd = pending.current
+      const swap = new Map<string, string>()
+      for (const p of placements) {
+        if (pd.added.has(p.id)) {
+          const row = await addPlacement({ projectId, variantId: vid, assetId: p.assetId, floor: p.floor, x: p.x, y: p.y, rotation: p.rotation }, userId)
+          if (p.color || p.removed) await updatePlacement(row.id, { color: p.color, removed: p.removed })
+          swap.set(p.id, row.id)
+        } else if (pd.changed.has(p.id)) {
+          await updatePlacement(p.id, { x: p.x, y: p.y, rotation: p.rotation, color: p.color, removed: p.removed })
+        }
+      }
+      for (const id of pd.dropped) await deletePlacement(id)
+      if (swap.size) {
+        setPlacements((list) => list.map((p) => (swap.has(p.id) ? { ...p, id: swap.get(p.id)!, variantId: vid! } : p)))
+        setSel((s) => (s?.kind === 'piece' && swap.has(s.id) ? { kind: 'piece', id: swap.get(s.id)! } : s))
+      }
+      pending.current = { added: new Set(), changed: new Set(), dropped: new Set() }
+      setFurnitureDirty(false)
+      setHistory([])
+      showToast('บันทึกแล้ว', 'success')
+    } catch (e) {
+      showToast((e as Error).message, 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+  const close = async () => {
+    if (dirty) {
+      const ok = await confirm({ title: 'ปิดโดยไม่บันทึก?', description: 'สิ่งที่แก้ใน 3D รอบนี้ (ทุบ ลบ สี เฟอร์นิเจอร์) จะหายทั้งหมด · ถ้าจะเก็บไว้ กดยกเลิกแล้วกดปุ่มบันทึกก่อน', confirmLabel: 'ปิด ไม่บันทึก', tone: 'danger' })
+      if (!ok) return
+      if (planDirty) onDiscardPlan?.()
+      onDirtyChange?.(false)
+    }
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    onClose?.()
+  }
 
   const byId = useMemo(() => new Map(plan.walls.map((w) => [w.id, w])), [plan.walls])
   const removedSet = useMemo(() => new Set(variant.removed), [variant.removed])
@@ -234,13 +303,11 @@ export default function ModelPanel({
   const shown = pieces.filter((p) => !p.removed)
   const furnitureTotal = shown.reduce((t, p) => t + (p.look.price ?? 0), 0)
 
-  const patchPiece = async (id: string, patch: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed'>>) => {
+  const patchPiece = (id: string, patch: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed'>>) => {
+    snapshot()
     setPlacements((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)))
-    try {
-      await updatePlacement(id, patch)
-    } catch (e) {
-      showToast((e as Error).message, 'error')
-    }
+    if (!id.startsWith('tmp-')) pending.current.changed.add(id)
+    setFurnitureDirty(true)
   }
 
   const floorNow = view.kind === 'floor' || view.kind === 'walk' ? view.level : (floors[0]?.level ?? 1)
@@ -257,44 +324,34 @@ export default function ModelPanel({
     }
   }
 
-  const place = async (a: D3Asset) => {
-    let vid = variantId
-    if (!vid) {
-      // first piece in a project with no option yet: save option A now
-      try {
-        vid = await saveVariant(projectId, null, variant, userId)
-        setVariantId(vid)
-      } catch (e) {
-        return showToast((e as Error).message, 'error')
-      }
-    }
+  const place = (a: D3Asset) => {
     // middle of the biggest room on the floor in view (walk: where you stand)
     const slabs = plan.slabs.filter((s) => s.floor === floorNow)
     const area = (r: number[]) => Math.abs((r[2] - r[0]) * (r[3] - r[1]))
     const big = [...slabs].sort((x, y) => area(y.rect) - area(x.rect))[0]
     const at = view.kind === 'walk' && view.at ? view.at : big ? [(big.rect[0] + big.rect[2]) / 2, (big.rect[1] + big.rect[3]) / 2] : [0, 0]
-    try {
-      const p = await addPlacement({ projectId, variantId: vid, assetId: a.id, floor: floorNow, x: at[0], y: at[1], rotation: 0 }, userId)
-      known([a])
-      setPlacements((list) => [...list, p])
-      setSel({ kind: 'piece', id: p.id })
-      setPicker(null)
-      showToast(`วาง ${a.name} แล้ว — ลากชิ้นนี้เพื่อย้าย`, 'success')
-    } catch (e) {
-      showToast((e as Error).message, 'error')
-    }
+    // kept on screen only until บันทึก (a temp id; the row is written on save)
+    const p: D3Placement = { id: `tmp-${Math.random().toString(36).slice(2, 9)}`, projectId, variantId: variantId ?? '', assetId: a.id, floor: floorNow, x: at[0], y: at[1], rotation: 0, color: null, removed: false }
+    snapshot()
+    known([a])
+    pending.current.added.add(p.id)
+    setFurnitureDirty(true)
+    setPlacements((list) => [...list, p])
+    setSel({ kind: 'piece', id: p.id })
+    setPicker(null)
+    showToast(`วาง ${a.name} แล้ว — ลากเพื่อย้าย แล้วกดบันทึก`, 'success')
   }
 
   const dropPiece = async (p: Piece) => {
     const ok = await confirm({ title: `ลบ ${p.look.name} ออกจากแบบนี้?`, description: 'ถ้าแค่อยากเทียบก่อน/หลัง ใช้ "เอาออก" แทน จะใส่คืนได้', confirmLabel: 'ลบ', tone: 'danger' })
     if (!ok) return
-    try {
-      await deletePlacement(p.id)
-      setPlacements((list) => list.filter((x) => x.id !== p.id))
-      setSel(null)
-    } catch (e) {
-      showToast((e as Error).message, 'error')
-    }
+    snapshot()
+    if (p.id.startsWith('tmp-')) pending.current.added.delete(p.id)
+    else pending.current.dropped.add(p.id)
+    pending.current.changed.delete(p.id)
+    setFurnitureDirty(true)
+    setPlacements((list) => list.filter((x) => x.id !== p.id))
+    setSel(null)
   }
 
   /** paint the whole house: base colour + drop the per-element overrides of that kind */
@@ -311,23 +368,15 @@ export default function ModelPanel({
   }
 
   const saveNextPlan = async (next: PlanData) => {
-    if (!onPlanSaved || planBusy) return false
-    setPlanBusy(true)
-    try {
-      const r = await savePlan(projectId, planId, planVersion, next, userId)
-      onPlanSaved(next, r.planId, r.version)
-      return true
-    } catch (e) {
-      showToast(e instanceof PlanConflict ? 'แปลนถูกแก้จากที่อื่น — โหลดหน้าใหม่ก่อน' : (e as Error).message, 'error')
-      return false
-    } finally {
-      setPlanBusy(false)
-    }
+    if (!onPlanChange) return false
+    snapshot()
+    onPlanChange(next)
+    return true
   }
 
   /** delete a thing from the plan itself (not just hidden in this option) — owner 2 Jan 2027 */
   const deleteFromPlan = async (kind: 'wall' | 'part' | 'stair' | 'roof' | 'column' | 'slab', id: string, name: string) => {
-    const ok = await confirm({ title: `ลบ ${name} ออกจากแบบ?`, description: 'ลบออกจากแปลนจริง ทุกตัวเลือกจะไม่เห็นชิ้นนี้ · ถ้าแค่อยากเทียบก่อน/หลัง ใช้ปุ่มทุบ/เอาออกแทน · กดย้อนในแท็บแปลนได้', confirmLabel: 'ลบ', tone: 'danger' })
+    const ok = await confirm({ title: `ลบ ${name} ออกจากแบบ?`, description: 'ลบออกจากแปลน (ทุกตัวเลือกจะไม่เห็นชิ้นนี้) · ยังไม่บันทึกจนกว่าจะกดบันทึก กดย้อนกลับได้ · ถ้าแค่อยากเทียบก่อน/หลัง ใช้ปุ่มทุบ/ซ่อนแทน', confirmLabel: 'ลบ', tone: 'danger' })
     if (!ok) return
     const next: PlanData =
       kind === 'wall' ? { ...plan, walls: plan.walls.filter((w) => w.id !== id) }
@@ -336,17 +385,14 @@ export default function ModelPanel({
       : kind === 'roof' ? { ...plan, roofs: (plan.roofs ?? []).filter((x) => x.id !== id) }
       : kind === 'column' ? { ...plan, columns: plan.columns.filter((_, i) => String(i) !== id) }
       : { ...plan, slabs: plan.slabs.filter((x) => x.id !== id), labels: (plan.labels ?? []).filter((l) => l.slab !== id) }
-    if (await saveNextPlan(next)) {
-      setSel(null)
-      if (variant.removed.includes(id)) change({ ...variant, removed: variant.removed.filter((x) => x !== id) })
-    }
+    if (await saveNextPlan(next)) setSel(null)
   }
   const delBtn = (kind: Parameters<typeof deleteFromPlan>[0], id: string, name: string) =>
-    canEdit && onPlanSaved ? <Button variant="danger" size="sm" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
+    canEdit && onPlanChange ? <Button variant="danger" size="sm" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
 
-  /** raise / lower a wall line (the panels drawn together, or this panel) — saved to the plan */
+  /** raise / lower a wall line (the panels drawn together, or this panel) — into the plan draft */
   const setWallHeight = async (w: PlanWall, delta: number) => {
-    if (!onPlanSaved || planBusy) return
+    if (!onPlanChange) return
     const ids = new Set(w.group ? plan.walls.filter((x) => x.group === w.group).map((x) => x.id) : [w.id])
     const h = Math.round(Math.min(6, Math.max(0.3, w.height + delta)) * 100) / 100
     await saveNextPlan({ ...plan, walls: plan.walls.map((x) => (ids.has(x.id) ? { ...x, height: h } : x)) })
@@ -399,7 +445,7 @@ export default function ModelPanel({
             {canEdit && (
               <div className="d3-toolbar">
                 {!w.locked && ico(off ? RotateCcw : Hammer, off ? 'ใส่คืน' : 'ทุบชิ้นนี้ (เทียบก่อน/หลังได้)', () => toggleRemoved(w.id), { on: off })}
-                {onPlanSaved && !off && (
+                {onPlanChange && !off && (
                   <>
                     {ico(ChevronUp, 'ยืดขึ้น 10 ซม.', () => setWallHeight(w, 0.1), { disabled: planBusy })}
                     {ico(ChevronDown, 'ลดลง 10 ซม.', () => setWallHeight(w, -0.1), { disabled: planBusy })}
@@ -539,12 +585,14 @@ export default function ModelPanel({
       <div className="d3-float d3-float--right">
         {canEdit && (
           <>
-            <span className="d3-float__status">{saved === 'saved' ? 'บันทึกแล้ว' : saved === 'saving' ? 'กำลังบันทึก…' : 'ยังไม่บันทึก'}</span>
-            <Button variant="secondary" size="sm" icon={Undo2} onClick={undo} disabled={!history.length} aria-label="ย้อนกลับ" />
+            {ico(Undo2, 'ย้อนกลับ', undo, { disabled: !history.length })}
+            <Button size="sm" icon={Save} onClick={saveAll} loading={saving} disabled={!dirty} title={dirty ? 'บันทึก' : 'บันทึกแล้ว'} aria-label="บันทึก">
+              {dirty ? 'บันทึก' : 'บันทึกแล้ว'}
+            </Button>
           </>
         )}
         {ico(full ? Minimize2 : Maximize2, full ? 'ออกจากเต็มจอ' : 'เต็มจอ (ซ่อนแถบเบราว์เซอร์)', toggleFull)}
-        {onClose && ico(X, 'ปิด 3D', () => (document.fullscreenElement ? document.exitFullscreen().catch(() => {}) : null, onClose()))}
+        {onClose && ico(X, 'ปิด 3D', close)}
       </div>
 
       {/* bottom left: the card for what is selected */}
@@ -569,7 +617,7 @@ export default function ModelPanel({
           )}
           {canEdit && (
             <>
-              <Button size="sm" icon={Plus} onClick={openPicker} title="เพิ่มเฟอร์นิเจอร์" aria-label="เพิ่มเฟอร์นิเจอร์" />
+              {ico(Plus, 'เพิ่มเฟอร์นิเจอร์', openPicker)}
               {ico(Hammer, demolish ? 'กำลังทุบ — แตะผนังเพื่อทุบ (กดอีกครั้งเพื่อเลิก)' : 'โหมดทุบ', () => (setDemolish((d) => !d), setSel(null)), { on: demolish })}
               {ico(Paintbrush, 'สีทั้งหลัง', () => setSel({ kind: 'paintAll', id: '' }))}
             </>

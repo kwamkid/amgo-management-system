@@ -22,6 +22,8 @@ import {
   getProject,
   listAll,
   listPeople,
+  PlanConflict,
+  savePlan,
   statusLabel,
   typeLabel,
   type AccessLevel,
@@ -78,8 +80,36 @@ export default function D3ProjectPage() {
     })()
   }, [id, userData?.has3dAccess]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the 3D tab builds from the saved plan
-  const onPlanSaved = (plan: PlanData, planId: string, planVersion: number) => setModel((m) => (m ? { ...m, plan, planId, planVersion } : m))
+  // nothing saves by itself (owner 2 Jan 2027): plan edits from the plan tab and the 3D view build a
+  // draft here, so switching tabs keeps them; บันทึก writes it with the version check
+  const [draft, setDraft] = useState<PlanData | null>(null)
+  const [planSaving, setPlanSaving] = useState(false)
+  const [conflict, setConflict] = useState(false)
+  const [panelDirty, setPanelDirty] = useState(false)
+  const plan = draft ?? model?.plan ?? null
+  const planDirty = !!draft && draft !== model?.plan
+  const savePlanNow = async (): Promise<boolean> => {
+    if (!model || !draft || !planDirty) return true
+    setPlanSaving(true)
+    try {
+      const r = await savePlan(id, model.planId, model.planVersion, draft, me)
+      setModel((m) => (m ? { ...m, plan: draft, planId: r.planId, planVersion: r.version } : m))
+      showToast('บันทึกแปลนแล้ว', 'success')
+      return true
+    } catch (e) {
+      if (e instanceof PlanConflict) setConflict(true)
+      else showToast((e as Error).message, 'error')
+      return false
+    } finally {
+      setPlanSaving(false)
+    }
+  }
+  useEffect(() => {
+    if (!planDirty && !panelDirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [planDirty, panelDirty])
 
   if (data === undefined) return <TechLoader />
   if (!data || !model) {
@@ -134,10 +164,12 @@ export default function D3ProjectPage() {
       {tab === '3d' && (
         <ModelPanel
           projectId={project.id}
-          plan={model.plan}
-          planId={model.planId}
-          planVersion={model.planVersion}
-          onPlanSaved={onPlanSaved}
+          plan={plan!}
+          planDirty={planDirty}
+          onPlanChange={setDraft}
+          onSavePlan={savePlanNow}
+          onDiscardPlan={() => setDraft(null)}
+          onDirtyChange={setPanelDirty}
           initialVariant={model.variant}
           variantId={model.variantId}
           canEdit={canEdit}
@@ -150,12 +182,13 @@ export default function D3ProjectPage() {
         <SectionCard>
           <PlanEditor
             projectId={project.id}
-            planId={model.planId}
-            version={model.planVersion}
-            initialPlan={model.plan}
+            initialPlan={plan!}
             canEdit={canEdit}
-            userId={me}
-            onSaved={onPlanSaved}
+            dirty={planDirty}
+            saving={planSaving}
+            conflict={conflict}
+            onChange={setDraft}
+            onSave={savePlanNow}
           />
         </SectionCard>
       )}

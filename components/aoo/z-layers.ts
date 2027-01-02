@@ -14,6 +14,9 @@
 // ห้ามเขียน zIndex เป็นตัวเลขดิบในคอมโพเนนต์อีก ให้ import จากที่นี่
 
 export const Z = {
+  /** full-screen tool pages over the app shell (3D view) — under menus, which must open on top of it */
+  stage: 250,
+
   /** เมนู/ปฏิทินที่กางในหน้าปกติ */
   dropdown: 300,
 

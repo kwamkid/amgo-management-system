@@ -4,7 +4,7 @@
 // Level from d3_project_level(): 1 view · 2 comment · 3 edit · 4 owner. RLS decides what loads;
 // a project the user may not see answers exactly like one that does not exist.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { Box, Share2 } from 'lucide-react'
 import { Button, EmptyState, Pill, UnderlineTabs } from '@/components/aoo'
@@ -33,7 +33,7 @@ import type { PlanData } from '@/lib/d3/types'
 
 type Tab = 'overview' | 'plan' | '3d' | 'rooms' | 'photos' | 'tasks'
 const TABS: { value: Tab; label: string }[] = [
-  { value: '3d', label: '3D' },
+  { value: '3d', label: 'เปิด 3D' },
   { value: 'plan', label: 'แปลน' },
   { value: 'overview', label: 'ภาพรวม' },
   { value: 'rooms', label: 'ห้อง' },
@@ -54,7 +54,9 @@ export default function D3ProjectPage() {
   const [folders, setFolders] = useState<D3Folder[]>([])
   const [people, setPeople] = useState<D3Person[]>([])
   const [sharing, setSharing] = useState(false)
-  const tab = ((search.get('tab') as Tab) || '3d') as Tab
+  const backTab = useRef<Tab>('plan')
+  // 3D opens as a full-screen view over the page (owner 2 Jan 2027); the plan is the default tab
+  const tab = ((search.get('tab') as Tab) || 'plan') as Tab
 
   useEffect(() => {
     if (userData && !userData.has3dAccess) router.push('/unauthorized')
@@ -92,7 +94,10 @@ export default function D3ProjectPage() {
   const canEdit = level >= 3
   const Icon = TYPE_ICON[project.type] ?? Box
   const path = folderPath(folders, project.folderId)
-  const setTab = (t: string) => router.replace(`/3d/${id}?tab=${t}`, { scroll: false })
+  const setTab = (t: string) => {
+    if (tab !== '3d') backTab.current = tab
+    router.replace(`/3d/${id}?tab=${t}`, { scroll: false })
+  }
 
   return (
     <div className="aoo-stack">
@@ -138,6 +143,7 @@ export default function D3ProjectPage() {
           canEdit={canEdit}
           userId={me}
           canCreate={!!userData?.canCreate3d}
+          onClose={() => setTab(backTab.current)}
         />
       )}
       {tab === 'plan' && (

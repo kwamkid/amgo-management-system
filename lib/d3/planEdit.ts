@@ -2,9 +2,10 @@
 //
 // A wall line ("run") is stored as panels ≤ ~1 m wide sharing `group`, so the 3D tab can knock out
 // single panels. The editor works on runs: draw, resize, cut a door/window into it, move it.
-// Walls are axis-aligned rectangles — the 3D builder only knows those.
+// A slanted wall is the same run drawn along x in a frame turned `rot` degrees about `pivot`.
 
 import type { PlanData, PlanWall, Rect, WallKind } from '@/lib/d3/types'
+import { turn, wallCorners, type Pt } from '@/lib/d3/geom'
 
 export const uid = (p: string) => `${p}-${Math.random().toString(36).slice(2, 9)}`
 export const r3 = (n: number) => Math.round(n * 1000) / 1000
@@ -31,6 +32,11 @@ export interface Run {
   height: number
   name: string
   segs: Seg[]
+  /** how far the run moved along its axis since it was read (moveRun), for matching old panels */
+  shift?: number
+  /** slanted wall: degrees CCW about `pivot` (spec: walls.json rot) */
+  rot?: number
+  pivot?: [number, number]
 }
 export interface Seg {
   from: number
@@ -69,12 +75,32 @@ export function runOf(plan: PlanData, group: string): Run | null {
       segs.push({ from, to, type: p.type, sill: p.sill, head: p.head, locked: p.locked, lockReason: p.lockReason, estimate: p.estimate, ids: [p.id] })
     }
   }
-  return { group, floor: ps[0].floor, axis, c0: c[0], c1: c[1], height: ps[0].height, name: ps[0].name, segs }
+  const slant = ps[0].rot ? { rot: ps[0].rot, pivot: ps[0].pivot } : {}
+  return { group, floor: ps[0].floor, axis, c0: c[0], c1: c[1], height: ps[0].height, name: ps[0].name, segs, ...slant }
 }
 
 /** run → panels (wall segments split into ≤ 1 m equal panels; untouched segments keep their ids) */
 export function panelsFromRun(run: Run, old: PlanWall[] = []): PlanWall[] {
   const oldById = new Map(old.map((w) => [w.id, w]))
+  const used = new Set<string>()
+  const alongOf = (r: Rect): [number, number] => (run.axis === 'x' ? [Math.min(r[0], r[2]), Math.max(r[0], r[2])] : [Math.min(r[1], r[3]), Math.max(r[1], r[3])])
+  // geometry changed (resized, moved, opening cut) → reuse the old panel that overlaps most, so
+  // knock-outs and colours set in the 3D tab survive a length edit (owner 2 Jan 2027)
+  const reuse = (type: WallKind, a0: number, a1: number, shift: number): string => {
+    let best: string | null = null
+    let bestOv = (a1 - a0) * 0.3
+    for (const w of old) {
+      if (used.has(w.id) || w.type !== type) continue
+      const [b0, b1] = alongOf(w.rect)
+      const ov = Math.min(a1, b1 + shift) - Math.max(a0, b0 + shift)
+      if (ov > bestOv) {
+        bestOv = ov
+        best = w.id
+      }
+    }
+    if (best) used.add(best)
+    return best ?? uid('w')
+  }
   const out: PlanWall[] = []
   const rectOf = (a0: number, a1: number): Rect => (run.axis === 'x' ? [r3(a0), run.c0, r3(a1), run.c1] : [run.c0, r3(a0), run.c1, r3(a1)])
   for (const s of run.segs) {
@@ -83,17 +109,19 @@ export function panelsFromRun(run: Run, old: PlanWall[] = []): PlanWall[] {
     const n = s.type === 'wall' ? Math.max(1, Math.ceil(len / PANEL_MAX - 1e-6)) : 1
     // same geometry as before → keep ids, so knocked-out panels in the 3D tab stay knocked out
     const keep = s.ids.length === n && s.ids.every((id) => oldById.has(id)) && sameSpan(s.ids.map((id) => oldById.get(id)!), run, s)
+    if (keep) s.ids.forEach((id) => used.add(id))
     for (let i = 0; i < n; i++) {
       const a0 = s.from + (len * i) / n
       const a1 = s.from + (len * (i + 1)) / n
       out.push({
-        id: keep ? s.ids[i] : uid('w'),
+        id: keep ? s.ids[i] : reuse(s.type, a0, a1, run.shift ?? 0),
         name: run.name,
         floor: run.floor,
         type: s.type,
         rect: rectOf(a0, a1),
         height: run.height,
         group: run.group,
+        ...(run.rot ? { rot: run.rot, pivot: run.pivot } : {}),
         ...(s.type === 'window' ? { sill: s.sill ?? OPENING_DEFAULT.window.sill } : {}),
         ...(s.type !== 'wall' ? { head: s.head ?? OPENING_DEFAULT[s.type].head } : {}),
         ...(s.locked ? { locked: true, lockReason: s.lockReason ?? null } : {}),
@@ -117,10 +145,24 @@ export function replaceRun(plan: PlanData, group: string, run: Run | null): Plan
   return { ...plan, walls: run ? [...rest, ...panelsFromRun(run, old)] : rest }
 }
 
-/** a new wall line from a to b (made axis-aligned: the longer direction wins), centred on the line */
-export function newRun(floor: number, a: [number, number], b: [number, number], thick: number, height: number, name = 'ผนัง'): Run | null {
+/**
+ * a new wall line from a to b, centred on the line. Straight by default (the longer direction
+ * wins); `slant` keeps the real angle (a slanted wall, turned about a).
+ */
+export function newRun(floor: number, a: [number, number], b: [number, number], thick: number, height: number, name = 'ผนัง', slant = false): Run | null {
   const dx = b[0] - a[0]
   const dy = b[1] - a[1]
+  const deg = (Math.atan2(dy, dx) * 180) / Math.PI
+  const off = Math.abs(((deg % 90) + 90) % 90)
+  if (slant && off > 0.5 && off < 89.5) {
+    const len = Math.hypot(dx, dy)
+    if (len < 0.05) return null
+    return {
+      group: uid('g'), floor, axis: 'x', c0: r3(a[1] - thick / 2), c1: r3(a[1] + thick / 2), height, name,
+      rot: Math.round(deg * 100) / 100, pivot: [r3(a[0]), r3(a[1])],
+      segs: [{ from: r3(a[0]), to: r3(a[0] + len), type: 'wall', ids: [] }],
+    }
+  }
   const axis: Axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
   const from = axis === 'x' ? Math.min(a[0], b[0]) : Math.min(a[1], b[1])
   const to = axis === 'x' ? Math.max(a[0], b[0]) : Math.max(a[1], b[1])
@@ -137,7 +179,7 @@ export const runLength = (run: Run) => (run.segs.length ? run.segs[run.segs.leng
  * opposite sides whichever wall owns the corner.
  */
 export function endTrims(plan: PlanData, run: Run): [number, number] {
-  if (!run.segs.length) return [0, 0]
+  if (!run.segs.length || run.rot) return [0, 0]
   const from = run.segs[0].from
   const to = run.segs[run.segs.length - 1].to
   const mid = (run.c0 + run.c1) / 2
@@ -149,7 +191,7 @@ export function endTrims(plan: PlanData, run: Run): [number, number] {
   let da = Infinity
   let db = Infinity
   for (const w of plan.walls) {
-    if (w.floor !== run.floor || groupOf(w) === run.group) continue
+    if (w.floor !== run.floor || groupOf(w) === run.group || w.rot) continue
     const r = normRect(w.rect)
     // the other wall in this run's axes: oc = its centre along our axis, s0..s1 = its span across ours
     const [oc, s0, s1] = run.axis === 'x' ? [(r[0] + r[2]) / 2, r[1], r[3]] : [(r[1] + r[3]) / 2, r[0], r[2]]
@@ -217,7 +259,14 @@ export function fillOpening(run: Run, index: number): Run {
 export function moveRun(run: Run, dx: number, dy: number): Run {
   const da = run.axis === 'x' ? dx : dy
   const dc = run.axis === 'x' ? dy : dx
-  return { ...run, c0: r3(run.c0 + dc), c1: r3(run.c1 + dc), segs: run.segs.map((s) => ({ ...s, from: r3(s.from + da), to: r3(s.to + da), ids: [] })) }
+  return {
+    ...run,
+    c0: r3(run.c0 + dc),
+    c1: r3(run.c1 + dc),
+    shift: r3((run.shift ?? 0) + da),
+    ...(run.pivot ? { pivot: [r3(run.pivot[0] + dx), r3(run.pivot[1] + dy)] as [number, number] } : {}),
+    segs: run.segs.map((s) => ({ ...s, from: r3(s.from + da), to: r3(s.to + da), ids: [] })),
+  }
 }
 
 export function unionRect(rs: Rect[]): Rect {
@@ -241,8 +290,8 @@ export function snapPoints(plan: PlanData, floor: number): [number, number][] {
     const c = (run.c0 + run.c1) / 2
     const a0 = run.segs[0].from
     const a1 = run.segs[run.segs.length - 1].to
-    if (run.axis === 'x') pts.push([a0, c], [a1, c])
-    else pts.push([c, a0], [c, a1])
+    const ends: Pt[] = run.axis === 'x' ? [[a0, c], [a1, c]] : [[c, a0], [c, a1]]
+    pts.push(...ends.map((p) => (run.rot ? turn(p, run.pivot ?? p, run.rot) : p)))
   }
   for (const s of plan.slabs.filter((x) => x.floor === floor)) {
     const r = normRect(s.rect)
@@ -254,7 +303,7 @@ export function snapPoints(plan: PlanData, floor: number): [number, number][] {
 /** bounding box of everything on a floor (for the overall size and "fit to screen") */
 export function floorBounds(plan: PlanData, floor: number | null): Rect | null {
   const rs: Rect[] = [
-    ...plan.walls.filter((w) => floor == null || w.floor === floor).map((w) => w.rect),
+    ...plan.walls.filter((w) => floor == null || w.floor === floor).map((w): Rect => (w.rot ? boundsOf(wallCorners(w)) : w.rect)),
     ...plan.slabs.filter((s) => floor == null || s.floor === floor).map((s) => s.rect),
     ...(plan.backgrounds ?? []).filter((b) => floor == null || b.floor === floor).map((b): Rect => [b.x, b.y - b.h, b.x + b.w, b.y]),
     ...(plan.guides ?? []).filter((g) => floor == null || g.floor === floor).flatMap((g) => g.segs.slice(0, 2000)),
@@ -269,3 +318,13 @@ export const parseLen = (s: string, unit: 'm' | 'cm') => {
   if (!Number.isFinite(n) || n <= 0) return null
   return unit === 'cm' ? n / 100 : n
 }
+
+const boundsOf = (pts: Pt[]): Rect => [
+  Math.min(...pts.map((p) => p[0])),
+  Math.min(...pts.map((p) => p[1])),
+  Math.max(...pts.map((p) => p[0])),
+  Math.max(...pts.map((p) => p[1])),
+]
+
+/** a plan point → the run's own (unturned) frame, where `from/to/c0/c1` live */
+export const toRunFrame = (run: Run, p: Pt): Pt => (run.rot ? turn(p, run.pivot ?? p, -run.rot) : p)

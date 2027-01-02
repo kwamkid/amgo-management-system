@@ -3589,6 +3589,8 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-canvas--full { height: calc(100dvh - 220px); }
 .d3-stage { position: relative; height: calc(100dvh - var(--d3-stage-offset)); min-height: 520px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); --d3-stage-offset: 250px; }
 .d3-stage:fullscreen { border-radius: 0; height: 100dvh; }
+/* opened from the 3D tab: covers the whole app (z = Z.stage, set on the element) */
+.d3-stage--app { position: fixed; inset: 0; height: 100dvh; min-height: 0; border-radius: 0; }
 .d3-stage > .d3-canvas { position: absolute; inset: 0; height: 100%; min-height: 0; border-radius: 0; }
 .d3-float { position: absolute; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); pointer-events: none; }
 .d3-float > * { pointer-events: auto; }
@@ -3664,6 +3666,15 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-plan__wall[data-sel="true"] { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
 .d3-plan__swing { fill: none; stroke: var(--accent); stroke-width: 1; opacity: .7; pointer-events: none; }
 .d3-plan__column { fill: var(--fg-1); }
+/* stairs: treads + up arrow */
+.d3-plan__stair { fill: color-mix(in srgb, var(--fg-4) 18%, transparent); stroke: var(--fg-3); stroke-width: 1; }
+.d3-plan__stair[data-sel="true"] { stroke: var(--accent); stroke-width: 2; }
+.d3-plan__arrow { fill: none; stroke: var(--fg-2); stroke-width: 1.5; pointer-events: none; }
+.d3-plan__part { fill: color-mix(in srgb, var(--fg-4) 30%, transparent); stroke: var(--fg-4); stroke-width: 1; }
+.d3-plan__part[data-kind="plant"] { fill: var(--leaf-100); stroke: var(--leaf-300); }
+.d3-plan__part[data-sel="true"] { stroke: var(--accent); stroke-width: 2; }
+.d3-plan__roof { fill: none; stroke: var(--grape-500); stroke-width: 1.5; stroke-dasharray: 8 5; }
+.d3-plan__roof[data-sel="true"] { stroke: var(--accent); stroke-width: 2.5; }
 .d3-plan__column[data-sel="true"] { stroke: var(--accent); stroke-width: 2.5; }
 .d3-plan__preview { fill: color-mix(in srgb, var(--accent) 25%, transparent); stroke: var(--accent); stroke-width: 1.5; }
 .d3-plan__selbox { fill: none; stroke: var(--accent); stroke-width: 2; }

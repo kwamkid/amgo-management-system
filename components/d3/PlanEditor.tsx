@@ -12,6 +12,8 @@ import {
   Columns2,
   DoorOpen,
   FileUp,
+  Footprints,
+  House,
   ImagePlus,
   Lock,
   Maximize,
@@ -31,7 +33,8 @@ import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { resizeImage } from '@/lib/utils/resizeImage'
 import { PlanConflict, mediaUrls, savePlan, uploadPlanImage } from '@/lib/services/d3Service'
-import type { PlanBackground, PlanData, PlanWall, Rect, WallKind } from '@/lib/d3/types'
+import type { PlanBackground, PlanData, PlanRoof, PlanStair, PlanWall, Rect, WallKind } from '@/lib/d3/types'
+import { inWall, roofRect, stairSteps, turn } from '@/lib/d3/geom'
 import {
   KIND_LABEL,
   OPENING_DEFAULT,
@@ -55,12 +58,13 @@ import {
   runOf,
   snapPoints,
   snapTo,
+  toRunFrame,
   uid,
   type Run,
 } from '@/lib/d3/planEdit'
 import DxfImportModal from '@/components/d3/DxfImportModal'
 
-type Tool = 'select' | 'wall' | 'door' | 'window' | 'arch' | 'column' | 'room' | 'label' | 'scale'
+type Tool = 'select' | 'wall' | 'door' | 'window' | 'arch' | 'column' | 'room' | 'stair' | 'roof' | 'label' | 'scale'
 type Sel =
   | { kind: 'run'; group: string }
   | { kind: 'panel'; id: string }
@@ -68,6 +72,9 @@ type Sel =
   | { kind: 'column'; i: number }
   | { kind: 'label'; i: number }
   | { kind: 'bg'; id: string }
+  | { kind: 'stair'; id: string }
+  | { kind: 'roof'; id: string }
+  | { kind: 'part'; id: string }
   | null
 type Pt = [number, number]
 
@@ -100,6 +107,10 @@ export default function PlanEditor({
   const [unit, setUnit] = useState<'m' | 'cm'>('m')
   const [showDims, setShowDims] = useState(true)
   const [thick, setThick] = useState(0.1)
+  // slanted walls: off = walls snap horizontal/vertical (hold Shift to draw one slanted wall)
+  const [slant, setSlant] = useState(false)
+  const [shift, setShift] = useState(false)
+  const free = slant || shift
   const [openW, setOpenW] = useState<Record<string, number>>({ door: 0.8, window: 1.2, arch: 0.9 })
   const [lenInput, setLenInput] = useState('')
   const [size, setSize] = useState({ w: 800, h: 520 })
@@ -125,6 +136,8 @@ export default function PlanEditor({
   const pinch = useRef<{ d: number; k: number } | null>(null)
 
   const fl = plan.floors.find((f) => f.level === floor) ?? plan.floors[0]
+  // roofs belong to no floor: they are drawn (dashed) and picked on the top floor only
+  const isTop = floor === Math.max(...plan.floors.map((f) => f.level))
 
   // ── size + first framing ───────────────────────────────────────────────────
   useEffect(() => {
@@ -238,7 +251,7 @@ export default function PlanEditor({
     }
     if (chain && Math.hypot(chain.first[0] - p[0], chain.first[1] - p[1]) < SNAP_PX / view.k) best = chain.first
     let q: Pt = best ?? [snapTo(p[0], grid), snapTo(p[1], grid)]
-    if (from) q = Math.abs(q[0] - from[0]) >= Math.abs(q[1] - from[1]) ? [q[0], from[1]] : [from[0], q[1]]
+    if (from && !free) q = Math.abs(q[0] - from[0]) >= Math.abs(q[1] - from[1]) ? [q[0], from[1]] : [from[0], q[1]]
     return { p: q, joined: !!best }
   }
 
@@ -257,23 +270,26 @@ export default function PlanEditor({
       const c = plan.columns[i]
       if (c.floor === floor && Math.abs(c.x - p[0]) <= c.size / 2 + tol && Math.abs(c.y - p[1]) <= c.size / 2 + tol) return { kind: 'column', i }
     }
-    const w = plan.walls.find((x) => {
-      if (x.floor !== floor) return false
-      const r = normRect(x.rect)
-      return p[0] >= r[0] - tol && p[0] <= r[2] + tol && p[1] >= r[1] - tol && p[1] <= r[3] + tol
-    })
+    const w = plan.walls.find((x) => x.floor === floor && inWall(x, p, tol))
     if (w) {
       const g = groupOf(w)
       if (sel?.kind === 'run' && sel.group === g) return { kind: 'panel', id: w.id }
       if (sel?.kind === 'panel' && panelsOf(plan, g).some((x) => x.id === sel.id)) return { kind: 'panel', id: w.id }
       return { kind: 'run', group: g }
     }
+    const inR = (rect: Rect) => { const r = normRect(rect); return p[0] >= r[0] - tol && p[0] <= r[2] + tol && p[1] >= r[1] - tol && p[1] <= r[3] + tol }
+    const st = (plan.stairs ?? []).find((x) => x.floor === floor && inR(x.rect))
+    if (st) return { kind: 'stair', id: st.id }
+    const pt = [...(plan.parts ?? [])].reverse().find((x) => x.floor === floor && x.kind !== 'ghostbox' && inR(x.rect))
+    if (pt) return { kind: 'part', id: pt.id }
     const s = [...plan.slabs].reverse().find((x) => {
       if (x.floor !== floor) return false
       const r = normRect(x.rect)
       return p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3]
     })
     if (s) return { kind: 'slab', id: s.id }
+    const rf = isTop ? (plan.roofs ?? []).find((x) => { const r = roofRect(x); return !!r && p[0] >= r[0] && p[0] <= r[2] && p[1] >= r[1] && p[1] <= r[3] }) : null
+    if (rf) return { kind: 'roof', id: rf.id }
     const b = (plan.backgrounds ?? []).find((x) => x.floor === floor && p[0] >= x.x && p[0] <= x.x + x.w && p[1] <= x.y && p[1] >= x.y - x.h)
     if (b) return { kind: 'bg', id: b.id }
     return null
@@ -294,17 +310,21 @@ export default function PlanEditor({
     }
     if (s.kind === 'column') return { ...base, columns: base.columns.map((c, i) => (i === s.i ? { ...c, x: r3(c.x + dx), y: r3(c.y + dy) } : c)) }
     if (s.kind === 'label') return { ...base, labels: (base.labels ?? []).map((l, i) => (i === s.i ? { ...l, x: r3(l.x + dx), y: r3(l.y + dy) } : l)) }
+    const sh = (r: Rect): Rect => [r3(r[0] + dx), r3(r[1] + dy), r3(r[2] + dx), r3(r[3] + dy)]
+    if (s.kind === 'stair') return { ...base, stairs: (base.stairs ?? []).map((x) => (x.id === s.id ? { ...x, rect: sh(x.rect) } : x)) }
+    if (s.kind === 'part') return { ...base, parts: (base.parts ?? []).map((x) => (x.id === s.id ? { ...x, rect: sh(x.rect) } : x)) }
+    if (s.kind === 'roof') return { ...base, roofs: (base.roofs ?? []).map((x) => (x.id === s.id && x.shape ? { ...x, shape: { ...x.shape, rect: sh(x.shape.rect) } } : x)) }
     if (s.kind === 'bg') return { ...base, backgrounds: (base.backgrounds ?? []).map((b) => (b.id === s.id ? { ...b, x: r3(b.x + dx), y: r3(b.y + dy) } : b)) }
     return base
   }
 
   // ── drawing helpers ────────────────────────────────────────────────────────
   const addWall = (a: Pt, b: Pt, joinStart: boolean, joinEnd: boolean) => {
-    const run = newRun(floor, a, b, thick, fl.height)
+    const run = newRun(floor, a, b, thick, fl.height, 'ผนัง', free)
     if (!run) return null
     // a corner needs the half thickness filled: stretch joined ends by thick / 2
     const s = run.segs[0]
-    const forward = run.axis === 'x' ? b[0] >= a[0] : b[1] >= a[1]
+    const forward = run.rot ? true : run.axis === 'x' ? b[0] >= a[0] : b[1] >= a[1]
     const half = thick / 2
     if (joinStart) {
       if (forward) s.from = r3(s.from - half)
@@ -369,7 +389,8 @@ export default function PlanEditor({
       const w = h?.kind === 'run' ? panelsOf(plan, h.group)[0] : h?.kind === 'panel' ? plan.walls.find((x) => x.id === h.id) : null
       if (!w) return showToast('แตะบนผนังเพื่อใส่' + KIND_LABEL[tool])
       const run = runOf(plan, groupOf(w))!
-      const at = snapTo(run.axis === 'x' ? p[0] : p[1], 0.05)
+      const q = toRunFrame(run, p)
+      const at = snapTo(run.axis === 'x' ? q[0] : q[1], 0.05)
       const cut = cutOpening(run, at, openW[tool], tool)
       if (!cut) return showToast('ตรงนี้ใส่ไม่ได้ — ชนช่องเปิดอื่นหรือเลยสุดผนัง ลองขยับหรือลดความกว้าง', 'error')
       commit(replaceRun(plan, run.group, cut))
@@ -389,7 +410,7 @@ export default function PlanEditor({
       setTool('select')
       return
     }
-    if (tool === 'room') {
+    if (tool === 'room' || tool === 'stair' || tool === 'roof') {
       const { p: q } = snap(p)
       setDrag({ mode: 'room', from: q, screen: sp, base: plan, view, moved: false })
       return
@@ -411,7 +432,7 @@ export default function PlanEditor({
     }
     const p = toPlan(sp[0], sp[1])
     if (!drag) {
-      if (tool === 'wall' || tool === 'column' || tool === 'room') setHover(snap(p, tool === 'wall' ? chain?.start : null).p)
+      if (tool === 'wall' || tool === 'column' || tool === 'room' || tool === 'stair' || tool === 'roof') setHover(snap(p, tool === 'wall' ? chain?.start : null).p)
       else setHover(p)
       return
     }
@@ -428,7 +449,7 @@ export default function PlanEditor({
       if (!drag.moved) setDrag({ ...drag, moved: true })
     } else if (drag.mode === 'room') {
       setHover(snap(p).p)
-      if (far && !drag.moved) setDrag({ ...drag, moved: true })
+      if (!drag.moved && far) setDrag((d) => (d ? { ...d, moved: true } : d))
     }
   }
 
@@ -437,9 +458,26 @@ export default function PlanEditor({
     if (pointers.current.size < 2) pinch.current = null
     if (!drag) return
     if (drag.mode === 'move' && drag.moved) commit(plan, drag.base)
-    if (drag.mode === 'room' && drag.moved && hover) {
-      const r = normRect([drag.from[0], drag.from[1], hover[0], hover[1]])
-      if (r[2] - r[0] > 0.2 && r[3] - r[1] > 0.2) {
+    const upAt = evPt(e)
+    if (drag.mode === 'room' && (drag.moved || Math.hypot(upAt[0] - drag.screen[0], upAt[1] - drag.screen[1]) > 4)) {
+      // read the release point itself: a fast drag can end before the last move event set `hover`
+      const sp = upAt
+      const end = snap(toPlan(sp[0], sp[1])).p
+      const r = normRect([drag.from[0], drag.from[1], end[0], end[1]])
+      if (tool === 'stair' && r[2] - r[0] > 0.3 && r[3] - r[1] > 0.3) {
+        // goes up along the longer side; ~18 cm a step up to the next floor
+        const long = r[3] - r[1] >= r[2] - r[0] ? 'n' : 'e'
+        const st: PlanStair = { id: uid('st'), floor, rect: r, dir: long, from: 0, to: fl.height, steps: Math.max(2, Math.round(fl.height / 0.18)), solid: true, name: 'บันได' }
+        commit({ ...plan, stairs: [...(plan.stairs ?? []), st] })
+        setSel({ kind: 'stair', id: st.id })
+        setTool('select')
+      } else if (tool === 'roof' && r[2] - r[0] > 0.5 && r[3] - r[1] > 0.5) {
+        const base = r3(fl.elevation + fl.height)
+        const rf: PlanRoof = { id: uid('rf'), name: 'หลังคา', shape: { kind: 'gable', rect: r, base, ridge: r3(base + Math.min(r[2] - r[0], r[3] - r[1]) * 0.3), axis: r[2] - r[0] >= r[3] - r[1] ? 'x' : 'y', overhang: 0.5 } }
+        commit({ ...plan, roofs: [...(plan.roofs ?? []), rf] })
+        setSel({ kind: 'roof', id: rf.id })
+        setTool('select')
+      } else if (tool === 'room' && r[2] - r[0] > 0.2 && r[3] - r[1] > 0.2) {
         const id = uid('s')
         commit({ ...plan, slabs: [...plan.slabs, { id, floor, rect: r }] })
         setSel({ kind: 'slab', id })
@@ -474,8 +512,15 @@ export default function PlanEditor({
         else undo()
       }
     }
+    const onShift = (e: KeyboardEvent) => setShift(e.shiftKey)
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onShift)
+    window.addEventListener('keyup', onShift)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onShift)
+      window.removeEventListener('keyup', onShift)
+    }
   })
 
   // ── selection edits ────────────────────────────────────────────────────────
@@ -485,6 +530,12 @@ export default function PlanEditor({
   const selCol = sel?.kind === 'column' ? plan.columns[sel.i] : null
   const selLabel = sel?.kind === 'label' ? (plan.labels ?? [])[sel.i] : null
   const selBg = sel?.kind === 'bg' ? (plan.backgrounds ?? []).find((b) => b.id === sel.id) : null
+  const selStair = sel?.kind === 'stair' ? (plan.stairs ?? []).find((x) => x.id === sel.id) : null
+  const selRoof = sel?.kind === 'roof' ? (plan.roofs ?? []).find((x) => x.id === sel.id) : null
+  const selPart = sel?.kind === 'part' ? (plan.parts ?? []).find((x) => x.id === sel.id) : null
+  const patchStair = (patch: Partial<PlanStair>) => selStair && commit({ ...plan, stairs: (plan.stairs ?? []).map((x) => (x.id === selStair.id ? { ...x, ...patch } : x)) })
+  const patchRoof = (patch: Partial<NonNullable<PlanRoof['shape']>>) =>
+    selRoof?.shape && commit({ ...plan, roofs: (plan.roofs ?? []).map((x) => (x.id === selRoof.id && x.shape ? { ...x, shape: { ...x.shape, ...patch } } : x)) })
 
   function remove() {
     if (!sel) return
@@ -494,6 +545,9 @@ export default function PlanEditor({
     if (sel.kind === 'column') commit({ ...plan, columns: plan.columns.filter((_, i) => i !== sel.i) })
     if (sel.kind === 'label') commit({ ...plan, labels: (plan.labels ?? []).filter((_, i) => i !== sel.i) })
     if (sel.kind === 'bg') commit({ ...plan, backgrounds: (plan.backgrounds ?? []).filter((b) => b.id !== sel.id) })
+    if (sel.kind === 'stair') commit({ ...plan, stairs: (plan.stairs ?? []).filter((x) => x.id !== sel.id) })
+    if (sel.kind === 'roof') commit({ ...plan, roofs: (plan.roofs ?? []).filter((x) => x.id !== sel.id) })
+    if (sel.kind === 'part') commit({ ...plan, parts: (plan.parts ?? []).filter((x) => x.id !== sel.id) })
     setSel(null)
   }
 
@@ -618,11 +672,11 @@ export default function PlanEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, size])
 
-  const preview: { rect: Rect; len: number } | null = (() => {
+  const preview: { rect: Rect; len: number; rot?: number; pivot?: Pt } | null = (() => {
     if (tool !== 'wall' || !chain || !hover) return null
-    const run = newRun(floor, chain.start, hover, thick, fl.height)
+    const run = newRun(floor, chain.start, hover, thick, fl.height, 'ผนัง', free)
     if (!run) return null
-    return { rect: run.axis === 'x' ? [run.segs[0].from, run.c0, run.segs[0].to, run.c1] : [run.c0, run.segs[0].from, run.c1, run.segs[0].to], len: runLength(run) }
+    return { rect: run.axis === 'x' ? [run.segs[0].from, run.c0, run.segs[0].to, run.c1] : [run.c0, run.segs[0].from, run.c1, run.segs[0].to], len: runLength(run), rot: run.rot, pivot: run.pivot }
   })()
 
   const typedLength = () => {
@@ -631,7 +685,8 @@ export default function PlanEditor({
     const h = hover ?? [chain.start[0] + 1, chain.start[1]]
     const dx = h[0] - chain.start[0]
     const dy = h[1] - chain.start[1]
-    const end: Pt = Math.abs(dx) >= Math.abs(dy) ? [r3(chain.start[0] + Math.sign(dx || 1) * len), chain.start[1]] : [chain.start[0], r3(chain.start[1] + Math.sign(dy || 1) * len)]
+    const d = Math.hypot(dx, dy)
+    const end: Pt = free && d > 0 ? [r3(chain.start[0] + (dx / d) * len), r3(chain.start[1] + (dy / d) * len)] : Math.abs(dx) >= Math.abs(dy) ? [r3(chain.start[0] + Math.sign(dx || 1) * len), chain.start[1]] : [chain.start[0], r3(chain.start[1] + Math.sign(dy || 1) * len)]
     placeWallTo(end, false)
   }
 
@@ -643,16 +698,20 @@ export default function PlanEditor({
     { value: 'arch', label: 'ช่องโล่ง', icon: Columns2 },
     { value: 'column', label: 'เสา', icon: Square },
     { value: 'room', label: 'ห้อง', icon: SquareDashed },
+    { value: 'stair', label: 'บันได', icon: Footprints },
+    { value: 'roof', label: 'หลังคา', icon: House },
     { value: 'label', label: 'ข้อความ', icon: Type },
   ]
   const hint: Record<Tool, string> = {
     select: 'แตะเพื่อเลือก · ลากเพื่อย้าย · ลากพื้นที่ว่างเพื่อเลื่อน · ล้อเมาส์/สองนิ้วเพื่อซูม · แตะผนังซ้ำเพื่อเลือกทีละช่วง',
-    wall: chain ? 'แตะจุดถัดไป หรือพิมพ์ความยาวแล้วกด Enter · กด Esc หรือแตะจุดเริ่มเพื่อจบ' : 'แตะจุดเริ่มผนัง (ดูดเข้าปลายผนังและตาราง)',
+    wall: (chain ? 'แตะจุดถัดไป หรือพิมพ์ความยาวแล้วกด Enter · กด Esc หรือแตะจุดเริ่มเพื่อจบ' : 'แตะจุดเริ่มผนัง (ดูดเข้าปลายผนังและตาราง)') + (free ? '' : ' · กด Shift ค้างหรือเปิด "ผนังเอียง" เพื่อวาดเอียง'),
     door: 'แตะบนผนังตรงที่จะใส่ประตู',
     window: 'แตะบนผนังตรงที่จะใส่หน้าต่าง',
     arch: 'แตะบนผนังตรงที่จะเปิดช่องโล่ง',
     column: 'แตะตรงที่จะวางเสา',
     room: 'ลากเป็นสี่เหลี่ยมเพื่อวางพื้นห้อง แล้วตั้งชื่อ',
+    stair: 'ลากเป็นสี่เหลี่ยมตรงที่บันไดอยู่ — ขึ้นตามด้านยาว แก้ทิศ/จำนวนขั้นได้ด้านขวา',
+    roof: 'ลากครอบตัวบ้านเพื่อวางหลังคา แล้วเลือกทรงด้านขวา (ดูได้ในแท็บ 3D)',
     label: 'แตะตรงที่จะวางข้อความ',
     scale: scalePts.length < 2 ? `แตะจุดที่ ${scalePts.length + 1} บนรูป (2 จุดที่รู้ระยะจริง)` : 'ใส่ระยะจริงของ 2 จุดนี้ด้านขวา',
   }
@@ -740,13 +799,37 @@ export default function PlanEditor({
               })}
               {below.map((w) => {
                 const r = normRect(w.rect)
-                return <rect key={w.id} x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} className="d3-plan__below" />
+                return <rect key={w.id} x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} className="d3-plan__below" transform={turnAttr(w)} />
+              })}
+              {onFloor(plan.parts).filter((x) => x.kind !== 'ghostbox').map((x) => {
+                const r = normRect(x.rect)
+                return <rect key={x.id} x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} className="d3-plan__part" data-kind={x.kind} data-sel={sel?.kind === 'part' && sel.id === x.id} vectorEffect="non-scaling-stroke" />
+              })}
+              {onFloor(plan.stairs).map((st) => {
+                const r = normRect(st.rect)
+                const c: Pt = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]
+                const h = Math.min(r[2] - r[0], r[3] - r[1]) * 0.35
+                const v: Pt = st.dir === 'n' ? [0, 1] : st.dir === 's' ? [0, -1] : st.dir === 'e' ? [1, 0] : [-1, 0]
+                const len = (st.dir === 'n' || st.dir === 's' ? r[3] - r[1] : r[2] - r[0]) * 0.4
+                const tip: Pt = [c[0] + v[0] * len, c[1] + v[1] * len]
+                const tail: Pt = [c[0] - v[0] * len, c[1] - v[1] * len]
+                const n: Pt = [-v[1] * h * 0.5, v[0] * h * 0.5]
+                const back: Pt = [tip[0] - v[0] * h * 0.6, tip[1] - v[1] * h * 0.6]
+                return (
+                  <g key={st.id}>
+                    {stairSteps(st).map((b, i) => (
+                      <rect key={i} x={b.rect[0]} y={b.rect[1]} width={b.rect[2] - b.rect[0]} height={b.rect[3] - b.rect[1]} className="d3-plan__stair" data-sel={sel?.kind === 'stair' && sel.id === st.id} vectorEffect="non-scaling-stroke" />
+                    ))}
+                    <path className="d3-plan__arrow" vectorEffect="non-scaling-stroke" d={`M${tail[0]} ${tail[1]}L${tip[0]} ${tip[1]}M${back[0] + n[0]} ${back[1] + n[1]}L${tip[0]} ${tip[1]}L${back[0] - n[0]} ${back[1] - n[1]}`} />
+                  </g>
+                )
               })}
               {plan.walls.filter((w) => w.floor === floor).map((w) => {
                 const r = normRect(w.rect)
                 return (
                   <rect
                     key={w.id}
+                    transform={turnAttr(w)}
                     x={r[0]}
                     y={r[1]}
                     width={Math.max(r[2] - r[0], 0.001)}
@@ -766,12 +849,30 @@ export default function PlanEditor({
                 const d = axisOf(r) === 'x'
                   ? `M${r[0]} ${r[3]}L${r[0]} ${r[3] + (r[2] - r[0])}A${r[2] - r[0]} ${r[2] - r[0]} 0 0 0 ${r[2]} ${r[3]}`
                   : `M${r[2]} ${r[1]}L${r[2] + (r[3] - r[1])} ${r[1]}A${r[3] - r[1]} ${r[3] - r[1]} 0 0 1 ${r[2]} ${r[3]}`
-                return <path key={`sw-${w.id}`} d={d} className="d3-plan__swing" vectorEffect="non-scaling-stroke" />
+                return <path key={`sw-${w.id}`} d={d} className="d3-plan__swing" transform={turnAttr(w)} vectorEffect="non-scaling-stroke" />
               })}
               {onFloor(plan.columns).map((c, i) => (
                 <rect key={i} x={c.x - c.size / 2} y={c.y - c.size / 2} width={c.size} height={c.size} className="d3-plan__column" data-sel={sel?.kind === 'column' && plan.columns[sel.i] === c} vectorEffect="non-scaling-stroke" />
               ))}
-              {preview && <rect x={preview.rect[0]} y={preview.rect[1]} width={preview.rect[2] - preview.rect[0]} height={preview.rect[3] - preview.rect[1]} className="d3-plan__preview" vectorEffect="non-scaling-stroke" />}
+              {isTop && (plan.roofs ?? []).map((rf) => {
+                const r = roofRect(rf)
+                if (!r) return null
+                const sh = rf.shape
+                const ir = sh ? normRect(sh.rect) : null
+                const ridge = sh && ir && sh.kind !== 'flat' && sh.kind !== 'shed'
+                  ? sh.axis === 'x'
+                    ? `M${sh.kind === 'hip' ? ir[0] + (ir[3] - ir[1]) / 2 : r[0]} ${(ir[1] + ir[3]) / 2}L${sh.kind === 'hip' ? ir[2] - (ir[3] - ir[1]) / 2 : r[2]} ${(ir[1] + ir[3]) / 2}`
+                    : `M${(ir[0] + ir[2]) / 2} ${sh.kind === 'hip' ? ir[1] + (ir[2] - ir[0]) / 2 : r[1]}L${(ir[0] + ir[2]) / 2} ${sh.kind === 'hip' ? ir[3] - (ir[2] - ir[0]) / 2 : r[3]}`
+                  : null
+                const on = sel?.kind === 'roof' && sel.id === rf.id
+                return (
+                  <g key={rf.id}>
+                    <rect x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} className="d3-plan__roof" data-sel={on} vectorEffect="non-scaling-stroke" />
+                    {ridge && <path d={ridge} className="d3-plan__roof" data-sel={on} vectorEffect="non-scaling-stroke" />}
+                  </g>
+                )
+              })}
+              {preview && <rect x={preview.rect[0]} y={preview.rect[1]} width={preview.rect[2] - preview.rect[0]} height={preview.rect[3] - preview.rect[1]} transform={turnAttr(preview)} className="d3-plan__preview" vectorEffect="non-scaling-stroke" />}
               {drag?.mode === 'room' && hover && (() => {
                 const r = normRect([drag.from[0], drag.from[1], hover[0], hover[1]])
                 return <rect x={r[0]} y={r[1]} width={r[2] - r[0]} height={r[3] - r[1]} className="d3-plan__preview" vectorEffect="non-scaling-stroke" />
@@ -798,6 +899,16 @@ export default function PlanEditor({
                 const a0 = run.segs[0].from + endTrims(plan, run)[0]
                 const mid = a0 + len / 2
                 const c = (run.c0 + run.c1) / 2
+                if (run.rot) {
+                  const [wx, wy] = turn([mid, run.c1 + 0.15], run.pivot ?? [mid, run.c1], run.rot)
+                  const [sx, sy] = toScreen(wx, wy)
+                  const deg = ((-run.rot % 180) + 270) % 180 - 90 // keep the text upright
+                  return (
+                    <text key={run.group} x={sx} y={sy} className="d3-plan__dim" data-estimate={est0(run)} textAnchor="middle" transform={`rotate(${deg} ${sx} ${sy})`}>
+                      {fmtLen(len, unit)}
+                    </text>
+                  )
+                }
                 const [x, y] = run.axis === 'x' ? toScreen(mid, run.c1) : toScreen(run.c0, mid)
                 const est = run.segs.some((s) => s.estimate)
                 return (
@@ -824,7 +935,7 @@ export default function PlanEditor({
                 </text>
               )
             })()}
-            {hover && (tool === 'wall' || tool === 'column' || tool === 'room') && (() => {
+            {hover && (tool === 'wall' || tool === 'column' || tool === 'room' || tool === 'stair' || tool === 'roof') && (() => {
               const [x, y] = toScreen(hover[0], hover[1])
               return <circle cx={x} cy={y} r={4} className="d3-plan__cursor" />
             })()}
@@ -853,6 +964,10 @@ export default function PlanEditor({
               <Field label={`ความหนาผนัง (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
                 <Input className="d3-num" inputMode="decimal" defaultValue={unit === 'cm' ? Math.round(thick * 100) : thick} key={`t-${unit}`} onBlur={(e) => { const t = parseLen(e.target.value, unit); if (t && t <= 1) setThick(t) }} />
               </Field>
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                <Toggle checked={slant} onChange={setSlant} aria-label="ผนังเอียง" />
+                ผนังเอียง (ไม่บังคับแนวตรง)
+              </label>
               {chain && (
                 <Field label={`ความยาวช่วงนี้ (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
                   <Input className="d3-num" inputMode="decimal" autoFocus value={lenInput} onChange={(e) => setLenInput(e.target.value)} onKeyDown={(e) => (e.key === 'Enter' ? typedLength() : e.key === 'Escape' && finishChain())} placeholder={preview ? String(unit === 'cm' ? Math.round(preview.len * 100) : preview.len.toFixed(2)) : ''} />
@@ -1005,6 +1120,89 @@ export default function PlanEditor({
             </>
           )}
 
+          {selStair && (
+            <>
+              <h4 className="font-semibold text-gray-800">{selStair.name || 'บันได'}</h4>
+              <Field label="ทิศขึ้น (มองจากบน)">
+                <Segmented
+                  value={selStair.dir}
+                  onChange={(v) => canEdit && patchStair({ dir: v as PlanStair['dir'] })}
+                  options={[{ value: 'n', label: 'ขึ้นบน' }, { value: 's', label: 'ลงล่าง' }, { value: 'e', label: 'ไปขวา' }, { value: 'w', label: 'ไปซ้าย' }]}
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="จำนวนขั้น">
+                  <Input key={`stn-${selStair.id}-${selStair.steps}`} inputMode="numeric" defaultValue={selStair.steps} onBlur={(e) => { const v = Math.round(Number(e.target.value)); if (v >= 1 && v <= 60 && v !== selStair.steps) patchStair({ steps: v }) }} readOnly={!canEdit} />
+                </Field>
+                <Field label="สูงถึง (ม.)">
+                  <Input key={`stt-${selStair.id}-${selStair.to}`} inputMode="decimal" defaultValue={selStair.to} onBlur={(e) => { const v = Number(e.target.value); if (v > selStair.from && v < 20 && v !== selStair.to) patchStair({ to: v }) }} readOnly={!canEdit} />
+                </Field>
+                <Field label="เริ่มที่ (ม.)">
+                  <Input key={`stf-${selStair.id}-${selStair.from}`} inputMode="decimal" defaultValue={selStair.from} onBlur={(e) => { const v = Number(e.target.value); if (v >= 0 && v < selStair.to && v !== selStair.from) patchStair({ from: v }) }} readOnly={!canEdit} />
+                </Field>
+                <Field label={`กว้าง × ยาว`}>
+                  <span className="text-sm text-gray-600">{fmtLen(Math.abs(selStair.rect[2] - selStair.rect[0]), unit)} × {fmtLen(Math.abs(selStair.rect[3] - selStair.rect[1]), unit)}</span>
+                </Field>
+              </div>
+              <p className="text-xs text-gray-500">ขั้นละ {Math.round(((selStair.to - selStair.from) / Math.max(1, selStair.steps)) * 100)} ซม. (ปกติ 15–18 ซม.) · พักบันไดหรือเลี้ยว = วาดบันไดอีกช่วงต่อกัน ตั้ง &quot;เริ่มที่&quot; ให้เท่ากับความสูงที่ช่วงแรกจบ</p>
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                <Toggle checked={selStair.solid !== false} onChange={(v) => canEdit && patchStair({ solid: v })} aria-label="บันไดทึบ" disabled={!canEdit} />
+                ทึบถึงพื้น (ปิด = ขั้นลอย)
+              </label>
+              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบบันได</Button>}
+            </>
+          )}
+
+          {selRoof && (
+            <>
+              <h4 className="font-semibold text-gray-800">{selRoof.name || 'หลังคา'}</h4>
+              {selRoof.shape ? (
+                <>
+                  <Field label="ทรง">
+                    <Segmented
+                      value={selRoof.shape.kind}
+                      onChange={(v) => canEdit && patchRoof({ kind: v as NonNullable<PlanRoof['shape']>['kind'] })}
+                      options={[{ value: 'gable', label: 'จั่ว' }, { value: 'hip', label: 'ปั้นหยา' }, { value: 'shed', label: 'เพิงหมาแหงน' }, { value: 'flat', label: 'แบน' }]}
+                    />
+                  </Field>
+                  {selRoof.shape.kind !== 'flat' && (
+                    <Field label="สันหลังคาวิ่งตาม">
+                      <Segmented value={selRoof.shape.axis} onChange={(v) => canEdit && patchRoof({ axis: v as 'x' | 'y' })} options={[{ value: 'x', label: 'แนวนอน' }, { value: 'y', label: 'แนวตั้ง' }]} />
+                    </Field>
+                  )}
+                  <div className="grid grid-cols-2 gap-2">
+                    <Field label="ชายคาสูง (ม.)">
+                      <Input key={`rb-${selRoof.id}-${selRoof.shape.base}`} inputMode="decimal" defaultValue={selRoof.shape.base} onBlur={(e) => { const v = Number(e.target.value); if (v > 0 && v < 40 && v !== selRoof.shape!.base) patchRoof({ base: v, ridge: Math.max(v, selRoof.shape!.ridge) }) }} readOnly={!canEdit} />
+                    </Field>
+                    <Field label="สันสูง (ม.)">
+                      <Input key={`rr-${selRoof.id}-${selRoof.shape.ridge}`} inputMode="decimal" defaultValue={selRoof.shape.ridge} onBlur={(e) => { const v = Number(e.target.value); if (v >= selRoof.shape!.base && v < 50 && v !== selRoof.shape!.ridge) patchRoof({ ridge: v }) }} readOnly={!canEdit} />
+                    </Field>
+                    <Field label={`ชายคายื่น (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
+                      <Input key={`ro-${selRoof.id}-${selRoof.shape.overhang}-${unit}`} inputMode="decimal" defaultValue={unit === 'cm' ? Math.round((selRoof.shape.overhang ?? 0) * 100) : (selRoof.shape.overhang ?? 0)} onBlur={(e) => { const v = e.target.value.trim() === '0' ? 0 : parseLen(e.target.value, unit); if (v != null && v < 3) patchRoof({ overhang: v }) }} readOnly={!canEdit} />
+                    </Field>
+                  </div>
+                </>
+              ) : (
+                <p className="text-sm text-gray-600">หลังคานี้มาจากแบบเดิม (ทรงอิสระ) — ย้าย/แก้ทรงที่นี่ไม่ได้ ลบแล้ววาดใหม่ได้</p>
+              )}
+              <p className="text-xs text-gray-500">สีหลังคาเปลี่ยนในแท็บ 3D (แตะที่หลังคา)</p>
+              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบหลังคา</Button>}
+            </>
+          )}
+
+          {selPart && (
+            <>
+              <h4 className="font-semibold text-gray-800">{selPart.name || PART_LABEL[selPart.kind]}</h4>
+              <p className="text-sm text-gray-600">
+                {PART_LABEL[selPart.kind]} · {fmtLen(Math.abs(selPart.rect[2] - selPart.rect[0]), unit)} × {fmtLen(Math.abs(selPart.rect[3] - selPart.rect[1]), unit)} · สูง {r3(selPart.t - selPart.b)} ม.
+              </p>
+              <Field label="ความสูงด้านบน (ม. จากพื้นชั้นนี้)">
+                <Input key={`pt-${selPart.id}-${selPart.t}`} inputMode="decimal" defaultValue={selPart.t} onBlur={(e) => { const v = Number(e.target.value); if (v > selPart.b && v < 20 && v !== selPart.t) commit({ ...plan, parts: (plan.parts ?? []).map((x) => (x.id === selPart.id ? { ...x, t: v } : x)) }) }} readOnly={!canEdit} />
+              </Field>
+              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบชิ้นนี้</Button>}
+            </>
+          )}
+
           {!sel && tool !== 'scale' && fl && (
             <>
               <h4 className="font-semibold text-gray-800">{fl.name}</h4>
@@ -1017,7 +1215,7 @@ export default function PlanEditor({
                 </Field>
               </div>
               <p className="text-xs text-gray-500">
-                ผนัง {runs.length} เส้น · ช่องเปิด {plan.walls.filter((w) => w.floor === floor && w.type !== 'wall').length} · เสา {onFloor(plan.columns).length} · ห้อง {onFloor(plan.slabs).length}
+                ผนัง {runs.length} เส้น · ช่องเปิด {plan.walls.filter((w) => w.floor === floor && w.type !== 'wall').length} · เสา {onFloor(plan.columns).length} · ห้อง {onFloor(plan.slabs).length} · บันได {onFloor(plan.stairs).length}
               </p>
               <p className="text-xs text-gray-400">
                 <Lock size={12} className="inline" /> สีม่วง = ล็อก (ทุบไม่ได้) · เส้นประ = ขนาดประมาณ ยังไม่ได้วัดจริง
@@ -1045,6 +1243,16 @@ export default function PlanEditor({
     </div>
   )
 }
+
+/** SVG transform that turns a slanted wall (plan group is y-up, so a positive angle is counter-clockwise) */
+const turnAttr = (w: { rot?: number; pivot?: Pt | [number, number]; rect: Rect }) => {
+  if (!w.rot) return undefined
+  const r = normRect(w.rect)
+  const pv = w.pivot ?? [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2]
+  return `rotate(${w.rot} ${pv[0]} ${pv[1]})`
+}
+const PART_LABEL: Record<string, string> = { box: 'ชิ้นส่วน', bars: 'ลูกกรง/รั้ว', balusters: 'ราวระเบียง', plant: 'ต้นไม้', ghostbox: 'กล่องแทนชั้น' }
+const est0 = (run: Run) => run.segs.some((x) => x.estimate)
 
 function WallFlags({ locked, reason, estimate, canEdit, onChange }: { locked: boolean; reason: string; estimate: boolean; canEdit: boolean; onChange: (p: Partial<PlanWall>) => void }) {
   return (

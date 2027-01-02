@@ -66,3 +66,4 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - 2027-01-02 Hape personas v2 (studio pastel backdrops, less AI look, 5 credits, balance 5,127.74) · swatches = wobbly hand-drawn blobs (all books).
 - 2027-01-02 Swatch outline only for colours that blend into the page (.edge from render.mjs) · Hape book 7.3 Pepe & Friends character section.
 - 2027-01-02 Hape characters as separate PNG stickers (Pepe, owl, hedgehog; AI redraw 3.75 credits) with download links; push rewrites href + ?download=.
+- 2027-01-02 Hape characters v2: 9 poses, Pepe hat logo, mid-tone square tiles (8.75 credits, balance 5,111.49).

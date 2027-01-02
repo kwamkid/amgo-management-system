@@ -3084,8 +3084,12 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 /* download link under a picture (character stickers, owner 2 Jan 2570) + checker tile so transparency shows */
 .aoo-doc__body .dl { display: inline-flex; align-items: center; gap: var(--s-1); margin-top: var(--s-2); padding: var(--s-1) var(--s-3); border: 1px solid var(--doc-line); border-radius: var(--r-md); background: var(--bg-surface); color: var(--doc-ink); font-weight: 700; text-decoration: none; }
 .aoo-doc__body .dl:hover { border-color: var(--doc-brand); color: var(--doc-brand); }
-.aoo-doc__body .chars .bb-tile { background: var(--doc-soft); }
-.aoo-doc__body .chars .bb-tile img { max-height: 200px; }
+.aoo-doc__body .chars .bb-tile { background: color-mix(in srgb, var(--doc-p2, var(--doc-brand)) 45%, var(--bg-surface)); outline: 0; }
+.aoo-doc__body .chars figure:nth-child(3n+2) .bb-tile { background: color-mix(in srgb, var(--doc-p1, var(--doc-brand)) 45%, var(--bg-surface)); }
+.aoo-doc__body .chars figure:nth-child(3n) .bb-tile { background: color-mix(in srgb, var(--doc-p3, var(--doc-brand)) 40%, var(--bg-surface)); }
+.aoo-doc__body .chars .bb-tile { aspect-ratio: 1; min-height: 0; padding: var(--s-4); }
+.aoo-doc__body .chars .bb-tile { position: relative; }
+.aoo-doc__body .chars .bb-tile img { position: absolute; inset: var(--s-4); width: calc(100% - 2 * var(--s-4)); height: calc(100% - 2 * var(--s-4)); max-width: none; max-height: none; object-fit: contain; }
 /* content pillars: columns rising from a base, tallest (biggest share) first */
 .aoo-doc__body .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: var(--s-3); margin: 0 0 var(--s-5); padding-bottom: var(--s-3); border-bottom: 6px solid var(--doc-line); }
 .aoo-doc__body .pillar { --doc-c: var(--doc-p1, var(--doc-brand)); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s-2); min-height: 340px; padding: var(--s-4); border-radius: var(--r-xl) var(--r-xl) var(--r-sm) var(--r-sm); background: color-mix(in srgb, var(--doc-c) 14%, var(--bg-surface)); border-top: 10px solid var(--doc-c); font-size: var(--fs-caption); line-height: var(--lh-snug); }

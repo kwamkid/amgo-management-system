@@ -70,6 +70,11 @@ export function parseBrandDoc(html: string): ParsedBrandDoc {
     a.removeAttribute('target')
   })
   main.querySelectorAll('a[target="_blank"]').forEach((a) => a.setAttribute('rel', 'noopener noreferrer'))
+  // phones show each table row as a card: every cell carries its column name (owner 2 Jan 2570)
+  main.querySelectorAll('table').forEach((t) => {
+    const heads = [...t.querySelectorAll('thead th')].map((th) => (th.textContent ?? '').trim())
+    t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => heads[i] && td.setAttribute('data-label', heads[i])))
+  })
 
   const tocOf = (root: Element) => [...root.querySelectorAll('h2[id]')].map((h) => ({ id: h.id, label: (h.textContent ?? '').trim() }))
   const langs = [...main.querySelectorAll(':scope > div[data-lang]')].map((el) => {

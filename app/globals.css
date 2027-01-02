@@ -2946,13 +2946,13 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .swatch:nth-child(5n) i { border-radius: 46% 54% 60% 40% / 55% 50% 50% 45%; rotate: -2deg; }
 .aoo-doc__body .type { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
 .aoo-doc__body .type .card .sample { font-size: var(--fs-h2); line-height: var(--lh-snug); margin: var(--s-2) 0; color: var(--doc-ink); }
-.aoo-doc__body .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--gal, 180px), 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
+.aoo-doc__body .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--gal, 180px), 100%), 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
 .aoo-doc__body .gallery figure { margin: 0; }
 .aoo-doc__body .gallery img, .aoo-doc__body .gallery video { width: 100%; display: block; border-radius: var(--r-md); background: var(--doc-soft); }
 .aoo-doc__body .gallery.on-brand img { background: var(--doc-brand); aspect-ratio: 1; object-fit: contain; padding: var(--s-2); }
 .aoo-doc__body .gallery.square img { aspect-ratio: 1; object-fit: cover; }
 .aoo-doc__body .gallery.tall img, .aoo-doc__body .gallery.tall video { aspect-ratio: 3 / 4; object-fit: cover; }
-.aoo-doc__body .gallery.packs { --gal: 220px; grid-template-columns: repeat(auto-fill, minmax(var(--gal), 1fr)); }
+.aoo-doc__body .gallery.packs { --gal: 220px; grid-template-columns: repeat(auto-fill, minmax(min(var(--gal), 100%), 1fr)); }
 .aoo-doc__body .gallery.packs img { aspect-ratio: 1; object-fit: contain; background: var(--bg-surface); border: 1px solid var(--doc-line); }
 .aoo-doc__body .gallery.videos { --gal: 240px; }
 .aoo-doc__body .gallery.videos video { aspect-ratio: auto; height: auto; background: var(--bg-inverse); }
@@ -3775,6 +3775,16 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   .aoo-doc__body .dodont > div, .aoo-doc[data-skin="playful"] .aoo-doc__body .dodont > div, .aoo-doc__body .persona figcaption { padding: var(--s-3); }
   .aoo-doc__body .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .aoo-doc__body .pillar { padding: var(--s-3); }
+  .aoo-doc__body .pillar b { white-space: normal; }
   .aoo-doc__body .personas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .aoo-doc__body .persona figcaption { font-size: var(--fs-caption); }
+  /* tables with 3+ columns: one card per row, column name above each cell (data-label from brandDocHtml.ts) */
+  .aoo-doc__body .tbl:has(th:nth-child(3)), .aoo-doc[data-skin="playful"] .aoo-doc__body .tbl:has(th:nth-child(3)) { overflow: visible; border: 0; border-radius: 0; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) thead { display: none; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) :is(table, tbody, tr, td) { display: block; width: 100%; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) tr { border: 1px solid var(--doc-line); border-radius: var(--r-md); margin: 0 0 var(--s-2); overflow: hidden; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) td, .aoo-doc[data-skin="playful"] .aoo-doc__body .tbl:has(th:nth-child(3)) td { padding: var(--s-2) var(--s-3); white-space: normal; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) td:first-child { background: var(--doc-soft); font-weight: 600; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) td:last-child { border-bottom: 0; }
+  .aoo-doc__body .tbl:has(th:nth-child(3)) td:not(:first-child)[data-label]::before { content: attr(data-label); display: block; font-size: var(--fs-caption); font-weight: 600; color: var(--doc-muted); }
 }

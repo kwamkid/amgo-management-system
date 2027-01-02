@@ -3,7 +3,7 @@
 // Saving a batch (import, bulk approve, many rows) — blocks the screen so nobody presses twice, shows progress.
 // Part of the central loading kit (see TechLoader.tsx). Look = globals.css `.aoo-loader-overlay*`.
 import { Button, Progress } from '@/components/aoo'
-import { Rocket } from './TechLoader'
+import { LoaderFriends } from './TechLoader'
 
 export default function LoadingOverlay({
   open,
@@ -25,7 +25,7 @@ export default function LoadingOverlay({
   return (
     <div className="aoo-loader-overlay" role="alertdialog" aria-busy="true" aria-label={title}>
       <div className="aoo-loader-overlay__card">
-        <Rocket size="md" />
+        <LoaderFriends size="md" />
         <p className="aoo-loader-overlay__title">{title}</p>
         {message && <p className="aoo-loader__label">{message}</p>}
         {progress != null && (

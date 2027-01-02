@@ -229,6 +229,7 @@
   --warm-700: #3E3530;
   --warm-800: #29221E;
   --warm-900: #1A1411;
+  --loader-eye: #29221E; /* eyes on the loading jelly friends — stays dark in dark mode (they sit on bright colours) */
 
   /* Platform colors */
   --plat-facebook:  #1877F2;
@@ -3140,37 +3141,38 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 }
 
 /* ==========================================================================
- *  Loading kit (owner 1 Jan 2570) — components/shared/TechLoader.tsx + LoadingOverlay.tsx.
- *  The rocket stays; no gradient behind it. page = content area · screen = whole screen, page colour ·
- *  splash = whole screen, brand colour + white rocket · block = one card · overlay = saving a batch.
+ *  Loading kit (owner 1 Jan 2570 · 2 Jan 2570: rocket → four colourful jelly friends hopping in a wave)
+ *  components/shared/TechLoader.tsx + LoadingOverlay.tsx. No gradient. page = content area · screen = whole
+ *  screen, page colour · splash = whole screen, brand colour (red friend turns white) · block = one card ·
+ *  overlay = saving a batch. Centred in whatever holds it; full content-area height only as a page's sole content.
  * ========================================================================== */
-.aoo-rocket { display: block; overflow: visible; }
-.aoo-rocket--sm { width: 32px; height: 52px; }
-.aoo-rocket--md { width: 48px; height: 78px; }
-.aoo-rocket--lg { width: 64px; height: 104px; }
-.aoo-rocket__body { fill: var(--accent); }
-.aoo-rocket__fin { fill: var(--brand-coral-700); }
-.aoo-rocket__window { fill: var(--sky-100); stroke: var(--brand-coral-700); stroke-width: 2; }
-.aoo-rocket__flame-out { fill: var(--brand-coral-300); }
-.aoo-rocket__flame-in { fill: var(--sun-500); }
-.aoo-rocket__puff { fill: var(--warm-200); }
-.aoo-rocket--on-brand .aoo-rocket__body { fill: var(--warm-0); }
-.aoo-rocket--on-brand .aoo-rocket__fin { fill: var(--brand-coral-100); }
-.aoo-rocket--on-brand .aoo-rocket__window { fill: var(--accent); stroke: var(--warm-0); }
-.aoo-rocket--on-brand .aoo-rocket__flame-out { fill: var(--sun-300); }
-.aoo-rocket--on-brand .aoo-rocket__flame-in { fill: var(--warm-0); }
-.aoo-rocket--on-brand .aoo-rocket__puff { fill: rgb(255 255 255 / .55); }
-.aoo-rocket__ship { animation: aoo-rocket-fly 2s ease-in-out infinite; }
-.aoo-rocket__flame { transform-origin: 32px 62px; animation: aoo-rocket-flame .3s ease-in-out infinite; }
-.aoo-rocket__puff { transform-box: fill-box; transform-origin: center; animation: aoo-rocket-puff 1s ease-out infinite; }
-.aoo-rocket__puff:nth-child(2) { animation-delay: .2s; } .aoo-rocket__puff:nth-child(3) { animation-delay: .4s; } .aoo-rocket__puff:nth-child(4) { animation-delay: .6s; }
-@keyframes aoo-rocket-fly { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-6px); } }
-@keyframes aoo-rocket-flame { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.25); } }
-@keyframes aoo-rocket-puff { from { transform: translateY(-6px) scale(.5); opacity: .8; } to { transform: translateY(14px) scale(1.6); opacity: 0; } }
+.aoo-jelly { --jelly: 16px; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--jelly) * .45); height: calc(var(--jelly) * 2.6); padding-bottom: calc(var(--jelly) * .3); }
+.aoo-jelly--sm { --jelly: 11px; }
+.aoo-jelly--lg { --jelly: 22px; }
+.aoo-jelly__one { position: relative; width: var(--jelly); height: var(--jelly); animation: aoo-jelly-hop 1.1s var(--ease-inout, ease-in-out) infinite; }
+.aoo-jelly__one::before { content: ''; position: absolute; inset: 0; border-radius: 50% 50% 46% 46%; background: var(--c); animation: aoo-jelly-squash 1.1s ease-in-out infinite; transform-origin: 50% 100%; }
+/* two little eyes */
+.aoo-jelly__one::after { content: ''; position: absolute; top: 40%; left: 27%; width: 15%; height: 19%; border-radius: 50%; background: var(--loader-eye); box-shadow: calc(var(--jelly) * .31) 0 0 var(--loader-eye); animation: aoo-jelly-blink 3.3s step-end infinite; }
+.aoo-jelly__one:nth-child(1) { --c: var(--brand-coral-500); }
+.aoo-jelly__one:nth-child(2) { --c: var(--sun-500); animation-delay: .12s; }
+.aoo-jelly__one:nth-child(3) { --c: var(--leaf-300); animation-delay: .24s; }
+.aoo-jelly__one:nth-child(4) { --c: var(--grape-300); animation-delay: .36s; }
+.aoo-jelly__one:nth-child(n)::before { animation-delay: inherit; }
+.aoo-jelly--on-brand .aoo-jelly__one:nth-child(1) { --c: var(--warm-0); }
+@keyframes aoo-jelly-hop { 0%, 55%, 100% { transform: translateY(0); } 28% { transform: translateY(calc(var(--jelly) * -1.2)); } }
+@keyframes aoo-jelly-squash { 0%, 100% { transform: scale(1.18, .82); } 12%, 45% { transform: scale(.9, 1.1); } 28% { transform: scale(1, 1); } 55% { transform: scale(1.18, .82); } 66% { transform: scale(1, 1); } }
+@keyframes aoo-jelly-blink { 0%, 100% { scale: 1 1; } 92% { scale: 1 .15; } 95% { scale: 1 1; } }
+@media (prefers-reduced-motion: reduce) { .aoo-jelly__one, .aoo-jelly__one::before { animation-duration: 2.4s; } }
 
-.aoo-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); animation: aoo-fade-in 200ms ease-out both; }
+.aoo-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s-3); width: 100%; align-self: stretch; text-align: center; animation: aoo-fade-in 200ms ease-out both; }
 .aoo-loader__label { margin: 0; font-size: var(--fs-caption); color: var(--fg-3); text-align: center; }
-.aoo-loader--page { min-height: calc(100dvh - var(--app-header-h) - var(--page-top) - var(--page-bottom)); }
+.aoo-loader--page { min-height: 240px; }
+/* the page's only content (returned instead of the page) → fill the content area so it sits in the middle */
+.aoo-main > .aoo-loader--page, .aoo-main > :only-child > .aoo-loader--page { min-height: calc(100dvh - var(--app-header-h) - var(--page-top) - var(--page-bottom)); }
+@media (max-width: 1023px) {
+  .aoo-main > .aoo-loader--page, .aoo-main > :only-child > .aoo-loader--page { min-height: calc(100dvh - var(--app-header-h) - var(--page-top) - var(--page-bottom) - var(--tabbar-h) - env(safe-area-inset-bottom, 0px)); }
+}
+[role="dialog"] .aoo-loader--page { min-height: 160px; }
 .aoo-loader--screen, .aoo-loader--splash { position: fixed; inset: 0; z-index: 50; }
 .aoo-loader--screen { background: var(--bg-app); }
 .aoo-loader--splash { background: var(--accent); }

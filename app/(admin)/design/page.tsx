@@ -46,7 +46,7 @@ import {
   TechLoader,
   LoadingBlock,
   LoadingOverlay,
-  Rocket,
+  LoaderFriends,
   Skeleton,
   type StatTone,
 } from '@/components/shared'
@@ -404,24 +404,24 @@ function LoadingSection() {
   }, [saving])
 
   return (
-    <Section title="ตัวโหลด (ชุดกลาง)" note="จรวดตัวเดิม ไม่มีพื้นไล่สี · เลือกแบบตามว่าหน้าจอรู้อะไรแล้วบ้าง">
+    <Section title="ตัวโหลด (ชุดกลาง)" note="เยลลี่ 4 สีกระโดดเป็นคลื่น ไม่มีพื้นไล่สี · เลือกแบบตามว่าหน้าจอรู้อะไรแล้วบ้าง">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <figure className="m-0">
           <div className="aoo-loader aoo-loader--demo">
-            <Rocket />
+            <LoaderFriends />
           </div>
           <figcaption className="mt-2 text-xs text-gray-500"><b>1. หน้า</b> — เนื้อหาหน้ากำลังโหลด เมนูข้าง/หัวยังอยู่ · <code>{'<TechLoader />'}</code></figcaption>
         </figure>
         <figure className="m-0">
           <div className="aoo-loader aoo-loader--screen aoo-loader--demo">
-            <Rocket size="lg" />
+            <LoaderFriends size="lg" />
             <p className="aoo-loader__label">กำลังเข้าสู่ระบบ…</p>
           </div>
           <figcaption className="mt-2 text-xs text-gray-500"><b>2. เต็มจอ</b> — ยังไม่มีอะไรให้ดู (เปิดครั้งแรก/ล็อกอิน) · <code>variant=&quot;screen&quot;</code></figcaption>
         </figure>
         <figure className="m-0">
           <div className="aoo-loader aoo-loader--splash aoo-loader--demo">
-            <Rocket size="lg" onBrand />
+            <LoaderFriends size="lg" onBrand />
           </div>
           <figcaption className="mt-2 text-xs text-gray-500"><b>3. สีแบรนด์</b> — เปิดแอป/สลับบริษัท แบบ aoocommerce · <code>variant=&quot;splash&quot;</code></figcaption>
         </figure>

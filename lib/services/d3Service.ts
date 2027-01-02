@@ -336,10 +336,40 @@ export async function getModel(projectId: string) {
   const variant = va.data as Row | null
   return {
     planId: (plan?.id as string) ?? null,
+    planVersion: (plan?.version as number) ?? 0,
     plan: normalizePlan(plan?.data as Partial<PlanData>),
     variantId: (variant?.id as string) ?? null,
     variant: normalizeVariant(variant?.data as Partial<VariantData>),
   }
+}
+
+/** thrown when someone else saved the plan since it was loaded */
+export class PlanConflict extends Error {}
+
+/** save the plan; only if nobody saved since `version` (returns the new version) */
+export async function savePlan(projectId: string, planId: string | null, version: number, data: PlanData, userId: string) {
+  const sb = db()
+  if (!planId) {
+    const row = check(await sb.from('d3_plans').insert({ project_id: projectId, name: 'แปลนหลัก', data, updated_by: userId }).select('id, version').single()) as Row
+    return { planId: row.id as string, version: row.version as number }
+  }
+  const { data: rows, error } = await sb
+    .from('d3_plans')
+    .update({ data, version: version + 1, updated_by: userId, updated_at: new Date().toISOString() })
+    .eq('id', planId)
+    .eq('version', version)
+    .select('id, version')
+  if (error) throw new Error(error.message)
+  if (!rows?.length) throw new PlanConflict('มีคนบันทึกแปลนนี้หลังจากที่คุณเปิด — โหลดใหม่ก่อนแก้ต่อ')
+  return { planId, version: (rows[0] as Row).version as number }
+}
+
+/** plan background image → private d3-media bucket, no media row (it is not a project photo) */
+export async function uploadPlanImage(projectId: string, file: Blob) {
+  const path = `${projectId}/plan-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
+  const { error } = await db().storage.from(MEDIA_BUCKET).upload(path, file, { contentType: 'image/jpeg', upsert: false })
+  if (error) throw new Error(`อัปโหลดไม่สำเร็จ: ${error.message}`)
+  return path
 }
 
 export async function saveVariant(projectId: string, variantId: string | null, data: VariantData, userId: string) {

@@ -26,6 +26,8 @@ export interface PlanWall {
   head?: number
   /** the size is an estimate, not measured */
   estimate?: boolean
+  /** panels drawn as one wall line share a group (plan editor selects / resizes them together) */
+  group?: string
 }
 
 export interface PlanSlab {
@@ -59,6 +61,29 @@ export interface PlanLabel {
   floor: number
   x: number
   y: number
+  /** room name label that follows a slab (plan editor) */
+  slab?: string
+}
+
+/** hand sketch / photo under the plan, placed in metres (plan editor, spec §3) */
+export interface PlanBackground {
+  id: string
+  floor: number
+  /** path in the private d3-media bucket */
+  path: string
+  /** top-left corner + size in plan metres */
+  x: number
+  y: number
+  w: number
+  h: number
+  opacity: number
+}
+
+/** lines kept from a DXF that are not walls (furniture, hatch, notes) — drawn faint as a guide */
+export interface PlanGuide {
+  floor: number
+  /** [x0, y0, x1, y1] segments in metres */
+  segs: [number, number, number, number][]
 }
 
 export interface PlanData {
@@ -68,6 +93,8 @@ export interface PlanData {
   slabs: PlanSlab[]
   columns: PlanColumn[]
   labels?: PlanLabel[]
+  backgrounds?: PlanBackground[]
+  guides?: PlanGuide[]
 }
 
 export interface VariantData {
@@ -99,6 +126,8 @@ export function normalizePlan(p: Partial<PlanData> | null | undefined): PlanData
     slabs: p?.slabs ?? [],
     columns: p?.columns ?? [],
     labels: p?.labels ?? [],
+    backgrounds: p?.backgrounds ?? [],
+    guides: p?.guides ?? [],
   }
 }
 

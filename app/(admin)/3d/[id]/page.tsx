@@ -12,6 +12,7 @@ import { Breadcrumb, PageHeader, SectionCard, TechLoader } from '@/components/sh
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import ModelPanel from '@/components/d3/ModelPanel'
+import PlanEditor from '@/components/d3/PlanEditor'
 import ShareModal from '@/components/d3/ShareModal'
 import { MediaTab, OverviewTab, SpacesTab, TasksTab } from '@/components/d3/ProjectTabs'
 import { TYPE_ICON } from '@/components/d3/D3Forms'
@@ -28,10 +29,12 @@ import {
   type D3Person,
   type D3Project,
 } from '@/lib/services/d3Service'
+import type { PlanData } from '@/lib/d3/types'
 
-type Tab = 'overview' | '3d' | 'rooms' | 'photos' | 'tasks'
+type Tab = 'overview' | 'plan' | '3d' | 'rooms' | 'photos' | 'tasks'
 const TABS: { value: Tab; label: string }[] = [
   { value: '3d', label: '3D' },
+  { value: 'plan', label: 'แปลน' },
   { value: 'overview', label: 'ภาพรวม' },
   { value: 'rooms', label: 'ห้อง' },
   { value: 'photos', label: 'รูป' },
@@ -72,6 +75,9 @@ export default function D3ProjectPage() {
       listPeople().then((r) => setPeople(r.people)).catch(() => {})
     })()
   }, [id, userData?.has3dAccess]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the 3D tab builds from the saved plan
+  const onPlanSaved = (plan: PlanData, planId: string, planVersion: number) => setModel((m) => (m ? { ...m, plan, planId, planVersion } : m))
 
   if (data === undefined) return <TechLoader />
   if (!data || !model) {
@@ -122,7 +128,20 @@ export default function D3ProjectPage() {
 
       {tab === '3d' && (
         <SectionCard>
-          <ModelPanel projectId={project.id} plan={model.plan} initialVariant={model.variant} variantId={model.variantId} canEdit={canEdit} userId={me} />
+          <ModelPanel projectId={project.id} plan={model.plan} initialVariant={model.variant} variantId={model.variantId} canEdit={canEdit} userId={me} canCreate={!!userData?.canCreate3d} />
+        </SectionCard>
+      )}
+      {tab === 'plan' && (
+        <SectionCard>
+          <PlanEditor
+            projectId={project.id}
+            planId={model.planId}
+            version={model.planVersion}
+            initialPlan={model.plan}
+            canEdit={canEdit}
+            userId={me}
+            onSaved={onPlanSaved}
+          />
         </SectionCard>
       )}
       {tab === 'overview' && <OverviewTab project={project} canEdit={canEdit} people={people} onChange={(p) => setData({ project: p, level })} />}

@@ -155,7 +155,7 @@ export function HelpTooltip({
         ref={triggerRef}
         onMouseEnter={openWithDelay}
         onMouseLeave={closeNow}
-        style={{ ...defaultTriggerStyle, ...triggerStyle }}
+        style={triggerStyle ?? defaultTriggerStyle} // as documented: passing a style (even {}) replaces the dotted underline
       >
         {children}
       </span>

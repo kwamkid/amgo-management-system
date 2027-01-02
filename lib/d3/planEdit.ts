@@ -235,6 +235,30 @@ export function resizeRun(run: Run, len: number): Run | null {
   return { ...run, segs: kept.filter((s) => s.to - s.from >= 0.01) }
 }
 
+/**
+ * change the width of an opening (door / window / arch) about its centre; the plain wall on each
+ * side gives or takes the difference. null when it would not fit (needs ≥ 5 cm of wall left each side).
+ */
+export function setOpeningWidth(run: Run, index: number, width: number): Run | null {
+  const seg = run.segs[index]
+  if (!seg || seg.type === 'wall' || width < 0.2) return null
+  const mid = (seg.from + seg.to) / 2
+  const from = r3(mid - width / 2)
+  const to = r3(mid + width / 2)
+  const prev = run.segs[index - 1]
+  const next = run.segs[index + 1]
+  const lo = prev ? (prev.type === 'wall' ? prev.from + 0.05 : seg.from) : seg.from
+  const hi = next ? (next.type === 'wall' ? next.to - 0.05 : seg.to) : seg.to
+  if (from < lo - 0.001 || to > hi + 0.001) return null
+  const segs = run.segs.map((x, i) =>
+    i === index ? { ...x, from, to, ids: [] }
+    : i === index - 1 && prev ? { ...x, to: from, ids: [] }
+    : i === index + 1 && next ? { ...x, from: to, ids: [] }
+    : x
+  )
+  return { ...run, segs }
+}
+
 /** cut an opening into a run at `at` (along the axis), width w; false if it does not fit on plain wall */
 export function cutOpening(run: Run, at: number, width: number, type: Exclude<WallKind, 'wall'>): Run | null {
   const from = r3(at - width / 2)

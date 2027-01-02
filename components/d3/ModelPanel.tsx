@@ -11,8 +11,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
-  ChevronDown,
-  ChevronUp,
   DoorClosed,
   DoorOpen,
   Eye,
@@ -32,13 +30,13 @@ import {
   Undo2,
   X,
 } from 'lucide-react'
-import { Button, Input, Modal, SelectMenu, useConfirm } from '@/components/aoo'
+import { Button, Field, HelpTooltip, Input, Modal, SelectMenu, useConfirm } from '@/components/aoo'
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
 import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
-import { KIND_LABEL } from '@/lib/d3/planEdit'
+import { KIND_LABEL, centreLength, endTrims, groupOf, replaceRun, resizeRun, runOf, setOpeningWidth, type Run } from '@/lib/d3/planEdit'
 import { saveVariant } from '@/lib/services/d3Service'
 import type { PickKind, ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
 import { AssetCard } from '@/components/d3/AssetCard'
@@ -428,15 +426,53 @@ export default function ModelPanel({
     return deleteFromPlan(sel.kind, sel.id, name)
   }
   const delBtn = (kind: Parameters<typeof deleteFromPlan>[0], id: string, name: string) =>
-    canEdit && onPlanChange ? <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
+    canEdit && onPlanChange ? (
+      <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="ลบออกจากแบบ">
+        <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} aria-label="ลบออกจากแบบ" />
+      </HelpTooltip>
+    ) : null
 
-  /** raise / lower a wall line (the panels drawn together, or this panel) — into the plan draft */
-  const setWallHeight = async (w: PlanWall, delta: number) => {
-    if (!onPlanChange) return
+  /** height of a wall line (the panels drawn together) — into the plan draft */
+  const setWallHeight = (w: PlanWall, v: number) => {
+    if (!onPlanChange || !(v >= 0.3 && v <= 12) || Math.abs(v - w.height) < 0.001) return
     const ids = new Set(w.group ? plan.walls.filter((x) => x.group === w.group).map((x) => x.id) : [w.id])
-    const h = Math.round(Math.min(6, Math.max(0.3, w.height + delta)) * 100) / 100
-    await saveNextPlan({ ...plan, walls: plan.walls.map((x) => (ids.has(x.id) ? { ...x, height: h } : x)) })
+    void saveNextPlan({ ...plan, walls: plan.walls.map((x) => (ids.has(x.id) ? { ...x, height: Math.round(v * 100) / 100 } : x)) })
   }
+  /** opening: its own width (the wall beside it gives way) · plain wall: the whole line's length */
+  const widthOf = (w: PlanWall) => {
+    const run = runOf(plan, groupOf(w))
+    if (!run) return { label: 'กว้าง', value: wallWidth(w) }
+    if (w.type !== 'wall') return { label: `กว้าง${KIND_LABEL[w.type]}`, value: wallWidth(w) }
+    return { label: 'ยาวทั้งเส้น', value: centreLength(plan, run) }
+  }
+  const setWallWidth = (w: PlanWall, v: number) => {
+    if (!onPlanChange || !(v >= 0.2 && v <= 100)) return
+    const g = groupOf(w)
+    const run = runOf(plan, g)
+    if (!run) return
+    if (Math.abs(v - widthOf(w).value) < 0.001) return
+    let next: Run | null
+    if (w.type !== 'wall') {
+      next = setOpeningWidth(run, run.segs.findIndex((x) => x.ids.includes(w.id)), v)
+      if (!next) return showToast('กว้างเท่านี้ไม่พอดี — ผนังข้าง ๆ ต้องเหลืออย่างน้อย 5 ซม. หรือติดช่องเปิดอื่น', 'error')
+    } else {
+      const [ta, tb] = endTrims(plan, run)
+      next = resizeRun(run, v + ta + tb)
+      if (!next) return showToast('สั้นจนตัดผ่านประตูหรือหน้าต่าง — ลบช่องเปิดก่อน', 'error')
+    }
+    void saveNextPlan(replaceRun(plan, g, next))
+  }
+  const sizeField = (label: string, value: number, apply: (v: number) => void, key: string) => (
+    <Field label={`${label} (ม.)`}>
+      <Input
+        key={`${key}-${value}`}
+        inputMode="decimal"
+        defaultValue={value.toFixed(2)}
+        onBlur={(e) => apply(Number(e.target.value))}
+        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+      />
+    </Field>
+  )
 
   const empty = plan.walls.length === 0 && plan.slabs.length === 0
   const selectedKey = sel && sel.kind !== 'piece' && sel.kind !== 'paintAll' ? `${sel.kind}:${sel.id}` : null
@@ -451,7 +487,9 @@ export default function ModelPanel({
 
   /** every action in the 3D view is an icon button; the name shows on hover (owner 2 Jan 2027) */
   const ico = (icon: typeof X, label: string, onClick: () => void, o: { on?: boolean; disabled?: boolean; ghost?: boolean } = {}) => (
-    <Button className="d3-sq" variant={o.ghost ? 'ghost' : 'secondary'} size="md" icon={icon} onClick={onClick} disabled={o.disabled} title={label} aria-label={label} aria-pressed={o.on} data-on={o.on} />
+    <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content={label}>
+      <Button className="d3-sq" variant={o.ghost ? 'ghost' : 'secondary'} size="md" icon={icon} onClick={onClick} disabled={o.disabled} aria-label={label} aria-pressed={o.on} data-on={o.on} />
+    </HelpTooltip>
   )
 
   // ── the action card for what is selected ───────────────────────────────────
@@ -486,13 +524,13 @@ export default function ModelPanel({
               <div className="d3-toolbar">
                 {(w.type === 'door' || w.type === 'window') && !off && ico((w.type === 'door') !== flipped.has(w.id) ? DoorClosed : DoorOpen, (w.type === 'door') !== flipped.has(w.id) ? 'ปิด' : 'เปิด', () => flip(w.id))}
                 {!w.locked && ico(off ? RotateCcw : Hammer, off ? 'ใส่คืน' : 'ลองทุบ (เทียบก่อน/หลัง)', () => toggleRemoved(w.id), { on: off })}
-                {onPlanChange && !off && (
-                  <>
-                    {ico(ChevronUp, 'ยืดขึ้น 10 ซม.', () => setWallHeight(w, 0.1), { disabled: planBusy })}
-                    {ico(ChevronDown, 'ลดลง 10 ซม.', () => setWallHeight(w, -0.1), { disabled: planBusy })}
-                  </>
-                )}
                 {!w.locked && delBtn('wall', w.id, w.name || KIND_LABEL[w.type])}
+              </div>
+            )}
+            {canEdit && onPlanChange && !off && (
+              <div className="d3-actcard__sizes">
+                {sizeField('สูง', w.height, (v) => setWallHeight(w, v), `h-${w.id}`)}
+                {sizeField(widthOf(w).label, widthOf(w).value, (v) => setWallWidth(w, v), `w-${w.id}`)}
               </div>
             )}
             {canEdit && !off && swatchRow(WALL_SWATCHES, variant.colors[w.id] ?? variant.wallColor, (hex) => paintOne(w.id, hex === variant.wallColor ? null : hex), 'สีผนังชิ้นนี้')}
@@ -574,7 +612,9 @@ export default function ModelPanel({
               {ico(RotateCcw, 'หมุน 90°', () => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 }))}
               {ico(RotateCw, 'หมุน 15°', () => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 }))}
               {ico(p.removed ? Eye : EyeOff, p.removed ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้', () => patchPiece(p.id, { removed: !p.removed }), { on: !!p.removed })}
-              <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => dropPiece(p)} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" />
+              <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="ลบออกจากแบบ">
+                <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => dropPiece(p)} aria-label="ลบออกจากแบบ" />
+              </HelpTooltip>
             </div>
           )}
           {canEdit && !p.removed && swatchRow(FURNITURE_SWATCHES, p.color ?? p.look.color, (hex) => patchPiece(p.id, { color: hex === p.look.color ? null : hex }), 'สีของชิ้นนี้')}

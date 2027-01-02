@@ -64,3 +64,4 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - 2027-01-02 Hape brand book v3: persona photo cards (AI, 5 credits), icons not emoji, content pillars, TH/EN switch (hape.en.md), section 10 removed, more Pepe. Viewer: lang switch + personas/pillars/icon CSS.
 - 2027-01-02 Hape pillars: added How to play (30/20/20/20/10, owner). Swatches -> circles with ring (all books, globals + page.css); copy fixed for hex followed by Latin text.
 - 2027-01-02 Hape personas v2 (studio pastel backdrops, less AI look, 5 credits, balance 5,127.74) · swatches = wobbly hand-drawn blobs (all books).
+- 2027-01-02 Swatch outline only for colours that blend into the page (.edge from render.mjs) · Hape book 7.3 Pepe & Friends character section.

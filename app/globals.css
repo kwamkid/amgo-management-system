@@ -2921,7 +2921,9 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--s-4) var(--s-3); margin: 0 0 var(--s-5); }
 /* colour = a circle, name + hex under it (owner 2 Jan 2570: long bars look bad) · ring so white shows */
 .aoo-doc__body .swatch { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); font-size: var(--fs-caption); }
-.aoo-doc__body .swatch i { display: block; width: 88px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--doc-line); }
+.aoo-doc__body .swatch i { display: block; width: 88px; aspect-ratio: 1; border-radius: 50%; }
+/* outline only when the colour blends into the page (render.mjs adds .edge) */
+.aoo-doc__body .swatch i.edge { border: 2px solid var(--doc-ink); }
 .aoo-doc__body .swatch span { display: block; }
 /* hand-drawn wobbly blobs, each a bit different (owner 2 Jan 2570: "like a kid drew it") */
 .aoo-doc__body .swatch i { border-radius: 58% 42% 55% 45% / 47% 56% 44% 53%; rotate: -4deg; }

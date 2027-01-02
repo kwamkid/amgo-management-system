@@ -591,6 +591,20 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
         )
       })}
 
+      {/* booth power: lights hang under the top, sockets / the event's feed sit low (markers only, no light cast) */}
+      {(plan.power ?? []).map((pw) => {
+        if (!visible(pw.floor)) return null
+        const base = baseOf(pw.floor)
+        const high = pw.kind === 'light' || pw.kind === 'spot'
+        const y = base + (high ? Math.min(heightOf(pw.floor), clipOf(pw.floor)) - 0.12 : 0.3)
+        return (
+          <mesh key={pw.id} position={[pw.x - f.cx, y, f.cy - pw.y]}>
+            {high ? <sphereGeometry args={[pw.kind === 'spot' ? 0.07 : 0.09, 16, 12]} /> : <boxGeometry args={[0.1, 0.1, 0.1]} />}
+            <meshBasicMaterial color={pw.kind === 'main' ? SCENE.powerMain : SCENE.power} toneMapped={false} />
+          </mesh>
+        )
+      })}
+
       {plan.columns.map((c, i) => {
         if (!visible(c.floor)) return null
         const base = baseOf(c.floor)

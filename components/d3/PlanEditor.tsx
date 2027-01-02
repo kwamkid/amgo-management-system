@@ -17,6 +17,7 @@ import {
   MousePointer2,
   PenLine,
   Plus,
+  Plug,
   Redo2,
   Save,
   Ruler,
@@ -40,7 +41,7 @@ import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { resizeImage } from '@/lib/utils/resizeImage'
 import { mediaUrls, uploadPlanImage } from '@/lib/services/d3Service'
-import type { PlanBackground, PlanData, PlanRoof, PlanStair, PlanWall, Rect, WallKind } from '@/lib/d3/types'
+import type { PlanBackground, PlanData, PlanRoof, PlanStair, PlanWall, PowerKind, PowerPoint, Rect, WallKind } from '@/lib/d3/types'
 import { inWall, roofRect, stairSteps, turn } from '@/lib/d3/geom'
 import {
   KIND_LABEL,
@@ -72,11 +73,11 @@ import {
 import DxfImportModal from '@/components/d3/DxfImportModal'
 import { FloorStack } from '@/components/d3/FloorStack'
 import { IconTip } from '@/components/d3/IconTip'
-import { BarTool, CatTool, RailTool } from '@/components/d3/BuilderKit'
+import { BarTool, CatTool, POWER_ICON, RailTool } from '@/components/d3/BuilderKit'
 import { BoothSetupModal } from '@/components/d3/BoothSetupModal'
-import { buildBooth, isBoothPart } from '@/lib/d3/booth'
+import { POWER_KINDS, buildBooth, isBoothPart, powerTotal } from '@/lib/d3/booth'
 
-type Tool = 'select' | 'wall' | 'door' | 'window' | 'arch' | 'column' | 'room' | 'stair' | 'roof' | 'label' | 'scale'
+type Tool = 'select' | 'wall' | 'door' | 'window' | 'arch' | 'column' | 'room' | 'stair' | 'roof' | 'label' | 'power' | 'scale'
 type Sel =
   | { kind: 'run'; group: string }
   | { kind: 'panel'; id: string }
@@ -87,6 +88,7 @@ type Sel =
   | { kind: 'stair'; id: string }
   | { kind: 'roof'; id: string }
   | { kind: 'part'; id: string }
+  | { kind: 'power'; id: string }
   | null
 type Pt = [number, number]
 
@@ -130,6 +132,9 @@ export default function PlanEditor({
   const [shift, setShift] = useState(false)
   const free = slant || shift
   const [openW, setOpenW] = useState<Record<string, number>>({ door: 0.8, window: 1.2, arch: 0.9 })
+  // power tool: the kind and watts the next tap places (spec §6 [2])
+  const [powerKind, setPowerKind] = useState<PowerKind>('socket')
+  const [powerWatts, setPowerWatts] = useState<Record<PowerKind, number>>(() => Object.fromEntries(POWER_KINDS.map((k) => [k.value, k.watts])) as Record<PowerKind, number>)
   const [lenInput, setLenInput] = useState('')
   const [size, setSize] = useState({ w: 800, h: 520 })
   const [view, setView] = useState({ cx: 5, cy: 5, k: 40 })
@@ -261,6 +266,12 @@ export default function PlanEditor({
   // ── hit test ───────────────────────────────────────────────────────────────
   const hit = (p: Pt): Sel => {
     const tol = 6 / view.k
+    const [px0, py0] = toScreen(p[0], p[1])
+    const pw = (plan.power ?? []).filter((x) => x.floor === floor).reverse().find((x) => {
+      const [sx, sy] = toScreen(x.x, x.y)
+      return Math.hypot(sx - px0, sy - py0) <= 13
+    })
+    if (pw) return { kind: 'power', id: pw.id }
     const labels = plan.labels ?? []
     for (let i = labels.length - 1; i >= 0; i--) {
       const l = labels[i]
@@ -313,6 +324,7 @@ export default function PlanEditor({
     }
     if (s.kind === 'column') return { ...base, columns: base.columns.map((c, i) => (i === s.i ? { ...c, x: r3(c.x + dx), y: r3(c.y + dy) } : c)) }
     if (s.kind === 'label') return { ...base, labels: (base.labels ?? []).map((l, i) => (i === s.i ? { ...l, x: r3(l.x + dx), y: r3(l.y + dy) } : l)) }
+    if (s.kind === 'power') return { ...base, power: (base.power ?? []).map((x) => (x.id === s.id ? { ...x, x: r3(x.x + dx), y: r3(x.y + dy) } : x)) }
     const sh = (r: Rect): Rect => [r3(r[0] + dx), r3(r[1] + dy), r3(r[2] + dx), r3(r[3] + dy)]
     if (s.kind === 'stair') return { ...base, stairs: (base.stairs ?? []).map((x) => (x.id === s.id ? { ...x, rect: sh(x.rect) } : x)) }
     if (s.kind === 'part') return { ...base, parts: (base.parts ?? []).map((x) => (x.id === s.id ? { ...x, rect: sh(x.rect) } : x)) }
@@ -404,6 +416,13 @@ export default function PlanEditor({
       const { p: q } = snap(p)
       commit({ ...plan, columns: [...plan.columns, { floor, x: q[0], y: q[1], size: 0.2 }] })
       setSel({ kind: 'column', i: plan.columns.length })
+      return
+    }
+    if (tool === 'power') {
+      const q: Pt = [snapTo(p[0], 0.05), snapTo(p[1], 0.05)]
+      const pt: PowerPoint = { id: `pw-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`, floor, x: r3(q[0]), y: r3(q[1]), kind: powerKind, watts: powerWatts[powerKind] }
+      commit({ ...plan, power: [...(plan.power ?? []), pt] })
+      setSel({ kind: 'power', id: pt.id })
       return
     }
     if (tool === 'label') {
@@ -574,6 +593,10 @@ export default function PlanEditor({
   const selStair = sel?.kind === 'stair' ? (plan.stairs ?? []).find((x) => x.id === sel.id) : null
   const selRoof = sel?.kind === 'roof' ? (plan.roofs ?? []).find((x) => x.id === sel.id) : null
   const selPart = sel?.kind === 'part' ? (plan.parts ?? []).find((x) => x.id === sel.id) : null
+  const selPower = sel?.kind === 'power' ? (plan.power ?? []).find((x) => x.id === sel.id) : null
+  const patchPower = (id: string, patch: Partial<PowerPoint>) => commit({ ...plan, power: (plan.power ?? []).map((x) => (x.id === id ? { ...x, ...patch } : x)) })
+  const power = powerTotal(plan)
+  const powerLine = `รวม ${power.watts.toLocaleString()} W ≈ ${power.amps.toFixed(1)} A (220 V)`
   const patchStair = (patch: Partial<PlanStair>) => selStair && commit({ ...plan, stairs: (plan.stairs ?? []).map((x) => (x.id === selStair.id ? { ...x, ...patch } : x)) })
   const patchRoof = (patch: Partial<NonNullable<PlanRoof['shape']>>) =>
     selRoof?.shape && commit({ ...plan, roofs: (plan.roofs ?? []).map((x) => (x.id === selRoof.id && x.shape ? { ...x, shape: { ...x.shape, ...patch } } : x)) })
@@ -589,6 +612,7 @@ export default function PlanEditor({
     if (sel.kind === 'stair') commit({ ...plan, stairs: (plan.stairs ?? []).filter((x) => x.id !== sel.id) })
     if (sel.kind === 'roof') commit({ ...plan, roofs: (plan.roofs ?? []).filter((x) => x.id !== sel.id) })
     if (sel.kind === 'part') commit({ ...plan, parts: (plan.parts ?? []).filter((x) => x.id !== sel.id) })
+    if (sel.kind === 'power') commit({ ...plan, power: (plan.power ?? []).filter((x) => x.id !== sel.id) })
     setSel(null)
   }
 
@@ -743,9 +767,10 @@ export default function PlanEditor({
     stair: { label: 'บันได', icon: Footprints, tip: 'ลากสี่เหลี่ยมตรงที่บันไดอยู่ ขึ้นตามด้านยาว' },
     roof: { label: 'หลังคา', icon: House, tip: 'ลากครอบตัวบ้าน แล้วเลือกทรงหลังคา' },
     label: { label: 'ข้อความ', icon: Type, tip: 'แตะตรงที่จะวางป้ายข้อความบนแปลน' },
+    power: { label: 'ไฟ / ปลั๊ก', icon: Plug, tip: 'แตะตรงที่จะมีปลั๊ก ไฟ สปอตไลท์ หรือจุดรับไฟจากงาน ระบบรวมวัตต์และแอมป์ให้' },
   }
   const toolGroups = (projectType === 'booth'
-    ? [['select'], ['wall', 'column'], ['room', 'label']]
+    ? [['select'], ['wall', 'column'], ['room', 'label'], ['power']]
     : [['select'], ['wall', 'door', 'window', 'arch'], ['column', 'room', 'stair', 'roof', 'label']]
   ).map((g) => g.map((v) => ({ value: v as Tool, ...TOOL_INFO[v as Exclude<Tool, 'scale'>] })))
   const hint: Record<Tool, string> = {
@@ -759,10 +784,11 @@ export default function PlanEditor({
     stair: 'ลากเป็นสี่เหลี่ยมตรงที่บันไดอยู่ — ขึ้นตามด้านยาว แก้ทิศ/จำนวนขั้นได้ด้านขวา',
     roof: 'ลากครอบตัวบ้านเพื่อวางหลังคา แล้วเลือกทรงด้านขวา (ดูได้ในแท็บ 3D)',
     label: 'แตะตรงที่จะวางข้อความ',
+    power: 'เลือกชนิดด้านล่าง แล้วแตะตรงที่จะวาง แตะได้หลายจุด · กด เลือก / ย้าย เมื่อวางครบ',
     scale: scalePts.length < 2 ? `แตะจุดที่ ${scalePts.length + 1} บนรูป (2 จุดที่รู้ระยะจริง)` : 'ใส่ระยะจริงของ 2 จุดนี้ด้านขวา',
   }
 
-  const deleteLabel: Record<string, string> = { run: 'ลบผนังเส้นนี้', panel: 'ลบช่วงนี้', slab: projectType === 'booth' ? 'ลบโซน' : 'ลบพื้นห้อง', column: 'ลบเสา', label: 'ลบข้อความ', bg: 'เอารูปออก', stair: 'ลบบันได', roof: 'ลบหลังคา', part: 'ลบชิ้นนี้' }
+  const deleteLabel: Record<string, string> = { run: 'ลบผนังเส้นนี้', panel: 'ลบช่วงนี้', slab: projectType === 'booth' ? 'ลบโซน' : 'ลบพื้นห้อง', column: 'ลบเสา', label: 'ลบข้อความ', bg: 'เอารูปออก', stair: 'ลบบันได', roof: 'ลบหลังคา', part: 'ลบชิ้นนี้', power: 'ลบจุดไฟนี้' }
   const info = sel || tool === 'scale'
   const zoomPct = Math.round((view.k / (fitK.current || view.k)) * 100)
 
@@ -957,6 +983,17 @@ export default function PlanEditor({
               )}
             </g>
 
+            {/* power points in screen space: a dot + the kind's icon */}
+            {onFloor(plan.power).map((x) => {
+              const [sx, sy] = toScreen(x.x, x.y)
+              const Icon = POWER_ICON[x.kind]
+              return (
+                <g key={x.id} className="d3-plan__power" data-kind={x.kind} data-sel={sel?.kind === 'power' && sel.id === x.id}>
+                  <circle cx={sx} cy={sy} r={11} />
+                  <Icon x={sx - 7} y={sy - 7} width={14} height={14} />
+                </g>
+              )
+            })}
             {/* text in screen space (the plan group is flipped) */}
             {onFloor(plan.labels).map((l, i) => {
               const [x, y] = toScreen(l.x, l.y)
@@ -1146,6 +1183,28 @@ export default function PlanEditor({
             </>
           )}
 
+          {selPower && (
+            <>
+              <h4 className="font-semibold text-gray-800">{POWER_KINDS.find((k) => k.value === selPower.kind)?.label ?? 'จุดไฟ'}</h4>
+              <div className="aoo-chips" role="group" aria-label="ชนิด">
+                {POWER_KINDS.map((k) => (
+                  <button key={k.value} type="button" className="aoo-chip" aria-pressed={selPower.kind === k.value} disabled={!canEdit} onClick={() => patchPower(selPower.id, { kind: k.value, watts: k.watts })}>
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="กินไฟ (วัตต์)">
+                  <Input key={`pw-${selPower.id}-${selPower.watts}`} inputMode="numeric" defaultValue={selPower.watts} onBlur={(e) => { const v = Math.max(0, Math.round(Number(e.target.value) || 0)); if (v !== selPower.watts) patchPower(selPower.id, { watts: v }) }} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} readOnly={!canEdit} />
+                </Field>
+                <Field label="ชื่อเรียก (ไม่ใส่ก็ได้)">
+                  <Input key={`pl-${selPower.id}`} defaultValue={selPower.label ?? ''} placeholder="เช่น ปลั๊กทีวี" onBlur={(e) => e.target.value !== (selPower.label ?? '') && patchPower(selPower.id, { label: e.target.value.trim() || undefined })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} readOnly={!canEdit} />
+                </Field>
+              </div>
+              <p className="text-xs text-gray-500">ทั้งบูธ {(plan.power ?? []).length} จุด · {powerLine}</p>
+            </>
+          )}
+
           {selLabel && sel?.kind === 'label' && (
             <>
               <h4 className="font-semibold text-gray-800">ข้อความ</h4>
@@ -1302,6 +1361,21 @@ export default function PlanEditor({
                 </Field>
               )}
               {chain && <Button variant="secondary" size="sm" onClick={finishChain}>จบเส้น</Button>}
+            </div>
+          )}
+          {canEdit && tool === 'power' && (
+            <div className="d3-bar d3-bar--form">
+              <div className="aoo-chips" role="group" aria-label="ชนิดที่จะวาง">
+                {POWER_KINDS.map((k) => (
+                  <button key={k.value} type="button" className="aoo-chip" aria-pressed={powerKind === k.value} onClick={() => setPowerKind(k.value)}>
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+              <Field label="วัตต์">
+                <Input className="d3-num" inputMode="numeric" key={`w-${powerKind}`} defaultValue={powerWatts[powerKind]} onBlur={(e) => { const v = Math.max(0, Math.round(Number(e.target.value) || 0)); setPowerWatts((o) => ({ ...o, [powerKind]: v })) }} />
+              </Field>
+              <span className="text-xs text-gray-500">{powerLine}</span>
             </div>
           )}
           {canEdit && (tool === 'door' || tool === 'window' || tool === 'arch') && (

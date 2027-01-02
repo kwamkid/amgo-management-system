@@ -18,7 +18,34 @@ export interface BoothSpec {
   open: Record<BoothSide, boolean>
   /** narrowest walkway customers need, metres (aisle check) */
   walk?: number
+  /** rented as event blocks (e.g. 12 blocks of 3 × 3 m): cols along the aisle × rows deep (owner 3 Jan 2027) */
+  blocks?: BoothBlocks
 }
+
+export interface BoothBlocks {
+  cols: number
+  rows: number
+  /** one block, metres */
+  w: number
+  d: number
+}
+
+/** usual block counts as cols × rows, longest side along the aisle */
+export const BLOCK_PICKS: [number, number][] = [
+  [1, 1],
+  [2, 1],
+  [3, 1],
+  [2, 2],
+  [3, 2],
+  [4, 2],
+  [3, 3],
+  [4, 3],
+]
+export const BLOCK_SIZE = 3
+
+/** the booth size a block arrangement makes */
+export const blocksSize = (b: BoothBlocks) => ({ w: +(b.cols * b.w).toFixed(3), d: +(b.rows * b.d).toFixed(3) })
+export const blockCount = (b?: BoothBlocks) => (b ? b.cols * b.rows : 0)
 
 export const BOOTH_SIDES: { value: BoothSide; label: string }[] = [
   { value: 'back', label: 'หลัง' },
@@ -99,7 +126,7 @@ export function buildBooth(plan: PlanData, spec: BoothSpec): PlanData {
       ...boothPosts(spec).map(([x, y], i) => ({ id: `booth-post-${i + 1}`, floor: fl, x, y, size: POST, height: h })),
     ],
     slabs: [...plan.slabs.filter((x) => !isBoothPart(x.id)), { id: 'booth-floor', floor: fl, rect: [0, 0, r3(w), r3(d)], name: 'พื้นบูธ' }],
-    labels: [...(plan.labels ?? []).filter((l) => l.slab !== 'booth-floor'), { text: 'พื้นบูธ', floor: fl, x: r3(w / 2), y: r3(d / 2), slab: 'booth-floor' }],
+    labels: [...(plan.labels ?? []).filter((l) => l.slab !== 'booth-floor'), { text: spec.blocks ? `พื้นบูธ · ${blockCount(spec.blocks)} ก้อน` : 'พื้นบูธ', floor: fl, x: r3(w / 2), y: r3(d / 2), slab: 'booth-floor' }],
   }
 }
 

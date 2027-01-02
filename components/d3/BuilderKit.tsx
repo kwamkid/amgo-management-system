@@ -9,7 +9,8 @@
 // Looks live in globals.css (.d3-rail*, .d3-bar*, .d3-step*); nothing is styled here.
 
 import { useState, type ReactNode } from 'react'
-import { Minus, Move3d, Plus, Rotate3d, X, Check, type LucideIcon } from 'lucide-react'
+import { Minus, Move3d, Plus, Rotate3d, X, Check, Plug, Lightbulb, Flashlight, Zap, type LucideIcon } from 'lucide-react'
+import type { PowerKind } from '@/lib/d3/types'
 import { HelpTooltip, Input } from '@/components/aoo'
 
 /** a button that was clicked keeps the keyboard: Space / Enter would press it again */
@@ -161,3 +162,6 @@ export function StepBar({ move, step, far, onMode, onStep, onFar, onGo, onTurnBy
     </div>
   )
 }
+
+/** one icon per power point kind — plan, 3D list and cards use the same */
+export const POWER_ICON: Record<PowerKind, LucideIcon> = { socket: Plug, light: Lightbulb, spot: Flashlight, main: Zap }

@@ -57,7 +57,7 @@ import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { FloorStack } from '@/components/d3/FloorStack'
 import { IconTip } from '@/components/d3/IconTip'
-import { overHeightWalls } from '@/lib/d3/booth'
+import { POWER_KINDS, overHeightWalls, powerTotal } from '@/lib/d3/booth'
 import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
 import { wallWidth, type PlanData, type PlanGraphic, type PlanWall, type VariantData } from '@/lib/d3/types'
@@ -65,7 +65,7 @@ import { wallFrame } from '@/lib/d3/geom'
 import { KIND_LABEL, centreLength, endTrims, groupOf, replaceRun, resizeRunAt, runOf, runPoint, setOpeningWidth, type Anchor, type Run } from '@/lib/d3/planEdit'
 import { mediaUrls, saveVariant, uploadGraphic } from '@/lib/services/d3Service'
 import type { CamCmd, PickKind, ScenePiece, StraightSide, ViewMode } from '@/components/d3/ModelCanvas'
-import { BarTool, KeyCap, RailTool, StepBar } from '@/components/d3/BuilderKit'
+import { BarTool, KeyCap, POWER_ICON, RailTool, StepBar } from '@/components/d3/BuilderKit'
 import { AssetCard } from '@/components/d3/AssetCard'
 import AssetModal from '@/components/d3/AssetModal'
 import {
@@ -1092,7 +1092,7 @@ export default function ModelPanel({
           {canEdit && <RailTool icon={Redo2} name="ทำซ้ำ" label="ทำซ้ำ" cap="Ctrl/⌘ Shift Z" onClick={redo} disabled={!future.length} />}
           <RailTool icon={Rotate3d} name="หมุน" label="ลากเพื่อหมุนมุมมอง" cap="A" on={dragMode === 'orbit' && !spaceHeld} disabled={view.kind === 'walk'} onClick={() => setDragMode('orbit')} />
           <RailTool icon={Hand} name="เลื่อน" label="ลากเพื่อเลื่อนมุมมอง หรือกด Space ค้าง" cap="H" on={dragMode === 'pan' || spaceHeld} disabled={view.kind === 'walk'} onClick={() => setDragMode('pan')} />
-          <RailTool icon={ListChecks} name="รายการ" label="รายการของที่วางและราคารวม" onClick={() => setListOpen(true)} disabled={!placements.length} />
+          <RailTool icon={ListChecks} name="รายการ" label="รายการของที่วาง ราคารวม และไฟที่ต้องขอจากงาน" onClick={() => setListOpen(true)} disabled={!placements.length && !plan.power?.length} />
           <RailTool icon={Fence} name="รอบนอก" label={hideOuter ? 'โชว์ผนังรอบนอก' : 'ซ่อนผนังรอบนอก (ดูข้างใน)'} on={hideOuter} disabled={view.kind === 'walk'} onClick={() => setHideOuter((h) => !h)} />
           {view.kind === 'floor' && <RailTool icon={Scissors} name="ตัดครึ่ง" label={cut ? 'ผนังเต็มความสูง' : 'ตัดผนังครึ่ง (ดูแบบแปลน)'} on={cut} onClick={() => setCut((c) => !c)} />}
           {variant.removed.length > 0 && <RailTool icon={Eye} name="ก่อนทุบ" label={before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ'} on={before} onClick={() => setBefore((b) => !b)} />}
@@ -1238,10 +1238,32 @@ export default function ModelPanel({
                 <span className="text-gray-500">{r.price != null ? thb(r.price * r.n) : 'ยังไม่มีราคา'}</span>
               </div>
             ))}
-            <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-2 font-semibold">
-              <span>รวม {shown.length} ชิ้น</span>
-              <span>{thb(furnitureTotal)}</span>
-            </div>
+            {shown.length > 0 && (
+              <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-2 font-semibold">
+                <span>รวม {shown.length} ชิ้น</span>
+                <span>{thb(furnitureTotal)}</span>
+              </div>
+            )}
+            {!!plan.power?.length && (
+              <>
+                <h4 className="pt-2 font-semibold text-gray-800">ไฟที่ต้องขอจากงาน</h4>
+                {POWER_KINDS.map((k) => {
+                  const list = (plan.power ?? []).filter((x) => x.kind === k.value)
+                  if (!list.length) return null
+                  const Icon = POWER_ICON[k.value]
+                  return (
+                    <div key={k.value} className="flex items-center justify-between gap-3 text-sm">
+                      <span className="flex items-center gap-2"><Icon width={16} height={16} aria-hidden />{k.label} × {list.length}</span>
+                      <span className="text-gray-500">{list.reduce((t, x) => t + x.watts, 0).toLocaleString()} W</span>
+                    </div>
+                  )
+                })}
+                <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-2 font-semibold">
+                  <span>รวมไฟ</span>
+                  <span>{powerTotal(plan).watts.toLocaleString()} W ≈ {powerTotal(plan).amps.toFixed(1)} A</span>
+                </div>
+              </>
+            )}
           </div>
         </Modal>
       )}

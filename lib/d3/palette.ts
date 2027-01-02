@@ -55,6 +55,9 @@ export const SCENE = {
   highlight: '#c2461c',
   removed: '#c2461c',
   locked: '#7a4b9c',
+  /** light / socket markers (booth power) */
+  power: '#ffd000',
+  powerMain: '#3d2e00',
 }
 
 /** fixed parts (counters, rails, plants …) by material — PlanPart.mat */

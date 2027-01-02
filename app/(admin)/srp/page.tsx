@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation'
 import { Calculator, Pencil, Users } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
-import { Button, EmptyState, Field, FilePickButton, IconButton, Input, Modal, Pill, SelectMenu } from '@/components/aoo'
+import { Button, EmptyState, Field, FilePickButton, IconButton, Input, Logo, Modal, Pill, SelectMenu } from '@/components/aoo'
 import {
   ListRow,
   ListRows,
@@ -192,14 +192,7 @@ export default function SrpBrandsPage() {
                 onClick={() => router.push(`/srp/${b.id}`)}
                 className="flex min-w-0 flex-1 items-center gap-3 text-left"
               >
-                {b.logoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={b.logoUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-contain" />
-                ) : (
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-lg font-bold text-gray-400">
-                    {b.name.slice(0, 1)}
-                  </div>
-                )}
+                <Logo src={b.logoUrl} size="xl" fallback={b.name.slice(0, 1)} />
                 <div className="min-w-0">
                   <div className="truncate text-base font-semibold text-gray-900 hover:text-red-600">
                     {b.name}
@@ -240,14 +233,7 @@ export default function SrpBrandsPage() {
         >
           <div className="space-y-3">
             <div className="flex items-center gap-3">
-              {draft.logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={draft.logoUrl} alt="" className="h-12 w-12 rounded-lg object-contain" />
-              ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-400">
-                  โลโก้
-                </div>
-              )}
+              <Logo src={draft.logoUrl} size="xl" fallback="โลโก้" />
               <FilePickButton
                 variant="link"
                 onPick={async (f) => {

@@ -42,7 +42,7 @@ export default function PublicBrandDocPage({ params }: { params: Promise<{ token
       {/* swatch copy toast — this page has no admin layout Toaster */}
       <Toaster />
       <header className="aoo-public-doc__head">
-        <BrandLogo brand={doc.brand} size="lg" />
+        <BrandLogo brand={doc.brand} size="xl" />
         <div>
           <h1 className="aoo-public-doc__title">{doc.title || brandLabel(doc.brand)}</h1>
           <p className="aoo-public-doc__meta">อัปเดต {thDateShort(doc.updatedAt.slice(0, 10))}</p>

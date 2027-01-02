@@ -3,14 +3,14 @@
 // Company dropdown with logos — one look everywhere a company is picked (owner 27 Nov 2026)
 import { Building2 } from 'lucide-react'
 import { SelectMenu } from '@/components/aoo/select-menu'
+import { Logo, type LogoSize } from '@/components/aoo/logo'
 import type { SelectOption } from '@/components/aoo/select-menu'
 
 export type CompanyLite = { id: string; code: string; name_th: string; logo_url?: string | null }
 
-function CompanyLogo({ src }: { src?: string | null }) {
-  if (!src) return <Building2 size={16} className="text-gray-400" />
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" className="h-5 w-5 rounded object-contain" />
+/** Company logo (central <Logo>) — no logo yet = building icon in the same box */
+export function CompanyLogo({ src, size = 'sm' }: { src?: string | null; size?: LogoSize }) {
+  return <Logo src={src} size={size} fallback={<Building2 size={14} />} />
 }
 
 /** options for SelectMenu / FilterSelect: code + Thai name + logo */

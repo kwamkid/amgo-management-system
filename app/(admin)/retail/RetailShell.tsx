@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, Boxes, PackageSearch, Search, ShoppingBag, Store, Wallet } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { Button, DataGrid, DateRangePicker, type DateRangeValue, EmptyState, Input, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
+import { Button, DataGrid, DateRangePicker, type DateRangeValue, EmptyState, Input, Logo, Pill, SelectMenu, UnderlineTabs, type DataGridColumn } from '@/components/aoo'
 import { BarList, Breadcrumb, type Crumb, PageHeader, SectionCard, Skeleton, StatCard, StatGrid, TechLoader, TrendChart } from '@/components/shared'
 import { BrandLogo } from '@/components/shared/BrandBadge'
 import { brandLabel } from '@/lib/constants/brands'
@@ -243,7 +243,7 @@ export default function RetailShell() {
   // first step = chain logo + "ทุกแบรนด์" (the logo already spells the chain name), so the trail reads chain › brand › view (owner 28 Dec 2569)
   const chainInfo = RETAIL_CHAINS.find((c) => c.key === chain)
   // eslint-disable-next-line @next/next/no-img-element -- small svg/png in public
-  const chainIcon = chainInfo ? <img src={chainInfo.logo} alt="" className="aoo-cust-logo aoo-cust-logo--tab" /> : undefined
+  const chainIcon = chainInfo ? <Logo src={chainInfo.logo} shape="wide" bare /> : undefined
   const multiBrand = !!access && access.brands.length > 1
   const crumbs: Crumb[] = [
     { label: multiBrand ? 'ทุกแบรนด์' : chainIcon ? <span className="sr-only">{chainInfo?.label}</span> : chainInfo?.label ?? '', icon: chainIcon, onClick: multiBrand && (!isAll || focus) ? () => pickBrand(ALL) : undefined },
@@ -265,7 +265,7 @@ export default function RetailShell() {
               value: c.key,
               label: c.label,
               // eslint-disable-next-line @next/next/no-img-element -- small svg/png in public
-              icon: <img src={c.logo} alt="" className="aoo-cust-logo aoo-cust-logo--tab" />,
+              icon: <Logo src={c.logo} shape="wide" bare />,
               // live chain: how far its sales go ("ถึง 25 ธ.ค. 69")
               hint: c.live ? (latest[c.key] ? `ถึง ${thDate(latest[c.key] ?? null)}` : undefined) : 'เร็ว ๆ นี้',
             }))}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { getBank } from '@/lib/constants/banks'
+import { BankLogo } from '@/components/shared/BankBadge'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useUsers, useUserStatistics } from '@/hooks/useUsers'
@@ -323,10 +324,7 @@ export default function EmployeesPage() {
       render: (u) =>
         u.bankAccountNo ? (
           <div className="flex items-center gap-2 text-sm">
-            {getBank(u.bankName)?.logo && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={getBank(u.bankName)!.logo} alt="" className="h-6 w-6 shrink-0 rounded-md" />
-            )}
+            <BankLogo bank={u.bankName} />
             <div>
               <p className="text-gray-800">{getBank(u.bankName)?.nameTh ?? u.bankName}</p>
               <p className="font-mono text-xs tabular-nums text-gray-500">{u.bankAccountNo}</p>

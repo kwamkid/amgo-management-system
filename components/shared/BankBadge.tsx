@@ -2,15 +2,15 @@
 // BankLogo = รูปอย่างเดียว (ใส่เป็น icon ของ SelectMenu) · BankBadge = รูป + ตัวย่อ
 
 import { getBank } from '@/lib/constants/banks'
+import { Logo, type LogoSize } from '@/components/aoo'
 
-export function BankLogo({ bank, size = 20 }: { bank: string | null | undefined; size?: number }) {
+export function BankLogo({ bank, size = 'sm' }: { bank: string | null | undefined; size?: LogoSize }) {
   const b = getBank(bank)
   if (!b) return null
-  // eslint-disable-next-line @next/next/no-img-element -- svg เล็ก ๆ ใน public ไม่ต้องผ่าน next/image
-  return <img src={b.logo} alt={b.code} width={size} height={size} className="shrink-0 rounded" style={{ width: size, height: size }} />
+  return <Logo src={b.logo} alt={b.code} size={size} />
 }
 
-export default function BankBadge({ bank, size = 18 }: { bank: string | null | undefined; size?: number }) {
+export default function BankBadge({ bank, size = 'sm' }: { bank: string | null | undefined; size?: LogoSize }) {
   const b = getBank(bank)
   if (!b) return null
   return (

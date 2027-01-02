@@ -33,6 +33,7 @@ const THEME_VARS = new Set([
   'visitor',
 ])
 const SAFE_VALUE = /^[#a-zA-Z0-9(),.%\s-]+$/
+const COLOUR_ONLY = new Set(['toc', 'toc-ink'])
 const DROP_TAGS = 'script,style,link,meta,base,iframe,frame,object,embed,form,input,button,textarea,select,template'
 
 function readTheme(doc: Document): { theme: Record<string, string>; fonts: string[] } {
@@ -42,6 +43,8 @@ function readTheme(doc: Document): { theme: Record<string, string>; fonts: strin
   for (const block of css.matchAll(/:root\s*\{([^}]*)\}/g)) {
     for (const m of block[1].matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)) {
       const value = m[2].replace(/\/\*.*?\*\//g, '').trim()
+      // page.css also has --toc: 220px (its sidebar width) — a colour var that starts with a digit is not a colour
+      if (COLOUR_ONLY.has(m[1]) && /^[\d.]/.test(value)) continue
       if (THEME_VARS.has(m[1]) && SAFE_VALUE.test(value)) theme[`--doc-${m[1]}`] = value
     }
   }

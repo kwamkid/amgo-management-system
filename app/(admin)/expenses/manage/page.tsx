@@ -659,7 +659,7 @@ export default function ExpenseManagePage() {
                   </span>
                   {/* จ่ายให้ (เจ้าของ 27 พ.ย.: แยกคอลัมน์) — โลโก้ธนาคาร + ชื่อร้าน / ชื่อบัญชีพนักงาน */}
                   <span className="hidden min-w-0 items-center gap-2 sm:flex">
-                    <BankLogo bank={c.kind === 'supplier' ? c.payeeBank : c.bankName} size={24} />
+                    <BankLogo bank={c.kind === 'supplier' ? c.payeeBank : c.bankName} size="md" />
                     <span className="min-w-0">
                       <span className="block truncate text-sm text-gray-900">
                         {c.kind === 'supplier' ? c.payeeName : c.ownerFullName ?? c.userName}

@@ -15,7 +15,7 @@ import { Building2, ImagePlus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
-import { Button, Field, ImageCropper, Input, Modal, Pill } from '@/components/aoo'
+import { Button, Field, ImageCropper, Input, Logo, Modal, Pill } from '@/components/aoo'
 import { PageHeader, SectionCard, TechLoader } from '@/components/shared'
 
 type CompanyRow = {
@@ -266,8 +266,7 @@ function CompanyCard({
             className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border border-dashed border-gray-300 bg-gray-50 hover:border-red-300"
           >
             {row.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={row.logo_url} alt={row.name_th} className="h-full w-full object-contain" />
+              <Logo src={row.logo_url} alt={row.name_th} size="2xl" bare />
             ) : (
               <span className="flex flex-col items-center gap-1 text-xs text-gray-400">
                 <ImagePlus size={20} /> โลโก้

@@ -27,7 +27,7 @@ import { TabBar, TabItem, SelectMenu, Input, Toggle, Checkbox, Label, Card, Card
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { Phone, Calendar, Banknote, Landmark, Briefcase } from 'lucide-react'
-import Image from 'next/image'
+import { BankLogo } from '@/components/shared/BankBadge'
 import { THAI_BANKS } from '@/lib/constants/banks'
 const ROLE_TH: Record<string, string> = {
   admin: 'ผู้ดูแลระบบ — แก้ได้ทุกคน',
@@ -572,7 +572,7 @@ export default function UserEditForm({
                     value: b.code,
                     label: b.nameTh,
                     hint: b.code,
-                    icon: <Image src={b.logo} alt="" width={20} height={20} className="h-5 w-5 rounded" />,
+                    icon: <BankLogo bank={b.code} />,
                   }))}
                   placeholder="เลือกธนาคาร"
                   disabled={isLoading}

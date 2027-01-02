@@ -4,7 +4,7 @@
 // title, who it is for, a sentence on what it is, then actions (owner 14 Dec 2569: every item shows its logos
 // and words; made for one customer chain → that chain's logo too). Look lives in `.aoo-mcard*` (globals.css). Whole card opens the page; buttons stop the click.
 import type { ReactNode } from 'react'
-import { Card } from '@/components/aoo'
+import { Card, Logo } from '@/components/aoo'
 import { customerOf } from '@/lib/constants/customers'
 import { BrandLogo } from './BrandBadge'
 
@@ -24,12 +24,11 @@ export default function MaterialCard({ brands, customers = [], title, audience, 
     <Card hoverable={!!onOpen} onClick={onOpen}>
       <div className="aoo-mcard">
         <div className="aoo-mcard__logos">
-          {brands.map((b) => <BrandLogo key={b} brand={b} size="lg" />)}
+          {brands.map((b) => <BrandLogo key={b} brand={b} size="xl" />)}
           {customers.length > 0 && <span className="aoo-mcard__sep" aria-hidden />}
           {customers.map((c) => {
             const cu = customerOf(c)
-            // eslint-disable-next-line @next/next/no-img-element -- small logo files in public/customers
-            return cu ? <img key={c} src={cu.logo} alt={cu.label} title={cu.label} className="aoo-cust-logo" /> : null
+            return cu ? <Logo key={c} src={cu.logo} alt={cu.label} title={cu.label} size="xl" shape="wide" /> : null
           })}
         </div>
         <div>

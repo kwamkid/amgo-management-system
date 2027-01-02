@@ -60,7 +60,7 @@ export default function VaultPage() {
       ...groupByPlatform(rows).map((g) => ({
         key: g[0].platform.key,
         label: g[0].platform.label,
-        icon: <PlatformLogo platform={g[0].platform} size={26} />,
+        icon: <PlatformLogo platform={g[0].platform} size="md" />,
       })),
     ],
     [rows]
@@ -191,7 +191,7 @@ export default function VaultPage() {
                   return (
                     <ListRow
                       key={item.id}
-                      leading={brand ? <BrandLogo brand={brand} /> : <span className="aoo-brand-logo" aria-hidden />}
+                      leading={brand ? <BrandLogo brand={brand} /> : <span className="aoo-logo aoo-logo--sm" aria-hidden />}
                       title={shop || item.name}
                       meta={
                         <>

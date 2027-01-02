@@ -13,6 +13,8 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronUp,
+  DoorClosed,
+  DoorOpen,
   Eye,
   EyeOff,
   Hammer,
@@ -101,7 +103,9 @@ export default function ModelPanel({
   const [variantId, setVariantId] = useState(initialVariantId)
   const [viewKey, setViewKey] = useState('all')
   const [cut, setCut] = useState(false)
-  const [demolish, setDemolish] = useState(false)
+  // doors / windows opened or closed by a tap — view only, never saved (doors start open, windows closed)
+  const [flipped, setFlipped] = useState<Set<string>>(new Set())
+  const flip = (id: string) => setFlipped((f) => { const n = new Set(f); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const [before, setBefore] = useState(false)
   const [sel, setSel] = useState<Sel>(null)
   const [paintTarget, setPaintTarget] = useState<'wall' | 'floor'>('wall')
@@ -282,12 +286,9 @@ export default function ModelPanel({
 
   const onPick = (kind: PickKind | null, id: string | null) => {
     if (!kind || !id) return setSel(null)
-    if (demolish && canEdit && (kind === 'wall' || kind === 'part')) {
-      const w = kind === 'wall' ? byId.get(id) : null
-      if (w?.locked) return setSel({ kind, id }) // the card says why
-      setSel({ kind, id }) // the card stays open: ใส่คืน / ลบออกจากแบบ
-      return toggleRemoved(id)
-    }
+    // one way to act (owner 2 Jan 2027: no demolish mode): tap → the card; a door or window also opens / closes
+    const w = kind === 'wall' ? byId.get(id) : null
+    if (w && (w.type === 'door' || w.type === 'window') && !removedSet.has(id)) flip(id)
     setSel({ kind, id })
   }
 
@@ -483,7 +484,8 @@ export default function ModelPanel({
             {w.locked && <p className="text-sm text-gray-700">{w.lockReason || 'ล็อกไว้ ทุบไม่ได้'}</p>}
             {canEdit && (
               <div className="d3-toolbar">
-                {!w.locked && ico(off ? RotateCcw : Hammer, off ? 'ใส่คืน' : 'ทุบชิ้นนี้ (เทียบก่อน/หลังได้)', () => toggleRemoved(w.id), { on: off })}
+                {(w.type === 'door' || w.type === 'window') && !off && ico((w.type === 'door') !== flipped.has(w.id) ? DoorClosed : DoorOpen, (w.type === 'door') !== flipped.has(w.id) ? 'ปิด' : 'เปิด', () => flip(w.id))}
+                {!w.locked && ico(off ? RotateCcw : Hammer, off ? 'ใส่คืน' : 'ลองทุบ (เทียบก่อน/หลัง)', () => toggleRemoved(w.id), { on: off })}
                 {onPlanChange && !off && (
                   <>
                     {ico(ChevronUp, 'ยืดขึ้น 10 ซม.', () => setWallHeight(w, 0.1), { disabled: planBusy })}
@@ -584,9 +586,7 @@ export default function ModelPanel({
   const hint =
     view.kind === 'walk'
       ? 'ลากเพื่อหันมอง · แตะพื้นเพื่อเดินไปตรงนั้น'
-      : demolish
-        ? 'โหมดทุบ: แตะผนังเพื่อทุบหรือใส่คืน'
-        : 'ลากเพื่อหมุน · ล้อเมาส์/สองนิ้วซูม · แตะของในภาพเพื่อดูคำสั่ง'
+      : 'ลากเพื่อหมุน · ล้อเมาส์/สองนิ้วซูม · แตะของเพื่อดูคำสั่ง · แตะประตู/หน้าต่างเพื่อเปิดปิด'
 
   return (
     <div className={onClose ? 'd3-stage d3-stage--app' : 'd3-stage'} ref={stage} data-full={full} style={onClose ? { zIndex: Z.stage } : undefined}>
@@ -598,7 +598,8 @@ export default function ModelPanel({
           variant={variant}
           view={view}
           cut={cut}
-          demolish={demolish}
+          demolish
+          flipped={flipped}
           before={before}
           selected={selectedKey}
           onPick={onPick}
@@ -658,14 +659,13 @@ export default function ModelPanel({
           {canEdit && (
             <>
               {ico(Plus, 'เพิ่มเฟอร์นิเจอร์', openPicker)}
-              {ico(Hammer, demolish ? 'กำลังทุบ — แตะผนังเพื่อทุบ (กดอีกครั้งเพื่อเลิก)' : 'โหมดทุบ', () => (setDemolish((d) => !d), setSel(null)), { on: demolish })}
               {ico(Paintbrush, 'สีทั้งหลัง', () => setSel({ kind: 'paintAll', id: '' }))}
             </>
           )}
           {variant.removed.length > 0 && (
             ico(before ? EyeOff : Eye, before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ', () => setBefore((b) => !b), { on: before })
           )}
-          {canEdit && demolish && variant.removed.length > 0 && (
+          {canEdit && variant.removed.length > 0 && (
             ico(RotateCcw, 'ใส่คืนทั้งหมด', () => change({ ...variant, removed: [] }))
           )}
         </>

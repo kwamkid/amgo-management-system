@@ -11,7 +11,7 @@
 // walk (eye height; tap a floor to walk there).
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber'
+import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
@@ -46,8 +46,10 @@ export interface ModelCanvasProps {
   variant: VariantData
   view: ViewMode
   cut: boolean
-  /** demolish mode: taps toggle walls at once, removed panels show as red ghosts */
+  /** knocked-out panels / hidden parts show as red ghosts (so they can be tapped and put back) */
   demolish: boolean
+  /** doors / windows whose open state was flipped by a tap (doors start open, windows closed) */
+  flipped?: Set<string>
   /** show the model before anything was removed */
   before: boolean
   /** selected thing: `wall:<id>` · `slab:<id>` · `column:<i>` · `stair:<id>` · `part:<id>` · `roof:<id>` */
@@ -206,7 +208,31 @@ function archGeometry(w: number, r: number, rise: number, depth: number) {
 }
 
 /** one wall panel, built in its own frame so slanted walls simply turn */
-function WallPanel({ w, f, base, clip, color, state, selected, onClick }: {
+/** a group that turns about y toward `angle`, eased (doors / window sashes opening) */
+function Hinge({ angle, position, children }: { angle: number; position: [number, number, number]; children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null)
+  const { invalidate } = useThree()
+  useFrame((_, dt) => {
+    const g = ref.current
+    if (!g) return
+    const d = angle - g.rotation.y
+    if (Math.abs(d) < 0.002) {
+      if (g.rotation.y !== angle) g.rotation.y = angle
+      return
+    }
+    g.rotation.y += d * Math.min(1, dt * 7)
+    invalidate()
+  })
+  useEffect(() => invalidate(), [angle, invalidate])
+  return (
+    <group ref={ref} position={position}>
+      {children}
+    </group>
+  )
+}
+
+function WallPanel({ w, f, base, clip, color, state, selected, open = false, onClick }: {
+  open?: boolean
   w: PlanWall
   f: Frame
   base: number
@@ -278,19 +304,40 @@ function WallPanel({ w, f, base, clip, color, state, selected, onClick }: {
       }
       add('fb', a, bEnd, sill, sill + 0.05, frameM, fz)
       add('ft', a, bEnd, top - 0.05, top, frameM, fz)
-      add('gl', a, bEnd, sill + 0.05, top - 0.05, glassM, [-0.01, 0.01], false)
+      // each pane is a sash hinged on its outer side (pairs open like French casements), opening outward
+      const out = (w.swing ?? 1) * (fr.alongY ? -1 : 1) // the side away from the door swing
+      for (let i = 0; i < n; i++) {
+        const p0 = a + (L * i) / n + 0.025
+        const p1 = a + (L * (i + 1)) / n - 0.025
+        const leftHinge = n === 1 ? w.hinge !== 'b' : i % 2 === 0
+        const wd = p1 - p0
+        const dir = leftHinge ? 1 : -1 // sash runs from the hinge toward +u or −u
+        const ang = open ? (leftHinge ? -1 : 1) * out * (Math.PI * 0.45) : 0
+        parts.push(
+          <Hinge key={`sash${i}`} angle={ang} position={[leftHinge ? p0 : p1, 0, 0]}>
+            <LBox u0={dir > 0 ? 0 : -wd} u1={dir > 0 ? wd : 0} b={sill + 0.05} t={top - 0.05} z0={-0.01} z1={0.01} material={glassM} clip={clip} cast={false} />
+            <LBox u0={dir > 0 ? 0 : -0.03} u1={dir > 0 ? 0.03 : 0} b={sill + 0.05} t={top - 0.05} z0={-0.02} z1={0.02} material={frameM} clip={clip} />
+            <LBox u0={dir > 0 ? wd - 0.03 : -wd} u1={dir > 0 ? wd : -wd + 0.03} b={sill + 0.05} t={top - 0.05} z0={-0.02} z1={0.02} material={frameM} clip={clip} />
+          </Hinge>
+        )
+      }
     }
     if (w.type === 'door') {
       add('ja', a, a + 0.05, 0, top, frameM, fz)
       add('jb', bEnd - 0.05, bEnd, 0, top, frameM, fz)
       if (!arch) add('jh', a, bEnd, top - 0.05, top, frameM, fz)
-      // leaf stands open, hinged at one end, swung to one side
-      const hg = w.hinge === 'b' ? bEnd - 0.05 : a + 0.05
+      // leaf hinged at one end; open = swung 90° to the swing side, closed = in the opening
+      const hingeA = w.hinge !== 'b'
+      const hg = hingeA ? a + 0.05 : bEnd - 0.05
       const leaf = Math.max(0.1, L - 0.1)
       // + across in plan: x-walls → local −z; y-walls (turned 90°) → local +z
       const s = (w.swing ?? 1) * (fr.alongY ? 1 : -1)
-      const zz: [number, number] = s > 0 ? [0, leaf] : [-leaf, 0]
-      add('leaf', hg - 0.02, hg + 0.02, 0, top - 0.05, doorM, zz)
+      const ang = open ? (hingeA ? -1 : 1) * s * (Math.PI / 2) : 0
+      parts.push(
+        <Hinge key="leaf" angle={ang} position={[hg, 0, 0]}>
+          <LBox u0={hingeA ? 0 : -leaf} u1={hingeA ? leaf : 0} b={0} t={top - 0.05} z0={-0.02} z1={0.02} material={doorM} clip={clip} />
+        </Hinge>
+      )
     }
   }
   return (
@@ -417,7 +464,7 @@ function Part({ p, f, base, wallColor, clip, onClick }: { p: PlanPart; f: Frame;
 }
 
 function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: number, level: number) => void }) {
-  const { plan, variant, view, cut, demolish, before, selected, onPick, f, onWalkTo } = props
+  const { plan, variant, view, cut, demolish, before, selected, onPick, f, onWalkTo, flipped } = props
   const removed = useMemo(() => new Set(variant.removed), [variant.removed])
   const elev = useMemo(() => new Map(plan.floors.map((fl) => [fl.level, fl.elevation])), [plan.floors])
   const baseOf = (level: number) => elev.get(level) ?? (level - 1) * 3
@@ -471,6 +518,7 @@ function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: nu
             color={variant.colors[w.id] ?? variant.wallColor}
             state={state}
             selected={sel}
+            open={(w.type === 'door') !== !!flipped?.has(w.id)}
             onClick={tap('wall', w.id)}
           />
         )

@@ -5,7 +5,9 @@
 > logged once is never re-debugged. Append-only via `/memo`.
 
 <!-- toc -->
-**Contents** (36)
+**Contents** (38)
+- 2027-01-02 — Brand doc TOC button transparent (J'adore, Hape) · fixed `91bd6f9`
+- 2027-01-02 — Page loader not centred (in modals, cards, phones) · fixed `c81fb29`
 - 2027-01-01 — DataForSEO mail "40501 Invalid Field" on llm_responses/live; ChatGPT AEO checks all failing · fixed `cd97e4
 - 2026-12-30 — Central / The Mall feeds missed the morning, data came only at 10:30–11:00 (or by hand) · fixed on the VPS
 - 2026-12-25 — cron-job.org "AMGO — web" Timeout mail every 3 h (and rare aoocommerce "Chat") · fixed `9c2cd04` · aoocomme
@@ -43,6 +45,12 @@
 - 2026-10-28 — iPhone user (อ๋อมแอ๋ม) can't log in with LINE at all; works only on computer · mitigated `f1415ca`
 - Labels (ฉลาก สคบ.)
 <!-- /toc -->
+
+## 2027-01-02 — Brand doc TOC button transparent (J'adore, Hape) · fixed `91bd6f9`
+Symptom: floating contents button had no background. Cause: brand-book page.css has `--toc: 220px` (old sidebar width) and the theme reader maps `--toc` → `--doc-toc` = button colour → invalid colour → transparent. Fix: [brandDocHtml.ts](../../lib/marketing/brandDocHtml.ts) skips toc/toc-ink values starting with a digit.
+
+## 2027-01-02 — Page loader not centred (in modals, cards, phones) · fixed `c81fb29`
+Cause: `.aoo-loader--page` always had full-viewport min-height, even inside a Modal/SectionCard, and on phones ignored the tab bar. Fix: full content height only when it is the page's sole content (`.aoo-main > …`, minus `--tabbar-h` < 1024px); 240px in cards, 160px in `[role=dialog]`; `width:100%`.
 
 ## 2027-01-01 — DataForSEO mail "40501 Invalid Field" on llm_responses/live; ChatGPT AEO checks all failing · fixed `cd97e44`
 - Root cause: DataForSEO retired `gpt-5-mini` (and `gemini-2.5-flash`); our fallback only tried the next model on 5xxxx, so a rejected model name failed every ChatGPT question.

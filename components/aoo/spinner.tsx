@@ -1,111 +1,56 @@
 import React, { type CSSProperties } from "react";
 
 /**
- * AooSocial-branded loading indicator: the logo glyph spinning on its center.
- *
- * Sizes are intentionally limited so loading states stay consistent across
- * the app. Pass `label` to render a short caption underneath (vertical
- * stack); leave it out for inline use next to other content.
+ * Small loading indicator — the same four jelly friends as the page loader (owner 2 Jan 2570:
+ * replaces the spinning logo, in buttons too). Look lives in globals.css `.aoo-jelly*` / `.aoo-spinner*`.
+ * Pass `label` for a caption underneath; leave it out for inline use (buttons, rows).
  */
 
 export type SpinnerSize = "xs" | "sm" | "md" | "lg" | "xl";
 export type SpinnerTone = "brand" | "on-brand";
+export type JellySize = "tiny" | "xs" | "sm" | "md" | "lg";
 
-const SIZE_PX: Record<SpinnerSize, number> = {
-  xs: 16,
-  sm: 24,
-  md: 40,
-  lg: 64,
-  xl: 96,
-};
+/** The four hopping jelly friends. `onBrand` = on a red/brand surface (the red friend turns white). */
+export function LoaderFriends({ size = "md", onBrand = false }: { size?: JellySize; onBrand?: boolean }) {
+  return (
+    <span aria-hidden className={`aoo-jelly aoo-jelly--${size}${onBrand ? " aoo-jelly--on-brand" : ""}`}>
+      <span className="aoo-jelly__one" />
+      <span className="aoo-jelly__one" />
+      <span className="aoo-jelly__one" />
+      <span className="aoo-jelly__one" />
+    </span>
+  );
+}
+
+const JELLY: Record<SpinnerSize, JellySize> = { xs: "tiny", sm: "xs", md: "sm", lg: "md", xl: "lg" };
 
 export interface SpinnerProps {
   size?: SpinnerSize;
-  /**
-   * "brand"   — render the logo in its native coral colors (default,
-   *             use on neutral backgrounds).
-   * "on-brand" — render as monochrome white. Use inside coral buttons,
-   *             toasts, or any surface where the logo's coral would clash.
-   */
+  /** "brand" on neutral surfaces (default) · "on-brand" inside red buttons/toasts. */
   tone?: SpinnerTone;
-  /** Caption rendered beneath the glyph. Omit for inline use. */
+  /** Caption rendered beneath. Omit for inline use. */
   label?: string;
-  /** Override caption color. Defaults to --fg-3. */
+  /** Override caption colour. Defaults to --fg-3. */
   labelColor?: string;
   className?: string;
   style?: CSSProperties;
 }
 
-export function Spinner({
-  size = "md",
-  tone = "brand",
-  label,
-  labelColor,
-  className,
-  style,
-}: SpinnerProps) {
-  const px = SIZE_PX[size];
-
-  const wrapper: CSSProperties = {
-    display: "inline-flex",
-    flexDirection: label ? "column" : "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: label ? 12 : 0,
-    ...style,
-  };
-
-  const glyph: CSSProperties = {
-    width: px,
-    height: px,
-    animation: "aooSpinnerRotate 1.1s linear infinite",
-    transformOrigin: "50% 50%",
-    display: "block",
-    flexShrink: 0,
-    ...(tone === "on-brand"
-      ? { filter: "brightness(0) invert(1)" }
-      : {}),
-  };
-
+export function Spinner({ size = "md", tone = "brand", label, labelColor, className, style }: SpinnerProps) {
   return (
-    <span className={className} style={wrapper} role="status" aria-live="polite">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        // โลโก้ของโปรเจกต์นี้อยู่ที่ /amgo-logo.svg — ตอนก๊อปคอมโพเนนต์มา
-        // ยังชี้ไปพาธของ aoosocial อยู่ ทำให้ยิง 404 ทุกครั้งที่ขึ้นตัวหมุน
-        src="/amgo-logo.svg"
-        alt=""
-        style={glyph}
-        draggable={false}
-        aria-hidden="true"
-      />
+    <span
+      className={["aoo-spinner", label ? "aoo-spinner--labelled" : "", className].filter(Boolean).join(" ")}
+      style={style}
+      role="status"
+      aria-live="polite"
+    >
+      <LoaderFriends size={JELLY[size]} onBrand={tone === "on-brand"} />
       {label && (
-        <span
-          style={{
-            fontSize: 'var(--fs-caption)',
-            color: labelColor ?? "var(--fg-3)",
-            fontWeight: 500,
-            lineHeight: 1.4,
-          }}
-        >
+        <span className="aoo-spinner__label" style={labelColor ? { color: labelColor } : undefined}>
           {label}
         </span>
       )}
-      <span
-        style={{
-          position: "absolute",
-          width: 1,
-          height: 1,
-          padding: 0,
-          margin: -1,
-          overflow: "hidden",
-          clip: "rect(0, 0, 0, 0)",
-          whiteSpace: "nowrap",
-          border: 0,
-        }}
-      >
-        {label ?? "Loading…"}
-      </span>
+      <span className="sr-only">{label ?? "Loading…"}</span>
     </span>
   );
 }

@@ -10,16 +10,9 @@
 //   <LoadingOverlay />              saving a batch — blocks the screen, shows progress (components/shared/LoadingOverlay)
 //   small spinner in a button/row   <Spinner size="xs" /> from components/aoo
 
-export function LoaderFriends({ size = 'md', onBrand = false }: { size?: 'sm' | 'md' | 'lg'; onBrand?: boolean }) {
-  return (
-    <span aria-hidden className={`aoo-jelly aoo-jelly--${size}${onBrand ? ' aoo-jelly--on-brand' : ''}`}>
-      <span className="aoo-jelly__one" />
-      <span className="aoo-jelly__one" />
-      <span className="aoo-jelly__one" />
-      <span className="aoo-jelly__one" />
-    </span>
-  )
-}
+import { LoaderFriends } from '@/components/aoo/spinner'
+
+export { LoaderFriends }
 
 export default function TechLoader({
   variant = 'page',

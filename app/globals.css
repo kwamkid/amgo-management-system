@@ -3154,6 +3154,8 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
  *  overlay = saving a batch. Centred in whatever holds it; full content-area height only as a page's sole content.
  * ========================================================================== */
 .aoo-jelly { --jelly: 16px; display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--jelly) * .45); height: calc(var(--jelly) * 2.6); padding-bottom: calc(var(--jelly) * .3); }
+.aoo-jelly--tiny { --jelly: 5px; gap: 2px; }
+.aoo-jelly--xs { --jelly: 8px; }
 .aoo-jelly--sm { --jelly: 11px; }
 .aoo-jelly--lg { --jelly: 22px; }
 .aoo-jelly__one { position: relative; width: var(--jelly); height: var(--jelly); animation: aoo-jelly-hop 1.1s var(--ease-inout, ease-in-out) infinite; }
@@ -3168,6 +3170,12 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-jelly--on-brand .aoo-jelly__one:nth-child(1) { --c: var(--warm-0); }
 @keyframes aoo-jelly-hop { 0%, 55%, 100% { transform: translateY(0); } 28% { transform: translateY(calc(var(--jelly) * -1.2)); } }
 @keyframes aoo-jelly-squash { 0%, 100% { transform: scale(1.18, .82); } 12%, 45% { transform: scale(.9, 1.1); } 28% { transform: scale(1, 1); } 55% { transform: scale(1.18, .82); } 66% { transform: scale(1, 1); } }
+/* too small for eyes (button spinner) */
+.aoo-jelly--tiny .aoo-jelly__one::after { display: none; }
+/* <Spinner> (components/aoo/spinner.tsx) — inline in buttons/rows, or stacked with a caption */
+.aoo-spinner { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.aoo-spinner--labelled { flex-direction: column; gap: var(--s-3); }
+.aoo-spinner__label { font-size: var(--fs-caption); font-weight: 500; line-height: 1.4; color: var(--fg-3); }
 @keyframes aoo-jelly-blink { 0%, 100% { scale: 1 1; } 92% { scale: 1 .15; } 95% { scale: 1 1; } }
 @media (prefers-reduced-motion: reduce) { .aoo-jelly__one, .aoo-jelly__one::before { animation-duration: 2.4s; } }
 

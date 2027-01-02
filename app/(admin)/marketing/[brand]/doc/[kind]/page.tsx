@@ -4,27 +4,27 @@
 // แอดมินเห็นทุกแบรนด์ · brand manager เห็นเฉพาะแบรนด์ตัวเอง (RLS marketing_can) · shown inside the app (BrandDocView, no iframe — owner 15 Dec 69)
 
 import { useEffect, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
-import { BookOpen, Download } from 'lucide-react'
+import { useParams } from 'next/navigation'
+import { BookOpen, Download, Globe, Share2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button, EmptyState, Pill } from '@/components/aoo'
 import { BrandLogo, PageHeader, SectionCard, TechLoader } from '@/components/shared'
 import { brandLabel } from '@/lib/constants/brands'
 import { thDateShort } from '@/components/marketing/format'
 import { BrandDocView } from '@/components/marketing/BrandDocView'
+import { BrandDocShare } from '@/components/marketing/BrandDocShare'
 import { brandDocExport } from '@/lib/marketing/brandDocMarkdown'
 import { BRAND_DOC_KINDS, getBrandDoc, isBrandDocKind, type BrandDocMeta } from '@/lib/services/brandDocService'
 
 export default function BrandDocPage() {
   const { brand, kind } = useParams<{ brand: string; kind: string }>()
-  const router = useRouter()
   const { userData } = useAuth()
   const [doc, setDoc] = useState<(BrandDocMeta & { html: string }) | null | undefined>(undefined)
+  const [sharing, setSharing] = useState(false)
+  const isAdmin = userData?.role === 'admin'
 
-  const allowed = userData && (userData.role === 'admin' || userData.hasSrpAccess)
-  useEffect(() => {
-    if (userData && !allowed) router.push('/unauthorized')
-  }, [userData, allowed, router])
+  // RLS decides: brand team always, everyone signed in when the doc is shared to staff/public (owner 2 Jan 2570)
+  const allowed = !!userData
 
   useEffect(() => {
     if (!allowed || !isBrandDocKind(kind)) return
@@ -67,6 +67,11 @@ export default function BrandDocPage() {
           doc ? (
             <>
               <Pill tone={doc.status === 'approved' ? 'success' : 'warning'}>{doc.status === 'approved' ? 'อนุมัติแล้ว' : 'ร่าง'}</Pill>
+              {isAdmin ? (
+                <Button variant="secondary" icon={doc.shareMode === 'public' ? Globe : Share2} onClick={() => setSharing(true)}>
+                  แชร์
+                </Button>
+              ) : null}
               <Button variant="secondary" icon={Download} onClick={exportDoc} title="ไฟล์ Markdown + ลิงก์รูป · Claude ดึงผ่าน MCP amgo-dev (brand_doc_get) ได้เหมือนกัน">
                 ส่งออก
               </Button>
@@ -74,6 +79,17 @@ export default function BrandDocPage() {
           ) : undefined
         }
       />
+      {doc && isAdmin && isBrandDocKind(kind) ? (
+        <BrandDocShare
+          open={sharing}
+          onClose={() => setSharing(false)}
+          brand={brand}
+          kind={kind}
+          mode={doc.shareMode}
+          token={doc.shareToken}
+          onChange={(shareMode, shareToken) => setDoc({ ...doc, shareMode, shareToken })}
+        />
+      ) : null}
       {doc ? (
         <BrandDocView html={doc.html} brand={brand} />
       ) : (

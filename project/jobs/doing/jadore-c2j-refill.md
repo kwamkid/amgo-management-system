@@ -67,3 +67,4 @@ Central books receipts days late (CW showed −41 while 190 pcs were stamped) �
 - 2027-01-02 Swatch outline only for colours that blend into the page (.edge from render.mjs) · Hape book 7.3 Pepe & Friends character section.
 - 2027-01-02 Hape characters as separate PNG stickers (Pepe, owl, hedgehog; AI redraw 3.75 credits) with download links; push rewrites href + ?download=.
 - 2027-01-02 Hape characters v2: 9 poses, Pepe hat logo, mid-tone square tiles (8.75 credits, balance 5,111.49).
+- 2027-01-02 Brand docs share (internal/staff/public link /b/<token>, migration 20270102120000 waiting for owner to run) · logo downloads SVG/PNG · phone layout without card-in-card.

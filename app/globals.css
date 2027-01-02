@@ -2855,6 +2855,11 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   padding: var(--s-7); color: var(--doc-ink); font-size: var(--fs-body); line-height: var(--lh-loose);
 }
 /* contents = floating button (brand colour, shows the section being read) → panel of links; full-width body (owner 1 Jan 2570) */
+/* public brand doc page /b/<token> (owner 2 Jan 2570): no app shell, same page gutters */
+.aoo-public-doc { max-width: 1280px; margin: 0 auto; padding: var(--page-top) var(--page-x) var(--page-bottom); }
+.aoo-public-doc__head { display: flex; align-items: center; gap: var(--s-3); }
+.aoo-public-doc__title { font-size: var(--fs-h3); font-weight: 800; line-height: var(--lh-tight); }
+.aoo-public-doc__meta { color: var(--fg-3); font-size: var(--fs-caption); }
 .aoo-doc__toc-fab {
   position: fixed; right: var(--doc-fab-gap); bottom: var(--doc-fab-gap); z-index: 40;
   display: flex; align-items: center; gap: var(--s-2); min-height: 48px; max-width: min(340px, calc(100vw - 2 * var(--page-x)));
@@ -3673,3 +3678,17 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-layers { max-height: 40dvh; overflow-y: auto; border-top: 1px solid var(--border-2); }
 .d3-layers__row { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) 0; border-bottom: 1px solid var(--border-2); }
 .d3-layers__role { flex: 0 0 auto; inline-size: 12em; max-inline-size: 55%; }
+
+/* phones: no card-in-card (owner 2 Jan 2570, said before for every page) — the doc drops its own frame and
+   padding and sits straight on the page gutter; small cards go 2 per row with tighter padding */
+@media (max-width: 639px) {
+  .aoo-doc { background: transparent; border: 0; border-radius: 0; padding: 0; }
+  .aoo-doc__body .cards, .aoo-doc[data-skin="playful"] .aoo-doc__body .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .aoo-doc__body .card, .aoo-doc[data-skin="playful"] .aoo-doc__body .card { padding: var(--s-3); font-size: var(--fs-caption); line-height: var(--lh-snug); }
+  .aoo-doc__body .card b, .aoo-doc[data-skin="playful"] .aoo-doc__body .card b { font-size: var(--fs-body); }
+  .aoo-doc__body .dodont > div, .aoo-doc[data-skin="playful"] .aoo-doc__body .dodont > div, .aoo-doc__body .persona figcaption { padding: var(--s-3); }
+  .aoo-doc__body .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .aoo-doc__body .pillar { padding: var(--s-3); }
+  .aoo-doc__body .personas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .aoo-doc__body .persona figcaption { font-size: var(--fs-caption); }
+}

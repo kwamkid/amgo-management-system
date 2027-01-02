@@ -321,6 +321,7 @@ export default function D3Browser({ folderId, sharedOnly = false }: { folderId: 
           folders={folders}
           canManage={share.ownerId === me}
           me={me}
+          projects={projects}
         />
       )}
       {moving && <MoveModal drag={moving} folders={folders} onClose={() => setMoving(null)} onMove={(to) => (setMoving(null), move(moving, to))} />}

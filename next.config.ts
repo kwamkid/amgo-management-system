@@ -61,6 +61,27 @@ const nextConfig: NextConfig = {
     ]
   },
 
+  // Amgo 3D public pages (spec §7): only /3d/embed/<token> may sit in another site's iframe;
+  // the public share page and everything else under /3d stays un-framable (clickjacking).
+  async headers() {
+    return [
+      {
+        source: '/3d/embed/:token',
+        headers: [
+          { key: 'Content-Security-Policy', value: 'frame-ancestors *' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
+      ...['/3d', '/3d/:path((?!embed/).*)'].map((source) => ({
+        source,
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      })),
+    ]
+  },
+
   images: {
     remotePatterns: [
       {

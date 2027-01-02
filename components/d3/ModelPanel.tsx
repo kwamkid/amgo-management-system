@@ -538,8 +538,8 @@ export default function ModelPanel({
             {canEdit && onPlanChange && !off && (() => {
               const wi = widthInfo(dragBase.current ?? plan, w)
               return (
-                <div className="aoo-stack-sm">
-                  <Slider label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
+                <div className={wi ? 'd3-size' : 'aoo-stack-sm'}>
+                  <Slider vertical={!!wi} label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
                   {wi && (
                     <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />
                   )}

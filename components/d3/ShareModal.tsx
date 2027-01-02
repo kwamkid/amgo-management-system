@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Briefcase, Trash2, UserRound, Users } from 'lucide-react'
 import { Button, IconButton, Modal, SelectMenu } from '@/components/aoo'
 import { useToast } from '@/hooks/useToast'
+import { PublicLinkSection } from '@/components/d3/PublicLinkSection'
 import {
   SHARE_LEVELS,
   addMember,
@@ -32,6 +33,7 @@ export default function ShareModal({
   folders,
   canManage,
   me,
+  projects,
 }: {
   open: boolean
   onClose: () => void
@@ -40,6 +42,8 @@ export default function ShareModal({
   folders: D3Folder[]
   canManage: boolean
   me: string
+  /** projects the caller knows of — a folder's public link picks which of them to show */
+  projects?: { id: string; name: string; folderId: string | null }[]
 }) {
   const { showToast } = useToast()
   const [members, setMembers] = useState<D3Member[] | null>(null)
@@ -218,6 +222,7 @@ export default function ShareModal({
             })}
           </ul>
         )}
+        {canManage && <PublicLinkSection target={{ kind: target.kind, id: target.id }} folders={folders} projects={projects} me={me} />}
       </div>
     </Modal>
   )

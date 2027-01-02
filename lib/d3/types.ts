@@ -170,6 +170,44 @@ export interface PlanData {
   parts?: PlanPart[]
   /** booth projects: the setup the booth walls were built from (lib/d3/booth.ts) */
   booth?: import('@/lib/d3/booth').BoothSpec
+  /** light / socket points with their power (spec §6 [2]) */
+  power?: PowerPoint[]
+}
+
+export type PowerKind = 'socket' | 'light' | 'spot' | 'main'
+
+export interface PowerPoint {
+  id: string
+  floor: number
+  x: number
+  y: number
+  kind: PowerKind
+  /** what it draws, watts */
+  watts: number
+  label?: string
+}
+
+/**
+ * a picture (logo, backdrop artwork) stuck on a wall panel or a furniture piece (spec §6 [2]).
+ * Lives in the design option, so each option can carry its own graphics.
+ */
+export interface PlanGraphic {
+  id: string
+  /** d3-media storage path */
+  path: string
+  /** height ÷ width of the picture */
+  aspect: number
+  on: 'wall' | 'piece'
+  /** wall panel id or placement id */
+  target: string
+  /** which face: +1 / -1 */
+  side: 1 | -1
+  /** width in metres */
+  w: number
+  /** offset of its centre along the face from the face centre, metres */
+  u: number
+  /** height of its centre above the floor, metres */
+  v: number
 }
 
 export interface VariantData {
@@ -180,6 +218,7 @@ export interface VariantData {
   floorColor: string
   /** per element overrides: wall panel id or slab id → colour */
   colors: Record<string, string>
+  graphics?: PlanGraphic[]
 }
 
 export const EMPTY_PLAN: PlanData = { unit: 'm', floors: [{ level: 1, name: 'ชั้น 1', elevation: 0, height: 3 }], walls: [], slabs: [], columns: [] }
@@ -190,6 +229,7 @@ export function normalizeVariant(v: Partial<VariantData> | null | undefined): Va
     wallColor: v?.wallColor ?? '#f6f4f0',
     floorColor: v?.floorColor ?? '#efebe5',
     colors: v?.colors ?? {},
+    graphics: v?.graphics ?? [],
   }
 }
 
@@ -207,6 +247,7 @@ export function normalizePlan(p: Partial<PlanData> | null | undefined): PlanData
     roofs: p?.roofs ?? [],
     parts: p?.parts ?? [],
     ...(p?.booth ? { booth: p.booth } : {}),
+    ...(p?.power?.length ? { power: p.power } : {}),
   }
 }
 

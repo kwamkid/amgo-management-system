@@ -3,6 +3,7 @@
 // with them (d3_project_level / d3_folder_level in migration 20270102100000_d3_module.sql).
 // d3_* tables are not in types/database.ts yet → untyped client here; regenerate types later.
 
+import { resizeImage } from '@/lib/utils/resizeImage'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { normalizePlan, normalizeVariant, type PlanData, type VariantData } from '@/lib/d3/types'
@@ -362,6 +363,19 @@ export async function savePlan(projectId: string, planId: string | null, version
   if (error) throw new Error(error.message)
   if (!rows?.length) throw new PlanConflict('มีคนบันทึกแปลนนี้หลังจากที่คุณเปิด — โหลดใหม่ก่อนแก้ต่อ')
   return { planId, version: (rows[0] as Row).version as number }
+}
+
+/** graphic (logo / backdrop art) → private d3-media bucket; png keeps transparency. GPS dropped by re-encoding. */
+export async function uploadGraphic(projectId: string, file: Blob) {
+  const png = /png|webp|gif|svg/i.test(file.type)
+  const blob = await resizeImage(file, { maxSide: 2400, quality: 0.88, reencode: true, format: png ? 'png' : 'jpeg' })
+  const bmp = await createImageBitmap(blob)
+  const aspect = bmp.height / bmp.width
+  bmp.close()
+  const path = `${projectId}/graphic-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${png ? 'png' : 'jpg'}`
+  const { error } = await db().storage.from(MEDIA_BUCKET).upload(path, blob, { contentType: png ? 'image/png' : 'image/jpeg', upsert: false })
+  if (error) throw new Error(`อัปโหลดไม่สำเร็จ: ${error.message}`)
+  return { path, aspect }
 }
 
 /** plan background image → private d3-media bucket, no media row (it is not a project photo) */

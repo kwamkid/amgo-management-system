@@ -3655,6 +3655,18 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-floors__lvl:hover:not([aria-pressed="true"]) { color: var(--fg-1); filter: brightness(0.97); }
 .d3-floors__lvl[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--fg-on-brand); }
 .d3-floors__lvl[data-all] + .d3-floors__lvl[data-all] { border-top-color: color-mix(in srgb, var(--fg-on-brand) 45%, var(--accent)); }
+.d3-floors__add { margin-top: var(--s-1); inline-size: var(--d3-ctl); block-size: calc(var(--d3-ctl) * 0.7); border-radius: var(--r-md); border: 1px dashed var(--border-2); background: var(--bg-surface); color: var(--fg-2); font-size: var(--fs-h4); line-height: 1; cursor: pointer; }
+.d3-floors__add:hover { color: var(--accent); border-color: var(--accent); }
+.d3-float--floors { flex-direction: column; align-items: center; }
+.d3-float--corner { top: var(--s-3); }
+/* plan editor: tools (icon groups) + view buttons float over the drawing like the 3D stage (owner 3 Jan 2027) */
+.d3-plan .d3-sq { inline-size: var(--d3-ctl); padding-inline: 0; justify-content: center; }
+.d3-float--plantop { top: var(--s-3); left: calc(var(--s-3) * 2 + var(--d3-ctl)); right: var(--s-3); }
+.d3-float__gap { flex: 1; }
+.d3-iconbar { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--bg-surface); }
+.d3-iconbar .aoo-btn { border-color: transparent; }
+.d3-float .d3-iconbar .aoo-btn[data-on="true"] { background: var(--accent); border-color: var(--accent); color: var(--fg-on-brand); }
+.d3-iconbar__sep { inline-size: 1px; align-self: stretch; margin: var(--s-1) 2px; background: var(--border-2); }
 /* tools: one column down the right edge, under the card */
 /* icon-only actions on the 3D stage are square (owner 2 Jan 2027) */
 .d3-stage .d3-sq { inline-size: var(--d3-ctl); padding-inline: 0; justify-content: center; }
@@ -3706,7 +3718,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 /* Amgo 3D plan editor (2 Jan 2027, owner): SVG drawn in plan metres, strokes non-scaling */
 .d3-planwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack-gap); }
 @media (min-width: 1024px) { .d3-planwrap { grid-template-columns: minmax(0, 1fr) calc(var(--s-10) * 4); } }
-.d3-plan { position: relative; height: min(70dvh, 640px); min-height: 380px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border-2); touch-action: none; user-select: none; }
+.d3-plan { --d3-ctl: var(--s-8); position: relative; height: min(70dvh, 640px); min-height: 380px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border-2); touch-action: none; user-select: none; }
 .d3-plan svg { display: block; cursor: grab; }
 .d3-plan svg:not([data-tool="select"]) { cursor: crosshair; }
 .d3-plan__grid { stroke: var(--border-2); stroke-width: 1; }

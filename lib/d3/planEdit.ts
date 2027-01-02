@@ -17,7 +17,7 @@ export const OPENING_DEFAULT: Record<Exclude<WallKind, 'wall'>, { width: number;
   window: { width: 1.2, sill: 0.9, head: 2.05 },
   arch: { width: 0.9, head: 2.3 },
 }
-export const KIND_LABEL: Record<WallKind, string> = { wall: 'ผนัง', door: 'ประตู', window: 'หน้าต่าง', arch: 'ช่องโล่ง' }
+export const KIND_LABEL: Record<WallKind, string> = { wall: 'ผนัง', door: 'ประตู', window: 'หน้าต่าง', arch: 'ช่องทะลุ' }
 
 export type Axis = 'x' | 'y'
 

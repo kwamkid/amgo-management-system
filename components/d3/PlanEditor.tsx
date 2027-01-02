@@ -6,7 +6,7 @@
 // real length) · DXF import. Snap to wall ends and grid, walls stay horizontal/vertical.
 // Undo/redo · nothing is saved until the person presses บันทึก (owner 2 Jan 2027); the page keeps the draft.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AppWindow,
   Columns2,
@@ -65,6 +65,8 @@ import {
   type Run,
 } from '@/lib/d3/planEdit'
 import DxfImportModal from '@/components/d3/DxfImportModal'
+import { FloorStack } from '@/components/d3/FloorStack'
+import { IconTip } from '@/components/d3/IconTip'
 import { BoothSetupModal } from '@/components/d3/BoothSetupModal'
 import { buildBooth, isBoothPart } from '@/lib/d3/booth'
 
@@ -170,6 +172,10 @@ export default function PlanEditor({
     fitted.current = true
     fit()
   }, [size.w, fit])
+  // another floor picked → centre it (owner 3 Jan 2027)
+  useEffect(() => {
+    if (fitted.current) fit()
+  }, [floor]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // background images: signed URLs
   useEffect(() => {
@@ -673,18 +679,23 @@ export default function PlanEditor({
     placeWallTo(end, false)
   }
 
-  const toolOptions = [
-    { value: 'select', label: 'เลือก', icon: MousePointer2 },
-    { value: 'wall', label: 'ผนัง', icon: PenLine },
-    { value: 'door', label: 'ประตู', icon: DoorOpen },
-    { value: 'window', label: 'หน้าต่าง', icon: AppWindow },
-    { value: 'arch', label: 'ช่องโล่ง', icon: Columns2 },
-    { value: 'column', label: 'เสา', icon: Square },
-    { value: 'room', label: 'ห้อง', icon: SquareDashed },
-    { value: 'stair', label: 'บันได', icon: Footprints },
-    { value: 'roof', label: 'หลังคา', icon: House },
-    { value: 'label', label: 'ข้อความ', icon: Type },
-  ]
+  // icons in groups, each with a tooltip saying what it does (owner 3 Jan 2027: the word list was confusing)
+  const TOOL_INFO: Record<Exclude<Tool, 'scale'>, { label: string; icon: typeof Plus; tip: string }> = {
+    select: { label: 'เลือก / ย้าย', icon: MousePointer2, tip: 'แตะของเพื่อเลือกและแก้ ลากเพื่อย้าย' },
+    wall: { label: 'ผนัง', icon: PenLine, tip: 'แตะจุดเริ่ม แล้วแตะจุดต่อไปทีละจุด หรือพิมพ์ความยาว' },
+    door: { label: 'ประตู', icon: DoorOpen, tip: 'แตะบนผนังตรงที่จะใส่ประตู' },
+    window: { label: 'หน้าต่าง', icon: AppWindow, tip: 'แตะบนผนังตรงที่จะใส่หน้าต่าง' },
+    arch: { label: 'ช่องทะลุ', icon: Columns2, tip: 'ช่องเปิดบนผนังที่ไม่มีบานประตู เช่น ทางเดินเชื่อมสองห้อง' },
+    column: { label: 'เสา', icon: Square, tip: 'เสาโครงสร้าง แตะตรงที่เสาอยู่' },
+    room: { label: projectType === 'booth' ? 'โซน' : 'ห้อง', icon: SquareDashed, tip: projectType === 'booth' ? 'ลากเป็นสี่เหลี่ยมแบ่งโซนในบูธ แล้วตั้งชื่อ' : 'ลากเป็นสี่เหลี่ยมเป็นพื้นห้อง แล้วตั้งชื่อ' },
+    stair: { label: 'บันได', icon: Footprints, tip: 'ลากสี่เหลี่ยมตรงที่บันไดอยู่ ขึ้นตามด้านยาว' },
+    roof: { label: 'หลังคา', icon: House, tip: 'ลากครอบตัวบ้าน แล้วเลือกทรงหลังคา' },
+    label: { label: 'ข้อความ', icon: Type, tip: 'แตะตรงที่จะวางป้ายข้อความบนแปลน' },
+  }
+  const toolGroups = (projectType === 'booth'
+    ? [['select'], ['wall', 'column'], ['room', 'label']]
+    : [['select'], ['wall', 'door', 'window', 'arch'], ['column', 'room', 'stair', 'roof', 'label']]
+  ).map((g) => g.map((v) => ({ value: v as Tool, ...TOOL_INFO[v as Exclude<Tool, 'scale'>] })))
   const hint: Record<Tool, string> = {
     select: 'แตะเพื่อเลือก · ลากเพื่อย้าย · ลากพื้นที่ว่างเพื่อเลื่อน · ล้อเมาส์/สองนิ้วเพื่อซูม · แตะผนังซ้ำเพื่อเลือกทีละช่วง',
     wall: (chain ? 'แตะจุดถัดไป หรือพิมพ์ความยาวแล้วกด Enter · กด Esc หรือแตะจุดเริ่มเพื่อจบ' : 'แตะจุดเริ่มผนัง (ดูดเข้าปลายผนังและตาราง)') + (free ? '' : ' · กด Shift ค้างหรือเปิด "ผนังเอียง" เพื่อวาดเอียง'),
@@ -711,42 +722,55 @@ export default function PlanEditor({
       )}
 
       <div className="d3-toolbar">
-        <Segmented value={String(floor)} onChange={(v) => (setFloor(Number(v)), setSel(null), finishChain())} options={plan.floors.map((f) => ({ value: String(f.level), label: f.name }))} />
-        {canEdit && <Button variant="ghost" size="sm" icon={Plus} onClick={addFloor}>เพิ่มชั้น</Button>}
-        <span className="ml-auto text-xs text-gray-400">{!canEdit ? 'ดูอย่างเดียว' : dirty ? 'มีการแก้ที่ยังไม่บันทึก' : 'บันทึกแล้ว'}</span>
+        <span className="text-xs text-gray-400">{!canEdit ? 'ดูอย่างเดียว' : dirty ? 'มีการแก้ที่ยังไม่บันทึก' : 'บันทึกแล้ว'}</span>
         {canEdit && (
-          <Button size="sm" icon={Save} onClick={onSave} loading={saving} disabled={!dirty || conflict}>
-            บันทึก
-          </Button>
-        )}
-      </div>
-
-      {canEdit && (
-        <div className="d3-toolbar">
-          <Segmented value={tool === 'scale' ? 'select' : tool} onChange={(v) => (setTool(v as Tool), finishChain(), setScalePts([]))} options={toolOptions} />
-          <Button variant="ghost" size="sm" icon={Undo2} onClick={undo} disabled={!past.length} aria-label="ย้อนกลับ" />
-          <Button variant="ghost" size="sm" icon={Redo2} onClick={redo} disabled={!future.length} aria-label="ทำซ้ำ" />
-        </div>
-      )}
-
-      <div className="d3-toolbar">
-        <Button variant="secondary" size="sm" icon={Maximize} onClick={fit}>พอดีจอ</Button>
-        <Segmented value={unit} onChange={(v) => setUnit(v as 'm' | 'cm')} options={[{ value: 'm', label: 'เมตร' }, { value: 'cm', label: 'ซม.' }]} />
-        <label className="flex items-center gap-2 text-xs text-gray-600">
-          <Toggle checked={showDims} onChange={setShowDims} aria-label="แสดงระยะ" />
-          แสดงระยะ
-        </label>
-        {canEdit && (
-          <>
-            <FilePickButton accept="image/*" icon={ImagePlus} size="sm" variant="ghost" onPick={addBackground}>รูปแบบเขียนมือ</FilePickButton>
-            <Button variant="ghost" size="sm" icon={FileUp} onClick={() => setDxfOpen(true)}>นำเข้า DXF</Button>
-            {projectType === 'booth' && <Button variant="secondary" size="sm" icon={Store} onClick={() => setBoothOpen(true)}>ตั้งค่าบูธ</Button>}
-          </>
+          <span className="ml-auto flex items-center gap-2">
+            <IconTip icon={Undo2} label="ย้อนกลับ" tip="ย้อนกลับ (⌘Z)" onClick={undo} disabled={!past.length} />
+            <IconTip icon={Redo2} label="ทำซ้ำ" tip="ทำซ้ำ (⌘⇧Z)" onClick={redo} disabled={!future.length} />
+            <Button icon={Save} onClick={onSave} loading={saving} disabled={!dirty || conflict}>
+              บันทึก
+            </Button>
+          </span>
         )}
       </div>
 
       <div className="d3-planwrap">
         <div ref={wrap} className="d3-plan">
+          <FloorStack
+            className="d3-float--corner"
+            allowAll={false}
+            floors={plan.floors}
+            value={`f${floor}`}
+            onChange={(v) => (setFloor(Number(v.slice(1))), setSel(null), finishChain())}
+            onAdd={canEdit ? addFloor : undefined}
+          />
+          <div className="d3-float d3-float--plantop">
+            {canEdit && (
+              <div className="d3-iconbar" role="group" aria-label="เครื่องมือวาด">
+                {toolGroups.map((g, gi) => (
+                  <Fragment key={gi}>
+                    {gi > 0 && <span className="d3-iconbar__sep" aria-hidden />}
+                    {g.map((t) => (
+                      <IconTip key={t.value} icon={t.icon} label={t.label} tip={<><b>{t.label}</b><br />{t.tip}</>} on={(tool === 'scale' ? 'select' : tool) === t.value} onClick={() => (setTool(t.value), finishChain(), setScalePts([]))} />
+                    ))}
+                  </Fragment>
+                ))}
+              </div>
+            )}
+            <span className="d3-float__gap" />
+            <IconTip icon={Maximize} label="พอดีจอ" tip="จัดแปลนชั้นนี้ให้อยู่กลางจอ" onClick={fit} />
+            <IconTip icon={Ruler} label="แสดงระยะ" tip={showDims ? 'ซ่อนตัวเลขระยะ' : 'แสดงตัวเลขระยะ'} on={showDims} onClick={() => setShowDims(!showDims)} />
+            <IconTip label="หน่วย" tip={unit === 'm' ? 'กำลังใช้เมตร — แตะเพื่อเปลี่ยนเป็นเซนติเมตร' : 'กำลังใช้เซนติเมตร — แตะเพื่อเปลี่ยนเป็นเมตร'} onClick={() => setUnit(unit === 'm' ? 'cm' : 'm')}>
+              {unit === 'm' ? 'ม.' : 'ซม.'}
+            </IconTip>
+            {canEdit && (
+              <>
+                <FilePickButton accept="image/*" icon={ImagePlus} size="md" variant="secondary" className="d3-sq" aria-label="รูปแบบเขียนมือ" title="ใส่รูปแบบเขียนมือเป็นพื้นหลัง แล้ววาดทับ" onPick={addBackground} />
+                <IconTip icon={FileUp} label="นำเข้า DXF" tip="นำเข้าแปลนจาก AutoCAD (ไฟล์ DXF)" onClick={() => setDxfOpen(true)} />
+                {projectType === 'booth' && <IconTip icon={Store} label="ตั้งค่าบูธ" tip="ขนาดบูธ ด้านที่เปิด ความสูงที่งานกำหนด" onClick={() => setBoothOpen(true)} />}
+              </>
+            )}
+          </div>
           <svg
             ref={svg}
             width={size.w}

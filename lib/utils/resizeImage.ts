@@ -10,7 +10,7 @@
 export async function resizeImage(
   source: Blob,
   /** reencode: always redraw, so EXIF (GPS location) is dropped even from small JPEGs — Amgo 3D photos */
-  opts: { maxSide?: number; quality?: number; reencode?: boolean } = {}
+  opts: { maxSide?: number; quality?: number; reencode?: boolean; /** png keeps a logo's transparent background */ format?: 'jpeg' | 'png' } = {}
 ): Promise<Blob> {
   // ค่าเริ่มต้น 1600/0.82 ≈ 300–500KB — รูปสต็อกใช้ 1280/0.72 ≈ 120–180KB (เจ้าของทัก 7 ก.ย. 69 ว่ายังใหญ่)
   const maxSide = opts.maxSide ?? 1600
@@ -20,7 +20,7 @@ export async function resizeImage(
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
 
   // เล็กอยู่แล้ว — ไม่ต้องแตะ (ย่อซ้ำมีแต่เสียคุณภาพ)
-  if (scale === 1 && source.type === 'image/jpeg' && !opts.reencode) {
+  if (scale === 1 && source.type === 'image/jpeg' && !opts.reencode && opts.format !== 'png') {
     bitmap.close()
     return source
   }
@@ -34,7 +34,7 @@ export async function resizeImage(
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error('ย่อรูปไม่สำเร็จ'))),
-      'image/jpeg',
+      opts.format === 'png' ? 'image/png' : 'image/jpeg',
       quality
     )
   })

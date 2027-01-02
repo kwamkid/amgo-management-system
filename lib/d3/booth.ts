@@ -15,6 +15,8 @@ export interface BoothSpec {
   /** highest the event allows (walls are built to it), metres */
   h: number
   open: Record<BoothSide, boolean>
+  /** narrowest walkway customers need, metres (aisle check) */
+  walk?: number
 }
 
 export const BOOTH_SIDES: { value: BoothSide; label: string }[] = [
@@ -41,7 +43,8 @@ export const BOOTH_LAYOUTS: { value: string; label: string; open: Record<BoothSi
   { value: 'island', label: 'เกาะ (เปิดรอบ)', open: { front: true, back: true, left: true, right: true } },
 ]
 
-export const DEFAULT_BOOTH: BoothSpec = { w: 3, d: 3, h: 2.5, open: BOOTH_LAYOUTS[0].open }
+export const DEFAULT_BOOTH: BoothSpec = { w: 3, d: 3, h: 2.5, open: BOOTH_LAYOUTS[0].open, walk: 0.9 }
+export const DEFAULT_WALK = 0.9
 
 /** booth panel thickness */
 const T = 0.05
@@ -69,6 +72,19 @@ export function buildBooth(plan: PlanData, spec: BoothSpec): PlanData {
     slabs: [...plan.slabs.filter((x) => !isBoothPart(x.id)), { id: 'booth-floor', floor: fl, rect: [0, 0, r3(w), r3(d)], name: 'พื้นบูธ' }],
     labels: [...(plan.labels ?? []).filter((l) => l.slab !== 'booth-floor'), { text: 'พื้นบูธ', floor: fl, x: r3(w / 2), y: r3(d / 2), slab: 'booth-floor' }],
   }
+}
+
+export const POWER_KINDS: { value: import('@/lib/d3/types').PowerKind; label: string; watts: number }[] = [
+  { value: 'socket', label: 'ปลั๊ก', watts: 500 },
+  { value: 'light', label: 'ไฟส่องทั่วไป', watts: 20 },
+  { value: 'spot', label: 'สปอตไลท์', watts: 50 },
+  { value: 'main', label: 'จุดรับไฟจากงาน', watts: 0 },
+]
+
+/** total watts, and amps at 220 V (events sell power by amps) */
+export function powerTotal(plan: PlanData) {
+  const watts = (plan.power ?? []).reduce((t, p) => t + (p.watts || 0), 0)
+  return { watts, amps: watts / 220 }
 }
 
 /** walls taller than the event allows (furniture is checked where its size is known) */

@@ -34,8 +34,8 @@ import {
 import type { PlanData } from '@/lib/d3/types'
 
 type Tab = 'overview' | 'plan' | '3d' | 'rooms' | 'photos' | 'tasks'
+// 3D is not a tab: the "เปิด 3D" button opens it full screen over the page (owner 3 Jan 2027)
 const TABS: { value: Tab; label: string }[] = [
-  { value: '3d', label: 'เปิด 3D' },
   { value: 'plan', label: 'แปลน' },
   { value: 'overview', label: 'ภาพรวม' },
   { value: 'rooms', label: 'ห้อง' },
@@ -143,9 +143,14 @@ export default function D3ProjectPage() {
         icon={Icon}
         backHref={project.folderId && path.length ? `/3d/folder/${project.folderId}` : '/3d'}
         actions={
-          <Button variant="secondary" icon={Share2} onClick={() => setSharing(true)}>
-            แชร์
-          </Button>
+          <>
+            <Button variant="secondary" icon={Share2} onClick={() => setSharing(true)}>
+              แชร์
+            </Button>
+            <Button variant="secondary" icon={Box} onClick={() => setTab('3d')}>
+              เปิด 3D
+            </Button>
+          </>
         }
       />
 
@@ -159,7 +164,12 @@ export default function D3ProjectPage() {
         />
       )}
 
-      <UnderlineTabs tabs={TABS} value={tab} onChange={setTab} ariaLabel="ส่วนของโปรเจกต์" />
+      <UnderlineTabs
+        tabs={TABS.map((t) => (t.value === 'rooms' && project.type === 'booth' ? { ...t, label: 'โซน' } : t))}
+        value={tab === '3d' ? backTab.current : tab}
+        onChange={setTab}
+        ariaLabel="ส่วนของโปรเจกต์"
+      />
 
       {tab === '3d' && (
         <ModelPanel

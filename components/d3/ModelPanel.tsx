@@ -40,6 +40,7 @@ import { Button, HelpTooltip, Input, Modal, SelectMenu, Slider, useConfirm } fro
 import { Z } from '@/components/aoo/z-layers'
 import { Segmented } from '@/components/shared'
 import { FloorStack } from '@/components/d3/FloorStack'
+import { IconTip } from '@/components/d3/IconTip'
 import { overHeightWalls } from '@/lib/d3/booth'
 import { useToast } from '@/hooks/useToast'
 import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
@@ -446,9 +447,7 @@ export default function ModelPanel({
   }
   const delBtn = (kind: Parameters<typeof deleteFromPlan>[0], id: string, name: string) =>
     canEdit && onPlanChange ? (
-      <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="ลบออกจากแบบ">
-        <Button className="d3-sq" variant="danger" size="md" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} aria-label="ลบออกจากแบบ" />
-      </HelpTooltip>
+      <IconTip danger icon={Trash2} label="ลบออกจากแบบ" onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} />
     ) : null
 
   // ── size sliders: live preview while dragging, one undo step per drag (owner 2 Jan 2027) ──
@@ -528,9 +527,7 @@ export default function ModelPanel({
 
   /** every action in the 3D view is an icon button; the name shows on hover (owner 2 Jan 2027) */
   const ico = (icon: typeof X, label: string, onClick: () => void, o: { on?: boolean; disabled?: boolean; ghost?: boolean } = {}) => (
-    <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content={label}>
-      <Button className="d3-sq" variant={o.ghost ? 'ghost' : 'secondary'} size="md" icon={icon} onClick={onClick} disabled={o.disabled} aria-label={label} aria-pressed={o.on} data-on={o.on} />
-    </HelpTooltip>
+    <IconTip icon={icon} label={label} onClick={onClick} on={o.on} disabled={o.disabled} ghost={o.ghost} />
   )
 
   // ── the action card for what is selected ───────────────────────────────────

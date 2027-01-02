@@ -3161,16 +3161,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .mascot.squish { transform-origin: 50% 100%; animation: aoo-doc-squish 2.2s var(--ease-spring) infinite; }
 /* the squeeze widens the picture 1.2×: side padding keeps it inside its own box, or the page edge (overflow-x: clip) cuts it */
 .aoo-doc__body .mascot.squish { padding-inline: var(--s-3); }
-/* mouse trail (DocTrail, theme --trail: on): the doc's mascots pop out behind the pointer, float up with a squish, fade */
-.aoo-doc-trail { position: fixed; inset: 0; z-index: 39; pointer-events: none; overflow: hidden; }
-.aoo-doc-trail__item { position: absolute; left: var(--x); top: var(--y); width: 56px; height: auto; translate: -50% -50%; animation: aoo-doc-trail 1.4s var(--ease-out) forwards; }
-@keyframes aoo-doc-trail {
-  0% { transform: scale(.2) rotate(0deg); opacity: 0; }
-  15% { transform: scale(1.15, .8) rotate(var(--rot)); opacity: 1; }
-  30% { transform: translate(calc(var(--dx) * .3), -12px) scale(.92, 1.08) rotate(var(--rot)); }
-  100% { transform: translate(var(--dx), -90px) scale(.6) rotate(calc(var(--rot) * 2)); opacity: 0; }
-}
-@media (max-width: 640px) { .aoo-doc-trail__item { width: 44px; } }
 /* squishy visitor (DocVisitor, theme --visitor: on): jumps in at the bottom, squeezed flat, springs, bounces away — 4s */
 .aoo-doc-visit { position: fixed; z-index: 39; left: var(--vx); bottom: calc(var(--s-6) + env(safe-area-inset-bottom, 0px)); width: 160px; pointer-events: none; transform-origin: 50% 100%; animation: aoo-doc-visit 4s var(--ease-inout) both; }
 .aoo-doc-visit__img { display: block; width: 100%; height: auto; }
@@ -3199,7 +3189,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   100% { transform: translate(calc(var(--out) * 280px), -340px) rotate(calc(var(--out) * 35deg)) scale(.7, 1.4); opacity: 0; }
 }
 @media (max-width: 640px) { .aoo-doc-visit { width: 116px; bottom: calc(var(--tabbar-h) + var(--s-4) + env(safe-area-inset-bottom, 0px)); } }
-@media print { .aoo-doc-visit, .aoo-doc-trail { display: none; } }
+@media print { .aoo-doc-visit { display: none; } }
 /* doc mascot with the same face (BrandDocView wraps img.mascot.addface in span.aoo-doc-mface that takes its classes) */
 .aoo-doc__body .aoo-doc-mface { display: block; position: relative; }
 .aoo-doc__body .aoo-doc-mface__img { display: block; width: 100%; height: auto; }

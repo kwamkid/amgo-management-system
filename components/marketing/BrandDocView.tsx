@@ -10,7 +10,6 @@ import { List, X } from 'lucide-react'
 import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 import { useToast } from '@/hooks/useToast'
 import LanguageSwitcher, { type UiLang } from '@/components/shared/LanguageSwitcher'
-import { DocTrail } from '@/components/marketing/DocTrail'
 import { DocVisitor } from '@/components/marketing/DocVisitor'
 import { Lightbox, type LightboxItem } from '@/components/aoo'
 import { MASCOT_FACE_SVG } from '@/lib/marketing/mascotFace'
@@ -187,7 +186,6 @@ export function BrandDocView({
         onClick={onBodyClick}
         dangerouslySetInnerHTML={{ __html: doc.body }}
       />
-      {doc.theme['--doc-trail'] === 'on' && <DocTrail html={doc.body} />}
       {doc.theme['--doc-visitor'] === 'on' && <DocVisitor html={doc.body} />}
       <Lightbox
         open={!!zoom}

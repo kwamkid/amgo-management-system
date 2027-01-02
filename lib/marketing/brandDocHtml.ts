@@ -27,8 +27,6 @@ const THEME_VARS = new Set([
   'brand', 'brand-ink', 'accent', 'accent-ink', 'ink', 'muted', 'soft', 'line', 'ok', 'no',
   'p1', 'p2', 'p3', 'p4', 'p5', 'p1-ink', 'p2-ink', 'p3-ink', 'p4-ink', 'p5-ink',
   'brand-pure', 'head-ls', 'head-lh', 'toc', 'toc-ink',
-  // --trail: on = the doc's mascot pictures float after the mouse (DocTrail)
-  'trail',
   // --visitor: on = a mascot jumps in, gets squeezed, bounces away (DocVisitor)
   'visitor',
 ])

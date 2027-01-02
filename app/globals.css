@@ -235,7 +235,7 @@
   --warm-900: #1A1411;
   /* Logos (components/aoo/logo.tsx, owner 2 Jan 2570) — every logo in the app. 50% radius = all round. */
   --logo-xs: 16px; --logo-sm: 20px; --logo-md: 28px; --logo-lg: 36px; --logo-xl: 44px; --logo-2xl: 96px;
-  --logo-radius: 22%;
+  --logo-radius: 50%; /* owner 2 Jan 2570: every logo round */
   --logo-bg: #fff; /* logos are drawn for white — keep it white in dark mode too */
   --loader-eye: #29221E; /* eyes on the loading jelly friends — stays dark in dark mode (they sit on bright colours) */
 

@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Megaphone, Plus, Settings } from 'lucide-react'
+import { BookOpen, Megaphone, Plus, Settings } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import { Button, EmptyState, Pill, Progress } from '@/components/aoo'
@@ -30,6 +30,7 @@ import {
   type Target,
 } from '@/lib/services/marketingService'
 import { fmtMetric, thDateShort } from '@/components/marketing/format'
+import { getBrandsWithDoc } from '@/lib/services/brandDocService'
 
 const GROUP_SLUGS = COMPANY_GROUPS.flatMap((g) => g.brands.map((b) => b.slug))
 
@@ -40,6 +41,7 @@ interface BrandCard {
   targets: Target[]
   tasks: PlanTask[]
   metrics: MetricRow[]
+  hasBook: boolean
 }
 
 export default function MarketingPage() {
@@ -59,7 +61,7 @@ export default function MarketingPage() {
     if (!allowed) return
     ;(async () => {
       try {
-        const [my, plans] = await Promise.all([getMyMarketingBrands(), getPlans()])
+        const [my, plans, books] = await Promise.all([getMyMarketingBrands(), getPlans(), getBrandsWithDoc('brand_book').catch(() => [] as string[])])
         const brands = my ?? [...new Set([...BRANDS.map((b) => b.slug), ...GROUP_SLUGS, ...plans.map((p) => p.brand)])]
         setMine(brands)
         // the plan a card shows: active first, then the newest
@@ -80,6 +82,7 @@ export default function MarketingPage() {
             targets: targets.filter((t) => t.planId === c.plan?.id),
             tasks: tasks.filter((t) => t.planId === c.plan?.id),
             metrics: metrics[i],
+            hasBook: books.includes(c.brand),
           }))
         )
       } catch (e) {
@@ -162,16 +165,25 @@ function BrandPlanCard({ c }: { c: BrandCard }) {
   const status = p && PLAN_STATUS.find((s) => s.value === p.status)
 
   return (
-    <Link href={`/marketing/${c.brand}${p ? `?plan=${p.id}` : ''}`} className="block">
+    // whole card opens the plan (overlay link) · the Brand Book button sits above it — no link inside a link
+    <div className="relative">
+      <Link href={`/marketing/${c.brand}${p ? `?plan=${p.id}` : ''}`} aria-label={brandLabel(c.brand)} className="absolute inset-0 z-[1] rounded-[var(--r-lg)]" />
       <SectionCard className="h-full transition hover:border-gray-300">
         <div className="mb-3 flex items-center gap-2">
           <BrandLogo brand={c.brand} />
           <span className="font-semibold text-gray-800">{brandLabel(c.brand)}</span>
-          {status && (
-            <Pill tone={p!.status === 'active' ? 'success' : p!.status === 'done' ? 'neutral' : 'warning'} className="ml-auto">
-              {status.label}
-            </Pill>
-          )}
+          <span className="ml-auto flex items-center gap-2">
+            {status && (
+              <Pill tone={p!.status === 'active' ? 'success' : p!.status === 'done' ? 'neutral' : 'warning'}>
+                {status.label}
+              </Pill>
+            )}
+            {c.hasBook && (
+              <Button size="sm" variant="secondary" icon={BookOpen} href={`/marketing/${c.brand}/doc/brand_book`} className="relative z-[2]">
+                Brand Book
+              </Button>
+            )}
+          </span>
         </div>
 
         {!p ? (
@@ -207,7 +219,7 @@ function BrandPlanCard({ c }: { c: BrandCard }) {
           </div>
         )}
       </SectionCard>
-    </Link>
+    </div>
   )
 }
 

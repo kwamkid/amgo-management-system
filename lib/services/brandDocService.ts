@@ -45,6 +45,13 @@ export async function getBrandDocs(brand: string): Promise<BrandDocMeta[]> {
   return (data ?? []).map((r) => ({ brand: r.brand, kind: r.kind, title: r.title, status: r.status, updatedAt: r.updated_at, shareMode: r.share_mode ?? 'internal', shareToken: r.share_token ?? null }))
 }
 
+/** Brands that have a doc of this kind (RLS: only the ones the user may open) — /marketing card buttons. */
+export async function getBrandsWithDoc(kind: BrandDocKind): Promise<string[]> {
+  const { data, error } = await db().from('brand_docs').select('brand').eq('kind', kind).returns<{ brand: string }[]>()
+  if (error) throw new Error(error.message)
+  return (data ?? []).map((r) => r.brand)
+}
+
 /** One document with its HTML, null when missing or not allowed. */
 export async function getBrandDoc(brand: string, kind: BrandDocKind): Promise<(BrandDocMeta & { html: string }) | null> {
   type Row = { brand: string; kind: BrandDocKind; title: string; status: 'draft' | 'approved'; updated_at: string; html: string; share_mode?: BrandDocShareMode; share_token?: string | null }

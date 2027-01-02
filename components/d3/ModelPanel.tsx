@@ -285,7 +285,7 @@ export default function ModelPanel({
     if (demolish && canEdit && (kind === 'wall' || kind === 'part')) {
       const w = kind === 'wall' ? byId.get(id) : null
       if (w?.locked) return setSel({ kind, id }) // the card says why
-      setSel(null)
+      setSel({ kind, id }) // the card stays open: ใส่คืน / ลบออกจากแบบ
       return toggleRemoved(id)
     }
     setSel({ kind, id })
@@ -387,8 +387,47 @@ export default function ModelPanel({
       : { ...plan, slabs: plan.slabs.filter((x) => x.id !== id), labels: (plan.labels ?? []).filter((l) => l.slab !== id) }
     if (await saveNextPlan(next)) setSel(null)
   }
+  // keyboard: Delete/Backspace deletes what is selected · Cmd/Ctrl+Z undo · Cmd/Ctrl+S save
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea, [contenteditable], [role="dialog"]')) return
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        void saveAll()
+        return
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        undo()
+        return
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && sel && canEdit) {
+        e.preventDefault()
+        void deleteSelected()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+  const deleteSelected = async () => {
+    if (!sel || sel.kind === 'paintAll') return
+    if (sel.kind === 'piece') {
+      const p = pieces.find((x) => x.id === sel.id)
+      return p ? dropPiece(p) : undefined
+    }
+    if (sel.kind === 'wall') {
+      const w = byId.get(sel.id)
+      if (!w) return
+      if (w.locked) return showToast(`${w.name || KIND_LABEL[w.type]} ล็อกไว้ — ปลดล็อกในแท็บแปลนก่อน`, 'error')
+      return deleteFromPlan('wall', w.id, w.name || KIND_LABEL[w.type])
+    }
+    const name =
+      sel.kind === 'part' ? (plan.parts?.find((x) => x.id === sel.id)?.name ?? 'ชิ้นนี้')
+      : sel.kind === 'stair' ? 'บันได' : sel.kind === 'roof' ? 'หลังคา' : sel.kind === 'column' ? 'เสา' : 'พื้นนี้'
+    return deleteFromPlan(sel.kind, sel.id, name)
+  }
   const delBtn = (kind: Parameters<typeof deleteFromPlan>[0], id: string, name: string) =>
-    canEdit && onPlanChange ? <Button variant="danger" size="sm" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
+    canEdit && onPlanChange ? <Button variant="danger" size="md" icon={Trash2} onClick={() => deleteFromPlan(kind, id, name)} disabled={planBusy} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" /> : null
 
   /** raise / lower a wall line (the panels drawn together, or this panel) — into the plan draft */
   const setWallHeight = async (w: PlanWall, delta: number) => {
@@ -411,7 +450,7 @@ export default function ModelPanel({
 
   /** every action in the 3D view is an icon button; the name shows on hover (owner 2 Jan 2027) */
   const ico = (icon: typeof X, label: string, onClick: () => void, o: { on?: boolean; disabled?: boolean; ghost?: boolean } = {}) => (
-    <Button variant={o.ghost ? 'ghost' : 'secondary'} size="sm" icon={icon} onClick={onClick} disabled={o.disabled} title={label} aria-label={label} aria-pressed={o.on} data-on={o.on} />
+    <Button variant={o.ghost ? 'ghost' : 'secondary'} size="md" icon={icon} onClick={onClick} disabled={o.disabled} title={label} aria-label={label} aria-pressed={o.on} data-on={o.on} />
   )
 
   // ── the action card for what is selected ───────────────────────────────────
@@ -533,7 +572,7 @@ export default function ModelPanel({
               {ico(RotateCcw, 'หมุน 90°', () => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 }))}
               {ico(RotateCw, 'หมุน 15°', () => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 }))}
               {ico(p.removed ? Eye : EyeOff, p.removed ? 'ใส่คืน' : 'ซ่อนในตัวเลือกนี้', () => patchPiece(p.id, { removed: !p.removed }), { on: !!p.removed })}
-              <Button variant="danger" size="sm" icon={Trash2} onClick={() => dropPiece(p)} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" />
+              <Button variant="danger" size="md" icon={Trash2} onClick={() => dropPiece(p)} title="ลบออกจากแบบ" aria-label="ลบออกจากแบบ" />
             </div>
           )}
           {canEdit && !p.removed && swatchRow(FURNITURE_SWATCHES, p.color ?? p.look.color, (hex) => patchPiece(p.id, { color: hex === p.look.color ? null : hex }), 'สีของชิ้นนี้')}
@@ -576,7 +615,7 @@ export default function ModelPanel({
       <div className="d3-float d3-float--top">
         <Segmented value={viewKey.startsWith('walk|') ? '' : viewKey} onChange={pickView} options={viewOptions} />
         <div className="d3-float__menu">
-          <SelectMenu size="sm" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
+          <SelectMenu size="md" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
         </div>
         {view.kind === 'floor' && ico(Scissors, cut ? 'ผนังเต็มความสูง' : 'ตัดผนังครึ่ง (ดูแบบแปลน)', () => setCut((c) => !c), { on: cut })}
       </div>
@@ -586,7 +625,7 @@ export default function ModelPanel({
         {canEdit && (
           <>
             {ico(Undo2, 'ย้อนกลับ', undo, { disabled: !history.length })}
-            <Button size="sm" icon={Save} onClick={saveAll} loading={saving} disabled={!dirty} title={dirty ? 'บันทึก' : 'บันทึกแล้ว'} aria-label="บันทึก">
+            <Button size="md" icon={Save} onClick={saveAll} loading={saving} disabled={!dirty} title={dirty ? 'บันทึก' : 'บันทึกแล้ว'} aria-label="บันทึก">
               {dirty ? 'บันทึก' : 'บันทึกแล้ว'}
             </Button>
           </>
@@ -607,8 +646,9 @@ export default function ModelPanel({
       )}
 
       {/* bottom: actions + summary */}
-      <div className="d3-float d3-float--bottom">
-        <div className="d3-toolbar">
+      {/* right edge: the tools, one column (owner 2 Jan 2027) */}
+      <div className="d3-float d3-float--tools">
+        <>
           {view.kind === 'walk' && (
             <>
               {ico(ArrowUp, 'เดินหน้า', () => setWalkStep((s) => ({ n: s.n + 1, dir: 1 })))}
@@ -628,7 +668,11 @@ export default function ModelPanel({
           {canEdit && demolish && variant.removed.length > 0 && (
             ico(RotateCcw, 'ใส่คืนทั้งหมด', () => change({ ...variant, removed: [] }))
           )}
-        </div>
+        </>
+      </div>
+
+      {/* bottom left: what the option adds up to */}
+      <div className="d3-float d3-float--bottom">
         <div className="d3-toolbar">
           {removedWalls.length > 0 && <span className="d3-sum">ทุบ {removedWalls.length} ชิ้น กว้างรวม {removedWidth.toFixed(2)} ม.</span>}
           {placements.length > 0 && (

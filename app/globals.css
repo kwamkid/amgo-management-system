@@ -3587,7 +3587,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
  * ------------------------------------------------------------------ */
 .d3-canvas { position: relative; width: 100%; height: min(70dvh, 640px); min-height: 360px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); touch-action: none; }
 .d3-canvas--full { height: calc(100dvh - 220px); }
-.d3-stage { position: relative; height: calc(100dvh - var(--d3-stage-offset)); min-height: 520px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); --d3-stage-offset: 250px; }
+.d3-stage { --d3-ctl: 40px; position: relative; height: calc(100dvh - var(--d3-stage-offset)); min-height: 520px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); --d3-stage-offset: 250px; }
 .d3-stage:fullscreen { border-radius: 0; height: 100dvh; }
 /* opened from the 3D tab: covers the whole app (z = Z.stage, set on the element) */
 .d3-stage--app { position: fixed; inset: 0; height: 100dvh; min-height: 0; border-radius: 0; }
@@ -3601,7 +3601,10 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-float--hint { left: var(--s-3); top: calc(var(--s-3) + var(--s-10) + var(--s-2)); margin: 0; font-size: var(--fs-caption); color: var(--fg-2); white-space: nowrap; }
 .d3-float__menu { inline-size: 14em; }
 .d3-float__chip, .d3-float__status { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3); border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border-2); font-size: var(--fs-caption); color: var(--fg-2); }
-.d3-float .aoo-segmented { background: var(--bg-surface); }
+.d3-float .aoo-segmented { background: var(--bg-surface); height: var(--d3-ctl); align-items: stretch; }
+.d3-float .aoo-segmented__opt { padding-block: 0; }
+/* tools: one column down the right edge, under the card */
+.d3-float--tools { right: var(--s-3); top: 50%; transform: translateY(-50%); flex-direction: column; flex-wrap: nowrap; }
 .d3-actcard { flex-direction: column; align-items: stretch; inline-size: min(360px, calc(100% - var(--s-6))); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); gap: var(--s-2); }
 .d3-actcard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-h4); }
 .d3-sum { display: inline-flex; align-items: center; padding: var(--s-1) var(--s-3); border-radius: var(--r-md); background: var(--accent); color: var(--fg-on-brand); font-weight: 600; font-size: var(--fs-caption); }

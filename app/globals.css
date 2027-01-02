@@ -3113,6 +3113,8 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .pillar .pct { font-size: var(--fs-display); font-weight: 900; line-height: 1; color: var(--doc-c); }
 .aoo-doc__body .pillar > b { font-size: var(--fs-body); font-weight: 900; line-height: var(--lh-tight); white-space: nowrap; display: flex; align-items: center; gap: var(--s-1); }
 .aoo-doc__body .pillar .meta { color: var(--doc-muted); font-size: var(--fs-micro); }
+/* bouncing/wiggling mascots must never make the page scroll sideways (clip keeps sticky working) */
+.aoo-doc__body { overflow-x: clip; }
 /* mascot variants: small · flipped · wiggle · hop */
 .aoo-doc__body .mascot.sm { width: 110px; }
 .aoo-doc__body .mascot.left { float: left; margin: 0 var(--s-4) var(--s-3) 0; }
@@ -3788,6 +3790,8 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
   .aoo-doc__body .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .aoo-doc__body .pillar { padding: var(--s-3); }
   .aoo-doc__body .pillar b { white-space: normal; }
+  .aoo-doc__body .bb-logos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+  .aoo-doc__body .bb-logos figcaption { font-size: var(--fs-caption); }
   .aoo-doc__body .personas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
   .aoo-doc__body .persona figcaption { font-size: var(--fs-caption); }
   /* tables with 3+ columns: one card per row, column name above each cell (data-label from brandDocHtml.ts) */

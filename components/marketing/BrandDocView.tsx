@@ -10,7 +10,7 @@ import { List, X } from 'lucide-react'
 import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 import { useToast } from '@/hooks/useToast'
 
-export function BrandDocView({ html, brand }: { html: string; brand: string }) {
+export function BrandDocView({ html, brand, onLangChange }: { html: string; brand: string; onLangChange?: (lang: string) => void }) {
   const parsed = useMemo(() => parseBrandDoc(html), [html])
   // TH / EN switch when the doc carries more than one language (owner 2 Jan 2570)
   const [langCode, setLangCode] = useState(parsed.langs[0]?.code)
@@ -18,6 +18,10 @@ export function BrandDocView({ html, brand }: { html: string; brand: string }) {
     const l = parsed.langs.find((x) => x.code === langCode)
     return l ? { ...parsed, body: l.body, toc: l.toc } : parsed
   }, [parsed, langCode])
+  // the page's export button follows the language on screen
+  useEffect(() => {
+    if (langCode) onLangChange?.(langCode)
+  }, [langCode]) // eslint-disable-line react-hooks/exhaustive-deps
   const [active, setActive] = useState(doc.toc[0]?.id)
   const [tocOpen, setTocOpen] = useState(false)
   const key = brand.replace(/[^a-z0-9-]/gi, '')

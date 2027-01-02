@@ -21,6 +21,7 @@ export default function BrandDocPage() {
   const { userData } = useAuth()
   const [doc, setDoc] = useState<(BrandDocMeta & { html: string }) | null | undefined>(undefined)
   const [sharing, setSharing] = useState(false)
+  const [lang, setLang] = useState('th')
   const isAdmin = userData?.role === 'admin'
 
   // RLS decides: brand team always, everyone signed in when the doc is shared to staff/public (owner 2 Jan 2570)
@@ -40,10 +41,10 @@ export default function BrandDocPage() {
   // Markdown + picture list for other tools (same text as the MCP tool brand_doc_get)
   const exportDoc = () => {
     if (!doc) return
-    const blob = new Blob([brandDocExport(doc, window.location.href)], { type: 'text/markdown;charset=utf-8' })
+    const blob = new Blob([brandDocExport(doc, window.location.href, lang)], { type: 'text/markdown;charset=utf-8' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${brand}-${kind}.md`
+    a.download = `${brand}-${kind}${lang === 'th' ? '' : `-${lang}`}.md`
     a.click()
     URL.revokeObjectURL(a.href)
   }
@@ -91,7 +92,7 @@ export default function BrandDocPage() {
         />
       ) : null}
       {doc ? (
-        <BrandDocView html={doc.html} brand={brand} />
+        <BrandDocView html={doc.html} brand={brand} onLangChange={setLang} />
       ) : (
         <SectionCard>
           <EmptyState icon={<BookOpen size={28} />} title={`${brandLabel(brand)} ยังไม่มี ${label}`} body="ให้ Claude ทำด้วยสกิล /brand-book หรือ /marketing-plan แล้วระบบจะขึ้นที่นี่" />

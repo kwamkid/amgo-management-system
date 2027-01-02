@@ -20,8 +20,22 @@ const decode = (s: string) =>
 const attr = (tag: string, name: string) => decode(tag.match(new RegExp(`\\s${name}="([^"]*)"`, 'i'))?.[1] ?? '')
 const plain = (html: string) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 
-export function brandDocToMarkdown(html: string): { markdown: string; images: BrandDocImage[] } {
+/** Languages a doc carries (`<div data-lang="th">…</div><div data-lang="en" hidden>…</div>` from render.mjs). */
+export const brandDocLangs = (html: string) => [...html.matchAll(/<div data-lang="([a-z]{2})"/g)].map((m) => m[1])
+
+/** Only one language of a two-language doc (the blocks are siblings, so cut between their start tags). */
+function pickLang(s: string, lang: string) {
+  const starts = [...s.matchAll(/<div data-lang="([a-z]{2})"[^>]*>/g)]
+  const i = starts.findIndex((m) => m[1] === lang)
+  if (i < 0) return s
+  const from = starts[i].index! + starts[i][0].length
+  const to = i + 1 < starts.length ? starts[i + 1].index! : s.length
+  return s.slice(from, to)
+}
+
+export function brandDocToMarkdown(html: string, lang = 'th'): { markdown: string; images: BrandDocImage[] } {
   let s = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? html
+  s = pickLang(s, lang)
   s = s.replace(/<(script|style|template|nav)\b[\s\S]*?<\/\1>/gi, '').replace(/<!--[\s\S]*?-->/g, '')
 
   const images: BrandDocImage[] = []
@@ -76,8 +90,8 @@ export function brandDocToMarkdown(html: string): { markdown: string; images: Br
 }
 
 /** The file the export button downloads: title, source line, text, then the picture list. */
-export function brandDocExport(doc: { brand: string; kind: string; title: string; status: string; updatedAt: string; html: string }, url: string) {
-  const { markdown, images } = brandDocToMarkdown(doc.html)
+export function brandDocExport(doc: { brand: string; kind: string; title: string; status: string; updatedAt: string; html: string }, url: string, lang = 'th') {
+  const { markdown, images } = brandDocToMarkdown(doc.html, lang)
   const head = `# ${doc.title}\n\n> ${doc.brand} · ${doc.kind} · ${doc.status} · updated ${doc.updatedAt.slice(0, 10)} · ${url}\n\n`
   const pics = images.length ? `\n\n## Reference pictures\n\n${images.map((i) => `- ${i.url}${i.caption ? ` — ${i.caption}` : ''}`).join('\n')}\n` : ''
   return head + markdown + pics

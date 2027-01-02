@@ -3619,7 +3619,10 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-float > * { pointer-events: auto; }
 .d3-float--top { top: var(--s-3); left: var(--s-3); right: calc(var(--s-10) * 4); }
 .d3-float--right { top: var(--s-3); right: var(--s-3); }
-.d3-float--card { right: var(--s-3); top: calc(var(--s-3) + var(--s-10) + var(--s-2)); }
+.d3-float--card { right: var(--s-3); top: calc(var(--s-3) + var(--s-10) + var(--s-2)); align-items: flex-start; flex-wrap: nowrap; }
+/* size panel beside the action card: height up-down, width left-right (owner 3 Jan 2027) */
+.d3-sizecard { inline-size: calc(var(--s-10) * 2.5); align-items: center; gap: var(--s-3); }
+.d3-sizecard .aoo-slider:not(.aoo-slider--vertical) { align-self: stretch; }
 .d3-float--bottom { left: var(--s-3); right: var(--s-3); bottom: var(--s-3); justify-content: space-between; }
 .d3-float--hint { left: var(--s-3); top: calc(var(--s-3) + var(--s-10) + var(--s-2)); margin: 0; font-size: var(--fs-caption); color: var(--fg-2); white-space: nowrap; }
 .d3-float__menu { inline-size: 14em; }
@@ -3630,9 +3633,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 /* icon-only actions on the 3D stage are square (owner 2 Jan 2027) */
 .d3-stage .d3-sq { inline-size: var(--d3-ctl); padding-inline: 0; justify-content: center; }
 .d3-float--tools { right: var(--s-3); top: 50%; transform: translateY(-50%); flex-direction: column; flex-wrap: nowrap; }
-/* size sliders on the 3D action card: height runs up-down, width runs left-right */
-.d3-size { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: var(--s-4); }
-.d3-actcard { flex-direction: column; align-items: stretch; inline-size: min(300px, calc(100% - var(--s-6))); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); gap: var(--s-2); }
+.d3-actcard { display: flex; flex-direction: column; align-items: stretch; inline-size: min(300px, calc(100% - var(--s-6))); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); gap: var(--s-2); }
 .d3-actcard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-h4); }
 .d3-sum { display: inline-flex; align-items: center; padding: var(--s-1) var(--s-3); border-radius: var(--r-md); background: var(--accent); color: var(--fg-on-brand); font-weight: 600; font-size: var(--fs-caption); }
 .d3-float .aoo-btn[data-on="true"] { border-color: var(--accent); color: var(--accent); }

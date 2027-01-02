@@ -522,6 +522,18 @@ export default function ModelPanel({
       const fl = floors.find((f) => f.level === w.floor)?.name ?? `ชั้น ${w.floor}`
       return {
         title: w.name || KIND_LABEL[w.type],
+        size:
+          canEdit && onPlanChange && !off
+            ? (() => {
+                const wi = widthInfo(dragBase.current ?? plan, w)
+                return (
+                  <>
+                    <Slider vertical label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
+                    {wi && <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />}
+                  </>
+                )
+              })()
+            : null,
         body: (
           <>
             <p className="text-xs text-gray-500">
@@ -535,17 +547,6 @@ export default function ModelPanel({
                 {!w.locked && delBtn('wall', w.id, w.name || KIND_LABEL[w.type])}
               </div>
             )}
-            {canEdit && onPlanChange && !off && (() => {
-              const wi = widthInfo(dragBase.current ?? plan, w)
-              return (
-                <div className={wi ? 'd3-size' : 'aoo-stack-sm'}>
-                  <Slider vertical={!!wi} label="สูง" value={w.height} min={0.3} max={6} step={0.05} format={fmtM} onChange={(v) => slide((b) => heightPlan(b, w, v))} onCommit={endSlide} />
-                  {wi && (
-                    <Slider label={wi.label} value={wi.value} min={wi.min} max={wi.max} step={0.05} format={fmtM} onChange={(v) => slide((b) => widthPlan(b, w, v))} onCommit={endSlide} />
-                  )}
-                </div>
-              )
-            })()}
             {canEdit && !off && swatchRow(WALL_SWATCHES, variant.colors[w.id] ?? variant.wallColor, (hex) => paintOne(w.id, hex === variant.wallColor ? null : hex), 'สีผนังชิ้นนี้')}
           </>
         ),
@@ -692,12 +693,21 @@ export default function ModelPanel({
 
       {/* bottom left: the card for what is selected */}
       {card && (
-        <div className="d3-float d3-float--card d3-actcard">
-          <div className="d3-actcard__head">
-            <b>{card.title}</b>
-            {ico(X, 'ปิด', () => setSel(null), { ghost: true })}
+        <div className="d3-float d3-float--card">
+          {/* size sliders get their own panel beside the card (owner 3 Jan 2027) */}
+          {'size' in card && card.size && (
+            <div className="d3-actcard d3-sizecard">
+              <b className="d3-actcard__head">ขนาด</b>
+              {card.size}
+            </div>
+          )}
+          <div className="d3-actcard">
+            <div className="d3-actcard__head">
+              <b>{card.title}</b>
+              {ico(X, 'ปิด', () => setSel(null), { ghost: true })}
+            </div>
+            {card.body}
           </div>
-          {card.body}
         </div>
       )}
 

@@ -3,8 +3,8 @@
 // (walls removed, colours). The 3D view is built from plan + active variant, nothing else.
 //
 // Axes (metres): x across the lot, y from the front (0) to the back. Height is up.
-// A wall / opening is an axis-aligned rectangle in plan [x0, y0, x1, y1], split into panels
-// about 1 m wide so single panels can be knocked out.
+// A wall / opening is a rectangle in plan [x0, y0, x1, y1] (turned by `rot` about `pivot` when
+// slanted), split into panels about 1 m wide so single panels can be knocked out.
 
 export type Rect = [number, number, number, number]
 
@@ -28,6 +28,19 @@ export interface PlanWall {
   estimate?: boolean
   /** panels drawn as one wall line share a group (plan editor selects / resizes them together) */
   group?: string
+  /** window: glass panes side by side (frame bars between them) */
+  panes?: number
+  /** window / door with a round top */
+  archTop?: boolean
+  /** door leaf: hinge at the low ('a') or high ('b') end of the rect, opening to the + or − side across the wall */
+  hinge?: 'a' | 'b'
+  swing?: 1 | -1
+  /**
+   * slanted wall: `rect` is drawn in a frame turned `rot` degrees counter-clockwise (plan view,
+   * y up) about `pivot`. Axis-aligned walls leave both out.
+   */
+  rot?: number
+  pivot?: [number, number]
 }
 
 export interface PlanSlab {
@@ -36,6 +49,63 @@ export interface PlanSlab {
   rect: Rect
   /** surface colour before any variant override */
   color?: string
+  name?: string
+  /** tiled floor: tile size in metres (drawn as a thin tiled surface, not a slab) */
+  tile?: number
+}
+
+/** a straight flight of steps; a landing is a flight of one step */
+export interface PlanStair {
+  id: string
+  floor: number
+  rect: Rect
+  /** direction going up, plan view: n = +y, s = −y, e = +x, w = −x */
+  dir: 'n' | 's' | 'e' | 'w'
+  /** heights above the floor at the bottom and top of the flight */
+  from: number
+  to: number
+  steps: number
+  /** steps are solid down to the floor; otherwise treads hang as a 0.36 m slab */
+  solid?: boolean
+  name?: string
+}
+
+/** roof: a simple shape the editor draws, or raw faces (imported) */
+export interface PlanRoof {
+  id: string
+  name?: string
+  color?: string
+  shape?: {
+    kind: 'gable' | 'hip' | 'shed' | 'flat'
+    rect: Rect
+    /** eave and ridge heights above ground (m) */
+    base: number
+    ridge: number
+    /** ridge runs along x or y (shed: slopes down toward −axis) */
+    axis: 'x' | 'y'
+    overhang?: number
+  }
+  /** roof-coloured faces, points [x, y, height above ground] */
+  faces?: [number, number, number][][]
+  /** wall-coloured faces (gable ends) */
+  fill?: [number, number, number][][]
+}
+
+export type PartMat = 'wall' | 'frame' | 'door' | 'glass' | 'metal' | 'counter' | 'top' | 'wet' | 'soil' | 'leaf' | 'trim' | 'red' | 'gold' | 'slab' | 'stair' | 'column'
+
+/** fixed things that are not walls: counters, rails, gate bars, plants, planters, a box for a floor with no plan yet */
+export interface PlanPart {
+  id: string
+  floor: number
+  kind: 'box' | 'bars' | 'balusters' | 'plant' | 'ghostbox'
+  rect: Rect
+  /** heights above the floor */
+  b: number
+  t: number
+  mat?: PartMat
+  color?: string
+  /** bars / balusters: spacing along the long side */
+  step?: number
   name?: string
 }
 
@@ -95,6 +165,9 @@ export interface PlanData {
   labels?: PlanLabel[]
   backgrounds?: PlanBackground[]
   guides?: PlanGuide[]
+  stairs?: PlanStair[]
+  roofs?: PlanRoof[]
+  parts?: PlanPart[]
 }
 
 export interface VariantData {
@@ -128,6 +201,9 @@ export function normalizePlan(p: Partial<PlanData> | null | undefined): PlanData
     labels: p?.labels ?? [],
     backgrounds: p?.backgrounds ?? [],
     guides: p?.guides ?? [],
+    stairs: p?.stairs ?? [],
+    roofs: p?.roofs ?? [],
+    parts: p?.parts ?? [],
   }
 }
 

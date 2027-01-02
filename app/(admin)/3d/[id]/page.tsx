@@ -127,9 +127,18 @@ export default function D3ProjectPage() {
       <UnderlineTabs tabs={TABS} value={tab} onChange={setTab} ariaLabel="ส่วนของโปรเจกต์" />
 
       {tab === '3d' && (
-        <SectionCard>
-          <ModelPanel projectId={project.id} plan={model.plan} initialVariant={model.variant} variantId={model.variantId} canEdit={canEdit} userId={me} canCreate={!!userData?.canCreate3d} />
-        </SectionCard>
+        <ModelPanel
+          projectId={project.id}
+          plan={model.plan}
+          planId={model.planId}
+          planVersion={model.planVersion}
+          onPlanSaved={onPlanSaved}
+          initialVariant={model.variant}
+          variantId={model.variantId}
+          canEdit={canEdit}
+          userId={me}
+          canCreate={!!userData?.canCreate3d}
+        />
       )}
       {tab === 'plan' && (
         <SectionCard>

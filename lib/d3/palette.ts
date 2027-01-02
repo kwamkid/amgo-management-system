@@ -44,8 +44,10 @@ export const FURNITURE_SWATCHES: Swatch[] = [
 
 /** scene colours that are not user choices */
 export const SCENE = {
-  background: '#e9e5df',
-  ground: '#b9b2a6',
+  background: '#cfc8bf',
+  ground: '#a39b91',
+  roof: '#6b6560',
+  door: '#c9a67c',
   column: '#a9a39c',
   frame: '#8a6a50',
   glass: '#dcdfdc',
@@ -53,4 +55,24 @@ export const SCENE = {
   highlight: '#c2461c',
   removed: '#c2461c',
   locked: '#7a4b9c',
+}
+
+/** fixed parts (counters, rails, plants …) by material — PlanPart.mat */
+export const PART_COLORS: Record<string, string> = {
+  wall: '#f6f4f0',
+  frame: '#8a6a50',
+  door: '#c9a67c',
+  glass: '#dfe8e6',
+  metal: '#c3c6c8',
+  counter: '#e9e3da',
+  top: '#b9afa3',
+  wet: '#fbfaf8',
+  soil: '#5a4636',
+  leaf: '#5b7a4a',
+  trim: '#efece6',
+  red: '#b3261e',
+  gold: '#c9a24b',
+  slab: '#f1eeea',
+  stair: '#dcd5cc',
+  column: '#a9a39c',
 }

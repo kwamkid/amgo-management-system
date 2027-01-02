@@ -1,20 +1,39 @@
 'use client'
 
-// Amgo 3D — the 3D tab: view buttons, knock-out-walls mode, colours, autosave (owner 2 Jan 2027).
-// Spec §4 round 1: rotate/zoom/pan on desktop + phone · whole / per floor / top / cut walls ·
-// walk inside · knock walls out (locked walls explain why) with total width + before/after ·
-// wall/floor colours. Changes save to the active variant ("บันทึกแล้ว").
+// Amgo 3D — the 3D tab (owner 2–3 Jan 2027). One full-height stage with floating controls, like
+// the owner's prototype: views on top, tap anything in the model → a card with its actions
+// (knock out / put back, paint, raise the wall, move / turn / recolour furniture), summary at the
+// bottom. "โหมดทุบ" knocks walls out with a single tap. Changes save to the active variant
+// ("บันทึกแล้ว"); wall height edits save to the plan.
 
 import dynamic from 'next/dynamic'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, Eye, Hammer, Paintbrush, Plus, RotateCcw, RotateCw, Scissors, Search, Sofa, Trash2, Undo2 } from 'lucide-react'
-import { Button, Input, Modal, Toggle, useConfirm } from '@/components/aoo'
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronUp,
+  Hammer,
+  Maximize2,
+  Minimize2,
+  Paintbrush,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Search,
+  Sofa,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react'
+import { Button, Input, Modal, SelectMenu, Toggle, useConfirm } from '@/components/aoo'
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
-import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES } from '@/lib/d3/palette'
-import { wallWidth, type PlanData, type VariantData } from '@/lib/d3/types'
-import { saveVariant } from '@/lib/services/d3Service'
-import type { ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
+import { FLOOR_SWATCHES, FURNITURE_SWATCHES, WALL_SWATCHES, type Swatch } from '@/lib/d3/palette'
+import { wallWidth, type PlanData, type PlanWall, type VariantData } from '@/lib/d3/types'
+import { KIND_LABEL } from '@/lib/d3/planEdit'
+import { PlanConflict, savePlan, saveVariant } from '@/lib/services/d3Service'
+import type { PickKind, ScenePiece, ViewMode } from '@/components/d3/ModelCanvas'
 import { AssetCard } from '@/components/d3/AssetCard'
 import AssetModal from '@/components/d3/AssetModal'
 import {
@@ -35,12 +54,17 @@ const ModelCanvas = dynamic(() => import('@/components/d3/ModelCanvas'), {
   loading: () => <div className="d3-canvas" />,
 })
 
-type Tool = 'look' | 'demolish' | 'paint' | 'furnish'
 type Piece = ScenePiece & { look: D3Asset }
+type Sel = { kind: PickKind | 'piece' | 'paintAll'; id: string } | null
+
+const PART_LABEL: Record<string, string> = { box: 'ของติดตั้ง', bars: 'ราว / ลูกกรง', balusters: 'ราวระเบียง', plant: 'ต้นไม้', ghostbox: 'ส่วนที่ยังไม่มีแปลน' }
 
 export default function ModelPanel({
   projectId,
   plan,
+  planId,
+  planVersion,
+  onPlanSaved,
   initialVariant,
   variantId: initialVariantId,
   canEdit,
@@ -49,6 +73,9 @@ export default function ModelPanel({
 }: {
   projectId: string
   plan: PlanData
+  planId: string | null
+  planVersion: number
+  onPlanSaved?: (plan: PlanData, planId: string, version: number) => void
   initialVariant: VariantData
   variantId: string | null
   canEdit: boolean
@@ -61,21 +88,23 @@ export default function ModelPanel({
   const [variantId, setVariantId] = useState(initialVariantId)
   const [viewKey, setViewKey] = useState('all')
   const [cut, setCut] = useState(true)
-  const [tool, setTool] = useState<Tool>('look')
+  const [demolish, setDemolish] = useState(false)
   const [before, setBefore] = useState(false)
-  const [selected, setSelected] = useState<string | null>(null)
-  const [paint, setPaint] = useState<{ target: 'wall' | 'floor'; hex: string; all: boolean }>({ target: 'wall', hex: WALL_SWATCHES[0].hex, all: true })
+  const [sel, setSel] = useState<Sel>(null)
+  const [paintTarget, setPaintTarget] = useState<'wall' | 'floor'>('wall')
   const [history, setHistory] = useState<VariantData[]>([])
   const [saved, setSaved] = useState<'saved' | 'saving' | 'dirty'>('saved')
   const [walkStep, setWalkStep] = useState<{ n: number; dir: 1 | -1 }>({ n: 0, dir: 1 })
+  const [full, setFull] = useState(false)
+  const [planBusy, setPlanBusy] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const { confirm, dialog } = useConfirm()
 
   // ── furniture placed in this option ────────────────────────────────────────
   const [placements, setPlacements] = useState<D3Placement[]>([])
   const [assets, setAssets] = useState<Record<string, D3Asset>>({})
   const [glbUrls, setGlbUrls] = useState<Record<string, string>>({})
-  const [piece, setPiece] = useState<string | null>(null)
   const [picker, setPicker] = useState<D3Asset[] | null>(null)
   const [pickerQ, setPickerQ] = useState('')
   const [adding, setAdding] = useState(false)
@@ -104,25 +133,40 @@ export default function ModelPanel({
     }
   }, [variantId])
 
+  // full screen (the stage element itself)
+  useEffect(() => {
+    const on = () => setFull(document.fullscreenElement === stage.current)
+    document.addEventListener('fullscreenchange', on)
+    return () => document.removeEventListener('fullscreenchange', on)
+  }, [])
+  const toggleFull = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    else stage.current?.requestFullscreen().catch(() => showToast('เบราว์เซอร์นี้เปิดเต็มจอไม่ได้', 'error'))
+  }
+
   const floors = plan.floors
   const view: ViewMode = useMemo(() => {
     if (viewKey === 'all') return { kind: 'all' }
     if (viewKey === 'top') return { kind: 'top' }
-    if (viewKey.startsWith('walk')) return { kind: 'walk', level: Number(viewKey.slice(4)) || 1 }
+    if (viewKey.startsWith('walk|')) {
+      const [, lv, x, y] = viewKey.split('|')
+      return { kind: 'walk', level: Number(lv) || 1, at: x ? [Number(x), Number(y)] : undefined }
+    }
     return { kind: 'floor', level: Number(viewKey.slice(1)) }
   }, [viewKey])
 
-  const viewOptions = [
-    { value: 'all', label: 'ทั้งหลัง' },
-    ...floors.map((f) => ({ value: `f${f.level}`, label: f.name })),
-    { value: 'top', label: 'มองจากบน' },
-    ...floors.slice(0, 2).map((f) => ({ value: `walk${f.level}`, label: `เดินดู ${f.name}` })),
+  const viewOptions = [{ value: 'all', label: 'ทั้งหลัง' }, ...floors.map((f) => ({ value: `f${f.level}`, label: f.name })), { value: 'top', label: 'มองจากบน' }]
+  const walkOptions = [
+    ...floors.map((f) => ({ value: `walk|${f.level}`, label: `เดินดู ${f.name}` })),
+    ...(plan.labels ?? []).map((l) => ({ value: `walk|${l.floor}|${l.x}|${l.y}`, label: l.text, hint: floors.find((f) => f.level === l.floor)?.name })),
   ]
+  const pickView = (v: string) => {
+    setViewKey(v)
+    setSel(null)
+  }
 
   // ── autosave (1.2 s after the last change) ─────────────────────────────────
-  const change = (next: VariantData) => {
-    setHistory((h) => [...h.slice(-30), variant])
-    setVariant(next)
+  const persist = (next: VariantData) => {
     setSaved('dirty')
     if (timer.current) clearTimeout(timer.current)
     timer.current = setTimeout(async () => {
@@ -136,29 +180,39 @@ export default function ModelPanel({
       }
     }, 1200)
   }
+  const change = (next: VariantData) => {
+    setHistory((h) => [...h.slice(-30), variant])
+    setVariant(next)
+    persist(next)
+  }
+  const undo = () => {
+    const prev = history[history.length - 1]
+    if (!prev) return
+    setHistory((h) => h.slice(0, -1))
+    setVariant(prev)
+    persist(prev)
+  }
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
 
   const byId = useMemo(() => new Map(plan.walls.map((w) => [w.id, w])), [plan.walls])
-  const removedWidth = variant.removed.reduce((a, id) => a + (byId.get(id) ? wallWidth(byId.get(id)!) : 0), 0)
-  const sel = selected ? byId.get(selected) : null
+  const removedSet = useMemo(() => new Set(variant.removed), [variant.removed])
+  const removedWalls = variant.removed.filter((id) => byId.has(id))
+  const removedWidth = removedWalls.reduce((a, id) => a + wallWidth(byId.get(id)!), 0)
 
-  const onPick = (id: string, kind: 'wall' | 'slab') => {
-    if (tool === 'furnish') return setPiece(null)
-    if (tool === 'paint' && canEdit) {
-      if (paint.all) return // "ทั้งหมด" paints everything from the swatch click
-      if ((paint.target === 'wall') !== (kind === 'wall')) return
-      change({ ...variant, colors: { ...variant.colors, [id]: paint.hex } })
-      return
+  const toggleRemoved = (id: string) => {
+    change({ ...variant, removed: removedSet.has(id) ? variant.removed.filter((x) => x !== id) : [...variant.removed, id] })
+    setBefore(false)
+  }
+
+  const onPick = (kind: PickKind | null, id: string | null) => {
+    if (!kind || !id) return setSel(null)
+    if (demolish && canEdit && (kind === 'wall' || kind === 'part')) {
+      const w = kind === 'wall' ? byId.get(id) : null
+      if (w?.locked) return setSel({ kind, id }) // the card says why
+      setSel(null)
+      return toggleRemoved(id)
     }
-    if (kind !== 'wall') return setSelected(null)
-    setSelected(id)
-    if (tool === 'demolish' && canEdit) {
-      const w = byId.get(id)
-      if (!w || w.locked) return
-      const on = variant.removed.includes(id)
-      change({ ...variant, removed: on ? variant.removed.filter((x) => x !== id) : [...variant.removed, id] })
-      setBefore(false)
-    }
+    setSel({ kind, id })
   }
 
   const pieces: Piece[] = useMemo(
@@ -172,7 +226,6 @@ export default function ModelPanel({
   )
   const shown = pieces.filter((p) => !p.removed)
   const furnitureTotal = shown.reduce((t, p) => t + (p.look.price ?? 0), 0)
-  const selPiece = pieces.find((p) => p.id === piece) ?? null
 
   const patchPiece = async (id: string, patch: Partial<Pick<D3Placement, 'x' | 'y' | 'rotation' | 'color' | 'removed'>>) => {
     setPlacements((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p)))
@@ -186,6 +239,8 @@ export default function ModelPanel({
   const floorNow = view.kind === 'floor' || view.kind === 'walk' ? view.level : (floors[0]?.level ?? 1)
 
   const openPicker = async () => {
+    // the picker is a modal on the page: leave full screen first or it opens behind
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {})
     setPicker([])
     try {
       setPicker(await listAssets(projectId))
@@ -196,20 +251,28 @@ export default function ModelPanel({
   }
 
   const place = async (a: D3Asset) => {
-    if (!variantId) return
-    // middle of the biggest room on the floor in view
+    let vid = variantId
+    if (!vid) {
+      // first piece in a project with no option yet: save option A now
+      try {
+        vid = await saveVariant(projectId, null, variant, userId)
+        setVariantId(vid)
+      } catch (e) {
+        return showToast((e as Error).message, 'error')
+      }
+    }
+    // middle of the biggest room on the floor in view (walk: where you stand)
     const slabs = plan.slabs.filter((s) => s.floor === floorNow)
     const area = (r: number[]) => Math.abs((r[2] - r[0]) * (r[3] - r[1]))
     const big = [...slabs].sort((x, y) => area(y.rect) - area(x.rect))[0]
-    const x = big ? (big.rect[0] + big.rect[2]) / 2 : 0
-    const y = big ? (big.rect[1] + big.rect[3]) / 2 : 0
+    const at = view.kind === 'walk' && view.at ? view.at : big ? [(big.rect[0] + big.rect[2]) / 2, (big.rect[1] + big.rect[3]) / 2] : [0, 0]
     try {
-      const p = await addPlacement({ projectId, variantId, assetId: a.id, floor: floorNow, x, y, rotation: 0 }, userId)
+      const p = await addPlacement({ projectId, variantId: vid, assetId: a.id, floor: floorNow, x: at[0], y: at[1], rotation: 0 }, userId)
       known([a])
       setPlacements((list) => [...list, p])
-      setPiece(p.id)
+      setSel({ kind: 'piece', id: p.id })
       setPicker(null)
-      showToast(`วาง ${a.name} แล้ว — ลากเพื่อย้าย`, 'success')
+      showToast(`วาง ${a.name} แล้ว — ลากชิ้นนี้เพื่อย้าย`, 'success')
     } catch (e) {
       showToast((e as Error).message, 'error')
     }
@@ -221,238 +284,293 @@ export default function ModelPanel({
     try {
       await deletePlacement(p.id)
       setPlacements((list) => list.filter((x) => x.id !== p.id))
-      setPiece(null)
+      setSel(null)
     } catch (e) {
       showToast((e as Error).message, 'error')
     }
   }
 
-  const pickSwatch = (hex: string) => {
-    setPaint((p) => ({ ...p, hex }))
-    if (!paint.all || !canEdit) return
-    // whole house: base colour + drop the per-element overrides of that kind
+  /** paint the whole house: base colour + drop the per-element overrides of that kind */
+  const paintAll = (hex: string) => {
     const isWall = (id: string) => byId.has(id)
-    const colors = Object.fromEntries(Object.entries(variant.colors).filter(([id]) => (paint.target === 'wall' ? !isWall(id) : isWall(id))))
-    change(paint.target === 'wall' ? { ...variant, wallColor: hex, colors } : { ...variant, floorColor: hex, colors })
+    const colors = Object.fromEntries(Object.entries(variant.colors).filter(([id]) => (paintTarget === 'wall' ? !isWall(id) : isWall(id))))
+    change(paintTarget === 'wall' ? { ...variant, wallColor: hex, colors } : { ...variant, floorColor: hex, colors })
+  }
+  const paintOne = (id: string, hex: string | null) => {
+    const colors = { ...variant.colors }
+    if (hex) colors[id] = hex
+    else delete colors[id]
+    change({ ...variant, colors })
   }
 
-  const undo = () => {
-    const prev = history[history.length - 1]
-    if (!prev) return
-    setHistory((h) => h.slice(0, -1))
-    setVariant(prev)
-    setSaved('dirty')
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(async () => {
-      setSaved('saving')
-      try {
-        setVariantId(await saveVariant(projectId, variantId, prev, userId))
-        setSaved('saved')
-      } catch {
-        setSaved('dirty')
-      }
-    }, 1200)
+  /** raise / lower a wall line (the panels drawn together, or this panel) — saved to the plan */
+  const setWallHeight = async (w: PlanWall, delta: number) => {
+    if (!onPlanSaved || planBusy) return
+    const ids = new Set(w.group ? plan.walls.filter((x) => x.group === w.group).map((x) => x.id) : [w.id])
+    const h = Math.round(Math.min(6, Math.max(0.3, w.height + delta)) * 100) / 100
+    const next = { ...plan, walls: plan.walls.map((x) => (ids.has(x.id) ? { ...x, height: h } : x)) }
+    setPlanBusy(true)
+    try {
+      const r = await savePlan(projectId, planId, planVersion, next, userId)
+      onPlanSaved(next, r.planId, r.version)
+    } catch (e) {
+      showToast(e instanceof PlanConflict ? 'แปลนถูกแก้จากที่อื่น — โหลดหน้าใหม่ก่อน' : (e as Error).message, 'error')
+    } finally {
+      setPlanBusy(false)
+    }
   }
 
-  const swatches = paint.target === 'wall' ? WALL_SWATCHES : FLOOR_SWATCHES
   const empty = plan.walls.length === 0 && plan.slabs.length === 0
+  const selectedKey = sel && sel.kind !== 'piece' && sel.kind !== 'paintAll' ? `${sel.kind}:${sel.id}` : null
+
+  const swatchRow = (list: Swatch[], current: string | undefined, onPickHex: (hex: string) => void, label: string) => (
+    <div className="d3-swatches" role="group" aria-label={label}>
+      {list.map((s) => (
+        <button key={s.hex} type="button" className="d3-swatch" title={s.name} aria-label={s.name} aria-pressed={current === s.hex} style={{ '--swatch': s.hex } as React.CSSProperties} onClick={() => onPickHex(s.hex)} />
+      ))}
+    </div>
+  )
+
+  // ── the action card for what is selected ───────────────────────────────────
+  const card = (() => {
+    if (!sel) return null
+    if (sel.kind === 'paintAll') {
+      return {
+        title: 'สีทั้งหลัง',
+        body: (
+          <>
+            <Segmented value={paintTarget} onChange={(v) => setPaintTarget(v as 'wall' | 'floor')} options={[{ value: 'wall', label: 'ผนัง' }, { value: 'floor', label: 'พื้น' }]} />
+            {swatchRow(paintTarget === 'wall' ? WALL_SWATCHES : FLOOR_SWATCHES, paintTarget === 'wall' ? variant.wallColor : variant.floorColor, paintAll, 'เลือกสีทั้งหลัง')}
+            <p className="text-xs text-gray-500">สีที่ทาทีละชิ้นไว้ของประเภทนี้จะกลับมาใช้สีเดียวกันทั้งหลัง</p>
+          </>
+        ),
+      }
+    }
+    if (sel.kind === 'wall') {
+      const w = byId.get(sel.id)
+      if (!w) return null
+      const off = removedSet.has(w.id)
+      const fl = floors.find((f) => f.level === w.floor)?.name ?? `ชั้น ${w.floor}`
+      return {
+        title: w.name || KIND_LABEL[w.type],
+        body: (
+          <>
+            <p className="text-xs text-gray-500">
+              {KIND_LABEL[w.type]} · {fl} · กว้าง {wallWidth(w).toFixed(2)} ม. · สูง {w.height.toFixed(2)} ม.{w.estimate ? ' · ขนาดประมาณ' : ''}
+            </p>
+            {w.locked && <p className="text-sm text-gray-700">{w.lockReason || 'ล็อกไว้ ทุบไม่ได้'}</p>}
+            {canEdit && (
+              <div className="d3-toolbar">
+                {!w.locked && (
+                  <Button variant="secondary" size="sm" icon={off ? RotateCcw : Hammer} onClick={() => toggleRemoved(w.id)}>
+                    {off ? 'ใส่คืน' : 'ทุบชิ้นนี้'}
+                  </Button>
+                )}
+                {onPlanSaved && !off && (
+                  <>
+                    <Button variant="secondary" size="sm" icon={ChevronUp} onClick={() => setWallHeight(w, 0.1)} disabled={planBusy}>ยืดขึ้น 10 ซม.</Button>
+                    <Button variant="ghost" size="sm" icon={ChevronDown} onClick={() => setWallHeight(w, -0.1)} disabled={planBusy}>ลดลง</Button>
+                  </>
+                )}
+              </div>
+            )}
+            {canEdit && !off && swatchRow(WALL_SWATCHES, variant.colors[w.id] ?? variant.wallColor, (hex) => paintOne(w.id, hex === variant.wallColor ? null : hex), 'สีผนังชิ้นนี้')}
+          </>
+        ),
+      }
+    }
+    if (sel.kind === 'slab') {
+      const s = plan.slabs.find((x) => x.id === sel.id)
+      if (!s) return null
+      const name = s.name ?? plan.labels?.find((l) => l.slab === s.id)?.text ?? 'พื้น'
+      const r = s.rect
+      return {
+        title: name,
+        body: (
+          <>
+            <p className="text-xs text-gray-500">
+              พื้น · {floors.find((f) => f.level === s.floor)?.name} · {Math.abs(r[2] - r[0]).toFixed(2)} × {Math.abs(r[3] - r[1]).toFixed(2)} ม.
+            </p>
+            {canEdit && swatchRow(FLOOR_SWATCHES, variant.colors[s.id] ?? s.color ?? variant.floorColor, (hex) => paintOne(s.id, hex), 'สีพื้นนี้')}
+          </>
+        ),
+      }
+    }
+    if (sel.kind === 'column') {
+      const c = plan.columns[Number(sel.id)]
+      return c ? { title: 'เสา', body: <p className="text-xs text-gray-500">เสา {(c.size * 100).toFixed(0)} ซม. · โครงสร้าง ทุบไม่ได้</p> } : null
+    }
+    if (sel.kind === 'stair') {
+      const s = plan.stairs?.find((x) => x.id === sel.id)
+      return s ? { title: s.name ?? 'บันได', body: <p className="text-xs text-gray-500">{s.steps} ขั้น · สูงขึ้น {(s.to - s.from).toFixed(2)} ม. · แก้ได้ที่แท็บแปลน</p> } : null
+    }
+    if (sel.kind === 'part') {
+      const p = plan.parts?.find((x) => x.id === sel.id)
+      if (!p) return null
+      const off = removedSet.has(p.id)
+      return {
+        title: p.name ?? PART_LABEL[p.kind],
+        body: (
+          <>
+            <p className="text-xs text-gray-500">{PART_LABEL[p.kind]}{off ? ' · เอาออกแล้ว' : ''}</p>
+            {canEdit && p.kind !== 'ghostbox' && (
+              <div className="d3-toolbar">
+                <Button variant="secondary" size="sm" icon={off ? RotateCcw : Trash2} onClick={() => toggleRemoved(p.id)}>{off ? 'ใส่คืน' : 'เอาออก'}</Button>
+              </div>
+            )}
+          </>
+        ),
+      }
+    }
+    if (sel.kind === 'roof') {
+      const r = plan.roofs?.find((x) => x.id === sel.id)
+      if (!r) return null
+      return {
+        title: r.name ?? 'หลังคา',
+        body: (
+          <>
+            <p className="text-xs text-gray-500">ดูข้างในได้จากปุ่มชั้นด้านบน (หลังคาจะซ่อน)</p>
+            {canEdit && swatchRow(FLOOR_SWATCHES.concat(WALL_SWATCHES.slice(-2)), variant.colors[r.id] ?? r.color, (hex) => paintOne(r.id, hex), 'สีหลังคา')}
+          </>
+        ),
+      }
+    }
+    const p = pieces.find((x) => x.id === sel.id)
+    if (!p) return null
+    return {
+      title: p.look.name,
+      body: (
+        <>
+          <p className="text-xs text-gray-500">
+            {p.look.price != null ? thb(p.look.price) : 'ยังไม่มีราคา'}
+            {p.removed ? ' · เอาออกแล้ว' : canEdit ? ' · ลากชิ้นนี้ในภาพเพื่อย้าย' : ''}
+          </p>
+          {canEdit && (
+            <div className="d3-toolbar">
+              <Button variant="secondary" size="sm" icon={RotateCcw} onClick={() => patchPiece(p.id, { rotation: (p.rotation + 90) % 360 })}>หมุน 90°</Button>
+              <Button variant="secondary" size="sm" icon={RotateCw} onClick={() => patchPiece(p.id, { rotation: (p.rotation + 345) % 360 })}>15°</Button>
+              <Button variant="secondary" size="sm" onClick={() => patchPiece(p.id, { removed: !p.removed })}>{p.removed ? 'ใส่คืน' : 'เอาออก'}</Button>
+              <Button variant="danger" size="sm" icon={Trash2} onClick={() => dropPiece(p)}>ลบ</Button>
+            </div>
+          )}
+          {canEdit && !p.removed && swatchRow(FURNITURE_SWATCHES, p.color ?? p.look.color, (hex) => patchPiece(p.id, { color: hex === p.look.color ? null : hex }), 'สีของชิ้นนี้')}
+        </>
+      ),
+    }
+  })()
+
+  const hint =
+    view.kind === 'walk'
+      ? 'ลากเพื่อหันมอง · แตะพื้นเพื่อเดินไปตรงนั้น'
+      : demolish
+        ? 'โหมดทุบ: แตะผนังเพื่อทุบหรือใส่คืน'
+        : 'ลากเพื่อหมุน · ล้อเมาส์/สองนิ้วซูม · แตะของในภาพเพื่อดูคำสั่ง'
 
   return (
-    <div className="aoo-stack-sm">
-      <div className="d3-toolbar">
-        <Segmented value={viewKey} onChange={(v) => (setViewKey(v), setSelected(null))} options={viewOptions} />
-        {view.kind !== 'walk' && (
-          <label className="flex items-center gap-2 text-xs text-gray-600">
+    <div className="d3-stage" ref={stage} data-full={full}>
+      {empty ? (
+        <div className="d3-canvas flex items-center justify-center p-6 text-center text-gray-500">ยังไม่มีแปลน — ไปที่แท็บแปลนเพื่อวาดหรือนำเข้า DXF</div>
+      ) : (
+        <ModelCanvas
+          plan={plan}
+          variant={variant}
+          view={view}
+          cut={cut}
+          demolish={demolish}
+          before={before}
+          selected={selectedKey}
+          onPick={onPick}
+          walkStep={walkStep}
+          pieces={pieces}
+          movePieces={canEdit}
+          selectedPiece={sel?.kind === 'piece' ? sel.id : null}
+          onPickPiece={(id) => setSel(id ? { kind: 'piece', id } : null)}
+          onMovePiece={(id, x, y) => patchPiece(id, { x, y })}
+        />
+      )}
+
+      {/* top: views */}
+      <div className="d3-float d3-float--top">
+        <Segmented value={viewKey.startsWith('walk|') ? '' : viewKey} onChange={pickView} options={viewOptions} />
+        <div className="d3-float__menu">
+          <SelectMenu size="sm" value={viewKey.startsWith('walk|') ? viewKey : null} onChange={(v) => v && pickView(v)} options={walkOptions} placeholder="เดินดูในห้อง" ariaLabel="เดินดูในห้อง" />
+        </div>
+        {view.kind === 'floor' && (
+          <label className="d3-float__chip">
             <Toggle checked={cut} onChange={setCut} aria-label="ตัดผนังครึ่ง" />
             ตัดผนังครึ่ง
           </label>
         )}
       </div>
 
-      <div className="d3-toolbar">
-        <Segmented
-          value={tool}
-          onChange={(v) => (setTool(v as Tool), setSelected(null), setPiece(null))}
-          options={[
-            { value: 'look', label: 'ดู', icon: Eye },
-            ...(canEdit
-              ? [
-                  { value: 'demolish', label: 'ทุบผนัง', icon: Hammer },
-                  { value: 'paint', label: 'ทาสี', icon: Paintbrush },
-                  ...(variantId ? [{ value: 'furnish', label: 'เฟอร์นิเจอร์', icon: Sofa }] : []),
-                ]
-              : []),
-          ]}
-        />
+      {/* top right: edit state + full screen */}
+      <div className="d3-float d3-float--right">
         {canEdit && (
-          <Button variant="ghost" size="sm" icon={Undo2} onClick={undo} disabled={!history.length}>
-            ย้อนกลับ
-          </Button>
+          <>
+            <span className="d3-float__status">{saved === 'saved' ? 'บันทึกแล้ว' : saved === 'saving' ? 'กำลังบันทึก…' : 'ยังไม่บันทึก'}</span>
+            <Button variant="secondary" size="sm" icon={Undo2} onClick={undo} disabled={!history.length} aria-label="ย้อนกลับ" />
+          </>
         )}
-        <span className="ml-auto text-xs text-gray-400">
-          {!canEdit ? 'ดูอย่างเดียว' : saved === 'saved' ? 'บันทึกแล้ว' : saved === 'saving' ? 'กำลังบันทึก…' : 'ยังไม่บันทึก'}
-        </span>
+        <Button variant="secondary" size="sm" icon={full ? Minimize2 : Maximize2} onClick={toggleFull} aria-label={full ? 'ออกจากเต็มจอ' : 'เต็มจอ'} />
       </div>
 
-      {tool === 'paint' && canEdit && (
-        <div className="aoo-stack-sm rounded-xl bg-gray-50 p-3">
-          <div className="d3-toolbar">
-            <Segmented
-              value={paint.target}
-              onChange={(v) => setPaint((p) => ({ ...p, target: v as 'wall' | 'floor', hex: (v === 'wall' ? WALL_SWATCHES : FLOOR_SWATCHES)[0].hex }))}
-              options={[
-                { value: 'wall', label: 'สีผนัง' },
-                { value: 'floor', label: 'สีพื้น' },
-              ]}
-            />
-            <Segmented
-              value={paint.all ? 'all' : 'one'}
-              onChange={(v) => setPaint((p) => ({ ...p, all: v === 'all' }))}
-              options={[
-                { value: 'all', label: 'ทั้งหมด' },
-                { value: 'one', label: 'แตะทีละชิ้น' },
-              ]}
-            />
+      {/* bottom left: the card for what is selected */}
+      {card && (
+        <div className="d3-float d3-float--card d3-actcard">
+          <div className="d3-actcard__head">
+            <b>{card.title}</b>
+            <Button variant="ghost" size="sm" icon={X} onClick={() => setSel(null)} aria-label="ปิด" />
           </div>
-          <div className="d3-swatches" role="group" aria-label="เลือกสี">
-            {swatches.map((s) => (
-              <button
-                key={s.hex}
-                type="button"
-                className="d3-swatch"
-                title={s.name}
-                aria-label={s.name}
-                aria-pressed={paint.hex === s.hex}
-                style={{ '--swatch': s.hex } as React.CSSProperties}
-                onClick={() => pickSwatch(s.hex)}
-              />
-            ))}
-          </div>
-          <p className="text-xs text-gray-500">
-            {paint.all ? 'แตะสีเพื่อเปลี่ยนทั้งหลัง' : `เลือกสี แล้วแตะ${paint.target === 'wall' ? 'ผนัง' : 'พื้น'}ที่ต้องการในภาพ`}
-          </p>
+          {card.body}
         </div>
       )}
 
-      {tool === 'furnish' && canEdit && (
-        <div className="aoo-stack-sm rounded-xl bg-gray-50 p-3">
-          <div className="d3-toolbar">
-            <Button size="sm" icon={Plus} onClick={openPicker}>เพิ่มจากคลัง</Button>
-            {selPiece && (
-              <>
-                <Button variant="secondary" size="sm" icon={RotateCcw} onClick={() => patchPiece(selPiece.id, { rotation: (selPiece.rotation + 90) % 360 })}>หมุน 90°</Button>
-                <Button variant="secondary" size="sm" icon={RotateCw} onClick={() => patchPiece(selPiece.id, { rotation: (selPiece.rotation + 345) % 360 })}>15°</Button>
-                <Button variant="secondary" size="sm" onClick={() => patchPiece(selPiece.id, { removed: !selPiece.removed })}>
-                  {selPiece.removed ? 'ใส่คืน' : 'เอาออก'}
-                </Button>
-                <Button variant="danger" size="sm" icon={Trash2} onClick={() => dropPiece(selPiece)}>ลบ</Button>
-              </>
-            )}
-          </div>
-          {selPiece && !selPiece.removed && (
-            <div className="d3-swatches" role="group" aria-label="สีของชิ้นนี้">
-              {FURNITURE_SWATCHES.map((c) => (
-                <button
-                  key={c.hex}
-                  type="button"
-                  className="d3-swatch"
-                  title={c.name}
-                  aria-label={c.name}
-                  aria-pressed={(selPiece.color ?? selPiece.look.color) === c.hex}
-                  style={{ '--swatch': c.hex } as React.CSSProperties}
-                  onClick={() => patchPiece(selPiece.id, { color: c.hex === selPiece.look.color ? null : c.hex })}
-                />
-              ))}
-            </div>
+      {/* bottom: actions + summary */}
+      <div className="d3-float d3-float--bottom">
+        <div className="d3-toolbar">
+          {view.kind === 'walk' && (
+            <>
+              <Button variant="secondary" size="sm" icon={ArrowUp} onClick={() => setWalkStep((s) => ({ n: s.n + 1, dir: 1 }))}>เดินหน้า</Button>
+              <Button variant="secondary" size="sm" icon={ArrowDown} onClick={() => setWalkStep((s) => ({ n: s.n + 1, dir: -1 }))}>ถอย</Button>
+            </>
           )}
-          <p className="text-xs text-gray-500">
-            {selPiece ? `${selPiece.look.name} · ลากในภาพเพื่อย้าย` : 'แตะชิ้นในภาพเพื่อเลือก · ลากเพื่อย้าย'} · ของใหม่จะวางที่ชั้นที่กำลังดู
-          </p>
+          {canEdit && (
+            <>
+              <Button size="sm" icon={Plus} onClick={openPicker}>เพิ่มเฟอร์นิเจอร์</Button>
+              <Button variant="secondary" size="sm" icon={Hammer} aria-pressed={demolish} data-on={demolish} onClick={() => (setDemolish((d) => !d), setSel(null))}>
+                {demolish ? 'กำลังทุบ' : 'โหมดทุบ'}
+              </Button>
+              <Button variant="secondary" size="sm" icon={Paintbrush} onClick={() => setSel({ kind: 'paintAll', id: '' })}>สีทั้งหลัง</Button>
+            </>
+          )}
+          {variant.removed.length > 0 && (
+            <Button variant="secondary" size="sm" onClick={() => setBefore((b) => !b)} aria-pressed={before}>
+              {before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ'}
+            </Button>
+          )}
+          {canEdit && demolish && variant.removed.length > 0 && (
+            <Button variant="ghost" size="sm" icon={RotateCcw} onClick={() => change({ ...variant, removed: [] })}>ใส่คืนทั้งหมด</Button>
+          )}
         </div>
-      )}
-
-      <div className="relative">
-        {empty ? (
-          <div className="d3-canvas flex items-center justify-center p-6 text-center text-gray-500">
-            ยังไม่มีแปลน — การวาดแปลนและนำเข้า DXF มาในรอบถัดไป ตอนนี้นำเข้าแปลนได้จากสคริปต์
-          </div>
-        ) : (
-          <ModelCanvas
-            plan={plan}
-            variant={variant}
-            view={view}
-            cut={cut}
-            demolish={tool === 'demolish'}
-            before={before}
-            selectedId={selected}
-            onPick={onPick}
-            walkStep={walkStep}
-            pieces={pieces}
-            furnish={tool === 'furnish' && canEdit}
-            selectedPiece={piece}
-            onPickPiece={setPiece}
-            onMovePiece={(id, x, y) => patchPiece(id, { x, y })}
-          />
-        )}
-
-        <div className="d3-overlay">
-          <div className="flex flex-wrap gap-2">
-            {view.kind === 'walk' && (
-              <>
-                <Button variant="secondary" size="sm" icon={ArrowUp} onClick={() => setWalkStep((s) => ({ n: s.n + 1, dir: 1 }))}>เดินหน้า</Button>
-                <Button variant="secondary" size="sm" icon={ArrowDown} onClick={() => setWalkStep((s) => ({ n: s.n + 1, dir: -1 }))}>ถอย</Button>
-              </>
-            )}
-            {variant.removed.length > 0 && (
-              <>
-                <span className="d3-chipcard">
-                  <Scissors size={14} />
-                  ทุบ {variant.removed.length} ชิ้น กว้างรวม {removedWidth.toFixed(2)} ม.
-                </span>
-                <Button variant="secondary" size="sm" onClick={() => setBefore((b) => !b)} aria-pressed={before}>
-                  {before ? 'ดูหลังทุบ' : 'ดูก่อนทุบ'}
-                </Button>
-                {canEdit && tool === 'demolish' && (
-                  <Button variant="secondary" size="sm" icon={RotateCcw} onClick={() => change({ ...variant, removed: [] })}>
-                    ใส่คืนทั้งหมด
-                  </Button>
-                )}
-              </>
-            )}
-          </div>
-          {sel && (
+        <div className="d3-toolbar">
+          {removedWalls.length > 0 && <span className="d3-sum">ทุบ {removedWalls.length} ชิ้น กว้างรวม {removedWidth.toFixed(2)} ม.</span>}
+          {placements.length > 0 && (
             <span className="d3-chipcard">
-              <b className="text-gray-800">{sel.name}</b>
-              กว้าง {wallWidth(sel).toFixed(2)} ม.
-              {sel.locked ? ` · ${sel.lockReason ?? 'ล็อกไว้ ทุบไม่ได้'}` : variant.removed.includes(sel.id) ? ' · ทุบแล้ว' : ''}
-              {sel.estimate && ' · ขนาดประมาณ'}
+              <Sofa size={14} />
+              {shown.length} ชิ้น · {thb(furnitureTotal)}
             </span>
           )}
         </div>
       </div>
+      <p className="d3-float d3-float--hint">{hint}</p>
 
-      {placements.length > 0 && (
-        <div className="d3-total">
-          <Sofa size={16} />
-          เฟอร์นิเจอร์ {shown.length} ชิ้น รวม <b>{thb(furnitureTotal)}</b>
-          {shown.some((p) => p.look.price == null) && <span className="text-gray-400">· บางชิ้นยังไม่มีราคา</span>}
-          {pieces.length > shown.length && <span className="text-gray-400">· เอาออก {pieces.length - shown.length} ชิ้น</span>}
-        </div>
-      )}
-
-      <p className="text-xs text-gray-400">
-        {view.kind === 'walk'
-          ? 'ลากเพื่อหันมอง · กดเดินหน้า/ถอย'
-          : 'ลากเพื่อหมุน · สองนิ้วหรือล้อเมาส์เพื่อซูม · คลิกขวาหรือสามนิ้วเพื่อเลื่อน'}
-        {tool === 'demolish' && ' · แตะผนังเพื่อทุบหรือใส่คืน ผนังที่ล็อกจะบอกเหตุผล'}
-      </p>
       {picker && (
         <Modal
           open
           onClose={() => setPicker(null)}
           maxWidth={760}
           title="เพิ่มเฟอร์นิเจอร์"
-          description="แตะชิ้นที่ต้องการ จะวางกลางห้องใหญ่ของชั้นที่กำลังดู"
+          description="แตะชิ้นที่ต้องการ จะวางกลางห้องใหญ่ของชั้นที่กำลังดู แล้วลากไปวางที่ที่ต้องการ"
           footer={canCreate ? <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>ของใหม่ที่ไม่มีในคลัง</Button> : undefined}
         >
           <div className="aoo-stack-sm">
@@ -468,16 +586,7 @@ export default function ModelPanel({
           </div>
         </Modal>
       )}
-      {adding && (
-        <AssetModal
-          open
-          onClose={() => setAdding(false)}
-          projectId={projectId}
-          canSeeCost={canCreate}
-          ownerId={userId}
-          onSaved={(a) => place(a)}
-        />
-      )}
+      {adding && <AssetModal open onClose={() => setAdding(false)} projectId={projectId} canSeeCost={canCreate} ownerId={userId} onSaved={(a) => place(a)} />}
       {dialog}
     </div>
   )

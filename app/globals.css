@@ -3587,6 +3587,23 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
  * ------------------------------------------------------------------ */
 .d3-canvas { position: relative; width: 100%; height: min(70dvh, 640px); min-height: 360px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); touch-action: none; }
 .d3-canvas--full { height: calc(100dvh - 220px); }
+.d3-stage { position: relative; height: calc(100dvh - var(--d3-stage-offset)); min-height: 520px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-sunken); --d3-stage-offset: 250px; }
+.d3-stage:fullscreen { border-radius: 0; height: 100dvh; }
+.d3-stage > .d3-canvas { position: absolute; inset: 0; height: 100%; min-height: 0; border-radius: 0; }
+.d3-float { position: absolute; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); pointer-events: none; }
+.d3-float > * { pointer-events: auto; }
+.d3-float--top { top: var(--s-3); left: var(--s-3); right: calc(var(--s-10) * 4); }
+.d3-float--right { top: var(--s-3); right: var(--s-3); }
+.d3-float--card { right: var(--s-3); top: calc(var(--s-3) + var(--s-10) + var(--s-2)); }
+.d3-float--bottom { left: var(--s-3); right: var(--s-3); bottom: var(--s-3); justify-content: space-between; }
+.d3-float--hint { left: var(--s-3); top: calc(var(--s-3) + var(--s-10) + var(--s-2)); margin: 0; font-size: var(--fs-caption); color: var(--fg-2); white-space: nowrap; }
+.d3-float__menu { inline-size: 14em; }
+.d3-float__chip, .d3-float__status { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3); border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border-2); font-size: var(--fs-caption); color: var(--fg-2); }
+.d3-float .aoo-segmented { background: var(--bg-surface); }
+.d3-actcard { flex-direction: column; align-items: stretch; inline-size: min(360px, calc(100% - var(--s-6))); padding: var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); gap: var(--s-2); }
+.d3-actcard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); font-size: var(--fs-h4); }
+.d3-sum { display: inline-flex; align-items: center; padding: var(--s-1) var(--s-3); border-radius: var(--r-md); background: var(--accent); color: var(--fg-on-brand); font-weight: 600; font-size: var(--fs-caption); }
+.d3-float .aoo-btn[data-on="true"] { border-color: var(--accent); color: var(--accent); }
 .d3-label { display: inline-block; padding: 2px var(--s-2); border-radius: var(--r-sm); background: color-mix(in srgb, var(--bg-surface) 88%, transparent); color: var(--fg-1); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; pointer-events: none; }
 .d3-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .d3-toolbar__group { display: flex; flex-wrap: wrap; gap: var(--s-1); }

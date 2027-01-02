@@ -1,19 +1,23 @@
 'use client'
 
-// Amgo 3D scene (owner 2 Jan 2027). Builds the model from plan data + the active variant:
-// slabs → floor surfaces, wall panels → boxes (openings leave a gap with a frame), columns.
+// Amgo 3D scene (owner 2–3 Jan 2027). Builds the model from plan data + the active variant, as
+// close to the owner's prototype (Amgo_3D/prototype/house.html) as the data allows:
+// wall panels with door frames + open leaves, window frames + panes + glass, round arches,
+// tiled floors, columns, stairs, roofs, fixed parts (counters, rails, gate bars, plants) and
+// furniture from the library. Slanted walls turn about their pivot.
 // Load with next/dynamic (ssr: false) — three.js needs the browser.
 //
-// Views: all · one floor · top · walk. "cut" trims the walls of the floor in view to 1.25 m
-// so the rooms read from above (the prototype's "ตัดผนังครึ่ง").
+// Views: all (roof on) · one floor (roof off, "cut" trims that floor's walls to 1.25 m) · top ·
+// walk (eye height; tap a floor to walk there).
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import type { PlanData, PlanWall, VariantData } from '@/lib/d3/types'
-import { SCENE } from '@/lib/d3/palette'
+import type { PlanData, PlanPart, PlanRoof, PlanWall, Rect, VariantData } from '@/lib/d3/types'
+import { PART_COLORS, SCENE } from '@/lib/d3/palette'
+import { normRect, roofFaces, stairSteps, wallFrame, type P3 } from '@/lib/d3/geom'
 import { FurnitureMesh, type FurnitureLook } from '@/components/d3/FurnitureMesh'
 
 /** a placed piece as the canvas needs it */
@@ -29,52 +33,88 @@ export interface ScenePiece {
   url: string | null
 }
 
-export type ViewMode = { kind: 'all' } | { kind: 'floor'; level: number } | { kind: 'top' } | { kind: 'walk'; level: number }
+export type ViewMode =
+  | { kind: 'all' }
+  | { kind: 'floor'; level: number }
+  | { kind: 'top' }
+  | { kind: 'walk'; level: number; at?: [number, number] }
+
+export type PickKind = 'wall' | 'slab' | 'column' | 'stair' | 'part' | 'roof'
 
 export interface ModelCanvasProps {
   plan: PlanData
   variant: VariantData
   view: ViewMode
   cut: boolean
-  /** demolish mode: removed panels show as red ghosts and panels are pickable */
+  /** demolish mode: taps toggle walls at once, removed panels show as red ghosts */
   demolish: boolean
   /** show the model before anything was removed */
   before: boolean
-  selectedId: string | null
-  /** a wall panel or slab was tapped (not dragged) */
-  onPick?: (id: string, kind: 'wall' | 'slab') => void
+  /** selected thing: `wall:<id>` · `slab:<id>` · `column:<i>` · `stair:<id>` · `part:<id>` · `roof:<id>` */
+  selected: string | null
+  /** something was tapped (not dragged); null = empty space */
+  onPick?: (kind: PickKind | null, id: string | null) => void
   /** walk: step forward (+1) / back (-1), bumped by the page's buttons */
   walkStep?: { n: number; dir: 1 | -1 }
   /** furniture placed in this option */
   pieces?: ScenePiece[]
-  /** furnish mode: pieces can be picked and dragged, removed ones show as ghosts */
-  furnish?: boolean
+  /** pieces can be dragged across their floor (edit rights) */
+  movePieces?: boolean
   selectedPiece?: string | null
   onPickPiece?: (id: string | null) => void
   /** drag finished: new plan position (metres) */
   onMovePiece?: (id: string, x: number, y: number) => void
+  /** embed / public: slow turn until touched */
+  autoRotate?: boolean
+  background?: string
 }
 
 const CUT_H = 1.25
 const UNIT = new THREE.BoxGeometry(1, 1, 1)
 const EDGES = new THREE.EdgesGeometry(UNIT)
 
-/** one material per colour, shared by every mesh */
+/** one material per colour/finish, shared by every mesh */
 const matCache = new Map<string, THREE.MeshStandardMaterial>()
-function mat(hex: string, opts: { transparent?: boolean; opacity?: number; roughness?: number } = {}) {
-  const key = `${hex}|${opts.opacity ?? 1}|${opts.roughness ?? 0.9}`
+function mat(hex: string, o: { opacity?: number; roughness?: number; metalness?: number; side?: THREE.Side } = {}) {
+  const key = `${hex}|${o.opacity ?? 1}|${o.roughness ?? 0.9}|${o.metalness ?? 0}|${o.side ?? 0}`
   let m = matCache.get(key)
   if (!m) {
-    m = new THREE.MeshStandardMaterial({
-      color: hex,
-      roughness: opts.roughness ?? 0.9,
-      transparent: opts.transparent ?? (opts.opacity ?? 1) < 1,
-      opacity: opts.opacity ?? 1,
-      depthWrite: (opts.opacity ?? 1) >= 1,
-    })
+    const op = o.opacity ?? 1
+    m = new THREE.MeshStandardMaterial({ color: hex, roughness: o.roughness ?? 0.9, metalness: o.metalness ?? 0, transparent: op < 1, opacity: op, depthWrite: op >= 1, side: o.side ?? THREE.FrontSide })
     matCache.set(key, m)
   }
   return m
+}
+const partMat = (p: Pick<PlanPart, 'mat' | 'color'>, wallColor: string) => {
+  const key = p.mat ?? 'wall'
+  const hex = p.color ?? (key === 'wall' ? wallColor : PART_COLORS[key] ?? PART_COLORS.wall)
+  if (key === 'glass') return mat(hex, { opacity: 0.35, roughness: 0.1 })
+  if (key === 'metal' || key === 'gold') return mat(hex, { metalness: key === 'metal' ? 0.7 : 0.4, roughness: key === 'metal' ? 0.35 : 0.5 })
+  if (key === 'frame' || key === 'door') return mat(hex, { roughness: 0.6 })
+  if (key === 'top') return mat(hex, { roughness: 0.5 })
+  if (key === 'wet') return mat(hex, { roughness: 0.3 })
+  return mat(hex)
+}
+
+/** tile texture (white tile, grout line), one canvas shared */
+let tileCanvas: HTMLCanvasElement | null = null
+function tileTexture(w: number, d: number, size: number) {
+  if (!tileCanvas) {
+    tileCanvas = document.createElement('canvas')
+    tileCanvas.width = tileCanvas.height = 128
+    const g = tileCanvas.getContext('2d')!
+    g.fillStyle = '#fff'
+    g.fillRect(0, 0, 128, 128)
+    g.strokeStyle = '#a79f95'
+    g.lineWidth = 4
+    g.strokeRect(0, 0, 128, 128)
+  }
+  const t = new THREE.CanvasTexture(tileCanvas)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(w / size, d / size)
+  t.anisotropy = 8
+  return t
 }
 
 interface Frame {
@@ -92,12 +132,13 @@ function frameOf(plan: PlanData): Frame {
   const x1 = Math.max(...rects.map((r) => Math.max(r[0], r[2])))
   const y0 = Math.min(...rects.map((r) => Math.min(r[1], r[3])))
   const y1 = Math.max(...rects.map((r) => Math.max(r[1], r[3])))
-  const top = Math.max(...plan.floors.map((f) => f.elevation + f.height))
+  const roofTop = Math.max(0, ...(plan.roofs ?? []).flatMap((r) => roofFaces(r).faces.flat().map((p) => p[2])))
+  const top = Math.max(roofTop, ...plan.floors.map((f) => f.elevation + f.height))
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, d: y1 - y0, top }
 }
 
 /** plan rectangle + height range → box position/scale in scene space (z = toward the viewer at the front) */
-function boxOf(f: Frame, r: [number, number, number, number], b: number, t: number) {
+function boxOf(f: Frame, r: Rect, b: number, t: number) {
   const w = Math.max(Math.abs(r[2] - r[0]), 0.001)
   const d = Math.max(Math.abs(r[3] - r[1]), 0.001)
   return {
@@ -106,24 +147,65 @@ function boxOf(f: Frame, r: [number, number, number, number], b: number, t: numb
   }
 }
 
-function Box({ f, r, b, t, color, opacity, onClick, castShadow = true }: {
+function Box({ f, r, b, t, material, clip = Infinity, onClick, castShadow = true }: {
   f: Frame
-  r: [number, number, number, number]
+  r: Rect
   b: number
   t: number
-  color: string
-  opacity?: number
+  material: THREE.Material
+  clip?: number
   onClick?: (e: ThreeEvent<MouseEvent>) => void
   castShadow?: boolean
 }) {
-  if (t <= b + 0.001) return null
-  const { position, scale } = boxOf(f, r, b, t)
+  const top = Math.min(t, clip)
+  if (top <= b + 0.001) return null
+  const { position, scale } = boxOf(f, r, b, top)
+  return <mesh geometry={UNIT} material={material} position={position} scale={scale} castShadow={castShadow} receiveShadow onClick={onClick} />
+}
+
+function Outline({ position, scale }: { position: [number, number, number]; scale: [number, number, number] }) {
   return (
-    <mesh geometry={UNIT} material={mat(color, { opacity })} position={position} scale={scale} castShadow={castShadow && !opacity} receiveShadow onClick={onClick} />
+    <lineSegments geometry={EDGES} position={position} scale={scale.map((s) => s + 0.03) as [number, number, number]} renderOrder={8}>
+      <lineBasicMaterial color={SCENE.highlight} depthTest={false} />
+    </lineSegments>
   )
 }
 
-/** the parts of one wall panel between floor level `base` and clip height `clip` */
+/** box in a wall's own frame: u along (−len/2 … len/2), z across, y up */
+function LBox({ u0, u1, b, t, z0, z1, material, clip = Infinity, cast = true }: {
+  u0: number
+  u1: number
+  b: number
+  t: number
+  z0: number
+  z1: number
+  material: THREE.Material
+  clip?: number
+  cast?: boolean
+}) {
+  const top = Math.min(t, clip)
+  if (top <= b + 0.001 || u1 - u0 < 0.001) return null
+  return (
+    <mesh geometry={UNIT} material={material} position={[(u0 + u1) / 2, (b + top) / 2, (z0 + z1) / 2]} scale={[u1 - u0, top - b, Math.max(z1 - z0, 0.001)]} castShadow={cast} receiveShadow />
+  )
+}
+
+/** wall with a round-topped hole from `spring` up to the panel top (the prototype's arch) */
+function archGeometry(w: number, r: number, rise: number, depth: number) {
+  const s = new THREE.Shape()
+  s.moveTo(-w / 2, 0)
+  s.lineTo(-r, 0)
+  s.absarc(0, 0, r, Math.PI, 0, true)
+  s.lineTo(w / 2, 0)
+  s.lineTo(w / 2, rise)
+  s.lineTo(-w / 2, rise)
+  s.closePath()
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 28 })
+  g.translate(0, 0, -depth / 2)
+  return g
+}
+
+/** one wall panel, built in its own frame so slanted walls simply turn */
 function WallPanel({ w, f, base, clip, color, state, selected, onClick }: {
   w: PlanWall
   f: Frame
@@ -134,108 +216,315 @@ function WallPanel({ w, f, base, clip, color, state, selected, onClick }: {
   selected: boolean
   onClick?: (e: ThreeEvent<MouseEvent>) => void
 }) {
-  const top = Math.min(w.height, clip)
-  const thin = (r: PlanWall['rect']): PlanWall['rect'] => {
-    // frames/glass sit slightly proud of the wall so they read
-    const alongX = Math.abs(r[2] - r[0]) >= Math.abs(r[3] - r[1])
-    const pad = 0.015
-    return alongX ? [r[0], r[1] - pad, r[2], r[3] + pad] : [r[0] - pad, r[1], r[2] + pad, r[3]]
-  }
+  const fr = wallFrame(w)
+  const L = fr.len
+  const T = fr.thick
+  const h = w.height
+  const a = -L / 2
+  const bEnd = L / 2
+  const z0 = -T / 2
+  const z1 = T / 2
+  const FR = 0.13 // frame depth
+  const wallM = mat(color)
+  const frameM = mat(SCENE.frame, { roughness: 0.6 })
+  const glassM = mat(SCENE.glass, { opacity: 0.35, roughness: 0.1 })
+  const doorM = mat(SCENE.door, { roughness: 0.6 })
+  const cutting = clip < h
+
+  const arch = useMemo(() => {
+    const round = w.type === 'arch' || (w.archTop && (w.type === 'window' || w.type === 'door'))
+    if (!round) return null
+    const head = w.head ?? (w.type === 'arch' ? 2.3 : 2.1)
+    const r = Math.max(0.05, L / 2 - 0.06)
+    const spring = head - r
+    if (spring >= h) return null
+    return { spring, r, geo: archGeometry(L, r, h - spring, T) }
+  }, [w.type, w.archTop, w.head, L, T, h])
+
   if (state === 'removed') return null
+  const place = { position: [fr.c[0] - f.cx, base, f.cy - fr.c[1]] as [number, number, number], rotation: [0, fr.angle, 0] as [number, number, number] }
   if (state === 'ghost') {
-    return <Box f={f} r={w.rect} b={base} t={base + top} color={SCENE.removed} opacity={0.18} onClick={onClick} castShadow={false} />
+    return (
+      <group {...place} onClick={onClick}>
+        <LBox u0={a} u1={bEnd} b={0} t={Math.min(h, clip)} z0={z0} z1={z1} material={mat(SCENE.removed, { opacity: 0.2 })} cast={false} />
+        <LBox u0={a} u1={bEnd} b={0} t={0.02} z0={z0} z1={z1} material={mat(SCENE.removed)} cast={false} />
+      </group>
+    )
   }
-  const parts: { b: number; t: number; c: string; r?: PlanWall['rect']; o?: number }[] = []
-  if (w.type === 'wall') parts.push({ b: 0, t: top, c: color })
+
+  const parts: React.ReactNode[] = []
+  const add = (k: string, u0: number, u1: number, b: number, t: number, m: THREE.Material, zz: [number, number] = [z0, z1], cast = true) =>
+    parts.push(<LBox key={k} u0={u0} u1={u1} b={b} t={t} z0={zz[0]} z1={zz[1]} material={m} clip={clip} cast={cast} />)
+  const fz: [number, number] = [-FR / 2, FR / 2]
+
+  if (w.type === 'wall') add('w', a, bEnd, 0, h, wallM)
   else {
     const sill = w.type === 'window' ? (w.sill ?? 0.95) : 0
     const head = w.head ?? (w.type === 'window' ? 2.05 : w.type === 'arch' ? 2.3 : 2.1)
-    if (sill > 0) parts.push({ b: 0, t: Math.min(sill, top), c: color })
-    if (head < top) parts.push({ b: head, t: top, c: color })
-    if (w.type === 'window' && sill < top) {
-      parts.push({ b: sill, t: Math.min(head, top), c: SCENE.glass, r: w.rect, o: 0.35 })
-      parts.push({ b: sill, t: Math.min(sill + 0.05, top), c: SCENE.frame, r: thin(w.rect) })
-      if (head <= top) parts.push({ b: head - 0.05, t: head, c: SCENE.frame, r: thin(w.rect) })
+    if (sill > 0) add('sill', a, bEnd, 0, sill, wallM)
+    if (arch) {
+      // side piers up to the spring; the arch piece itself is hidden when the walls are cut
+      add('pa', a, a + 0.06, sill, arch.spring, wallM)
+      add('pb', bEnd - 0.06, bEnd, sill, arch.spring, wallM)
+      if (!cutting) parts.push(<mesh key="arch" geometry={arch.geo} material={wallM} position={[0, arch.spring, 0]} castShadow receiveShadow />)
+    } else if (head < h) add('head', a, bEnd, head, h, wallM)
+    // round-topped windows/doors: the frame stops where the curve starts
+    const top = w.archTop && w.type !== 'arch' ? head - L / 2 : head
+    if (w.type === 'window') {
+      const n = Math.max(1, w.panes ?? 1)
+      for (let i = 0; i <= n; i++) {
+        const p = a + (L * i) / n
+        add(`m${i}`, Math.max(a, p - 0.025), Math.min(bEnd, p + 0.025), sill, top, frameM, fz)
+      }
+      add('fb', a, bEnd, sill, sill + 0.05, frameM, fz)
+      add('ft', a, bEnd, top - 0.05, top, frameM, fz)
+      add('gl', a, bEnd, sill + 0.05, top - 0.05, glassM, [-0.01, 0.01], false)
     }
-    if (w.type === 'door' && head <= top) parts.push({ b: head - 0.05, t: head, c: SCENE.frame, r: thin(w.rect) })
+    if (w.type === 'door') {
+      add('ja', a, a + 0.05, 0, top, frameM, fz)
+      add('jb', bEnd - 0.05, bEnd, 0, top, frameM, fz)
+      if (!arch) add('jh', a, bEnd, top - 0.05, top, frameM, fz)
+      // leaf stands open, hinged at one end, swung to one side
+      const hg = w.hinge === 'b' ? bEnd - 0.05 : a + 0.05
+      const leaf = Math.max(0.1, L - 0.1)
+      // + across in plan: x-walls → local −z; y-walls (turned 90°) → local +z
+      const s = (w.swing ?? 1) * (fr.alongY ? 1 : -1)
+      const zz: [number, number] = s > 0 ? [0, leaf] : [-leaf, 0]
+      add('leaf', hg - 0.02, hg + 0.02, 0, top - 0.05, doorM, zz)
+    }
   }
-  const sel = selected ? boxOf(f, w.rect, base, base + top) : null
   return (
-    <group onClick={onClick}>
-      {parts.map((p, i) => (
-        <Box key={i} f={f} r={p.r ?? w.rect} b={base + p.b} t={base + p.t} color={p.c} opacity={p.o} castShadow={!p.o} />
-      ))}
-      {sel && (
-        <lineSegments geometry={EDGES} position={sel.position} scale={sel.scale} renderOrder={8}>
-          <lineBasicMaterial color={SCENE.highlight} depthTest={false} />
-        </lineSegments>
-      )}
+    <group {...place} onClick={onClick}>
+      {parts}
+      {selected && <Outline position={[0, Math.min(h, clip) / 2, 0]} scale={[L, Math.min(h, clip), T]} />}
     </group>
   )
 }
 
-function Model(props: ModelCanvasProps & { f: Frame }) {
-  const { plan, variant, view, cut, demolish, before, selectedId, onPick, f } = props
+/** faces → one mesh (fan triangles per face) */
+function faceGeometry(faces: P3[][], f: Frame) {
+  const pos: number[] = []
+  for (const face of faces) {
+    for (let i = 1; i < face.length - 1; i++) {
+      for (const p of [face[0], face[i], face[i + 1]]) pos.push(p[0] - f.cx, p[2], f.cy - p[1])
+    }
+  }
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  g.computeVertexNormals()
+  return g
+}
+
+function Roof({ roof, f, wallColor, selected, onClick }: { roof: PlanRoof; f: Frame; wallColor: string; selected: boolean; onClick?: (e: ThreeEvent<MouseEvent>) => void }) {
+  const geo = useMemo(() => {
+    const { faces, fill } = roofFaces(roof)
+    return { faces: faceGeometry(faces, f), fill: faceGeometry(fill, f) }
+  }, [roof, f])
+  const m = mat(selected ? SCENE.highlight : (roof.color ?? SCENE.roof), { side: THREE.DoubleSide })
+  return (
+    <group onClick={onClick}>
+      <mesh geometry={geo.faces} material={m} castShadow receiveShadow />
+      <mesh geometry={geo.fill} material={mat(wallColor, { side: THREE.DoubleSide })} castShadow receiveShadow />
+    </group>
+  )
+}
+
+const BALUSTER = new THREE.LatheGeometry(
+  [[0.05, 0], [0.06, 0.05], [0.035, 0.14], [0.065, 0.3], [0.03, 0.48], [0.05, 0.62], [0.06, 0.66]].map(([x, y]) => new THREE.Vector2(x, y)),
+  12
+)
+const LEAF = new THREE.IcosahedronGeometry(1, 1)
+
+function Part({ p, f, base, wallColor, clip, onClick }: { p: PlanPart; f: Frame; base: number; wallColor: string; clip: number; onClick?: (e: ThreeEvent<MouseEvent>) => void }) {
+  const r = normRect(p.rect)
+  const w = r[2] - r[0]
+  const d = r[3] - r[1]
+  const m = partMat(p, wallColor)
+  if (p.kind === 'box') return <Box f={f} r={r} b={base + p.b} t={base + p.t} clip={base + clip} material={m} onClick={onClick} castShadow={p.mat !== 'glass'} />
+  if (p.kind === 'ghostbox') {
+    const { position, scale } = boxOf(f, r, base + p.b, base + p.t)
+    return (
+      <group onClick={onClick}>
+        {/* see-through: taps go to what is behind it (prototype) */}
+        <mesh geometry={UNIT} material={mat('#ffffff', { opacity: 0.3 })} position={position} scale={scale} raycast={() => null} />
+        <lineSegments geometry={EDGES} position={position} scale={scale} raycast={() => null}>
+          <lineBasicMaterial color="#8f877e" />
+        </lineSegments>
+      </group>
+    )
+  }
+  const alongX = w >= d
+  const len = alongX ? w : d
+  const step = p.step ?? 0.13
+  const n = Math.max(1, Math.floor(len / step + 1e-6))
+  const at = (i: number) => (alongX ? [r[0] + Math.min(len, i * step), (r[1] + r[3]) / 2] : [(r[0] + r[2]) / 2, r[1] + Math.min(len, i * step)])
+  if (p.kind === 'bars') {
+    const th = Math.max(0.008, Math.min(w, d))
+    return (
+      <group onClick={onClick}>
+        {Array.from({ length: n + 1 }, (_, i) => {
+          const [x, y] = at(i)
+          return <Box key={i} f={f} r={[x - th / 2, y - th / 2, x + th / 2, y + th / 2]} b={base + p.b} t={base + p.t} clip={base + clip} material={m} />
+        })}
+      </group>
+    )
+  }
+  if (p.kind === 'balusters') {
+    const k = (p.t - p.b) / 0.66
+    return (
+      <group onClick={onClick}>
+        {Array.from({ length: n }, (_, i) => {
+          const [x, y] = at(i + 0.5)
+          return <mesh key={i} geometry={BALUSTER} material={m} position={[x - f.cx, base + p.b, f.cy - y]} scale={[1, k, 1]} castShadow />
+        })}
+      </group>
+    )
+  }
+  // plant: a row of round shrubs on a long planter, a small tree otherwise
+  const leaf = mat(p.color ?? PART_COLORS.leaf)
+  if (len > 2.5 * Math.min(w, d)) {
+    const rad = Math.min(w, d) / 2
+    const cnt = Math.max(1, Math.round(len / (rad * 1.3)))
+    return (
+      <group onClick={onClick}>
+        {Array.from({ length: cnt }, (_, i) => {
+          const u = (i + 0.5) / cnt
+          const x = alongX ? r[0] + w * u : (r[0] + r[2]) / 2
+          const y = alongX ? (r[1] + r[3]) / 2 : r[1] + d * u
+          return <mesh key={i} geometry={LEAF} material={leaf} position={[x - f.cx, base + p.b + rad * (0.9 + 0.2 * (i % 3)), f.cy - y]} scale={rad} castShadow />
+        })}
+      </group>
+    )
+  }
+  const rad = Math.min(w, d) / 2
+  const cnt = Math.max(3, Math.round((p.t - p.b) / 0.16))
+  const cx = (r[0] + r[2]) / 2
+  const cy = (r[1] + r[3]) / 2
+  return (
+    <group onClick={onClick}>
+      {Array.from({ length: cnt }, (_, i) => (
+        <mesh
+          key={i}
+          geometry={LEAF}
+          material={leaf}
+          position={[cx + Math.sin(i * 2.1) * rad * 0.8 - f.cx, base + p.b + rad + (i * (p.t - p.b - 2 * rad)) / Math.max(1, cnt - 1), f.cy - (cy + Math.cos(i * 2.1) * rad * 0.8)]}
+          scale={rad * (1 - 0.04 * i)}
+          castShadow
+        />
+      ))}
+    </group>
+  )
+}
+
+function Model(props: ModelCanvasProps & { f: Frame; onWalkTo: (x: number, y: number, level: number) => void }) {
+  const { plan, variant, view, cut, demolish, before, selected, onPick, f, onWalkTo } = props
   const removed = useMemo(() => new Set(variant.removed), [variant.removed])
   const elev = useMemo(() => new Map(plan.floors.map((fl) => [fl.level, fl.elevation])), [plan.floors])
   const baseOf = (level: number) => elev.get(level) ?? (level - 1) * 3
+  const heightOf = (level: number) => plan.floors.find((x) => x.level === level)?.height ?? 3
+  const lowest = plan.floors[0]?.level ?? 1
 
-  const shownLevel = view.kind === 'floor' ? view.level : view.kind === 'walk' ? null : null
-  const visible = (level: number) => (view.kind === 'floor' ? level <= view.level : true)
-  const cutLevel = cut && (view.kind === 'floor' || view.kind === 'top') ? (view.kind === 'floor' ? view.level : plan.floors[0]?.level) : null
+  const visible = (level: number) => (view.kind === 'floor' ? level <= view.level : view.kind === 'top' ? level === lowest : true)
+  const cutLevel = cut && view.kind === 'floor' ? view.level : cut && view.kind === 'top' ? lowest : null
+  const clipOf = (level: number) => (cutLevel === level ? CUT_H : Infinity)
+  const roofOn = view.kind === 'all' || view.kind === 'walk'
 
-  const tap = (id: string, kind: 'wall' | 'slab') => (e: ThreeEvent<MouseEvent>) => {
+  const tap = (kind: PickKind, id: string) => (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation()
     if (e.delta > 6) return // a drag, not a tap
-    onPick?.(id, kind)
+    onPick?.(kind, id)
+  }
+  const tapSlab = (id: string, level: number) => (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation()
+    if (e.delta > 6) return
+    if (view.kind === 'walk') return onWalkTo(e.point.x + f.cx, f.cy - e.point.z, level)
+    onPick?.('slab', id)
   }
 
   return (
     <group>
       {/* ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
-        <planeGeometry args={[Math.max(f.w, f.d) * 4 + 20, Math.max(f.w, f.d) * 4 + 20]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.2, 0]} receiveShadow onClick={(e) => e.delta <= 6 && onPick?.(null, null)}>
+        <planeGeometry args={[Math.max(f.w, f.d) * 4 + 30, Math.max(f.w, f.d) * 4 + 30]} />
         <meshStandardMaterial color={SCENE.ground} roughness={1} />
       </mesh>
 
       {plan.slabs.filter((s) => visible(s.floor)).map((s) => {
         const b = baseOf(s.floor)
         const color = variant.colors[s.id] ?? s.color ?? variant.floorColor
-        return <Box key={s.id} f={f} r={s.rect} b={b - 0.15} t={b} color={color} onClick={tap(s.id, 'slab')} castShadow={false} />
+        const sel = selected === `slab:${s.id}`
+        if (s.tile) return <TiledFloor key={s.id} f={f} r={normRect(s.rect)} y={b + 0.006} size={s.tile} color={sel ? '#f3c9b8' : color} onClick={tapSlab(s.id, s.floor)} />
+        return <Box key={s.id} f={f} r={s.rect} b={b - 0.15} t={b} material={mat(sel ? '#f3c9b8' : color)} onClick={tapSlab(s.id, s.floor)} castShadow={false} />
       })}
 
       {plan.walls.filter((w) => visible(w.floor)).map((w) => {
-        const base = baseOf(w.floor)
-        const clip = cutLevel === w.floor ? CUT_H : view.kind === 'top' && cutLevel != null ? CUT_H : Infinity
         const isRemoved = removed.has(w.id) && !before
-        const state = isRemoved ? (demolish ? 'ghost' : 'removed') : 'normal'
-        const color = variant.colors[w.id] ?? variant.wallColor
+        const sel = selected === `wall:${w.id}`
+        const state = isRemoved ? (demolish || sel ? 'ghost' : 'removed') : 'normal'
         return (
           <WallPanel
             key={w.id}
             w={w}
             f={f}
-            base={base}
-            clip={clip}
-            color={color}
+            base={baseOf(w.floor)}
+            clip={clipOf(w.floor)}
+            color={variant.colors[w.id] ?? variant.wallColor}
             state={state}
-            selected={selectedId === w.id}
-            onClick={tap(w.id, 'wall')}
+            selected={sel}
+            onClick={tap('wall', w.id)}
           />
         )
       })}
 
-      {plan.columns.filter((c) => visible(c.floor)).map((c, i) => {
+      {plan.columns.map((c, i) => {
+        if (!visible(c.floor)) return null
         const base = baseOf(c.floor)
-        const h = Math.min(c.height ?? plan.floors.find((x) => x.level === c.floor)?.height ?? 3, cutLevel === c.floor ? CUT_H : Infinity)
+        const h = Math.min(c.height ?? heightOf(c.floor), clipOf(c.floor))
         const s = c.size / 2
-        return <Box key={i} f={f} r={[c.x - s, c.y - s, c.x + s, c.y + s]} b={base} t={base + h} color={SCENE.column} />
+        const r: Rect = [c.x - s, c.y - s, c.x + s, c.y + s]
+        const sel = selected === `column:${i}`
+        return (
+          <group key={i}>
+            <Box f={f} r={r} b={base} t={base + h} material={mat(SCENE.column)} onClick={tap('column', String(i))} />
+            {sel && <Outline {...boxOf(f, r, base, base + h)} />}
+          </group>
+        )
       })}
+
+      {(plan.stairs ?? []).filter((s) => visible(s.floor)).map((s) => {
+        const base = baseOf(s.floor)
+        const sel = selected === `stair:${s.id}`
+        return (
+          <group key={s.id} onClick={tap('stair', s.id)}>
+            {stairSteps(s).map((st, i) => (
+              <Box key={i} f={f} r={st.rect} b={base + st.b} t={base + st.t} clip={base + clipOf(s.floor)} material={mat(sel ? '#f3c9b8' : PART_COLORS.stair)} />
+            ))}
+          </group>
+        )
+      })}
+
+      {(plan.parts ?? []).filter((p) => visible(p.floor) && (p.kind !== 'ghostbox' || roofOn)).map((p) => {
+        const sel = selected === `part:${p.id}`
+        const base = baseOf(p.floor)
+        if (removed.has(p.id) && !before) {
+          // taken out: nothing, or a red ghost while demolishing / selected
+          if (!demolish && !sel) return null
+          return <Box key={p.id} f={f} r={p.rect} b={base + p.b} t={base + p.t} material={mat(SCENE.removed, { opacity: 0.2 })} onClick={tap('part', p.id)} castShadow={false} />
+        }
+        return (
+          <group key={p.id}>
+            <Part p={p} f={f} base={base} wallColor={variant.wallColor} clip={clipOf(p.floor)} onClick={tap('part', p.id)} />
+            {sel && <Outline {...boxOf(f, p.rect, base + p.b, base + Math.min(p.t, clipOf(p.floor)))} />}
+          </group>
+        )
+      })}
+
+      {roofOn && (plan.roofs ?? []).map((r) => <Roof key={r.id} roof={variant.colors[r.id] ? { ...r, color: variant.colors[r.id] } : r} f={f} wallColor={variant.wallColor} selected={selected === `roof:${r.id}`} onClick={tap('roof', r.id)} />)}
 
       <Pieces {...props} baseOf={baseOf} visible={visible} />
 
-      {shownLevel != null &&
-        plan.labels?.filter((l) => l.floor === shownLevel).map((l, i) => (
+      {view.kind === 'floor' &&
+        plan.labels?.filter((l) => l.floor === view.level).map((l, i) => (
           <Html key={i} position={[l.x - f.cx, baseOf(l.floor) + 0.05, f.cy - l.y]} center zIndexRange={[10, 0]}>
             <span className="d3-label">{l.text}</span>
           </Html>
@@ -244,8 +533,21 @@ function Model(props: ModelCanvasProps & { f: Frame }) {
   )
 }
 
-/** placed furniture; in furnish mode a piece is dragged across its floor (orbit paused meanwhile) */
-function Pieces({ pieces, furnish, selectedPiece, onPickPiece, onMovePiece, f, baseOf, visible, before }: ModelCanvasProps & {
+function TiledFloor({ f, r, y, size, color, onClick }: { f: Frame; r: Rect; y: number; size: number; color: string; onClick?: (e: ThreeEvent<MouseEvent>) => void }) {
+  const w = Math.max(r[2] - r[0], 0.01)
+  const d = Math.max(r[3] - r[1], 0.01)
+  const tex = useMemo(() => tileTexture(w, d, size), [w, d, size])
+  useEffect(() => () => tex.dispose(), [tex])
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(r[0] + r[2]) / 2 - f.cx, y, f.cy - (r[1] + r[3]) / 2]} receiveShadow onClick={onClick}>
+      <planeGeometry args={[w, d]} />
+      <meshStandardMaterial color={color} map={tex} roughness={0.55} />
+    </mesh>
+  )
+}
+
+/** placed furniture; editable pieces are dragged across their floor (orbit paused meanwhile) */
+function Pieces({ pieces, movePieces, selectedPiece, onPickPiece, onMovePiece, f, baseOf, visible, before, demolish }: ModelCanvasProps & {
   f: Frame
   baseOf: (level: number) => number
   visible: (level: number) => boolean
@@ -299,7 +601,7 @@ function Pieces({ pieces, furnish, selectedPiece, onPickPiece, onMovePiece, f, b
   return (
     <>
       {(pieces ?? [])
-        .filter((p) => visible(p.floor) && (!p.removed || before || furnish))
+        .filter((p) => visible(p.floor) && (!p.removed || before || demolish || selectedPiece === p.id))
         .map((p) => {
           const elev = baseOf(p.floor)
           const pos = live?.id === p.id ? live : p
@@ -310,23 +612,24 @@ function Pieces({ pieces, furnish, selectedPiece, onPickPiece, onMovePiece, f, b
               position={[pos.x - f.cx, elev, f.cy - pos.y]}
               rotation={[0, (p.rotation * Math.PI) / 180, 0]}
               onPointerDown={(e) => {
-                if (!furnish) return
+                if (!onPickPiece) return
                 e.stopPropagation()
-                onPickPiece?.(p.id)
-                if (ghost) return
+                onPickPiece(p.id)
+                if (ghost || !movePieces) return
                 const at = planAt(e.nativeEvent.clientX, e.nativeEvent.clientY, elev)
                 drag.current = { id: p.id, elev, dx: at ? at.x - p.x : 0, dy: at ? at.y - p.y : 0, moved: false }
                 const controls = get().controls as OrbitControlsImpl | null
                 if (controls) controls.enabled = false
               }}
+              onClick={(e) => e.stopPropagation()}
             >
               {ghost ? (
-                <mesh position={[0, ((p.look.heightCm ?? 50) / 200), 0]}>
+                <mesh position={[0, (p.look.heightCm ?? 50) / 200, 0]}>
                   <boxGeometry args={[(p.look.widthCm ?? 50) / 100, (p.look.heightCm ?? 50) / 100, (p.look.depthCm ?? 50) / 100]} />
                   <meshStandardMaterial color={SCENE.removed} transparent opacity={0.2} depthWrite={false} />
                 </mesh>
               ) : (
-                <FurnitureMesh look={p.look} url={p.url} color={p.color} selected={furnish && selectedPiece === p.id} />
+                <FurnitureMesh look={p.look} url={p.url} color={p.color} selected={selectedPiece === p.id} />
               )}
             </group>
           )
@@ -336,7 +639,14 @@ function Pieces({ pieces, furnish, selectedPiece, onPickPiece, onMovePiece, f, b
 }
 
 /** moves the camera when the view changes; walk = eye height, look around by dragging */
-function CameraRig({ view, f, plan, walkStep }: { view: ViewMode; f: Frame; plan: PlanData; walkStep?: { n: number; dir: 1 | -1 } }) {
+function CameraRig({ view, f, plan, walkStep, walkTo, autoRotate }: {
+  view: ViewMode
+  f: Frame
+  plan: PlanData
+  walkStep?: { n: number; dir: 1 | -1 }
+  walkTo: { x: number; y: number; level: number; n: number } | null
+  autoRotate?: boolean
+}) {
   const { camera, invalidate, size, get } = useThree()
   // read controls inside effects (they are three.js objects we configure, not React state)
   const ready = useThree((s) => !!s.controls)
@@ -347,21 +657,33 @@ function CameraRig({ view, f, plan, walkStep }: { view: ViewMode; f: Frame; plan
     const cam = get().camera as THREE.PerspectiveCamera
     const span = Math.max(f.w, f.d, 4)
     const narrow = size.width < size.height ? 1.35 : 1
+    controls.autoRotate = !!autoRotate && view.kind !== 'walk'
+    controls.autoRotateSpeed = 0.6
     if (view.kind === 'walk') {
       const fl = plan.floors.find((x) => x.level === view.level) ?? plan.floors[0]
-      const slabs = plan.slabs.filter((s) => s.floor === fl.level)
-      const big = [...slabs].sort((a, b) => Math.abs((b.rect[2] - b.rect[0]) * (b.rect[3] - b.rect[1])) - Math.abs((a.rect[2] - a.rect[0]) * (a.rect[3] - a.rect[1])))[0]
-      const cx = big ? (big.rect[0] + big.rect[2]) / 2 - f.cx : 0
-      const cz = big ? f.cy - (big.rect[1] + big.rect[3]) / 2 : 0
+      let at = view.at
+      if (!at) {
+        const slabs = plan.slabs.filter((s) => s.floor === fl.level)
+        const big = [...slabs].sort((a, b) => Math.abs((b.rect[2] - b.rect[0]) * (b.rect[3] - b.rect[1])) - Math.abs((a.rect[2] - a.rect[0]) * (a.rect[3] - a.rect[1])))[0]
+        at = big ? [(big.rect[0] + big.rect[2]) / 2, (big.rect[1] + big.rect[3]) / 2] : [f.cx, f.cy]
+      }
+      const cx = at[0] - f.cx
+      const cz = f.cy - at[1]
       const eye = fl.elevation + 1.55
-      cam.position.set(cx, eye, cz + 0.1)
-      controls.target.set(cx, eye - 0.02, cz)
-      cam.fov = narrow > 1 ? 80 : 68
+      // look toward the middle of the house
+      const dir = new THREE.Vector3(-cx, 0, -cz)
+      if (dir.length() < 0.5) dir.set(0, 0, -1)
+      dir.setLength(0.1)
+      cam.position.set(cx, eye, cz)
+      controls.target.set(cx + dir.x, eye - 0.02, cz + dir.z)
+      cam.fov = narrow > 1 ? 82 : 68
       controls.minDistance = 0.05
       controls.maxDistance = 0.2
       controls.enableZoom = false
       controls.enablePan = false
-      controls.maxPolarAngle = Math.PI - 0.2
+      controls.rotateSpeed = -0.35
+      controls.minPolarAngle = 0.5
+      controls.maxPolarAngle = 2.5
     } else {
       const top = view.kind === 'top'
       const lvl = view.kind === 'floor' ? view.level : null
@@ -373,18 +695,20 @@ function CameraRig({ view, f, plan, walkStep }: { view: ViewMode; f: Frame; plan
         const k = lvl != null ? 0.8 : 1
         cam.position.set(span * 0.95 * k * narrow, ty + span * 1.0 * k * narrow, span * 1.45 * k * narrow)
       }
-      cam.fov = 38
+      cam.fov = 34
       controls.minDistance = 1.5
       controls.maxDistance = span * 5
       controls.enableZoom = true
       controls.enablePan = true
+      controls.rotateSpeed = 1
+      controls.minPolarAngle = 0
       controls.maxPolarAngle = top ? 0.001 : 1.53
     }
     cam.updateProjectionMatrix()
     controls.update()
     invalidate()
     // size: re-frame on rotate/resize of the phone
-  }, [view, ready, get, camera, f, plan, invalidate, size.width, size.height])
+  }, [view, ready, get, camera, f, plan, invalidate, size.width, size.height, autoRotate])
 
   // step forward/back in walk mode
   useEffect(() => {
@@ -397,22 +721,54 @@ function CameraRig({ view, f, plan, walkStep }: { view: ViewMode; f: Frame; plan
     invalidate()
   }, [walkStep, view.kind, get, camera, invalidate])
 
+  // tap a floor in walk mode: stand there, keep the facing
+  useEffect(() => {
+    const controls = get().controls as OrbitControlsImpl | null
+    if (!walkTo || view.kind !== 'walk' || !controls) return
+    const fl = plan.floors.find((x) => x.level === walkTo.level)
+    const eye = (fl?.elevation ?? 0) + 1.55
+    const look = new THREE.Vector3().subVectors(controls.target, camera.position)
+    camera.position.set(walkTo.x - f.cx, eye, f.cy - walkTo.y)
+    controls.target.copy(camera.position).add(look)
+    controls.update()
+    invalidate()
+  }, [walkTo, view.kind, get, camera, invalidate, f, plan.floors])
+
+  return null
+}
+
+/** keeps the frame loop running while auto-rotate is on */
+function Spin({ on }: { on: boolean }) {
+  const { invalidate, get } = useThree()
+  useEffect(() => {
+    if (!on) return
+    let id = 0
+    const tick = () => {
+      ;(get().controls as OrbitControlsImpl | null)?.update()
+      invalidate()
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [on, invalidate, get])
   return null
 }
 
 export default function ModelCanvas(props: ModelCanvasProps) {
   const f = useMemo(() => frameOf(props.plan), [props.plan])
+  const [walkTo, setWalkTo] = useState<{ x: number; y: number; level: number; n: number } | null>(null)
   return (
     <div className="d3-canvas">
-      <Canvas shadows frameloop="demand" dpr={[1, 2]} camera={{ fov: 38, near: 0.03, far: 400 }} gl={{ antialias: true }}>
-        <color attach="background" args={[SCENE.background]} />
-        <ambientLight intensity={0.35} />
-        <hemisphereLight args={['#ffffff', '#e9e4dc', 0.9]} />
-        <directionalLight position={[9, 15, 11]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-camera-left={-14} shadow-camera-right={14} shadow-camera-top={14} shadow-camera-bottom={-14} />
-        <directionalLight position={[-8, 8, -10]} intensity={0.35} />
-        <Model {...props} f={f} />
-        <OrbitControls makeDefault enableDamping />
-        <CameraRig view={props.view} f={f} plan={props.plan} walkStep={props.walkStep} />
+      <Canvas shadows frameloop="demand" dpr={[1, 2]} camera={{ fov: 34, near: 0.03, far: 400 }} gl={{ antialias: true }} onCreated={({ gl }) => void (gl.toneMappingExposure = 0.82)}>
+        <color attach="background" args={[props.background ?? SCENE.background]} />
+        {/* prototype values × π: three ≥ r155 lights are physically scaled */}
+        <hemisphereLight args={['#ffffff', '#e9e4dc', props.view.kind === 'walk' ? 3 : 2.1]} />
+        <directionalLight position={[9, 15, 11]} intensity={4.8} color="#fff3e0" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={16} shadow-camera-bottom={-16} shadow-camera-far={60} />
+        <directionalLight position={[-8, 8, -10]} intensity={1.1} color="#eef1ff" />
+        <Model {...props} f={f} onWalkTo={(x, y, level) => setWalkTo((w) => ({ x, y, level, n: (w?.n ?? 0) + 1 }))} />
+        <OrbitControls makeDefault enableDamping={false} />
+        <CameraRig view={props.view} f={f} plan={props.plan} walkStep={props.walkStep} walkTo={walkTo} autoRotate={props.autoRotate} />
+        <Spin on={!!props.autoRotate && props.view.kind !== 'walk'} />
       </Canvas>
     </div>
   )

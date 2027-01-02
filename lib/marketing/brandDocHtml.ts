@@ -26,7 +26,7 @@ export const DOC_ID_PREFIX = 'doc-'
 const THEME_VARS = new Set([
   'brand', 'brand-ink', 'accent', 'accent-ink', 'ink', 'muted', 'soft', 'line', 'ok', 'no',
   'p1', 'p2', 'p3', 'p4', 'p5', 'p1-ink', 'p2-ink', 'p3-ink', 'p4-ink', 'p5-ink',
-  'brand-pure', 'head-ls', 'head-lh',
+  'brand-pure', 'head-ls', 'head-lh', 'toc', 'toc-ink',
 ])
 const SAFE_VALUE = /^[#a-zA-Z0-9(),.%\s-]+$/
 const DROP_TAGS = 'script,style,link,meta,base,iframe,frame,object,embed,form,input,button,textarea,select,template'
@@ -61,8 +61,8 @@ export function parseBrandDoc(html: string): ParsedBrandDoc {
   const { theme, fonts } = readTheme(doc)
   const main = doc.querySelector('main') ?? doc.body
   sanitize(main)
-  // the page header already shows the title
-  main.querySelector('h1')?.remove()
+  // the page header already shows the title — every language block has its own h1 (owner 2 Jan 2570)
+  main.querySelectorAll('h1').forEach((h) => h.remove())
 
   main.querySelectorAll('[id]').forEach((el) => (el.id = DOC_ID_PREFIX + el.id))
   main.querySelectorAll('a[href^="#"]').forEach((a) => {

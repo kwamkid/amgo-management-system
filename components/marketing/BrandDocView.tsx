@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { List, X } from 'lucide-react'
 import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 import { useToast } from '@/hooks/useToast'
+import LanguageSwitcher, { type UiLang } from '@/components/shared/LanguageSwitcher'
 
 export function BrandDocView({ html, brand, onLangChange }: { html: string; brand: string; onLangChange?: (lang: string) => void }) {
   const parsed = useMemo(() => parseBrandDoc(html), [html])
@@ -109,12 +110,8 @@ export function BrandDocView({ html, brand, onLangChange }: { html: string; bran
         <link key={f} rel="stylesheet" href={f} />
       ))}
       {parsed.langs.length > 1 && (
-        <div className="aoo-doc__lang" role="group" aria-label="ภาษา">
-          {parsed.langs.map((l) => (
-            <button key={l.code} type="button" aria-pressed={l.code === langCode} onClick={() => setLangCode(l.code)}>
-              {l.code === 'th' ? 'ไทย' : l.code.toUpperCase()}
-            </button>
-          ))}
+        <div className="aoo-doc__lang">
+          <LanguageSwitcher value={(langCode ?? 'th') as UiLang} onChange={setLangCode} langs={parsed.langs.map((l) => l.code as UiLang)} />
         </div>
       )}
       {doc.toc.length > 0 && (

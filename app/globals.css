@@ -2871,7 +2871,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__toc-fab {
   position: fixed; right: var(--doc-fab-gap); bottom: var(--doc-fab-gap); z-index: 40;
   display: flex; align-items: center; gap: var(--s-2); min-height: 48px; max-width: min(340px, calc(100vw - 2 * var(--page-x)));
-  padding: 0 var(--s-5); border-radius: var(--r-lg); background: var(--doc-brand); color: var(--doc-brand-ink);
+  padding: 0 var(--s-5); border-radius: var(--r-lg); background: var(--doc-toc, var(--doc-brand)); color: var(--doc-toc-ink, var(--doc-brand-ink));
   outline: 2px solid var(--bg-surface); font-size: var(--fs-body); font-weight: 600; transition: transform .15s;
 }
 .aoo-doc__toc-fab:active { transform: scale(.96); }
@@ -3077,8 +3077,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .aoo-doc__body .mascot, .aoo-doc__body .mascot:hover { animation: none; } }
 /* language switch (docs carrying <div data-lang>) · icons from render.mjs `:i-name:` (no emoji in titles, owner 2 Jan 2570) */
 .aoo-doc__lang { display: flex; justify-content: flex-end; gap: var(--s-1); margin: 0 0 var(--s-4); }
-.aoo-doc__lang button { min-height: 40px; padding: 0 var(--s-4); border-radius: var(--r-md); border: 2px solid var(--doc-line); background: var(--bg-surface); color: var(--doc-muted); font-weight: 700; }
-.aoo-doc__lang button[aria-pressed="true"] { background: var(--doc-brand); border-color: var(--doc-brand); color: var(--doc-brand-ink); }
+/* language = round flag button (central LanguageSwitcher, owner 2 Jan 2570: every language switch is a flag) */
 .aoo-doc__body svg.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; }
 .aoo-doc[data-skin="playful"] .aoo-doc__body .dodont > div > b:first-child:has(> svg.ic) { display: inline-flex; align-items: center; gap: var(--s-2); }
 .aoo-doc__body .card b:has(> svg.ic), .aoo-doc__body .dodont b:has(> svg.ic) { display: flex; align-items: center; gap: var(--s-2); }

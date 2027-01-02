@@ -49,7 +49,8 @@ if (!buckets?.some((b) => b.name === BUCKET)) {
   if (be) throw new Error(`bucket: ${be.message}`)
 }
 const base = path.dirname(path.resolve(file))
-const srcs = [...new Set([...html.matchAll(/(?:src|poster)="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^(https?:|data:|\/)/.test(s)))]
+// href too: <a href="assets/x.png" download> = a download link for a local file (character stickers, owner 2 Jan 2570)
+const srcs = [...new Set([...html.matchAll(/(?:src|poster|href)="([^"]+)"/g)].map((m) => m[1]).filter((s) => !/^(https?:|data:|\/)/.test(s)))]
 let uploaded = 0
 for (const rel of srcs) {
   const abs = path.resolve(base, decodeURIComponent(rel))
@@ -63,6 +64,8 @@ for (const rel of srcs) {
   html = html.split(`="${rel}"`).join(`="${url}"`)
   uploaded++
 }
+// cross-origin <a download> is ignored by browsers → ask Supabase to send it as an attachment
+html = html.replace(/<a ([^>]*?)href="([^"?]+\/storage\/v1\/object\/public\/[^"?]+)"([^>]*?\bdownload="([^"]+)"[^>]*)>/g, (m, pre, url, post, name) => `<a ${pre}href="${url}?download=${encodeURIComponent(name)}"${post}>`)
 console.log(`media: ${uploaded} file(s) in bucket ${BUCKET}`)
 
 const { error } = await sb

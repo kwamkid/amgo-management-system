@@ -2923,6 +2923,12 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .swatch { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s-2); font-size: var(--fs-caption); }
 .aoo-doc__body .swatch i { display: block; width: 88px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--doc-line); }
 .aoo-doc__body .swatch span { display: block; }
+/* hand-drawn wobbly blobs, each a bit different (owner 2 Jan 2570: "like a kid drew it") */
+.aoo-doc__body .swatch i { border-radius: 58% 42% 55% 45% / 47% 56% 44% 53%; rotate: -4deg; }
+.aoo-doc__body .swatch:nth-child(5n+2) i { border-radius: 44% 56% 48% 52% / 58% 45% 55% 42%; rotate: 6deg; }
+.aoo-doc__body .swatch:nth-child(5n+3) i { border-radius: 52% 48% 40% 60% / 45% 60% 40% 55%; rotate: -8deg; }
+.aoo-doc__body .swatch:nth-child(5n+4) i { border-radius: 61% 39% 52% 48% / 52% 43% 57% 48%; rotate: 3deg; }
+.aoo-doc__body .swatch:nth-child(5n) i { border-radius: 46% 54% 60% 40% / 55% 50% 50% 45%; rotate: -2deg; }
 .aoo-doc__body .type { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
 .aoo-doc__body .type .card .sample { font-size: var(--fs-h2); line-height: var(--lh-snug); margin: var(--s-2) 0; color: var(--doc-ink); }
 .aoo-doc__body .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--gal, 180px), 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }

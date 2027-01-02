@@ -12,10 +12,22 @@ import { useToast } from '@/hooks/useToast'
 import LanguageSwitcher, { type UiLang } from '@/components/shared/LanguageSwitcher'
 import { DocTrail } from '@/components/marketing/DocTrail'
 
-export function BrandDocView({ html, brand, onLangChange }: { html: string; brand: string; onLangChange?: (lang: string) => void }) {
+export function BrandDocView({
+  html,
+  brand,
+  lang,
+  onLangChange,
+}: {
+  html: string
+  brand: string
+  /** controlled language — the page shows the TH/EN switch with its actions (owner 2 Jan 2570); the doc then hides its own */
+  lang?: string
+  onLangChange?: (lang: string) => void
+}) {
   const parsed = useMemo(() => parseBrandDoc(html), [html])
   // TH / EN switch when the doc carries more than one language (owner 2 Jan 2570)
-  const [langCode, setLangCode] = useState(parsed.langs[0]?.code)
+  const [ownLang, setLangCode] = useState(parsed.langs[0]?.code)
+  const langCode = lang ?? ownLang
   const doc = useMemo(() => {
     const l = parsed.langs.find((x) => x.code === langCode)
     return l ? { ...parsed, body: l.body, toc: l.toc } : parsed
@@ -110,7 +122,7 @@ export function BrandDocView({ html, brand, onLangChange }: { html: string; bran
       {doc.fonts.map((f) => (
         <link key={f} rel="stylesheet" href={f} />
       ))}
-      {parsed.langs.length > 1 && (
+      {lang === undefined && parsed.langs.length > 1 && (
         <div className="aoo-doc__lang">
           <LanguageSwitcher value={(langCode ?? 'th') as UiLang} onChange={setLangCode} langs={parsed.langs.map((l) => l.code as UiLang)} />
         </div>

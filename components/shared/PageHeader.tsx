@@ -10,11 +10,18 @@ import type { ReactNode } from 'react'
  *
  * <PageHeader title="จัดการสถานที่" description="..." icon={Building}
  *   actions={<Button>เพิ่มสถานที่</Button>} />
+ *
+ * Back button, icon and actions sit on the TITLE line, not centred against title + description
+ * (owner 2 Jan 2570). One icon only: `iconNode` (e.g. a brand logo) replaces the lucide `icon`.
+ * `meta` = short note after the title (e.g. "อัปเดต 2 ม.ค. 70"); `description` = longer line below.
+ * Look lives in globals.css `.aoo-page-header*`.
  */
 export default function PageHeader({
   title,
   description,
   icon: Icon,
+  iconNode,
+  meta,
   actions,
   backHref,
   onBack,
@@ -22,6 +29,10 @@ export default function PageHeader({
   title: ReactNode
   description?: ReactNode
   icon?: LucideIcon
+  /** custom icon (brand logo…) — replaces `icon` */
+  iconNode?: ReactNode
+  /** short note shown right after the title, muted */
+  meta?: ReactNode
   actions?: ReactNode
   /** ใส่แล้วจะมีปุ่มย้อนกลับด้านซ้าย */
   backHref?: string
@@ -43,26 +54,27 @@ export default function PageHeader({
   )
 
   return (
-    // มือถือ: แถวเดียว ไม่มีคำอธิบาย/กล่องไอคอน ปุ่มเหลือแค่ไอคอน — เดิมหัวหน้ากินจอแรกไปครึ่งจอ (เจ้าของทัก 28 ต.ค. 69)
-    <div className="aoo-page-header flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        {showBack && (backHref && !onBack ? <Link href={backHref}>{back}</Link> : back)}
-
-        {Icon && (
-          <div className="aoo-title-icon hidden sm:inline-flex" data-tone="accent">
-            <Icon size={22} strokeWidth={1.75} />
+    // มือถือ: แถวเดียว ไม่มีคำอธิบาย/ไอคอน ปุ่มเหลือแค่ไอคอน — เดิมหัวหน้ากินจอแรกไปครึ่งจอ (เจ้าของทัก 28 ต.ค. 69)
+    <div className="aoo-page-header">
+      <div className="aoo-page-header__main">
+        {showBack && (
+          <div className="aoo-page-header__lead">{backHref && !onBack ? <Link href={backHref}>{back}</Link> : back}</div>
+        )}
+        {(iconNode || Icon) && (
+          <div className="aoo-page-header__lead aoo-page-header__icon">
+            {iconNode ?? (Icon && <span className="aoo-title-icon" data-tone="accent"><Icon size={22} strokeWidth={1.75} /></span>)}
           </div>
         )}
-
-        <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold text-gray-900 sm:text-2xl">{title}</h1>
-          {description && (
-            <p className="mt-0.5 hidden truncate text-sm text-gray-500 sm:block">{description}</p>
-          )}
+        <div className="aoo-page-header__text">
+          <div className="aoo-page-header__titlerow">
+            <h1 className="aoo-page-header__title">{title}</h1>
+            {meta && <span className="aoo-page-header__meta">{meta}</span>}
+          </div>
+          {description && <p className="aoo-page-header__desc">{description}</p>}
         </div>
       </div>
 
-      {actions && <div className="aoo-page-header__actions flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="aoo-page-header__actions">{actions}</div>}
     </div>
   )
 }

@@ -3,12 +3,14 @@
 // Brand Book / Marketing Plan ของแบรนด์ (เจ้าของ 5 ธ.ค. 69) — หน้า HTML จากสกิล /brand-book · /marketing-plan
 // แอดมินเห็นทุกแบรนด์ · brand manager เห็นเฉพาะแบรนด์ตัวเอง (RLS marketing_can) · shown inside the app (BrandDocView, no iframe — owner 15 Dec 69)
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { BookOpen, Download, Globe, Share2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
 import { Button, EmptyState, Pill } from '@/components/aoo'
 import { BrandLogo, PageHeader, SectionCard, TechLoader } from '@/components/shared'
+import LanguageSwitcher, { type UiLang } from '@/components/shared/LanguageSwitcher'
+import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 import { brandLabel } from '@/lib/constants/brands'
 import { thDateShort } from '@/components/marketing/format'
 import { BrandDocView } from '@/components/marketing/BrandDocView'
@@ -23,6 +25,11 @@ export default function BrandDocPage() {
   const [sharing, setSharing] = useState(false)
   const [lang, setLang] = useState('th')
   const isAdmin = userData?.role === 'admin'
+  // languages the doc carries — the TH/EN switch sits with the page actions (owner 2 Jan 2570)
+  const langs = useMemo(() => (doc ? parseBrandDoc(doc.html).langs.map((l) => l.code as UiLang) : []), [doc])
+  useEffect(() => {
+    if (langs.length && !langs.includes(lang as UiLang)) setLang(langs[0])
+  }, [langs, lang])
 
   // RLS decides: brand team always, everyone signed in when the doc is shared to staff/public (owner 2 Jan 2570)
   const allowed = !!userData
@@ -55,19 +62,15 @@ export default function BrandDocPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title={
-          <span className="flex items-center gap-2">
-            <BrandLogo brand={brand} />
-            {label} {brandLabel(brand)}
-          </span>
-        }
-        description={doc ? `อัปเดต ${thDateShort(doc.updatedAt.slice(0, 10))}` : undefined}
-        icon={BookOpen}
+        title={`${label} ${brandLabel(brand)}`}
+        iconNode={<BrandLogo brand={brand} />}
+        meta={doc ? `อัปเดต ${thDateShort(doc.updatedAt.slice(0, 10))}` : undefined}
         backHref={`/marketing/${brand}`}
         actions={
           doc ? (
             <>
               <Pill tone={doc.status === 'approved' ? 'success' : 'warning'}>{doc.status === 'approved' ? 'อนุมัติแล้ว' : 'ร่าง'}</Pill>
+              {langs.length > 1 && <LanguageSwitcher value={lang as UiLang} onChange={setLang} langs={langs} />}
               {isAdmin ? (
                 <Button variant="secondary" icon={doc.shareMode === 'public' ? Globe : Share2} onClick={() => setSharing(true)}>
                   แชร์
@@ -92,7 +95,7 @@ export default function BrandDocPage() {
         />
       ) : null}
       {doc ? (
-        <BrandDocView html={doc.html} brand={brand} onLangChange={setLang} />
+        <BrandDocView html={doc.html} brand={brand} lang={lang} />
       ) : (
         <SectionCard>
           <EmptyState icon={<BookOpen size={28} />} title={`${brandLabel(brand)} ยังไม่มี ${label}`} body="ให้ Claude ทำด้วยสกิล /brand-book หรือ /marketing-plan แล้วระบบจะขึ้นที่นี่" />

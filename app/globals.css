@@ -377,7 +377,23 @@
 .aoo-main > div:only-child > [class*="space-y-"] > :not(:last-child) { margin-block-start: 0 !important; margin-block-end: var(--stack-gap) !important; }
 .aoo-main > .flex-col[class*="gap-"],
 .aoo-main > div:only-child > .flex-col[class*="gap-"] { gap: var(--stack-gap) !important; }
-.aoo-page-header { margin-bottom: var(--stack-gap); }
+.aoo-page-header { --ph-line: 28px; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--stack-gap); }
+/* back · icon · actions line up with the TITLE line (height = title line), not with title + description (owner 2 Jan 2570) */
+.aoo-page-header__main { display: flex; align-items: flex-start; gap: var(--s-3); min-width: 0; }
+.aoo-page-header__lead { display: flex; align-items: center; flex-shrink: 0; height: var(--ph-line); }
+.aoo-page-header__icon { display: none; }
+.aoo-page-header__text { min-width: 0; }
+.aoo-page-header__titlerow { display: flex; align-items: baseline; gap: var(--s-3); min-width: 0; }
+.aoo-page-header__title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-h4); line-height: var(--ph-line); font-weight: 700; color: var(--fg-1); }
+.aoo-page-header__meta { display: none; flex-shrink: 0; white-space: nowrap; font-size: var(--fs-caption); color: var(--fg-3); }
+.aoo-page-header__desc { display: none; margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-body); color: var(--fg-3); }
+.aoo-page-header__actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--s-2); min-height: var(--ph-line); }
+@media (min-width: 640px) {
+  .aoo-page-header { --ph-line: 40px; }
+  .aoo-page-header__icon { display: flex; }
+  .aoo-page-header__title { font-size: var(--text-2xl); }
+  .aoo-page-header__meta, .aoo-page-header__desc { display: block; }
+}
 /* Full-bleed page (fills the screen under the top bar, e.g. /import): cancels .aoo-main padding */
 .aoo-main-bleed {
   display: flex; flex-direction: column; height: calc(100dvh - var(--app-header-h));

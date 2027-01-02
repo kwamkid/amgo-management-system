@@ -5,7 +5,7 @@
 
 import { useState } from 'react'
 import { Button, Field, Input, Modal } from '@/components/aoo'
-import { BOOTH_LAYOUTS, BOOTH_PRESETS, DEFAULT_BOOTH, type BoothSide, type BoothSpec } from '@/lib/d3/booth'
+import { BOOTH_LAYOUTS, BOOTH_PRESETS, DEFAULT_BOOTH, boothPosts, type BoothSide, type BoothSpec } from '@/lib/d3/booth'
 
 const SIDE_LABEL: Record<BoothSide, string> = { back: 'หลัง', left: 'ซ้าย', right: 'ขวา', front: 'หน้า (ทางเดิน)' }
 
@@ -75,16 +75,7 @@ export function BoothSetupModal({ open, onClose, initial, hasOther, onApply }: {
             <div className="d3-boothpick">
               {side('back')}
               {side('left')}
-              <div
-                className="d3-boothpick__box"
-                data-back={!spec.open.back || undefined}
-                data-front={!spec.open.front || undefined}
-                data-left={!spec.open.left || undefined}
-                data-right={!spec.open.right || undefined}
-              >
-                {spec.w} × {spec.d} ม.
-                <span>สูงไม่เกิน {spec.h} ม.</span>
-              </div>
+              <BoothSketch spec={spec} />
               {side('right')}
               {side('front')}
             </div>
@@ -94,5 +85,34 @@ export function BoothSetupModal({ open, onClose, initial, hasOther, onApply }: {
         {hasOther && <p className="text-xs text-gray-500">ของที่วาดไว้เองอยู่ครบ ระบบแทนที่แค่พื้นและผนังของบูธ</p>}
       </div>
     </Modal>
+  )
+}
+
+/** top view drawn to scale: floor, panels on the closed sides, posts, the aisle in front */
+function BoothSketch({ spec }: { spec: BoothSpec }) {
+  const W = 240
+  const H = 180
+  const pad = 22
+  const w = Math.max(spec.w, 0.5)
+  const d = Math.max(spec.d, 0.5)
+  const k = Math.min((W - pad * 2) / w, (H - pad * 2) / d)
+  const x0 = (W - w * k) / 2
+  const y0 = (H - d * k) / 2
+  // plan y = 0 is the aisle (front): draw it at the bottom
+  const X = (x: number) => x0 + x * k
+  const Y = (y: number) => y0 + (d - y) * k
+  const line = (key: string, a: [number, number], b: [number, number]) => <line key={key} x1={X(a[0])} y1={Y(a[1])} x2={X(b[0])} y2={Y(b[1])} className="d3-boothpick__panel" />
+  return (
+    <svg className="d3-boothpick__box" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`บูธ ${spec.w} × ${spec.d} ม.`}>
+      <rect x={X(0)} y={Y(d)} width={w * k} height={d * k} className="d3-boothpick__floor" />
+      {!spec.open.back && line('b', [0, d], [w, d])}
+      {!spec.open.front && line('f', [0, 0], [w, 0])}
+      {!spec.open.left && line('l', [0, 0], [0, d])}
+      {!spec.open.right && line('r', [w, 0], [w, d])}
+      {boothPosts({ ...spec, w, d }).map(([x, y]) => <circle key={`${x}|${y}`} cx={X(x)} cy={Y(y)} r={3} className="d3-boothpick__post" />)}
+      <text x={W / 2} y={H / 2 - 4} fontSize={15} className="d3-boothpick__size">{spec.w} × {spec.d} ม.</text>
+      <text x={W / 2} y={H / 2 + 14} fontSize={11} className="d3-boothpick__note">สูงไม่เกิน {spec.h} ม.</text>
+      <text x={W / 2} y={H - 5} fontSize={11} className="d3-boothpick__note">ทางเดิน</text>
+    </svg>
   )
 }

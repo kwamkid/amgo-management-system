@@ -110,6 +110,8 @@ export interface PlanPart {
 }
 
 export interface PlanColumn {
+  /** set on generated posts (booth-post-N) so a rebuild replaces only them */
+  id?: string
   floor: number
   x: number
   y: number

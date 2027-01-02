@@ -7,13 +7,27 @@
 // Views: all · one floor · top · walk. "cut" trims the walls of the floor in view to 1.25 m
 // so the rooms read from above (the prototype's "ตัดผนังครึ่ง").
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Html, OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { PlanData, PlanWall, VariantData } from '@/lib/d3/types'
 import { SCENE } from '@/lib/d3/palette'
+import { FurnitureMesh, type FurnitureLook } from '@/components/d3/FurnitureMesh'
+
+/** a placed piece as the canvas needs it */
+export interface ScenePiece {
+  id: string
+  floor: number
+  x: number
+  y: number
+  rotation: number
+  color: string | null
+  removed: boolean
+  look: FurnitureLook
+  url: string | null
+}
 
 export type ViewMode = { kind: 'all' } | { kind: 'floor'; level: number } | { kind: 'top' } | { kind: 'walk'; level: number }
 
@@ -31,6 +45,14 @@ export interface ModelCanvasProps {
   onPick?: (id: string, kind: 'wall' | 'slab') => void
   /** walk: step forward (+1) / back (-1), bumped by the page's buttons */
   walkStep?: { n: number; dir: 1 | -1 }
+  /** furniture placed in this option */
+  pieces?: ScenePiece[]
+  /** furnish mode: pieces can be picked and dragged, removed ones show as ghosts */
+  furnish?: boolean
+  selectedPiece?: string | null
+  onPickPiece?: (id: string | null) => void
+  /** drag finished: new plan position (metres) */
+  onMovePiece?: (id: string, x: number, y: number) => void
 }
 
 const CUT_H = 1.25
@@ -210,6 +232,8 @@ function Model(props: ModelCanvasProps & { f: Frame }) {
         return <Box key={i} f={f} r={[c.x - s, c.y - s, c.x + s, c.y + s]} b={base} t={base + h} color={SCENE.column} />
       })}
 
+      <Pieces {...props} baseOf={baseOf} visible={visible} />
+
       {shownLevel != null &&
         plan.labels?.filter((l) => l.floor === shownLevel).map((l, i) => (
           <Html key={i} position={[l.x - f.cx, baseOf(l.floor) + 0.05, f.cy - l.y]} center zIndexRange={[10, 0]}>
@@ -217,6 +241,97 @@ function Model(props: ModelCanvasProps & { f: Frame }) {
           </Html>
         ))}
     </group>
+  )
+}
+
+/** placed furniture; in furnish mode a piece is dragged across its floor (orbit paused meanwhile) */
+function Pieces({ pieces, furnish, selectedPiece, onPickPiece, onMovePiece, f, baseOf, visible, before }: ModelCanvasProps & {
+  f: Frame
+  baseOf: (level: number) => number
+  visible: (level: number) => boolean
+}) {
+  const { gl, camera, get, invalidate } = useThree()
+  const [live, setLive] = useState<{ id: string; x: number; y: number } | null>(null)
+  const drag = useRef<{ id: string; elev: number; dx: number; dy: number; moved: boolean } | null>(null)
+
+  const planAt = (clientX: number, clientY: number, elev: number) => {
+    const r = gl.domElement.getBoundingClientRect()
+    const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1)
+    const ray = new THREE.Raycaster()
+    ray.setFromCamera(ndc, camera)
+    const hit = new THREE.Vector3()
+    if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -elev), hit)) return null
+    return { x: hit.x + f.cx, y: f.cy - hit.z }
+  }
+
+  useEffect(() => {
+    const el = gl.domElement
+    const move = (e: PointerEvent) => {
+      const d = drag.current
+      if (!d) return
+      const p = planAt(e.clientX, e.clientY, d.elev)
+      if (!p) return
+      d.moved = true
+      const snap = (n: number) => Math.round(n * 20) / 20 // 5 cm
+      setLive({ id: d.id, x: snap(p.x - d.dx), y: snap(p.y - d.dy) })
+      invalidate()
+    }
+    const up = () => {
+      const d = drag.current
+      drag.current = null
+      const controls = get().controls as OrbitControlsImpl | null
+      if (controls) controls.enabled = true
+      setLive((l) => {
+        if (d?.moved && l) onMovePiece?.(l.id, l.x, l.y)
+        return null
+      })
+    }
+    el.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    return () => {
+      el.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+    }
+    // planAt reads camera/frame at call time
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, camera, f, onMovePiece, get, invalidate])
+
+  return (
+    <>
+      {(pieces ?? [])
+        .filter((p) => visible(p.floor) && (!p.removed || before || furnish))
+        .map((p) => {
+          const elev = baseOf(p.floor)
+          const pos = live?.id === p.id ? live : p
+          const ghost = p.removed && !before
+          return (
+            <group
+              key={p.id}
+              position={[pos.x - f.cx, elev, f.cy - pos.y]}
+              rotation={[0, (p.rotation * Math.PI) / 180, 0]}
+              onPointerDown={(e) => {
+                if (!furnish) return
+                e.stopPropagation()
+                onPickPiece?.(p.id)
+                if (ghost) return
+                const at = planAt(e.nativeEvent.clientX, e.nativeEvent.clientY, elev)
+                drag.current = { id: p.id, elev, dx: at ? at.x - p.x : 0, dy: at ? at.y - p.y : 0, moved: false }
+                const controls = get().controls as OrbitControlsImpl | null
+                if (controls) controls.enabled = false
+              }}
+            >
+              {ghost ? (
+                <mesh position={[0, ((p.look.heightCm ?? 50) / 200), 0]}>
+                  <boxGeometry args={[(p.look.widthCm ?? 50) / 100, (p.look.heightCm ?? 50) / 100, (p.look.depthCm ?? 50) / 100]} />
+                  <meshStandardMaterial color={SCENE.removed} transparent opacity={0.2} depthWrite={false} />
+                </mesh>
+              ) : (
+                <FurnitureMesh look={p.look} url={p.url} color={p.color} selected={furnish && selectedPiece === p.id} />
+              )}
+            </group>
+          )
+        })}
+    </>
   )
 }
 

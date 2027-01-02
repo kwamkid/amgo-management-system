@@ -63,6 +63,7 @@ import {
   FolderPlus,
   Upload,
   Share2,
+  Sofa,
 } from 'lucide-react'
 import type { UserData } from '@/hooks/useAuth'
 import type { StatTone } from '@/components/shared'
@@ -128,6 +129,7 @@ export const navSets: Record<SetKey, NavSet> = {
         items: [
           { label: 'โฟลเดอร์และโปรเจกต์', href: '/3d', icon: icon(FolderOpen) },
           { label: 'สร้างโปรเจกต์ใหม่', href: '/3d/new', icon: icon(FolderPlus), roles: ['3d_create'] },
+          { label: 'คลังเฟอร์นิเจอร์', href: '/3d/library', icon: icon(Sofa) },
           { label: 'นำเข้าไฟล์', href: '/3d/import', icon: icon(Upload), roles: ['3d_create'] },
           { label: 'แชร์กับฉัน', href: '/3d/shared', icon: icon(Share2) },
         ],

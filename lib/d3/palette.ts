@@ -28,6 +28,20 @@ export const FLOOR_SWATCHES: Swatch[] = [
   { name: 'เทอร์ราคอตต้า', hex: '#c27c5a' },
 ]
 
+/** furniture / booth item colours (box shapes, STL, per-piece override) */
+export const FURNITURE_SWATCHES: Swatch[] = [
+  { name: 'ขาว', hex: '#f4f2ee' },
+  { name: 'เทาอ่อน', hex: '#d6d2cb' },
+  { name: 'ดำ', hex: '#2f2c29' },
+  { name: 'ไม้อ่อน', hex: '#d9b98f' },
+  { name: 'ไม้โอ๊ค', hex: '#b88a5a' },
+  { name: 'ไม้วอลนัท', hex: '#7a5a42' },
+  { name: 'เขียวเซจ', hex: '#a9b69a' },
+  { name: 'ดินเผา', hex: '#c27c5a' },
+  { name: 'เหลืองมัสตาร์ด', hex: '#d6a94a' },
+  { name: 'ส้ม amgo', hex: '#f03d0e' },
+]
+
 /** scene colours that are not user choices */
 export const SCENE = {
   background: '#e9e5df',

@@ -7,13 +7,15 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Box, ClipboardCopy, ExternalLink, FileUp, Shapes, Upload } from 'lucide-react'
+import { Box, ClipboardCopy, ExternalLink, FileUp, Shapes, Sofa, Upload } from 'lucide-react'
 import * as icons from 'simple-icons'
 import { Button, Alert } from '@/components/aoo'
 import { PageHeader, SectionCard } from '@/components/shared'
 import { useAuth } from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
 import guide from '@/lib/constants/d3ImportGuide.json'
+import AssetModal from '@/components/d3/AssetModal'
+import { fileKind } from '@/lib/d3/modelFile'
 
 type App = (typeof guide.apps)[number]
 type Steps = { format: string; steps: string[] } | null
@@ -61,6 +63,8 @@ export default function D3ImportPage() {
   const [appId, setAppId] = useState<string | null>(null)
   const [check, setCheck] = useState<{ name: string; kind: 'ok' | 'later' | 'convert' | 'unknown'; app?: App } | null>(null)
   const input = useRef<HTMLInputElement>(null)
+  const [file, setFile] = useState<File | null>(null)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (userData && !userData.canCreate3d) router.push('/unauthorized')
@@ -71,6 +75,7 @@ export default function D3ImportPage() {
 
   const onFile = (f: File | undefined) => {
     if (!f) return
+    setFile(f)
     const ext = `.${f.name.split('.').pop()?.toLowerCase() ?? ''}`
     if (accept1.includes(ext)) return setCheck({ name: f.name, kind: 'ok' })
     const owner = guide.apps.find((a) => (a.native as string[]).includes(ext))
@@ -156,9 +161,18 @@ export default function D3ImportPage() {
           </button>
           <input ref={input} type="file" hidden onChange={(e) => onFile(e.target.files?.[0])} />
 
-          {check?.kind === 'ok' && (
-            <Alert tone="info" title={check.name}>
-              ไฟล์ชนิดนี้ใช้ได้ · การบันทึกเข้าโปรเจกต์หรือคลังเฟอร์นิเจอร์ (เลือกหน่วย ดูตัวอย่าง ยืนยันขนาด) เปิดในรอบถัดไป
+          {check?.kind === 'ok' && file && (
+            <Alert tone={fileKind(file.name) === 'unknown' ? 'warning' : 'success'} title={check.name}>
+              {fileKind(file.name) === 'plan'
+                ? 'แปลน DXF — การวาด/นำเข้าแปลนบ้านจาก DXF มาในขั้นถัดไป ตอนนี้แนบเป็น "แบบ 2D" ของเฟอร์นิเจอร์ได้'
+                : fileKind(file.name) === 'unknown'
+                  ? 'ไฟล์ .gltf มักแยกเป็นหลายไฟล์ ให้ส่งออกเป็น GLB (ไฟล์เดียว) แทน'
+                  : 'ไฟล์ใช้ได้ — บันทึกเข้าคลังเฟอร์นิเจอร์ได้เลย จะให้เลือกหน่วย ดูตัวอย่าง และยืนยันขนาดก่อนบันทึก'}
+              {fileKind(file.name) !== 'unknown' && (
+                <div className="mt-2">
+                  <Button size="sm" icon={Sofa} onClick={() => setSaving(true)}>บันทึกเข้าคลังเฟอร์นิเจอร์</Button>
+                </div>
+              )}
             </Alert>
           )}
           {check?.kind === 'convert' && check.app && (
@@ -166,6 +180,11 @@ export default function D3ImportPage() {
               เว็บเปิดไฟล์นี้ตรง ๆ ไม่ได้ ต้องส่งออกก่อน — ดูวิธีของ {check.app.name} ด้านบน
               {check.app.plan2d && ` (แปลน → ${check.app.plan2d.format})`}
               {check.app.model3d && ` (โมเดล → ${check.app.model3d.format})`}
+              {file && fileKind(file.name) === 'keep' && (
+                <div className="mt-2">
+                  <Button size="sm" variant="secondary" icon={Sofa} onClick={() => setSaving(true)}>เก็บไฟล์นี้ไว้กับเฟอร์นิเจอร์ในคลัง (แสดงเป็นกล่องตามขนาด)</Button>
+                </div>
+              )}
             </Alert>
           )}
           {check?.kind === 'later' && (
@@ -180,6 +199,17 @@ export default function D3ImportPage() {
           )}
         </div>
       </SectionCard>
+
+      {saving && file && (
+        <AssetModal
+          open
+          onClose={() => setSaving(false)}
+          canSeeCost={!!userData?.canCreate3d}
+          ownerId={userData?.id ?? ''}
+          initialFile={file}
+          onSaved={() => router.push('/3d/library')}
+        />
+      )}
 
       <p className="flex items-center gap-1 text-xs text-gray-400">
         <Box size={12} /> โลโก้และชื่อโปรแกรมเป็นเครื่องหมายการค้าของเจ้าของแต่ละราย Amgo ไม่ได้เป็นพันธมิตรกับโปรแกรมเหล่านี้

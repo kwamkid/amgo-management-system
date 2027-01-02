@@ -18,5 +18,12 @@ Spec: owner's zip `~/Downloads/Amgo_3D.zip` (START_HERE · 01_FEATURES · 02_HOU
 - [ ] Owner to try on phone + desktop; /ui-check at 375 px not run yet
 - [ ] Permission tests from spec ("ทดสอบสิทธิ์ให้ผ่านก่อนเปิดใช้") need a second staff account
 - [ ] Regenerate types/database.ts for d3_* (service uses an untyped client until then)
-- [ ] Next steps (spec order): 2 furniture library + GLB/STL upload (d3_assets, d3_placements) · 3 plan editor + DXF import · 4 public link + embed (d3_share_links, /3d/share, /3d/embed) · 5 booth
-- Known gaps: furniture drag in 3D waits for the library; walk mode = buttons + drag to look (no collision); wall taps need zoom on small screens
+- Step 2 furniture library (2 Jan 2027, code done, committed):
+  - [ ] Owner to run `20270102200000_d3_library.sql` (d3_assets · d3_asset_costs · d3_asset_favorites · d3_placements · bucket d3-assets)
+  - [ ] Then `node scripts/d3-seed-furniture.mjs <Amgo_3D folder> --apply` (12 office items from furniture_office.json; dry run verified the mapping)
+  - [x] /3d/library (search, category chips, favourites, detail with preview + downloads) · AssetModal (box from size, GLB/STL read in the browser → GLB, unit + up-axis choice, "ขนาดถูกต้อง" confirm, DWG/SKP/MAX kept as source, DXF as 2D drawing, cost only for creators) · import page saves into the library
+  - [x] 3D tab tool "เฟอร์นิเจอร์": add from library (or new item kept in this project), drag on floor (5 cm snap), rotate 90°/15°, colour, เอาออก/ใส่คืน, delete; total price of pieces shown under the canvas
+  - [x] STL upload tested in Chrome (600×400×750 mm test box → 60 × 40 × 75 ซม.). Save, placement and drag NOT tested yet — need the migration
+  - Gaps: no thumbnails yet (card = category icon on the item colour; thumb_path unused) · placement changes are not in the undo history · owner will send his own furniture files later
+- [ ] Next steps (spec order): 3 plan editor + DXF import · 4 public link + embed (d3_share_links, /3d/share, /3d/embed) · 5 booth
+- Known gaps: walk mode = buttons + drag to look (no collision); wall taps need zoom on small screens

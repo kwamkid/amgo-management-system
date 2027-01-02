@@ -3604,3 +3604,19 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-photo img { width: 100%; height: 100%; object-fit: cover; }
 .d3-photo__tags { position: absolute; left: var(--s-1); top: var(--s-1); display: flex; gap: var(--s-1); }
 .d3-logo { width: 40px; height: 40px; object-fit: contain; }
+/* Amgo 3D furniture library (2 Jan 2027) */
+.d3-canvas--preview { height: min(36dvh, 300px); min-height: 220px; }
+.d3-asset { position: relative; display: flex; flex-direction: column; border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); overflow: hidden; }
+.d3-asset__main { display: flex; flex-direction: column; text-align: left; cursor: pointer; width: 100%; }
+.d3-asset__cover { position: relative; aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--swatch) 45%, var(--bg-sunken)); color: var(--fg-2); }
+.d3-asset__badge { position: absolute; left: var(--s-2); top: var(--s-2); padding: 0 var(--s-2); border-radius: var(--r-sm); background: var(--bg-surface); color: var(--fg-1); font-size: var(--fs-caption); font-weight: 700; }
+.d3-asset__body { padding: var(--s-3); display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
+.d3-asset__star { position: absolute; right: var(--s-2); top: var(--s-2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-md); background: var(--bg-surface); color: var(--fg-3); cursor: pointer; }
+.d3-asset__star[aria-pressed="true"] { color: var(--accent); }
+.d3-asset__star[aria-pressed="true"] svg { fill: currentColor; }
+.d3-facts { display: grid; grid-template-columns: minmax(120px, auto) 1fr; gap: var(--s-1) var(--s-3); font-size: var(--fs-caption); }
+.d3-facts dt { color: var(--fg-3); }
+.d3-facts dd { color: var(--fg-1); margin: 0; }
+.d3-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); max-height: 56dvh; overflow-y: auto; }
+.d3-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); font-size: var(--fs-caption); color: var(--fg-2); }
+.d3-total b { font-size: var(--fs-h4); color: var(--fg-1); }

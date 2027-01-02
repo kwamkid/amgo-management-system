@@ -11,12 +11,9 @@ import {
   AppWindow,
   Columns2,
   DoorOpen,
-  FileUp,
   Footprints,
   House,
-  ImagePlus,
   Lock,
-  Maximize,
   MousePointer2,
   PenLine,
   Plus,
@@ -29,8 +26,16 @@ import {
   Type,
   Undo2,
   Store,
+  Hand,
+  Focus,
+  ZoomIn,
+  ZoomOut,
+  X,
+  Layers,
+  MoreHorizontal,
+  RulerDimensionLine,
 } from 'lucide-react'
-import { Alert, Button, Field, FilePickButton, Input, Toggle } from '@/components/aoo'
+import { ActionMenu, Alert, Button, Field, HelpTooltip, Input, Toggle } from '@/components/aoo'
 import { Segmented } from '@/components/shared'
 import { useToast } from '@/hooks/useToast'
 import { resizeImage } from '@/lib/utils/resizeImage'
@@ -67,6 +72,7 @@ import {
 import DxfImportModal from '@/components/d3/DxfImportModal'
 import { FloorStack } from '@/components/d3/FloorStack'
 import { IconTip } from '@/components/d3/IconTip'
+import { BarTool, CatTool, RailTool } from '@/components/d3/BuilderKit'
 import { BoothSetupModal } from '@/components/d3/BoothSetupModal'
 import { buildBooth, isBoothPart } from '@/lib/d3/booth'
 
@@ -130,6 +136,11 @@ export default function PlanEditor({
   const [hover, setHover] = useState<Pt | null>(null)
   const [chain, setChain] = useState<{ start: Pt; first: Pt; n: number; joinedStart: boolean } | null>(null)
   const [space, setSpace] = useState(false)
+  // builder chrome (3D-BUILDER.md): hand tool, the floor card, zoom % against the fitted view
+  const [hand, setHand] = useState(false)
+  const [floorCard, setFloorCard] = useState(false)
+  const fitK = useRef(0)
+  const sketchPick = useRef<HTMLInputElement>(null)
   const [drag, setDrag] = useState<{ mode: 'pan' | 'move' | 'room'; from: Pt; screen: Pt; base: PlanData; view: typeof view; moved: boolean } | null>(null)
   const [scalePts, setScalePts] = useState<Pt[]>([])
   const [scaleReal, setScaleReal] = useState('')
@@ -162,11 +173,17 @@ export default function PlanEditor({
       const r: Rect = [g.x, g.y - g.h, g.x + g.w, g.y]
       b = b ? [Math.min(b[0], r[0]), Math.min(b[1], r[1]), Math.max(b[2], r[2]), Math.max(b[3], r[3])] : r
     }
-    if (!b) return setView({ cx: 5, cy: 4, k: Math.min(size.w, size.h) / 12 })
+    if (!b) {
+      fitK.current = Math.min(size.w, size.h) / 12
+      return setView({ cx: 5, cy: 4, k: fitK.current })
+    }
     const w = Math.max(b[2] - b[0], 2)
     const h = Math.max(b[3] - b[1], 2)
-    setView({ cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2, k: Math.min((size.w - 120) / w, (size.h - 120) / h) })
+    const k = Math.min((size.w - 120) / w, (size.h - 120) / h)
+    fitK.current = k
+    setView({ cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2, k })
   }, [plan, floor, size.w, size.h])
+  const zoomBy = (f: number) => setView((v) => ({ ...v, k: Math.min(600, Math.max(4, v.k * f)) }))
   const fitted = useRef(false)
   useEffect(() => {
     if (fitted.current || size.w < 100) return
@@ -352,7 +369,7 @@ export default function PlanEditor({
       return
     }
     const p = toPlan(sp[0], sp[1])
-    if (e.button === 1 || e.button === 2 || space) return setDrag({ mode: 'pan', from: p, screen: sp, base: plan, view, moved: false })
+    if (e.button === 1 || e.button === 2 || space || hand) return setDrag({ mode: 'pan', from: p, screen: sp, base: plan, view, moved: false })
     if (!canEdit || tool === 'select') {
       const h = canEdit ? hit(p) : null
       if (h && canEdit) {
@@ -490,6 +507,24 @@ export default function PlanEditor({
         finishChain()
         setSel(null)
         setScalePts([])
+        setFloorCard(false)
+      }
+      // same keys as the 3D builder (no modifier)
+      if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+        const k: Record<string, () => void> = {
+          KeyH: () => setHand((h) => !h),
+          KeyA: () => setHand(false),
+          Equal: () => zoomBy(1.3),
+          NumpadAdd: () => zoomBy(1.3),
+          Minus: () => zoomBy(1 / 1.3),
+          NumpadSubtract: () => zoomBy(1 / 1.3),
+          Digit0: fit,
+          KeyC: fit,
+        }
+        if (k[e.code]) {
+          e.preventDefault()
+          k[e.code]()
+        }
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && sel && canEdit) remove()
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
@@ -727,6 +762,10 @@ export default function PlanEditor({
     scale: scalePts.length < 2 ? `แตะจุดที่ ${scalePts.length + 1} บนรูป (2 จุดที่รู้ระยะจริง)` : 'ใส่ระยะจริงของ 2 จุดนี้ด้านขวา',
   }
 
+  const deleteLabel: Record<string, string> = { run: 'ลบผนังเส้นนี้', panel: 'ลบช่วงนี้', slab: projectType === 'booth' ? 'ลบโซน' : 'ลบพื้นห้อง', column: 'ลบเสา', label: 'ลบข้อความ', bg: 'เอารูปออก', stair: 'ลบบันได', roof: 'ลบหลังคา', part: 'ลบชิ้นนี้' }
+  const info = sel || tool === 'scale'
+  const zoomPct = Math.round((view.k / (fitK.current || view.k)) * 100)
+
   return (
     <div className="aoo-stack-sm">
       {conflict && (
@@ -738,18 +777,52 @@ export default function PlanEditor({
         </Alert>
       )}
 
+      {/* header: state · one Save · ⋯ (import) — 3D-BUILDER.md */}
       <div className="d3-toolbar">
         <span className="text-xs text-gray-400">{!canEdit ? 'ดูอย่างเดียว' : dirty ? 'มีการแก้ที่ยังไม่บันทึก' : 'บันทึกแล้ว'}</span>
         {canEdit && (
           <span className="ml-auto flex items-center gap-2">
-            <IconTip icon={Undo2} label="ย้อนกลับ" tip="ย้อนกลับ (⌘Z)" onClick={undo} disabled={!past.length} />
-            <IconTip icon={Redo2} label="ทำซ้ำ" tip="ทำซ้ำ (⌘⇧Z)" onClick={redo} disabled={!future.length} />
-            <Button icon={Save} onClick={onSave} loading={saving} disabled={!dirty || conflict}>
+            <Button icon={Save} onClick={onSave} loading={saving} disabled={!dirty || conflict} aria-label="บันทึก (Ctrl/⌘ S)">
               บันทึก
             </Button>
+            <input
+              ref={sketchPick}
+              type="file"
+              accept="image/*"
+              hidden
+              aria-label="รูปแบบเขียนมือ"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) void addBackground(f)
+                e.target.value = ''
+              }}
+            />
+            <ActionMenu
+              label="เมนูอื่น"
+              minWidth={240}
+              items={[
+                { label: 'ใส่รูปแบบเขียนมือเป็นพื้นหลัง', icon: 'ImagePlus', onSelect: () => sketchPick.current?.click() },
+                { label: 'นำเข้าแปลนจาก AutoCAD (DXF)', icon: 'FileUp', onSelect: () => setDxfOpen(true) },
+              ]}
+              trigger={({ onClick }) => <IconTip icon={MoreHorizontal} label="เมนูอื่น" onClick={() => onClick({ currentTarget: wrap.current } as unknown as React.MouseEvent<HTMLElement>)} />}
+            />
           </span>
         )}
       </div>
+
+      {/* category row: what you add on the plan = the drawing tools */}
+      {canEdit && (
+        <div className="d3-catrow" role="group" aria-label="เครื่องมือวาด">
+          {toolGroups.map((g, gi) => (
+            <Fragment key={gi}>
+              {gi > 0 && <span className="d3-catrow__sep" aria-hidden />}
+              {g.map((t) => (
+                <CatTool key={t.value} icon={t.icon} name={t.label} tip={<><b>{t.label}</b><br />{t.tip}</>} on={(tool === 'scale' ? 'select' : tool) === t.value} onClick={() => (setTool(t.value), finishChain(), setScalePts([]))} />
+              ))}
+            </Fragment>
+          ))}
+        </div>
+      )}
 
       <div className="d3-planwrap">
         <div ref={wrap} className="d3-plan">
@@ -761,33 +834,6 @@ export default function PlanEditor({
             onChange={(v) => (setFloor(Number(v.slice(1))), setSel(null), finishChain())}
             onAdd={canEdit ? addFloor : undefined}
           />
-          <div className="d3-float d3-float--plantop">
-            {canEdit && (
-              <div className="d3-iconbar" role="group" aria-label="เครื่องมือวาด">
-                {toolGroups.map((g, gi) => (
-                  <Fragment key={gi}>
-                    {gi > 0 && <span className="d3-iconbar__sep" aria-hidden />}
-                    {g.map((t) => (
-                      <IconTip key={t.value} icon={t.icon} label={t.label} tip={<><b>{t.label}</b><br />{t.tip}</>} on={(tool === 'scale' ? 'select' : tool) === t.value} onClick={() => (setTool(t.value), finishChain(), setScalePts([]))} />
-                    ))}
-                  </Fragment>
-                ))}
-              </div>
-            )}
-            <span className="d3-float__gap" />
-            <IconTip icon={Maximize} label="พอดีจอ" tip="จัดแปลนชั้นนี้ให้อยู่กลางจอ" onClick={fit} />
-            <IconTip icon={Ruler} label="แสดงระยะ" tip={showDims ? 'ซ่อนตัวเลขระยะ' : 'แสดงตัวเลขระยะ'} on={showDims} onClick={() => setShowDims(!showDims)} />
-            <IconTip label="หน่วย" tip={unit === 'm' ? 'กำลังใช้เมตร — แตะเพื่อเปลี่ยนเป็นเซนติเมตร' : 'กำลังใช้เซนติเมตร — แตะเพื่อเปลี่ยนเป็นเมตร'} onClick={() => setUnit(unit === 'm' ? 'cm' : 'm')}>
-              {unit === 'm' ? 'ม.' : 'ซม.'}
-            </IconTip>
-            {canEdit && (
-              <>
-                <FilePickButton accept="image/*" icon={ImagePlus} size="md" variant="secondary" className="d3-sq" aria-label="รูปแบบเขียนมือ" title="ใส่รูปแบบเขียนมือเป็นพื้นหลัง แล้ววาดทับ" onPick={addBackground} />
-                <IconTip icon={FileUp} label="นำเข้า DXF" tip="นำเข้าแปลนจาก AutoCAD (ไฟล์ DXF)" onClick={() => setDxfOpen(true)} />
-                {projectType === 'booth' && <IconTip icon={Store} label="ตั้งค่าบูธ" tip="ขนาดบูธ ด้านที่เปิด ความสูงที่งานกำหนด" onClick={() => setBoothOpen(true)} />}
-              </>
-            )}
-          </div>
           <svg
             ref={svg}
             width={size.w}
@@ -801,7 +847,7 @@ export default function PlanEditor({
             onDoubleClick={() => tool === 'wall' && finishChain()}
             onContextMenu={(e) => (e.preventDefault(), finishChain())}
             data-tool={tool}
-            data-pan={space || drag?.mode === 'pan' || undefined}
+            data-pan={space || hand || drag?.mode === 'pan' || undefined}
           >
             <g transform={matrix}>
               {gridLines.out.map((g, i) =>
@@ -973,47 +1019,38 @@ export default function PlanEditor({
               return <circle key={i} cx={x} cy={y} r={5} className="d3-plan__cursor" />
             })}
           </svg>
-          {bounds && (
-            <span className="d3-plan__size">
-              ชั้นนี้กว้าง {fmtLen(bounds[2] - bounds[0], unit)} × ลึก {fmtLen(bounds[3] - bounds[1], unit)}
-            </span>
-          )}
           {!plan.walls.length && !plan.slabs.length && !(plan.backgrounds ?? []).length && canEdit && (
             <div className="d3-plan__empty">
               <p>ยังไม่มีแปลน — เลือก &quot;ผนัง&quot; แล้วแตะจุดเริ่ม หรือนำเข้าไฟล์ DXF หรือใส่รูปแบบเขียนมือแล้ววาดทับ</p>
             </div>
           )}
-        </div>
 
-        {/* inspector */}
-        <div className="d3-inspector aoo-stack-sm">
-          <p className="text-xs text-gray-500">{hint[tool]}</p>
-          {canEdit && tool === 'wall' && (
-            <div className="aoo-stack-sm">
-              <Field label={`ความหนาผนัง (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
-                <Input className="d3-num" inputMode="decimal" defaultValue={unit === 'cm' ? Math.round(thick * 100) : thick} key={`t-${unit}`} onBlur={(e) => { const t = parseLen(e.target.value, unit); if (t && t <= 1) setThick(t) }} />
-              </Field>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
-                <Toggle checked={slant} onChange={setSlant} aria-label="ผนังเอียง" />
-                ผนังเอียง (ไม่บังคับแนวตรง)
-              </label>
-              {chain && (
-                <Field label={`ความยาวช่วงนี้ (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
-                  <Input className="d3-num" inputMode="decimal" autoFocus value={lenInput} onChange={(e) => setLenInput(e.target.value)} onKeyDown={(e) => (e.key === 'Enter' ? typedLength() : e.key === 'Escape' && finishChain())} placeholder={preview ? String(unit === 'cm' ? Math.round(preview.len * 100) : preview.len.toFixed(2)) : ''} />
-                </Field>
-              )}
-              {chain && <Button variant="secondary" size="sm" onClick={finishChain}>จบเส้น</Button>}
+          {/* right rail: card 1 tools · card 2 zoom */}
+          <div className="d3-rail">
+            <div className="d3-rail__card" role="group" aria-label="เครื่องมือ">
+              {canEdit && <RailTool icon={Undo2} name="ย้อน" label="ย้อนกลับ" cap="Ctrl/⌘ Z" onClick={undo} disabled={!past.length} />}
+              {canEdit && <RailTool icon={Redo2} name="ทำซ้ำ" label="ทำซ้ำ" cap="Ctrl/⌘ Shift Z" onClick={redo} disabled={!future.length} />}
+              <RailTool icon={Hand} name="เลื่อน" label="ลากเพื่อเลื่อนแปลน หรือกด Space ค้าง" cap="H" on={hand || space} onClick={() => setHand((h) => !h)} />
+              <RailTool icon={Ruler} name="ระยะ" label={showDims ? 'ซ่อนตัวเลขระยะ' : 'แสดงตัวเลขระยะ'} on={showDims} onClick={() => setShowDims(!showDims)} />
+              <RailTool icon={RulerDimensionLine} name={unit === 'm' ? 'เมตร' : 'ซม.'} label={unit === 'm' ? 'กำลังใช้เมตร — แตะเพื่อเปลี่ยนเป็นเซนติเมตร' : 'กำลังใช้เซนติเมตร — แตะเพื่อเปลี่ยนเป็นเมตร'} onClick={() => setUnit(unit === 'm' ? 'cm' : 'm')} />
+              {canEdit && projectType === 'booth'
+                ? <RailTool icon={Store} name="บูธ" label="ตั้งค่าบูธ: ขนาด ด้านที่เปิด ความสูงที่งานกำหนด" onClick={() => setBoothOpen(true)} />
+                : <RailTool icon={Layers} name="ชั้น" label="ชื่อและความสูงของชั้นนี้" on={floorCard && !info} onClick={() => (setSel(null), setFloorCard((f) => !f))} />}
             </div>
-          )}
-          {canEdit && (tool === 'door' || tool === 'window' || tool === 'arch') && (
-            <div className="aoo-stack-sm">
-              <Field label={`ความกว้าง${KIND_LABEL[tool]} (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
-                <Input className="d3-num" inputMode="decimal" key={`${tool}-${unit}`} defaultValue={unit === 'cm' ? Math.round(openW[tool] * 100) : openW[tool]} onBlur={(e) => { const v = parseLen(e.target.value, unit); if (v) setOpenW((o) => ({ ...o, [tool]: v })) }} />
-              </Field>
+            <div className="d3-rail__card" role="group" aria-label="มุมมอง">
+              <RailTool icon={Focus} name="กึ่งกลาง" label="จัดแปลนชั้นนี้ให้อยู่กลางจอ" cap="C" onClick={fit} />
+              <RailTool icon={ZoomIn} name="ซูมเข้า" label="ซูมเข้า หรือหมุนล้อเมาส์" cap="+" onClick={() => zoomBy(1.3)} />
+              <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content="ดูทั้งชั้น (0)">
+                <button type="button" className="d3-railtool d3-railtool--pct" aria-label="ดูทั้งชั้น" onClick={(e) => (fit(), e.currentTarget.blur())}>{zoomPct}%</button>
+              </HelpTooltip>
+              <RailTool icon={ZoomOut} name="ซูมออก" label="ซูมออก หรือหมุนล้อเมาส์" cap="−" onClick={() => zoomBy(1 / 1.3)} />
             </div>
-          )}
+          </div>
 
-
+          {/* beside the rail: facts and settings of what is selected (or of this floor) */}
+          {(info || floorCard) && (
+            <div className="d3-card--info">
+              <div className="d3-actcard">
           {selRun && (
             <>
               <h4 className="font-semibold text-gray-800">{selRun.name || 'ผนัง'}</h4>
@@ -1052,7 +1089,6 @@ export default function PlanEditor({
                 onChange={(p) => patchPanels(panelsOf(plan, selRun.group).map((w) => w.id), p)}
               />
               <p className="text-xs text-gray-400">แตะผนังเส้นนี้อีกครั้งเพื่อแก้ทีละช่วง</p>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบผนังเส้นนี้</Button>}
             </>
           )}
 
@@ -1081,7 +1117,6 @@ export default function PlanEditor({
                 </div>
               )}
               <WallFlags locked={!!selPanel.locked} reason={selPanel.lockReason ?? ''} estimate={!!selPanel.estimate} canEdit={canEdit} onChange={(p) => patchPanels([selPanel.id], p)} />
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบช่วงนี้</Button>}
             </>
           )}
 
@@ -1099,7 +1134,6 @@ export default function PlanEditor({
                   <Input key={`sd-${selSlab.id}-${selSlab.rect.join()}-${unit}`} inputMode="decimal" defaultValue={unit === 'cm' ? Math.round(Math.abs(selSlab.rect[3] - selSlab.rect[1]) * 100) : Math.abs(selSlab.rect[3] - selSlab.rect[1]).toFixed(2)} onBlur={(e) => setSlabSize('d', e.target.value)} readOnly={!canEdit} />
                 </Field>
               </div>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบพื้นห้อง</Button>}
             </>
           )}
 
@@ -1109,7 +1143,6 @@ export default function PlanEditor({
               <Field label={`ขนาด (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
                 <Input key={`c-${sel.i}-${selCol.size}-${unit}`} inputMode="decimal" defaultValue={unit === 'cm' ? Math.round(selCol.size * 100) : selCol.size} onBlur={(e) => { const v = parseLen(e.target.value, unit); if (v && v < 2) commit({ ...plan, columns: plan.columns.map((c, i) => (i === sel.i ? { ...c, size: v } : c)) }) }} readOnly={!canEdit} />
               </Field>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบเสา</Button>}
             </>
           )}
 
@@ -1119,7 +1152,6 @@ export default function PlanEditor({
               <Field label="ข้อความ">
                 <Input key={`lb-${sel.i}`} autoFocus defaultValue={selLabel.text} onBlur={(e) => e.target.value.trim() && e.target.value !== selLabel.text && commit({ ...plan, labels: (plan.labels ?? []).map((l, i) => (i === sel.i ? { ...l, text: e.target.value.trim() } : l)) })} onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} readOnly={!canEdit} />
               </Field>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบข้อความ</Button>}
             </>
           )}
 
@@ -1145,7 +1177,6 @@ export default function PlanEditor({
                   <Button size="sm" onClick={applyScale}>ตั้งสเกล</Button>
                 </>
               )}
-              {selBg && canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>เอารูปออก</Button>}
             </>
           )}
 
@@ -1178,7 +1209,6 @@ export default function PlanEditor({
                 <Toggle checked={selStair.solid !== false} onChange={(v) => canEdit && patchStair({ solid: v })} aria-label="บันไดทึบ" disabled={!canEdit} />
                 ทึบถึงพื้น (ปิด = ขั้นลอย)
               </label>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบบันได</Button>}
             </>
           )}
 
@@ -1215,7 +1245,6 @@ export default function PlanEditor({
                 <p className="text-sm text-gray-600">หลังคานี้มาจากแบบเดิม (ทรงอิสระ) — ย้าย/แก้ทรงที่นี่ไม่ได้ ลบแล้ววาดใหม่ได้</p>
               )}
               <p className="text-xs text-gray-500">สีหลังคาเปลี่ยนในแท็บ 3D (แตะที่หลังคา)</p>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบหลังคา</Button>}
             </>
           )}
 
@@ -1228,11 +1257,10 @@ export default function PlanEditor({
               <Field label="ความสูงด้านบน (ม. จากพื้นชั้นนี้)">
                 <Input key={`pt-${selPart.id}-${selPart.t}`} inputMode="decimal" defaultValue={selPart.t} onBlur={(e) => { const v = Number(e.target.value); if (v > selPart.b && v < 20 && v !== selPart.t) commit({ ...plan, parts: (plan.parts ?? []).map((x) => (x.id === selPart.id ? { ...x, t: v } : x)) }) }} readOnly={!canEdit} />
               </Field>
-              {canEdit && <Button variant="danger" size="sm" icon={Trash2} onClick={remove}>ลบชิ้นนี้</Button>}
             </>
           )}
 
-          {!sel && tool !== 'scale' && fl && (
+                {!info && fl && floorCard && (
             <>
               <h4 className="font-semibold text-gray-800">{fl.name}</h4>
               <div className="grid grid-cols-2 gap-2">
@@ -1246,11 +1274,52 @@ export default function PlanEditor({
               <p className="text-xs text-gray-500">
                 ผนัง {runs.length} เส้น · ช่องเปิด {plan.walls.filter((w) => w.floor === floor && w.type !== 'wall').length} · เสา {onFloor(plan.columns).length} · ห้อง {onFloor(plan.slabs).length} · บันได {onFloor(plan.stairs).length}
               </p>
+              {bounds && <p className="text-xs text-gray-500">ชั้นนี้กว้าง {fmtLen(bounds[2] - bounds[0], unit)} × ลึก {fmtLen(bounds[3] - bounds[1], unit)}</p>}
               <p className="text-xs text-gray-400">
                 <Lock size={12} className="inline" /> สีม่วง = ล็อก (ทุบไม่ได้) · เส้นประ = ขนาดประมาณ ยังไม่ได้วัดจริง
               </p>
             </>
+                )}
+              </div>
+            </div>
           )}
+
+          {/* bottom centre: hint · the drawing tool's options · ONE action bar */}
+          <div className="d3-bottom">
+            <p className="d3-hintline">{sel && tool === 'select' ? `เลือก${deleteLabel[sel.kind]?.replace(/^(ลบ|เอา)/, '').replace(/ออก$/, '') ?? ''} · ลากเพื่อย้าย · แก้ค่าในการ์ดขวา · Del ลบ · Esc เลิกเลือก` : hint[tool]}</p>
+          {canEdit && tool === 'wall' && (
+            <div className="d3-bar d3-bar--form">
+              <Field label={`ความหนาผนัง (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
+                <Input className="d3-num" inputMode="decimal" defaultValue={unit === 'cm' ? Math.round(thick * 100) : thick} key={`t-${unit}`} onBlur={(e) => { const t = parseLen(e.target.value, unit); if (t && t <= 1) setThick(t) }} />
+              </Field>
+              <label className="flex items-center gap-2 text-sm text-gray-700">
+                <Toggle checked={slant} onChange={setSlant} aria-label="ผนังเอียง" />
+                ผนังเอียง (ไม่บังคับแนวตรง)
+              </label>
+              {chain && (
+                <Field label={`ความยาวช่วงนี้ (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
+                  <Input className="d3-num" inputMode="decimal" autoFocus value={lenInput} onChange={(e) => setLenInput(e.target.value)} onKeyDown={(e) => (e.key === 'Enter' ? typedLength() : e.key === 'Escape' && finishChain())} placeholder={preview ? String(unit === 'cm' ? Math.round(preview.len * 100) : preview.len.toFixed(2)) : ''} />
+                </Field>
+              )}
+              {chain && <Button variant="secondary" size="sm" onClick={finishChain}>จบเส้น</Button>}
+            </div>
+          )}
+          {canEdit && (tool === 'door' || tool === 'window' || tool === 'arch') && (
+            <div className="d3-bar d3-bar--form">
+              <Field label={`ความกว้าง${KIND_LABEL[tool]} (${unit === 'cm' ? 'ซม.' : 'ม.'})`}>
+                <Input className="d3-num" inputMode="decimal" key={`${tool}-${unit}`} defaultValue={unit === 'cm' ? Math.round(openW[tool] * 100) : openW[tool]} onBlur={(e) => { const v = parseLen(e.target.value, unit); if (v) setOpenW((o) => ({ ...o, [tool]: v })) }} />
+              </Field>
+            </div>
+          )}
+
+
+            {sel && canEdit && (
+              <div className="d3-bar" role="toolbar" aria-label="คำสั่งของสิ่งที่เลือก">
+                <BarTool icon={Trash2} danger label={deleteLabel[sel.kind] ?? 'ลบ'} cap="Del" onClick={remove} />
+                <BarTool icon={X} label="เลิกเลือก" cap="Esc" onClick={() => setSel(null)} />
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

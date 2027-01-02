@@ -10,6 +10,7 @@ import { List, X } from 'lucide-react'
 import { parseBrandDoc } from '@/lib/marketing/brandDocHtml'
 import { useToast } from '@/hooks/useToast'
 import LanguageSwitcher, { type UiLang } from '@/components/shared/LanguageSwitcher'
+import { DocTrail } from '@/components/marketing/DocTrail'
 
 export function BrandDocView({ html, brand, onLangChange }: { html: string; brand: string; onLangChange?: (lang: string) => void }) {
   const parsed = useMemo(() => parseBrandDoc(html), [html])
@@ -138,6 +139,7 @@ export function BrandDocView({ html, brand, onLangChange }: { html: string; bran
         onClick={onBodyClick}
         dangerouslySetInnerHTML={{ __html: doc.body }}
       />
+      {doc.theme['--doc-trail'] === 'on' && <DocTrail html={doc.body} />}
     </div>
   )
 }

@@ -3133,6 +3133,18 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .aoo-doc__body .mascot.hop { animation: aoo-doc-hop 1.8s var(--ease-spring) infinite; }
 /* squish: squeezed flat then springs back — squishy toys (owner 2 Jan 2570: squeeze, not a shaking hand) */
 .aoo-doc__body .mascot.squish { transform-origin: 50% 100%; animation: aoo-doc-squish 2.2s var(--ease-spring) infinite; }
+/* the squeeze widens the picture 1.2×: side padding keeps it inside its own box, or the page edge (overflow-x: clip) cuts it */
+.aoo-doc__body .mascot.squish { padding-inline: var(--s-3); }
+/* mouse trail (DocTrail, theme --trail: on): the doc's mascots pop out behind the pointer, float up with a squish, fade */
+.aoo-doc-trail { position: fixed; inset: 0; z-index: 39; pointer-events: none; overflow: hidden; }
+.aoo-doc-trail__item { position: absolute; left: var(--x); top: var(--y); width: 56px; height: auto; translate: -50% -50%; animation: aoo-doc-trail 1.4s var(--ease-out) forwards; }
+@keyframes aoo-doc-trail {
+  0% { transform: scale(.2) rotate(0deg); opacity: 0; }
+  15% { transform: scale(1.15, .8) rotate(var(--rot)); opacity: 1; }
+  30% { transform: translate(calc(var(--dx) * .3), -12px) scale(.92, 1.08) rotate(var(--rot)); }
+  100% { transform: translate(var(--dx), -90px) scale(.6) rotate(calc(var(--rot) * 2)); opacity: 0; }
+}
+@media (max-width: 640px) { .aoo-doc-trail__item { width: 44px; } }
 @keyframes aoo-doc-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
 @keyframes aoo-doc-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-18px); } }
 @keyframes aoo-doc-squish { 0%, 55%, 100% { transform: scale(1, 1); } 20%, 30% { transform: scale(1.2, .72); } 42% { transform: scale(.9, 1.1); } }
@@ -3696,7 +3708,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-float--corner { top: var(--s-3); }
 /* plan editor: tools (icon groups) + view buttons float over the drawing like the 3D stage (owner 3 Jan 2027) */
 .d3-plan .d3-sq { inline-size: var(--d3-ctl); padding-inline: 0; justify-content: center; }
-.d3-float--plantop { top: var(--s-3); left: calc(var(--s-3) * 2 + var(--d3-ctl)); right: var(--s-3); }
 .d3-float__gap { flex: 1; }
 .d3-iconbar { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: var(--r-md); border: 1px solid var(--border-2); background: var(--bg-surface); }
 .d3-iconbar .aoo-btn { border-color: transparent; }
@@ -3718,7 +3729,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-chipcard { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border-2); font-size: var(--fs-caption); color: var(--fg-2); }
 .d3-chipcard--warn { color: var(--ruby-500); border-color: var(--ruby-500); }
 /* ── builder chrome, same as the VEX 3D Builder (aoo-techstack/ui/3D-BUILDER.md, owner 3 Jan 2027) ── */
-.d3-stage { --d3-rail: calc(var(--s-9) + var(--s-2)); }
+.d3-stage, .d3-plan { --d3-rail: calc(var(--s-9) + var(--s-2)); }
 .d3-rail { position: absolute; z-index: 2; right: var(--s-3); top: calc(var(--s-3) * 2 + var(--d3-ctl)); max-block-size: calc(100% - var(--d3-ctl) - var(--s-3) * 3); display: flex; flex-direction: column; flex-wrap: wrap-reverse; align-content: flex-start; align-items: flex-end; gap: var(--s-2); }
 .d3-rail__card { display: flex; flex-direction: column; align-items: center; gap: 2px; inline-size: var(--d3-rail); padding: var(--s-1); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); }
 .d3-railtool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; inline-size: 100%; min-block-size: var(--d3-ctl); padding: var(--s-1) 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--fg-1); font-size: var(--fs-tab); line-height: 1.2; cursor: pointer; }
@@ -3729,7 +3740,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-railtool--pct { font-size: var(--fs-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
 .d3-rail__card > span { display: flex; inline-size: 100%; }
 @media (max-height: 900px), (max-width: 639px) {
-  .d3-stage { --d3-rail: calc(var(--d3-ctl) + var(--s-2)); }
+  .d3-stage, .d3-plan { --d3-rail: calc(var(--d3-ctl) + var(--s-2)); }
   .d3-railtool__name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .d3-bottom { position: absolute; z-index: 2; left: var(--s-3); right: calc(var(--s-3) * 2 + var(--d3-rail)); bottom: var(--s-3); display: flex; flex-direction: column; align-items: center; gap: var(--s-2); pointer-events: none; }
@@ -3772,6 +3783,17 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-2); }
 .d3-photo { position: relative; aspect-ratio: 4 / 3; border-radius: var(--r-md); overflow: hidden; background: var(--bg-sunken); cursor: pointer; }
 .d3-photo img { width: 100%; height: 100%; object-fit: cover; }
+.d3-catrow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 2px; padding: var(--s-1); border-radius: var(--r-lg); background: var(--bg-surface); border: 1px solid var(--border-2); }
+.d3-catrow__sep { inline-size: 1px; margin: var(--s-2) var(--s-1); background: var(--border-2); }
+.d3-cattool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-inline-size: var(--s-9); padding: var(--s-1) var(--s-2); border: 0; border-radius: var(--r-md); background: transparent; color: var(--fg-1); font-size: var(--fs-tab); line-height: 1.2; cursor: pointer; }
+.d3-cattool > svg { inline-size: var(--s-5); block-size: var(--s-5); }
+.d3-cattool:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--bg-sunken); }
+.d3-cattool[aria-pressed="true"] { background: var(--accent); color: var(--fg-on-brand); font-weight: 600; }
+.d3-plan .d3-rail, .d3-plan .d3-card--info { top: var(--s-3); }
+.d3-plan .d3-card--info { max-block-size: calc(100% - var(--s-3) * 2); overflow-y: auto; }
+.d3-plan .d3-card--info .d3-actcard { gap: var(--s-3); }
+.d3-bar--form { align-items: flex-end; gap: var(--s-3); padding: var(--s-2) var(--s-3); }
+.d3-bar--form .d3-num { inline-size: 7em; }
 .d3-photo__tags { position: absolute; left: var(--s-1); top: var(--s-1); display: flex; gap: var(--s-1); }
 .d3-logo { width: 40px; height: 40px; object-fit: contain; }
 /* Amgo 3D furniture library (2 Jan 2027) */
@@ -3793,8 +3815,7 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-catgroup { display: flex; flex-direction: column; gap: var(--s-1); }
 /* Amgo 3D plan editor (2 Jan 2027, owner): SVG drawn in plan metres, strokes non-scaling */
 .d3-planwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack-gap); }
-@media (min-width: 1024px) { .d3-planwrap { grid-template-columns: minmax(0, 1fr) calc(var(--s-10) * 4); } }
-.d3-plan { --d3-ctl: var(--s-8); position: relative; height: min(70dvh, 640px); min-height: 380px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border-2); touch-action: none; user-select: none; }
+.d3-plan { --d3-ctl: var(--s-8); position: relative; height: min(76dvh, 760px); min-height: 380px; border-radius: var(--r-lg); overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border-2); touch-action: none; user-select: none; }
 .d3-plan svg { display: block; cursor: grab; }
 .d3-plan svg:not([data-tool="select"]) { cursor: crosshair; }
 .d3-plan svg[data-pan] { cursor: grab; }
@@ -3835,7 +3856,6 @@ button.aoo-breadcrumb__item:hover { color: var(--accent); }
 .d3-plan__cursor { fill: var(--accent); pointer-events: none; }
 .d3-plan__size { position: absolute; left: var(--s-3); bottom: var(--s-3); padding: var(--s-1) var(--s-2); border-radius: var(--r-md); background: var(--bg-surface); border: 1px solid var(--border-2); font-size: var(--fs-caption); color: var(--fg-2); pointer-events: none; }
 .d3-plan__empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--s-6); text-align: center; color: var(--fg-3); pointer-events: none; }
-.d3-inspector { padding: var(--s-3); border-radius: var(--r-lg); background: var(--bg-sunken); align-self: start; }
 .d3-num { inline-size: 8em; }
 .d3-dxfpreview { border-radius: var(--r-md); background: var(--bg-sunken); overflow: hidden; }
 .d3-dxfpreview svg { display: block; cursor: pointer; }

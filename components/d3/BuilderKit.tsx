@@ -3,6 +3,7 @@
 // Amgo 3D — the shared builder chrome (owner 3 Jan 2027): same places, buttons, order, icons and keys
 // as the VEX 3D Builder. Standard: /Users/ampstark/Projects/aoo/aoo-techstack/ui/3D-BUILDER.md
 //   RailTool  — right rail: icon + short name (icons only on low stages / phones)
+//   CatTool   — category row under the header: what you can add (2D tab: the drawing tools)
 //   BarTool   — bottom action bar: icon + key cap under it
 //   StepBar   — T: move / turn in steps, − ● + per axis (red X · green up · blue Z)
 // Looks live in globals.css (.d3-rail*, .d3-bar*, .d3-step*); nothing is styled here.
@@ -37,6 +38,24 @@ export function RailTool({ icon: Icon, name, label, cap, on, disabled, onClick }
       <button type="button" className="d3-railtool" aria-label={label} aria-pressed={on} disabled={disabled} onClick={blurAfter(onClick)}>
         <Icon aria-hidden />
         <span className="d3-railtool__name">{name}</span>
+      </button>
+    </HelpTooltip>
+  )
+}
+
+export function CatTool({ icon: Icon, name, tip, on, disabled, onClick }: {
+  icon: LucideIcon
+  name: string
+  tip?: ReactNode
+  on?: boolean
+  disabled?: boolean
+  onClick: () => void
+}) {
+  return (
+    <HelpTooltip variant="tooltip" delay={250} triggerStyle={{}} content={tip ?? name}>
+      <button type="button" className="d3-cattool" aria-label={name} aria-pressed={on} disabled={disabled} onClick={blurAfter(onClick)}>
+        <Icon aria-hidden />
+        <span>{name}</span>
       </button>
     </HelpTooltip>
   )
